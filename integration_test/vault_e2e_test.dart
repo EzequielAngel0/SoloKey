@@ -351,6 +351,16 @@ Future<void> _formFlow(
   expect(inForm(find.text(l.formTypeLabel)), findsNothing);
   await enterByLabel(tester, l.formTitleLabel, 'Correo personal');
   await _tapTarget(tester, inForm(find.text(l.formSaveChanges)));
+  // Saving an edit returns to the detail (a pushed route on the phone, the
+  // right pane on desktop), then the list has the new name.
+  await waitFor(
+    tester,
+    find.descendant(
+      of: find.byType(CredentialDetailScreen),
+      matching: find.text('Correo personal'),
+    ),
+  );
+  await _backToVault(tester);
   await waitFor(tester, inList(find.text('Correo personal')));
   expect(stored('Correo personal').password, generated, reason: 'untouched');
 
