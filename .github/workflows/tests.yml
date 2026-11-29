@@ -105,7 +105,7 @@ jobs:
       - name: E2E vault_e2e_test (corrida 2 de 2, sobre la boveda que dejo la 1)
         run: flutter test integration_test/vault_e2e_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 --dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e
 
-  # Nucleo Rust (ADR-0008): pruebas y clippy. La misma toolchain que tool/build/Containerfile.
+  # Nucleo Rust (ADR-0008): pruebas, clippy y cobertura. La misma toolchain que tool/build/Containerfile.
   rust:
     runs-on: ubuntu-latest
     defaults:
@@ -117,7 +117,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: '1.91.1'
-          components: clippy
+          components: clippy, llvm-tools-preview
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -128,6 +128,14 @@ jobs:
 
       - name: Clippy
         run: cargo clippy --locked --all-targets -- -D warnings
+
+      # CAL-5: trinquete de lineas del nucleo, igual que rust/cobertura.ps1 (misma version de cargo-llvm-cov).
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov@0.6.15
+
+      - name: Cobertura (piso en tool/coverage_rust_min.txt)
+        run: cargo llvm-cov --locked --ignore-filename-regex frb_generated --summary-only --fail-under-lines "$(cat ../tool/coverage_rust_min.txt)"
 
   # E2E en un emulador de Android desechable (PLA-3, ADR-0011). Aqui SI se permite borrar
   # la boveda: el emulador nace vacio y muere con el job.

@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Cobertura del núcleo y red nueva en `PRUEBAS.md` (CAL-5, 2026-11-29)**: `rust\cobertura.ps1 [-Archivos]` mide las líneas del
+  núcleo con `cargo-llvm-cov` 0.6.15 en Podman (imagen `solokey-cobertura`, de `rust/cobertura/Containerfile`), sin
+  `frb_generated.rs`, contra el trinquete `tool/coverage_rust_min.txt` (77,0; medido 77,06); el job `rust` de `tests.yml` corre
+  lo mismo. `PRUEBAS.md` reescrito con la red de la v2 (§La red, §Gates, reglas 1 y 7). `tool\build.ps1` marca como nuevas las
+  fuentes de Rust al copiarlas: el volumen `solokey-build-target` lo comparten los worktrees y `tar` conserva las fechas, así que
+  salía el DLL del núcleo de otra rama (en `flutter test`, el hash de flutter_rust_bridge no cuadraba).
 - **Reducir movimiento en toda la app (DIS-9, 2026-11-28)**: el motor de Windows solo pasa el alto contraste, así que
   `ReduceMotion` (`lib/theme/reduce_motion.dart`) lee "Mostrar animaciones en Windows" (`SystemParametersInfoW`
   `SPI_GETCLIENTAREAANIMATION`, por `dart:ffi`) y, si está apagado, pone `disableAnimations` en el `MediaQuery` de la app; se
