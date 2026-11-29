@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'vault_state_provider.dart';
@@ -9,6 +9,7 @@ part of 'vault_state_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$VaultState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VaultState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is VaultState);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'VaultState()';
+    return 'VaultState()';
 }
 
 
@@ -209,7 +210,7 @@ class _Initial implements VaultState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial);
 }
 
 
@@ -218,7 +219,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'VaultState.initial()';
+    return 'VaultState.initial()';
 }
 
 
@@ -241,7 +242,7 @@ class _Loading implements VaultState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loading);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loading);
 }
 
 
@@ -250,7 +251,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'VaultState.loading()';
+    return 'VaultState.loading()';
 }
 
 
@@ -278,16 +279,18 @@ _$UnlockedCopyWith<_Unlocked> get copyWith => __$UnlockedCopyWithImpl<_Unlocked>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Unlocked&&(identical(other.session, session) || other.session == session));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Unlocked&&(identical(other.session, session) || other.session == session));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,session);
+int get hashCode {
+    return Object.hash(runtimeType,session);
+}
 
 @override
 String toString() {
-  return 'VaultState.unlocked(session: $session)';
+    return 'VaultState.unlocked(session: $session)';
 }
 
 
@@ -348,7 +351,7 @@ class _Locked implements VaultState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Locked);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Locked);
 }
 
 
@@ -357,7 +360,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'VaultState.locked()';
+    return 'VaultState.locked()';
 }
 
 
@@ -387,16 +390,18 @@ _$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.lockout, lockout) || other.lockout == lockout)&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.lockout, lockout) || other.lockout == lockout)&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,kind,lockout,message);
+int get hashCode {
+    return Object.hash(runtimeType,kind,lockout,message);
+}
 
 @override
 String toString() {
-  return 'VaultState.error(kind: $kind, lockout: $lockout, message: $message)';
+    return 'VaultState.error(kind: $kind, lockout: $lockout, message: $message)';
 }
 
 

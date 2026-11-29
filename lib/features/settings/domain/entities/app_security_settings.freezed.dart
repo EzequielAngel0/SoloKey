@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'app_security_settings.dart';
@@ -9,28 +9,14 @@ part of 'app_security_settings.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$AppSecuritySettings {
 
- int get autoLockMinutes; int get clearClipboardSeconds; bool get biometricEnabled; bool get obscureOnBackground; String get themeMode;// Idioma de la interfaz: 'system' | 'es' | 'en'. 'system' sigue el SO.
- String get locale;// Anti brute-force: borra la boveda tras N intentos fallidos. 0 = desactivado.
- int get wipeAfterFailedAttempts;// Auditoria: verificar filtraciones online (HaveIBeenPwned, k-Anonymity).
-// Persistido para que el switch no se resetee al salir de la pantalla.
- bool get hibpCheckEnabled;// Escritorio: iniciar SoloKey con el sistema (minimizado en la bandeja).
- bool get autostartEnabled;// Backup automatico cifrado: intervalo en dias (0 = desactivado) + carpeta destino.
- int get scheduledBackupIntervalDays; String? get backupDirectory;// Densidad visual de la UI: 'comfortable' | 'compact'. Se aplica como
-// VisualDensity en el tema (ver UiDensity).
- String get uiDensity;// Escritorio: reasignaciones de atajos de teclado. Clave = AppShortcut.id,
-// valor = combinacion serializada (p.ej. 'ctrl+shift+k'). Si falta una
-// clave se usa el atajo por defecto de AppShortcut.
- Map<String, String> get shortcutOverrides;// Escritorio: barra lateral colapsada (solo iconos) al reabrir.
- bool get desktopSidebarCollapsed;// Escritorio: ultima pestana de navegacion seleccionada (indice del sidebar).
- int get desktopLastTab;// Escritorio: ultimo tamano/posicion de la ventana (window_manager). null =
-// sin valor persistido todavia -> se centra con el tamano por defecto.
- double? get windowWidth; double? get windowHeight; double? get windowX; double? get windowY;
+ int get autoLockMinutes; int get clearClipboardSeconds; bool get biometricEnabled; bool get obscureOnBackground; String get themeMode; String get locale; int get wipeAfterFailedAttempts; bool get hibpCheckEnabled; bool get autostartEnabled; int get scheduledBackupIntervalDays; String? get backupDirectory; String get uiDensity; Map<String, String> get shortcutOverrides; bool get desktopSidebarCollapsed; int get desktopLastTab; double? get windowWidth; double? get windowHeight; double? get windowX; double? get windowY;
 /// Create a copy of AppSecuritySettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -43,16 +29,21 @@ $AppSecuritySettingsCopyWith<AppSecuritySettings> get copyWith => _$AppSecurityS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSecuritySettings&&(identical(other.autoLockMinutes, autoLockMinutes) || other.autoLockMinutes == autoLockMinutes)&&(identical(other.clearClipboardSeconds, clearClipboardSeconds) || other.clearClipboardSeconds == clearClipboardSeconds)&&(identical(other.biometricEnabled, biometricEnabled) || other.biometricEnabled == biometricEnabled)&&(identical(other.obscureOnBackground, obscureOnBackground) || other.obscureOnBackground == obscureOnBackground)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.wipeAfterFailedAttempts, wipeAfterFailedAttempts) || other.wipeAfterFailedAttempts == wipeAfterFailedAttempts)&&(identical(other.hibpCheckEnabled, hibpCheckEnabled) || other.hibpCheckEnabled == hibpCheckEnabled)&&(identical(other.autostartEnabled, autostartEnabled) || other.autostartEnabled == autostartEnabled)&&(identical(other.scheduledBackupIntervalDays, scheduledBackupIntervalDays) || other.scheduledBackupIntervalDays == scheduledBackupIntervalDays)&&(identical(other.backupDirectory, backupDirectory) || other.backupDirectory == backupDirectory)&&(identical(other.uiDensity, uiDensity) || other.uiDensity == uiDensity)&&const DeepCollectionEquality().equals(other.shortcutOverrides, shortcutOverrides)&&(identical(other.desktopSidebarCollapsed, desktopSidebarCollapsed) || other.desktopSidebarCollapsed == desktopSidebarCollapsed)&&(identical(other.desktopLastTab, desktopLastTab) || other.desktopLastTab == desktopLastTab)&&(identical(other.windowWidth, windowWidth) || other.windowWidth == windowWidth)&&(identical(other.windowHeight, windowHeight) || other.windowHeight == windowHeight)&&(identical(other.windowX, windowX) || other.windowX == windowX)&&(identical(other.windowY, windowY) || other.windowY == windowY));
+  final _this = this as AppSecuritySettings;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSecuritySettings&&(identical(other.autoLockMinutes, _this.autoLockMinutes) || other.autoLockMinutes == _this.autoLockMinutes)&&(identical(other.clearClipboardSeconds, _this.clearClipboardSeconds) || other.clearClipboardSeconds == _this.clearClipboardSeconds)&&(identical(other.biometricEnabled, _this.biometricEnabled) || other.biometricEnabled == _this.biometricEnabled)&&(identical(other.obscureOnBackground, _this.obscureOnBackground) || other.obscureOnBackground == _this.obscureOnBackground)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.wipeAfterFailedAttempts, _this.wipeAfterFailedAttempts) || other.wipeAfterFailedAttempts == _this.wipeAfterFailedAttempts)&&(identical(other.hibpCheckEnabled, _this.hibpCheckEnabled) || other.hibpCheckEnabled == _this.hibpCheckEnabled)&&(identical(other.autostartEnabled, _this.autostartEnabled) || other.autostartEnabled == _this.autostartEnabled)&&(identical(other.scheduledBackupIntervalDays, _this.scheduledBackupIntervalDays) || other.scheduledBackupIntervalDays == _this.scheduledBackupIntervalDays)&&(identical(other.backupDirectory, _this.backupDirectory) || other.backupDirectory == _this.backupDirectory)&&(identical(other.uiDensity, _this.uiDensity) || other.uiDensity == _this.uiDensity)&&const DeepCollectionEquality().equals(other.shortcutOverrides, _this.shortcutOverrides)&&(identical(other.desktopSidebarCollapsed, _this.desktopSidebarCollapsed) || other.desktopSidebarCollapsed == _this.desktopSidebarCollapsed)&&(identical(other.desktopLastTab, _this.desktopLastTab) || other.desktopLastTab == _this.desktopLastTab)&&(identical(other.windowWidth, _this.windowWidth) || other.windowWidth == _this.windowWidth)&&(identical(other.windowHeight, _this.windowHeight) || other.windowHeight == _this.windowHeight)&&(identical(other.windowX, _this.windowX) || other.windowX == _this.windowX)&&(identical(other.windowY, _this.windowY) || other.windowY == _this.windowY));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,autoLockMinutes,clearClipboardSeconds,biometricEnabled,obscureOnBackground,themeMode,locale,wipeAfterFailedAttempts,hibpCheckEnabled,autostartEnabled,scheduledBackupIntervalDays,backupDirectory,uiDensity,const DeepCollectionEquality().hash(shortcutOverrides),desktopSidebarCollapsed,desktopLastTab,windowWidth,windowHeight,windowX,windowY]);
+int get hashCode {
+  final _this = this as AppSecuritySettings;
+  return Object.hashAll([runtimeType,_this.autoLockMinutes,_this.clearClipboardSeconds,_this.biometricEnabled,_this.obscureOnBackground,_this.themeMode,_this.locale,_this.wipeAfterFailedAttempts,_this.hibpCheckEnabled,_this.autostartEnabled,_this.scheduledBackupIntervalDays,_this.backupDirectory,_this.uiDensity,const DeepCollectionEquality().hash(_this.shortcutOverrides),_this.desktopSidebarCollapsed,_this.desktopLastTab,_this.windowWidth,_this.windowHeight,_this.windowX,_this.windowY]);
+}
 
 @override
 String toString() {
-  return 'AppSecuritySettings(autoLockMinutes: $autoLockMinutes, clearClipboardSeconds: $clearClipboardSeconds, biometricEnabled: $biometricEnabled, obscureOnBackground: $obscureOnBackground, themeMode: $themeMode, locale: $locale, wipeAfterFailedAttempts: $wipeAfterFailedAttempts, hibpCheckEnabled: $hibpCheckEnabled, autostartEnabled: $autostartEnabled, scheduledBackupIntervalDays: $scheduledBackupIntervalDays, backupDirectory: $backupDirectory, uiDensity: $uiDensity, shortcutOverrides: $shortcutOverrides, desktopSidebarCollapsed: $desktopSidebarCollapsed, desktopLastTab: $desktopLastTab, windowWidth: $windowWidth, windowHeight: $windowHeight, windowX: $windowX, windowY: $windowY)';
+  final _this = this as AppSecuritySettings;
+  return 'AppSecuritySettings(autoLockMinutes: ${_this.autoLockMinutes}, clearClipboardSeconds: ${_this.clearClipboardSeconds}, biometricEnabled: ${_this.biometricEnabled}, obscureOnBackground: ${_this.obscureOnBackground}, themeMode: ${_this.themeMode}, locale: ${_this.locale}, wipeAfterFailedAttempts: ${_this.wipeAfterFailedAttempts}, hibpCheckEnabled: ${_this.hibpCheckEnabled}, autostartEnabled: ${_this.autostartEnabled}, scheduledBackupIntervalDays: ${_this.scheduledBackupIntervalDays}, backupDirectory: ${_this.backupDirectory}, uiDensity: ${_this.uiDensity}, shortcutOverrides: ${_this.shortcutOverrides}, desktopSidebarCollapsed: ${_this.desktopSidebarCollapsed}, desktopLastTab: ${_this.desktopLastTab}, windowWidth: ${_this.windowWidth}, windowHeight: ${_this.windowHeight}, windowX: ${_this.windowX}, windowY: ${_this.windowY})';
 }
 
 
@@ -81,7 +72,7 @@ class _$AppSecuritySettingsCopyWithImpl<$Res>
 /// Create a copy of AppSecuritySettings
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? autoLockMinutes = null,Object? clearClipboardSeconds = null,Object? biometricEnabled = null,Object? obscureOnBackground = null,Object? themeMode = null,Object? locale = null,Object? wipeAfterFailedAttempts = null,Object? hibpCheckEnabled = null,Object? autostartEnabled = null,Object? scheduledBackupIntervalDays = null,Object? backupDirectory = freezed,Object? uiDensity = null,Object? shortcutOverrides = null,Object? desktopSidebarCollapsed = null,Object? desktopLastTab = null,Object? windowWidth = freezed,Object? windowHeight = freezed,Object? windowX = freezed,Object? windowY = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AppSecuritySettings(
 autoLockMinutes: null == autoLockMinutes ? _self.autoLockMinutes : autoLockMinutes // ignore: cast_nullable_to_non_nullable
 as int,clearClipboardSeconds: null == clearClipboardSeconds ? _self.clearClipboardSeconds : clearClipboardSeconds // ignore: cast_nullable_to_non_nullable
 as int,biometricEnabled: null == biometricEnabled ? _self.biometricEnabled : biometricEnabled // ignore: cast_nullable_to_non_nullable
@@ -242,7 +233,7 @@ return $default(_that.autoLockMinutes,_that.clearClipboardSeconds,_that.biometri
 @JsonSerializable()
 
 class _AppSecuritySettings implements AppSecuritySettings {
-  const _AppSecuritySettings({this.autoLockMinutes = 5, this.clearClipboardSeconds = 30, this.biometricEnabled = false, this.obscureOnBackground = true, this.themeMode = 'system', this.locale = 'system', this.wipeAfterFailedAttempts = 0, this.hibpCheckEnabled = false, this.autostartEnabled = false, this.scheduledBackupIntervalDays = 0, this.backupDirectory, this.uiDensity = 'comfortable', final  Map<String, String> shortcutOverrides = const <String, String>{}, this.desktopSidebarCollapsed = false, this.desktopLastTab = 0, this.windowWidth, this.windowHeight, this.windowX, this.windowY}): _shortcutOverrides = shortcutOverrides;
+  const _AppSecuritySettings({this.autoLockMinutes = 5, this.clearClipboardSeconds = 30, this.biometricEnabled = false, this.obscureOnBackground = true, this.themeMode = 'system', this.locale = 'system', this.wipeAfterFailedAttempts = 0, this.hibpCheckEnabled = false, this.autostartEnabled = false, this.scheduledBackupIntervalDays = 0, this.backupDirectory, this.uiDensity = 'comfortable',  Map<String, String> shortcutOverrides = const <String, String>{}, this.desktopSidebarCollapsed = false, this.desktopLastTab = 0, this.windowWidth, this.windowHeight, this.windowX, this.windowY}): _shortcutOverrides = shortcutOverrides;
   factory _AppSecuritySettings.fromJson(Map<String, dynamic> json) => _$AppSecuritySettingsFromJson(json);
 
 @override@JsonKey() final  int autoLockMinutes;
@@ -250,40 +241,22 @@ class _AppSecuritySettings implements AppSecuritySettings {
 @override@JsonKey() final  bool biometricEnabled;
 @override@JsonKey() final  bool obscureOnBackground;
 @override@JsonKey() final  String themeMode;
-// Idioma de la interfaz: 'system' | 'es' | 'en'. 'system' sigue el SO.
 @override@JsonKey() final  String locale;
-// Anti brute-force: borra la boveda tras N intentos fallidos. 0 = desactivado.
 @override@JsonKey() final  int wipeAfterFailedAttempts;
-// Auditoria: verificar filtraciones online (HaveIBeenPwned, k-Anonymity).
-// Persistido para que el switch no se resetee al salir de la pantalla.
 @override@JsonKey() final  bool hibpCheckEnabled;
-// Escritorio: iniciar SoloKey con el sistema (minimizado en la bandeja).
 @override@JsonKey() final  bool autostartEnabled;
-// Backup automatico cifrado: intervalo en dias (0 = desactivado) + carpeta destino.
 @override@JsonKey() final  int scheduledBackupIntervalDays;
 @override final  String? backupDirectory;
-// Densidad visual de la UI: 'comfortable' | 'compact'. Se aplica como
-// VisualDensity en el tema (ver UiDensity).
 @override@JsonKey() final  String uiDensity;
-// Escritorio: reasignaciones de atajos de teclado. Clave = AppShortcut.id,
-// valor = combinacion serializada (p.ej. 'ctrl+shift+k'). Si falta una
-// clave se usa el atajo por defecto de AppShortcut.
  final  Map<String, String> _shortcutOverrides;
-// Escritorio: reasignaciones de atajos de teclado. Clave = AppShortcut.id,
-// valor = combinacion serializada (p.ej. 'ctrl+shift+k'). Si falta una
-// clave se usa el atajo por defecto de AppShortcut.
 @override@JsonKey() Map<String, String> get shortcutOverrides {
   if (_shortcutOverrides is EqualUnmodifiableMapView) return _shortcutOverrides;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableMapView(_shortcutOverrides);
 }
 
-// Escritorio: barra lateral colapsada (solo iconos) al reabrir.
 @override@JsonKey() final  bool desktopSidebarCollapsed;
-// Escritorio: ultima pestana de navegacion seleccionada (indice del sidebar).
 @override@JsonKey() final  int desktopLastTab;
-// Escritorio: ultimo tamano/posicion de la ventana (window_manager). null =
-// sin valor persistido todavia -> se centra con el tamano por defecto.
 @override final  double? windowWidth;
 @override final  double? windowHeight;
 @override final  double? windowX;
@@ -302,16 +275,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSecuritySettings&&(identical(other.autoLockMinutes, autoLockMinutes) || other.autoLockMinutes == autoLockMinutes)&&(identical(other.clearClipboardSeconds, clearClipboardSeconds) || other.clearClipboardSeconds == clearClipboardSeconds)&&(identical(other.biometricEnabled, biometricEnabled) || other.biometricEnabled == biometricEnabled)&&(identical(other.obscureOnBackground, obscureOnBackground) || other.obscureOnBackground == obscureOnBackground)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.wipeAfterFailedAttempts, wipeAfterFailedAttempts) || other.wipeAfterFailedAttempts == wipeAfterFailedAttempts)&&(identical(other.hibpCheckEnabled, hibpCheckEnabled) || other.hibpCheckEnabled == hibpCheckEnabled)&&(identical(other.autostartEnabled, autostartEnabled) || other.autostartEnabled == autostartEnabled)&&(identical(other.scheduledBackupIntervalDays, scheduledBackupIntervalDays) || other.scheduledBackupIntervalDays == scheduledBackupIntervalDays)&&(identical(other.backupDirectory, backupDirectory) || other.backupDirectory == backupDirectory)&&(identical(other.uiDensity, uiDensity) || other.uiDensity == uiDensity)&&const DeepCollectionEquality().equals(other._shortcutOverrides, _shortcutOverrides)&&(identical(other.desktopSidebarCollapsed, desktopSidebarCollapsed) || other.desktopSidebarCollapsed == desktopSidebarCollapsed)&&(identical(other.desktopLastTab, desktopLastTab) || other.desktopLastTab == desktopLastTab)&&(identical(other.windowWidth, windowWidth) || other.windowWidth == windowWidth)&&(identical(other.windowHeight, windowHeight) || other.windowHeight == windowHeight)&&(identical(other.windowX, windowX) || other.windowX == windowX)&&(identical(other.windowY, windowY) || other.windowY == windowY));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSecuritySettings&&(identical(other.autoLockMinutes, autoLockMinutes) || other.autoLockMinutes == autoLockMinutes)&&(identical(other.clearClipboardSeconds, clearClipboardSeconds) || other.clearClipboardSeconds == clearClipboardSeconds)&&(identical(other.biometricEnabled, biometricEnabled) || other.biometricEnabled == biometricEnabled)&&(identical(other.obscureOnBackground, obscureOnBackground) || other.obscureOnBackground == obscureOnBackground)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.wipeAfterFailedAttempts, wipeAfterFailedAttempts) || other.wipeAfterFailedAttempts == wipeAfterFailedAttempts)&&(identical(other.hibpCheckEnabled, hibpCheckEnabled) || other.hibpCheckEnabled == hibpCheckEnabled)&&(identical(other.autostartEnabled, autostartEnabled) || other.autostartEnabled == autostartEnabled)&&(identical(other.scheduledBackupIntervalDays, scheduledBackupIntervalDays) || other.scheduledBackupIntervalDays == scheduledBackupIntervalDays)&&(identical(other.backupDirectory, backupDirectory) || other.backupDirectory == backupDirectory)&&(identical(other.uiDensity, uiDensity) || other.uiDensity == uiDensity)&&const DeepCollectionEquality().equals(other.shortcutOverrides, _shortcutOverrides)&&(identical(other.desktopSidebarCollapsed, desktopSidebarCollapsed) || other.desktopSidebarCollapsed == desktopSidebarCollapsed)&&(identical(other.desktopLastTab, desktopLastTab) || other.desktopLastTab == desktopLastTab)&&(identical(other.windowWidth, windowWidth) || other.windowWidth == windowWidth)&&(identical(other.windowHeight, windowHeight) || other.windowHeight == windowHeight)&&(identical(other.windowX, windowX) || other.windowX == windowX)&&(identical(other.windowY, windowY) || other.windowY == windowY));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,autoLockMinutes,clearClipboardSeconds,biometricEnabled,obscureOnBackground,themeMode,locale,wipeAfterFailedAttempts,hibpCheckEnabled,autostartEnabled,scheduledBackupIntervalDays,backupDirectory,uiDensity,const DeepCollectionEquality().hash(_shortcutOverrides),desktopSidebarCollapsed,desktopLastTab,windowWidth,windowHeight,windowX,windowY]);
+int get hashCode {
+    return Object.hashAll([runtimeType,autoLockMinutes,clearClipboardSeconds,biometricEnabled,obscureOnBackground,themeMode,locale,wipeAfterFailedAttempts,hibpCheckEnabled,autostartEnabled,scheduledBackupIntervalDays,backupDirectory,uiDensity,const DeepCollectionEquality().hash(_shortcutOverrides),desktopSidebarCollapsed,desktopLastTab,windowWidth,windowHeight,windowX,windowY]);
+}
 
 @override
 String toString() {
-  return 'AppSecuritySettings(autoLockMinutes: $autoLockMinutes, clearClipboardSeconds: $clearClipboardSeconds, biometricEnabled: $biometricEnabled, obscureOnBackground: $obscureOnBackground, themeMode: $themeMode, locale: $locale, wipeAfterFailedAttempts: $wipeAfterFailedAttempts, hibpCheckEnabled: $hibpCheckEnabled, autostartEnabled: $autostartEnabled, scheduledBackupIntervalDays: $scheduledBackupIntervalDays, backupDirectory: $backupDirectory, uiDensity: $uiDensity, shortcutOverrides: $shortcutOverrides, desktopSidebarCollapsed: $desktopSidebarCollapsed, desktopLastTab: $desktopLastTab, windowWidth: $windowWidth, windowHeight: $windowHeight, windowX: $windowX, windowY: $windowY)';
+    return 'AppSecuritySettings(autoLockMinutes: $autoLockMinutes, clearClipboardSeconds: $clearClipboardSeconds, biometricEnabled: $biometricEnabled, obscureOnBackground: $obscureOnBackground, themeMode: $themeMode, locale: $locale, wipeAfterFailedAttempts: $wipeAfterFailedAttempts, hibpCheckEnabled: $hibpCheckEnabled, autostartEnabled: $autostartEnabled, scheduledBackupIntervalDays: $scheduledBackupIntervalDays, backupDirectory: $backupDirectory, uiDensity: $uiDensity, shortcutOverrides: $shortcutOverrides, desktopSidebarCollapsed: $desktopSidebarCollapsed, desktopLastTab: $desktopLastTab, windowWidth: $windowWidth, windowHeight: $windowHeight, windowX: $windowX, windowY: $windowY)';
 }
 
 

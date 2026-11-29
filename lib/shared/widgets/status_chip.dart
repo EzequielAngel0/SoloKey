@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Small flat pill conveying a status/health (weak · reused · breached · sync
 /// state). Always pairs color WITH an icon + label so meaning never relies on

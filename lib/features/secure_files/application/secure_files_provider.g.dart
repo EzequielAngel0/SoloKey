@@ -40,7 +40,7 @@ abstract class _$SecureFilesNotifier extends $AsyncNotifier<List<SecureFile>> {
   FutureOr<List<SecureFile>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<List<SecureFile>>, List<SecureFile>>;
     final element =
@@ -51,7 +51,7 @@ abstract class _$SecureFilesNotifier extends $AsyncNotifier<List<SecureFile>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 

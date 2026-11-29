@@ -9,7 +9,11 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | NUC-5 | Passkeys reales (WebAuthn, proveedor de Credential Manager en Android) | XL | ⊘ después de la v2.0.0 | [`../seguridad/WEBAUTHN.md`](../seguridad/WEBAUTHN.md) |
+| 1 | NUC-7 | Respaldo `.skvault` en el núcleo: formato versionado con KDF acotado, lee SKVE1, SKVE2 y VGVAULT1 con vectores; el JSON no pasa por Dart | L | ☐ aprobado 2026-11-28 | [ver](#nuc-7) |
+| 2 | NUC-8 | TOTP en el núcleo: el núcleo da el código, el secreto no sale de Rust (ayuda a SEC-007); fuera el paquete `otp` | M | ☐ aprobado 2026-11-28 | [ver](#nuc-8) |
+| 3 | NUC-9 | Llaves SSH Ed25519 en el núcleo (`ed25519-dalek` + `zeroize`); fuera `cryptography`, la última cripto de Dart | M | ☐ aprobado 2026-11-28 | [ver](#nuc-9) |
+| 4 | NUC-10 | Importadores CSV y `otpauth://` en el núcleo, con límites de tamaño y fuzz; nunca un secreto en un campo en claro | L | ☐ aprobado 2026-11-28 | [ver](#nuc-10) |
+| 5 | NUC-5 | Passkeys reales (WebAuthn, proveedor de Credential Manager en Android) | XL | ⊘ después de la v2.0.0 | [`../seguridad/WEBAUTHN.md`](../seguridad/WEBAUTHN.md) |
 
 ## Necesita de otros carriles
 
@@ -32,3 +36,32 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 | NUC-0, prototipo comparativo de R1 | El dueño eligió R1 directo (2026-11-15) |
 | NUC-4, endurecer el borrado en Dart | Era para R0; con el núcleo en Rust no aplica |
 | `rustup` en el host | Todo Rust en Podman (ADR-0012) |
+
+## Detalle
+
+Aprobadas por el dueño el 2026-11-28. Cada una borra
+sus pruebas Dart y el código Dart que reemplaza en su misma rama (ADR-0011), con pruebas en Rust que se ven en rojo primero.
+
+### NUC-7
+
+Hoy `lib/core/services/vault_export_service.dart` arma SKVE2 (magia, sal de 32, Argon2id 64 MiB/3/2, AES-GCM del JSON) con las
+primitivas del núcleo. Al núcleo: escribir y leer el respaldo (formato nuevo con versión y KDF en la cabecera, acotado como
+SEC-012), leer SKVE1, SKVE2 y VGVAULT1 con vectores sacados de `main`, y meter o sacar registros de la bóveda sin JSON en Dart.
+Fuzz de la cabecera del respaldo (con E, SEG-2).
+
+### NUC-8
+
+Hoy `credential_card.dart` y `credential_detail_screen.dart` llaman a `OTP.generateTOTPCodeString` con el secreto en Dart. Al
+núcleo: `totp(id_registro, ahora)` con HMAC-SHA1/256/512 de RustCrypto y los vectores del RFC 6238; el parseo de `otpauth://`
+(`otpauth.dart`) entra con NUC-10.
+
+### NUC-9
+
+Hoy `ssh_key_generator_service.dart` genera Ed25519 con `cryptography`. Al núcleo: generar el par y dar la pública en formato
+OpenSSH y la privada ya cifrada dentro del registro; vectores del RFC 8032. Quitar `cryptography` del `pubspec.yaml`.
+
+### NUC-10
+
+Hoy `csv_import_service.dart` y `otpauth_import_service.dart` parsean en Dart. Al núcleo: CSV (Chrome, Bitwarden, Firefox y el
+genérico que hay) y `otpauth://` con tamaño máximo de archivo, de fila y de campo; objetivos de fuzz nuevos; el resultado va
+directo a la bóveda.
