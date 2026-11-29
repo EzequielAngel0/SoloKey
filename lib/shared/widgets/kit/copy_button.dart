@@ -8,7 +8,7 @@ import '../../../theme/app_tokens.dart';
 /// Lo que hace un botón de copiar. Si devuelve `false`, no se copió (por
 /// ejemplo, se canceló la huella) y no sale la palomita; cualquier otra cosa
 /// (también `void`) cuenta como copiado.
-typedef CopyAction = Future<Object?> Function();
+typedef CopyAction = Future<dynamic> Function();
 
 /// Botón de copiar a la vista (nada escondido en menús). Al copiar, el icono
 /// cambia a una palomita 1.5 s; sin vibración ni sonido (DEC-5).
