@@ -139,16 +139,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen>
     });
     DecryptedBackup? backup;
     try {
-      final picked = await FilePicker.pickFiles(
-        type: FileType.any,
-        withData: true,
-      );
-      if (picked == null || picked.files.isEmpty) return;
-      final bytes = picked.files.first.bytes;
-      if (bytes == null) {
-        _snack(l10n.transferErrorTitle, error: true);
-        return;
-      }
+      final picked = await FilePicker.pickFile();
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
       // Decrypt only — nothing is persisted until the user confirms the
       // selection in the sheet below.
       backup = await getIt<VaultExportService>().decryptBackup(
@@ -174,16 +167,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen>
     });
     DecryptedBackup? backup;
     try {
-      final picked = await FilePicker.pickFiles(
-        type: FileType.any,
-        withData: true,
-      );
-      if (picked == null || picked.files.isEmpty) return;
-      final bytes = picked.files.first.bytes;
-      if (bytes == null) {
-        _snack(l10n.transferErrorTitle, error: true);
-        return;
-      }
+      final picked = await FilePicker.pickFile();
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
       final csv = utf8.decode(bytes);
       backup = getIt<VaultExportService>()
           .parseCsvBackup(csv, getIt<CsvImportService>());
@@ -208,16 +194,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen>
     });
     DecryptedBackup? backup;
     try {
-      final picked = await FilePicker.pickFiles(
-        type: FileType.any,
-        withData: true,
-      );
-      if (picked == null || picked.files.isEmpty) return;
-      final bytes = picked.files.first.bytes;
-      if (bytes == null) {
-        _snack(l10n.transferErrorTitle, error: true);
-        return;
-      }
+      final picked = await FilePicker.pickFile();
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
       final content = utf8.decode(bytes, allowMalformed: true);
       final service = OtpAuthImportService();
       final creds = service.parse(content);

@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
@@ -54,13 +53,13 @@ class _SecureFilesScreenState extends ConsumerState<SecureFilesScreen> {
   }
 
   Future<void> _addFromPicker() async {
-    final picked =
-        await FilePicker.pickFiles(withData: true, allowMultiple: true);
-    if (picked == null || picked.files.isEmpty || !mounted) return;
-    await _addAll([
-      for (final f in picked.files)
-        if (f.bytes != null) (name: f.name, bytes: f.bytes!),
-    ]);
+    final picked = await FilePicker.pickFiles();
+    if (picked.isEmpty || !mounted) return;
+    final files = <({String name, Uint8List bytes})>[
+      for (final f in picked) (name: f.name, bytes: await f.readAsBytes()),
+    ];
+    if (!mounted) return;
+    await _addAll(files);
   }
 
   Future<void> _addAll(List<({String name, Uint8List bytes})> files) async {
@@ -187,16 +186,12 @@ class _SecureFilesScreenState extends ConsumerState<SecureFilesScreen> {
     try {
       final bytes =
           await ref.read(secureFileRepositoryProvider).readDecrypted(file.id);
-      final path = await FilePicker.saveFile(
+      // file_picker 13 writes the bytes itself on every platform.
+      final saved = await FilePicker.saveFile(
         fileName: file.name,
         bytes: bytes,
       );
-      if (path != null &&
-          !kIsWeb &&
-          (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
-        await File(path).writeAsBytes(bytes, flush: true);
-      }
-      if (mounted && path != null) _snack(l10n.secureFilesSaved);
+      if (mounted && saved != null) _snack(l10n.secureFilesSaved);
     } catch (e) {
       if (mounted) _snack(l10n.secureFilesExportError('$e'), error: true);
     } finally {

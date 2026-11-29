@@ -143,8 +143,21 @@ versión viven en la página de Releases de GitHub.
   `gen-l10n`. Riverpod sube a 3.5, que lanza al escribir el estado de un provider ya desechado: `refresh()` de credenciales,
   carpetas y archivos seguros mira `ref.mounted` (tres pruebas en rojo sin el arreglo). Los hooks de `.githooks/` quitan las
   variables `GIT_*` antes de correr `flutter`: con ellas, Flutter 3.50 calculaba su versión sobre este repo y guardaba
-  `0.0.0-unknown` en `bin/cache/flutter.version.json`, que rompía `pub get` en todo el equipo. Android no cambia (compileSdk 36,
-  minSdk 24, NDK 28.2, AGP 8.11 soportado). Las demás mayores de PLA-10 siguen pendientes.
+  `0.0.0-unknown` en `bin/cache/flutter.version.json`, que rompía `pub get` en todo el equipo. compileSdk 36, minSdk 24 y NDK 28.2
+  no cambian.
+- **PLA-10, Android a AGP 9 (2026-11-29)**: Flutter 3.50 ya no compila con Gradle 8.14 (el e2e de Android de `develop` quedó en
+  rojo tras la subida del SDK). AGP 9.3.1, Gradle 9.5.0 y Kotlin 2.4.20; la app deja el plugin `kotlin-android` (AGP 9 trae Kotlin
+  integrado, como la plantilla de Flutter 3.50) y fija `jvmTarget` 17 en `kotlin { compilerOptions }`. `android.builtInKotlin` y
+  `android.newDsl` siguen en `false` mientras haya plugins que aplican el KGP.
+- **PLA-10, grupo de win32 6 (2026-11-29)**: `share_plus` 13, `file_picker` 13 y `win32_registry` 3 suben juntos (los tres fijan
+  la mayor de `win32`). `file_picker` 13 devuelve `Uri` y escribe él mismo al guardar: exportar bóveda, exportar archivo seguro,
+  importar y elegir carpeta de respaldo se adaptan (la carpeta solo se acepta si es local). `launch_at_startup` (fijaba win32 5)
+  sale: `lib/app/autostart.dart` escribe el mismo valor `SoloKey` en `HKCU\...\Run` (ruta entre comillas y `--minimized`) y en
+  `StartupApproved\Run`, así que el interruptor de Ajustes apaga lo que dejó la v1. `screen_capturer` (sin versión para win32 6)
+  sale: el runner de Windows abre el recorte del sistema (`ms-screenclip`) por el canal `solokey/screen_clip`
+  (`windows/runner/screen_clip.cpp`), lee la imagen del portapapeles como BMP y lo vacía (la captura puede llevar el QR de un
+  TOTP). Leer un QR de la pantalla queda solo en Windows, como ya se usaba. El selector falso de las pruebas pasa a la interfaz
+  de `file_picker` 13.
 
 - **Logo plano (DIS-4, 2026-11-20)**: el dueño eligió en la galería la S con cerradura de siempre, sin degradado ni azul: ficha de
   tinta (`#15171A`) con la S en papel. `SoloKeyMark` (la marca en un color, por defecto la tinta del tema; usa

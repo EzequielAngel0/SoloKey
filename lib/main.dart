@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
-import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:windows_single_instance/windows_single_instance.dart';
@@ -110,14 +109,6 @@ Future<void> main(List<String> args) async {
       if (isDesktop) {
         await localNotifier.setup(appName: 'SoloKey');
         await hotKeyManager.unregisterAll();
-
-        // Autostart (registro HKCU\...\Run en Windows). El toggle en Ajustes
-        // llama a enable()/disable(); aqui solo configuramos la ruta + arg.
-        launchAtStartup.setup(
-          appName: 'SoloKey',
-          appPath: Platform.resolvedExecutable,
-          args: ['--minimized'],
-        );
 
         await windowManager.ensureInitialized();
         await windowManager.setPreventClose(true);

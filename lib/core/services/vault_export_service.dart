@@ -101,15 +101,15 @@ class VaultExportService {
       // Desktop: a native Save dialog. The Windows "share" sheet is unreliable
       // for unpackaged apps ("could not show all the ways to share content"),
       // so we let the user choose where to write the .skvault file.
-      final path = await FilePicker.saveFile(
+      // file_picker 13 writes the bytes itself and answers a file:// Uri.
+      final saved = await FilePicker.saveFile(
         dialogTitle: 'SoloKey Backup',
         fileName: fileName,
         bytes: built.bytes,
       );
-      if (path == null) return null; // cancelled
-      // On desktop saveFile only returns the path — write the bytes ourselves.
-      await File(path).writeAsBytes(built.bytes, flush: true);
-      return built.summary.withSavedPath(path);
+      if (saved == null) return null; // cancelled
+      return built.summary.withSavedPath(
+          saved.scheme == 'file' ? saved.toFilePath() : saved.toString());
     }
 
     // Mobile: share sheet from a temp file, deleted afterwards.
