@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Guardia de contraste (DIS-14, 2026-11-29)**: `tool/guardia_contraste.dart` lee los tonos de `lib/theme/app_palette.dart`
+  (claro y oscuro) y calcula el contraste WCAG de 82 pares: los tres niveles de tinta sobre las cuatro superficies, cada estado
+  sobre las superficies y su fondo, tinta sobre los fondos de aviso, la letra de cada color lleno y el foco (3:1). Sale en rojo
+  si uno baja de AA (4,5:1); `--tabla` los imprime todos. Corre en el pre-commit y en el CI, junto a la guardia de colores.
+  Encontró uno: `inkFaint` claro sobre `inset` daba 4,34:1; pasa de `#6B7078` a `#676C74` (4,60 sobre `inset`, 4,89 sobre
+  `paper`).
 - **Paleta de comandos del kit (DIS-13, 2026-11-29)**: `lib/shared/widgets/kit/command_panel.dart`, **solo la presentación**:
   `showCommandPanel` la abre arriba y al centro (ancho máximo 640, sobre el velo, sin animación con "reducir movimiento") y
   `CommandPanel` dibuja el campo, los `CommandGroup` (con `limit`) de `CommandItem` (icono, nombre, detalle, atajo en `KeyHint`

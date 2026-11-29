@@ -6,11 +6,7 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 ## Aprobado, para desarrollar (en orden)
 
-Aprobado por el dueño el 2026-11-29 (propuestas de la sesión B; DIS-10 a 13 ✓ en [`B_HECHO`](../archive/sesiones/B_HECHO.md)).
-
-| # | ID | Qué | Esf. | Estado | Detalle |
-|---|---|---|---|---|---|
-| 1 | DIS-14 | Guardia de contraste: cada texto sobre cada fondo, claro y oscuro, AA, en el pre-commit y el CI | S | ☐ | `tool/guardia_contraste.dart` |
+Nada pendiente: lo aprobado el 2026-11-29 (DIS-10 a 14) está ✓ en [`B_HECHO`](../archive/sesiones/B_HECHO.md).
 
 ## Necesita de otros carriles
 
@@ -26,6 +22,7 @@ Aprobado por el dueño el 2026-11-29 (propuestas de la sesión B; DIS-10 a 13 �
 | C | Ajustes con `SettingGroup` y sus filas (DIS-11): `SettingToggle`, `SettingOptions` (2 a 4, tema e idioma), `SettingChoice` (muchas, abre hoja) y `SettingLink`; fuera los `_ToggleTile`, `_SliderTile` y `_DataRow` a mano | Ajustes (PAN-8) |
 | C | La cabecera de la auditoría con `HealthSummary` (DIS-12): puntaje, qué hacer y conteos que filtran la lista; fuera la tarjeta con degradado de `security_audit_screen` | Seguridad (PAN-6) |
 | C | Ctrl+K con `showCommandPanel` y `CommandPanel` (DIS-13): C arma los grupos (acciones y credenciales) y decide cuándo cerrar; fuera el `Colors.black` y la lógica de teclado de `command_palette.dart` | Escritorio (PAN-9) |
+| C | La guardia de contraste (DIS-14) falla si un tono nuevo de `app_palette.dart` no pasa AA sobre su fondo: ajustar el tono, no bajar el mínimo | Paleta |
 | C | Cambiar `Image.asset('assets/logo/solokey_mark.png')` y `SoloKey.png` (arranque, crear bóveda, desbloqueo, menú de escritorio, vacío) por `SoloKeyMark`: sin teñir sale la S azul de la v1 | Logo plano en la app |
 
 ## No reabre

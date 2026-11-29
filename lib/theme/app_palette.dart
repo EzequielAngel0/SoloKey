@@ -127,7 +127,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     ink: Color(0xFF15171A),
     onInk: Color(0xFFFBFAF7),
     inkSoft: Color(0xFF5B6068),
-    inkFaint: Color(0xFF6B7078),
+    inkFaint: Color(0xFF676C74),
     inkGhost: Color(0xFFA3A7AD),
     rule: Color(0xFFE4E2DC),
     ruleSoft: Color(0xFFEEECE7),

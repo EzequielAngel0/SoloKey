@@ -43,6 +43,10 @@ jobs:
       - name: Colores fijos
         run: dart run tool/guardia_colores.dart
 
+      # DIS-14: cada texto de la paleta sobre cada fondo donde va, AA en claro y oscuro.
+      - name: Contraste de la paleta
+        run: dart run tool/guardia_contraste.dart
+
       # Solo unit/widget (test/**). Los integration_test/** van en los jobs
       # e2e-windows y e2e-android.
       - name: Test + coverage
