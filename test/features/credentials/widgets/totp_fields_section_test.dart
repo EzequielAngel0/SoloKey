@@ -2,12 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:solokey/features/credentials/presentation/widgets/totp_fields_section.dart';
 import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/l10n/app_delegates.dart';
 import 'package:solokey/theme/app_theme.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
   locale: const Locale('en'),
   theme: AppTheme.dark(),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: SingleChildScrollView(child: child)),
 );

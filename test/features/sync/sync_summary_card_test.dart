@@ -5,6 +5,7 @@ import 'package:solokey/features/sync/application/sync_status_provider.dart';
 import 'package:solokey/features/sync/domain/sync_summary.dart';
 import 'package:solokey/features/sync/presentation/widgets/sync_summary_card.dart';
 import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/l10n/app_delegates.dart';
 import 'package:solokey/theme/app_theme.dart';
 
 /// Overrides [SyncStatus] with a fixed state so the card can be rendered without
@@ -25,7 +26,7 @@ Future<void> _pump(WidgetTester tester, SyncStatusState state) async {
       child: MaterialApp(
         locale: const Locale('en'),
         theme: AppTheme.dark(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(
           body: SingleChildScrollView(child: SyncSummaryCard()),

@@ -223,7 +223,8 @@ versión viven en la página de Releases de GitHub.
   `solokey-ci-linux`) a 3.50.1, con freezed 4.0, injectable 3 e injectable_generator 3.1 y json_annotation 4.12 (código generado
   rehecho; el JSON de los modelos no cambia). `package:flutter/material.dart` queda obsoleto desde la 3.47: todos los imports pasan
   a `package:material_ui/material_ui.dart` (paquete `material_ui` 1.11) y `l10n.yaml` silencia el aviso solo en lo que genera
-  `gen-l10n`. Riverpod sube a 3.5, que lanza al escribir el estado de un provider ya desechado: `refresh()` de credenciales,
+  `gen-l10n`. Los delegados de idioma son los de `material_ui` (`lib/l10n/app_delegates.dart`): con los de
+  `flutter_localizations` cada TextField fallaba en español con "No MaterialLocalizations found" (aviso del carril E). Riverpod sube a 3.5, que lanza al escribir el estado de un provider ya desechado: `refresh()` de credenciales,
   carpetas y archivos seguros mira `ref.mounted` (tres pruebas en rojo sin el arreglo). Los hooks de `.githooks/` quitan las
   variables `GIT_*` antes de correr `flutter`: con ellas, Flutter 3.50 calculaba su versión sobre este repo y guardaba
   `0.0.0-unknown` en `bin/cache/flutter.version.json`, que rompía `pub get` en todo el equipo. compileSdk 36, minSdk 24 y NDK 28.2

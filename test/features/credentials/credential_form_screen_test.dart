@@ -11,6 +11,7 @@ import 'package:solokey/features/credentials/presentation/widgets/password_gener
 import 'package:solokey/features/folders/application/folders_provider.dart';
 import 'package:solokey/features/folders/domain/entities/folder.dart';
 import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/l10n/app_delegates.dart';
 import 'package:solokey/shared/widgets/password_strength_indicator.dart';
 import 'package:solokey/shared/widgets/secure_text_field.dart';
 import 'package:solokey/theme/app_theme.dart';
@@ -65,7 +66,7 @@ Future<void> pumpFormPushed(
       ],
       child: MaterialApp(
         theme: AppTheme.dark(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Builder(
