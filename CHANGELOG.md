@@ -9,6 +9,16 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Paleta de comandos del kit (DIS-13, 2026-11-29)**: `lib/shared/widgets/kit/command_panel.dart`, **solo la presentación**:
+  `showCommandPanel` la abre arriba y al centro (ancho máximo 640, sobre el velo, sin animación con "reducir movimiento") y
+  `CommandPanel` dibuja el campo, los `CommandGroup` (con `limit`) de `CommandItem` (icono, nombre, detalle, atajo en `KeyHint`
+  y palabras clave ocultas) y una leyenda de teclas al pie (↑ ↓, Enter, Esc, con sus textos por parámetro). Filtra sola por
+  nombre, detalle y palabras clave **sin importar mayúsculas ni acentos** (`foldForSearch`: "contrasena" encuentra
+  "Contraseña") y marca la coincidencia **con peso, no con color** (`matchSpan`); con `filter: false` filtra quien la usa, con
+  `onQueryChanged`. Teclado: flechas con `CallbackShortcuts` (la fila activa queda a la vista) y Enter por `onSubmitted`; el
+  ratón también resalta. La paleta no se cierra sola: `onRun` decide. Hoja `raised`, borde fino y sombra de lo que flota (fuera
+  del recorte). En la galería, abierta y tal cual. Sin pruebas Dart (ADR-0011): el piso de cobertura baja de 48,1 a 47,4 (lo
+  medido, 47,41; excepción de `PRUEBAS.md`).
 - **Respaldo `.skvault` en el núcleo (NUC-7, 2026-11-29)**: `rust/solokey-core/src/backup.rs` y `api/backup.rs`
   (`backup_export`, `backup_open`, `backup_import`; lo descifrado queda en `OpenedBackup`, opaco, hasta `close`). Escribe
   **SKVE3**: magia, KDF `1`, memoria/pasadas/hilos `u32` LE y sal de 32 como AAD del AES-GCM; parámetros acotados al leer (piso
