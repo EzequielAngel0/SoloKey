@@ -25,8 +25,8 @@ versión viven en la página de Releases de GitHub.
   `favorite_toggle`, `ssh_key_fields_section` y `totp_fields_section`, con sus pruebas Dart (`credential_form_save_test`,
   `credential_form_screen_test`, `totp_fields_section_test`, `type_selector_premium_test`). E2E: `vault_e2e_test`
   (crear con "Generar", editar con el tipo fijo, autenticador por enlace pegado y el aviso de descartar). 9 textos nuevos
-  en es y en. Cobertura de Dart: de 55,6 a 49,1 (excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets
-  borradas).
+  en es y en. Cobertura de Dart: de 55,6 a 48,9 (excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets
+  borradas; ya con la hoja de DIS-10, que no trae pruebas Dart).
 - **Hoja inferior del kit (DIS-10, 2026-11-29)**: `lib/shared/widgets/kit/paper_sheet.dart`. `showPaperSheet<T>` (contenido
   libre: mover a una carpeta, elegir algo) y `showPaperActions` (lista de `SheetAction`: icono, nombre, una línea de ayuda, la
   destructiva en rojo y una palomita en la vigente; la acción corre **después** de cerrar, con el contexto de quien la abrió).
