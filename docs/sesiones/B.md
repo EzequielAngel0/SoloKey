@@ -8,6 +8,7 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
+| 1 | DIS-9 | Reducir animaciones: respetar "Mostrar animaciones" de Windows y el ajuste de Android en toda la app | S | Aprobado 2026-11-28 | `AppMotion` |
 
 ## Necesita de otros carriles
 
@@ -16,6 +17,8 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 | E | E2E de la galería con letra al 200% y los dos temas (CAL-1): montar `KitGalleryApp` | DIS-2 y DIS-3 |
 | C | Al rehacer cada pantalla, dejar los alias de la v1 (`palette.primary`, `accent`, `typeX`, `AppTheme.rCard`...) por los tokens de DIS-1; cuando no quede ninguno, B los borra | Quitar los alias |
 | C | `Colors.white` sobre `accent` (botón guardar, formulario de credencial, archivos, emparejar) no se lee en oscuro: el principal ahora es tinta clara; usar `onInk` | Pantallas en oscuro |
+| C | La guardia de colores (DIS-8) falla si una pantalla suma colores fijos o alias; al bajarlos, `dart run tool/guardia_colores.dart --actualizar` en la misma rama | Quitar los alias |
+| C | Confirmar con `showPaperConfirm` (no `AlertDialog` a mano) y la fuerza con `StrengthMeter`; `CopyButton.onCopy` puede devolver `false` si no se copió | Pantallas con el kit |
 | C | Cambiar `Image.asset('assets/logo/solokey_mark.png')` y `SoloKey.png` (arranque, crear bóveda, desbloqueo, menú de escritorio, vacío) por `SoloKeyMark`: sin teñir sale la S azul de la v1 | Logo plano en la app |
 
 ## No reabre

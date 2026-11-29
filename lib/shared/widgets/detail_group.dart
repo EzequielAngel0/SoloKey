@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_palette.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/app_tokens.dart';
+import 'kit/search_and_filters.dart';
 
-/// Grouped card with hairline dividers between rows — the Graphite Pro
-/// "filas densas" (1Password-like) container. Shared across every screen so the
-/// look stays consistent (UX overhaul L0 kit).
+/// Filas agrupadas en una hoja con separadores finos: borde fino, esquinas de
+/// 12, sin sombra (va dentro de pantallas que ya tienen tarjetas).
 class DetailGroup extends StatelessWidget {
   const DetailGroup({super.key, required this.children, this.margin});
 
@@ -16,27 +17,28 @@ class DetailGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     if (children.isEmpty) return const SizedBox.shrink();
-    final items = <Widget>[];
-    for (var i = 0; i < children.length; i++) {
-      items.add(children[i]);
-      if (i != children.length - 1) {
-        items.add(Divider(height: 1, thickness: 1, color: p.divider));
-      }
-    }
     return Container(
-      margin: margin ?? const EdgeInsets.only(bottom: 4),
+      margin: margin ?? const EdgeInsets.only(bottom: AppSpace.xs),
       decoration: BoxDecoration(
-        color: p.card,
-        borderRadius: BorderRadius.circular(AppTheme.rCard),
-        border: Border.all(color: p.divider),
+        color: p.sheet,
+        borderRadius: AppRadius.cardAll,
+        border: Border.all(color: p.rule, width: AppDepth.hairline),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(children: items),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              Divider(height: 1, thickness: 1, color: p.ruleSoft),
+            children[i],
+          ],
+        ],
+      ),
     );
   }
 }
 
-/// Uppercase muted section label above a [DetailGroup] (e.g. "AVANZADO").
+/// v1: el encabezado de sección del kit ([SectionLabel]).
 class SectionHeader extends StatelessWidget {
   const SectionHeader({super.key, required this.text, this.trailing});
 
@@ -44,33 +46,14 @@ class SectionHeader extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text.toUpperCase(),
-              style: TextStyle(
-                color: p.textMuted,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+    child: SectionLabel(text, trailing: trailing),
+  );
 }
 
-/// Dense, stateless key/value row for plain (non-secret) values. Use inside a
-/// [DetailGroup]. For secrets that need reveal/decrypt, screens keep their own
-/// stateful row.
+/// Fila de etiqueta y valor (no secreto) dentro de un [DetailGroup]. Con la
+/// letra grande la etiqueta va arriba del valor en vez de apretarse a un lado.
 class KvRow extends StatelessWidget {
   const KvRow({
     super.key,
@@ -96,67 +79,65 @@ class KvRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final t = Theme.of(context).textTheme;
+    final stacked =
+        multiline || MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final labelWidget = Text(
       label,
-      style: TextStyle(
-        color: p.textMuted,
-        fontSize: 11.5,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.3,
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      style: t.labelMedium!.copyWith(color: p.inkSoft),
+      maxLines: stacked ? null : 1,
+      overflow: stacked ? null : TextOverflow.ellipsis,
     );
-    final valueStyle = TextStyle(
-      color: valueColor ?? p.textPrimary,
-      fontSize: 14,
-      height: multiline ? 1.45 : 1.2,
+    final valueStyle = t.bodyMedium!.copyWith(
+      color: valueColor ?? p.ink,
       fontFamily: mono ? AppTheme.monoFamily : null,
     );
+    final iconWidget = icon == null
+        ? null
+        : Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpace.sm),
+            child: Icon(icon, color: p.inkSoft, size: 18),
+          );
 
-    final Widget content;
-    if (multiline) {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final Widget content = stacked
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (icon != null) ...[
-                Icon(icon, color: p.textMuted, size: 16),
-                const SizedBox(width: 8),
-              ],
-              Expanded(child: labelWidget),
+              Row(
+                children: [
+                  ?iconWidget,
+                  Expanded(child: labelWidget),
+                  ?trailing,
+                ],
+              ),
+              const SizedBox(height: AppSpace.xs),
+              Text(value, style: valueStyle),
+            ],
+          )
+        : Row(
+            children: [
+              ?iconWidget,
+              SizedBox(width: 96, child: labelWidget),
+              const SizedBox(width: AppSpace.sm),
+              Expanded(
+                child: Text(
+                  value,
+                  style: valueStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
               ?trailing,
             ],
-          ),
-          const SizedBox(height: 8),
-          Text(value, style: valueStyle),
-        ],
-      );
-    } else {
-      content = Row(
-        children: [
-          if (icon != null) ...[
-            Icon(icon, color: p.textMuted, size: 16),
-            const SizedBox(width: 10),
-          ],
-          SizedBox(width: 84, child: labelWidget),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              value,
-              style: valueStyle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          ?trailing,
-        ],
-      );
-    }
+          );
 
     final padded = Padding(
-      padding: EdgeInsets.fromLTRB(14, multiline ? 12 : 10, 8, multiline ? 12 : 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.lg,
+        AppSpace.md,
+        AppSpace.sm,
+        AppSpace.md,
+      ),
       child: content,
     );
     if (onTap == null) return padded;

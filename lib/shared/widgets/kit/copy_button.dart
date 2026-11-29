@@ -5,6 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/app_palette.dart';
 import '../../../theme/app_tokens.dart';
 
+/// Lo que hace un botón de copiar. Si devuelve `false`, no se copió (por
+/// ejemplo, se canceló la huella) y no sale la palomita; cualquier otra cosa
+/// (también `void`) cuenta como copiado.
+typedef CopyAction = Future<dynamic> Function();
+
 /// Botón de copiar a la vista (nada escondido en menús). Al copiar, el icono
 /// cambia a una palomita 1.5 s; sin vibración ni sonido (DEC-5).
 class CopyButton extends StatefulWidget {
@@ -17,7 +22,7 @@ class CopyButton extends StatefulWidget {
 
   /// Qué copia, dicho para el lector de pantalla ("Copiar contraseña").
   final String tooltip;
-  final Future<void> Function() onCopy;
+  final CopyAction onCopy;
   final IconData icon;
 
   @override
@@ -35,8 +40,8 @@ class _CopyButtonState extends State<CopyButton> {
   }
 
   Future<void> _copy() async {
-    await widget.onCopy();
-    if (!mounted) return;
+    final copied = await widget.onCopy();
+    if (!mounted || copied == false) return;
     setState(() => _copied = true);
     _timer?.cancel();
     _timer = Timer(const Duration(milliseconds: 1500), () {

@@ -7,7 +7,7 @@ extension HexColorParsing on String {
     try {
       return Color(int.parse('FF${replaceFirst('#', '')}', radix: 16));
     } catch (_) {
-      return const Color(0xFF5B6068);
+      return const Color(0xFF5B6068); // color-fijo: sin contexto (dato de carpeta)
     }
   }
 }

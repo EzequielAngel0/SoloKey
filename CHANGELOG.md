@@ -22,6 +22,22 @@ versión viven en la página de Releases de GitHub.
   no aparece) y la oculta desde el detalle; tras desbloquear espera la lista que se puede tocar y a que se vaya el
   desbloqueo (la de PAN-2 quedaba montada debajo de `/unlock`, la prueba se adelantaba y dejó `e2e-windows` en rojo en develop). Se borran las dos `credential_detail_screen_test` (ADR-0011) y los textos sin uso
   `detailAdvanced` y `rotationNone`; los títulos de rotación dejan las mayúsculas.
+- **Guardia de colores fijos (DIS-8, 2026-11-28)**: `tool/guardia_colores.dart` cuenta por archivo de `lib/` (fuera de
+  `lib/theme/`, `lib/l10n/`, el puente de Rust y lo generado) los `Colors.x` (menos `transparent`), `Color(0x..)`,
+  `Color.fromARGB`/`fromRGBO`, los alias de la v1 de `AppPalette` (leídos de su sección) y `AppTheme.rCard`/`rInput`/`rPill`.
+  La base `tool/guardia_colores_base.txt` (865 en 33 archivos, todo pantallas de la v1) **solo baja**: falla si un archivo
+  supera la suya o uno nuevo trae alguno; `--actualizar` la baja. `// color-fijo: <motivo>` exime una línea (el respaldo de
+  `color_extensions.dart`). Corre en el pre-commit (tras analyze) y en `tests.yml` (paso "Colores fijos").
+- **Widgets compartidos viejos a Tinta y papel (DIS-7, 2026-11-28)**: los de `lib/shared/widgets/` que las pantallas aún usan
+  pasan a los tokens o delegan en el kit **sin cambiar su API** (las pantallas no se tocan): `showClipboardCountdownSnackBar`
+  usa `clipboardSnackBar`; `CopyFeedbackButton` es `CopyButton`; `EmptyState` es `EmptyNote`; `PasswordStrengthIndicator` es
+  `StrengthMeter`; `SoloFilterChip` es `FilterPill` y su barra ya no tiene alto fijo; `ScoreRing` toma el color del estado
+  (sana, débil, filtrada) con el número en Mono; `DetailGroup`, `SectionHeader` (`SectionLabel`) y `KvRow` (se apila a 200 %),
+  `StatusChip`, `TypeBadge` y `SecureTextField` con los estilos del tema. **Teclado seguro** liso: sin degradado ni
+  animación, teclas con borde fino, borrar en tinta (no rojo) y arreglados la pestaña activa y "Confirmar", que en oscuro
+  quedaban tinta sobre tinta. Fuera `StepIndicator`, `PasswordRequirementsChecklist` y `ClipboardCountdown` (sin uso) y las
+  pruebas `kit_widgets_test` y `password_strength_indicator_test` (ADR-0011). En la galería: teclado seguro y las piezas de
+  la v1.
 - **Bóveda con el kit (PAN-2, 2026-11-28)**: una sola lista (`presentation/vault/vault_list.dart`, `VaultList`) en el celular y
   en el panel central del escritorio: búsqueda fija arriba; filtros como pastillas a la vista (todo, favoritas, cada tipo que
   haya en la bóveda, ahora también claves de API y notas, carpeta, ocultas y el orden, que abre sus tres opciones); con una
@@ -36,6 +52,13 @@ versión viven en la página de Releases de GitHub.
   tipo, carpeta y su ruta, ocultas, el aviso, copiar usuario y código (lee el portapapeles) y abrir el detalle. Se borran
   `CredentialListWidget`, `FavoritesView`, `FolderListView`, `EmptyStateWidget` y sus pruebas (`mobile_home_screen_test`,
   `credential_list_widget_test`, `vault_view_test`), los textos que dejaron sin uso y `themeDim` y `themeOled` (pedido de B).
+- **Piezas que le faltaban al kit (DIS-6, 2026-11-28)**: `showPaperConfirm` / `PaperConfirm` (`kit/paper_confirm.dart`:
+  confirmación lisa con título, mensaje y botones con texto; destructiva en rojo solo si no se deshace; a 200 % o en menos de
+  320 de ancho los botones se apilan a lo ancho), `clipboardSnackBar` / `ClipboardNotice` (`kit/clipboard_notice.dart`: qué se
+  copió y en cuántos segundos se borra, con un anillo que se vacía, todo en `onInk`) y `StrengthMeter`
+  (`kit/strength_meter.dart`: cuatro marcas y una palabra; débil o sana, nunca rojo). `CopyButton.onCopy` (y los de
+  `CredentialRow` y `SecretField`) es ahora `CopyAction` (`Future<dynamic> Function()`): si devuelve `false` (huella cancelada)
+  no sale la palomita; los `Future<void>` de siempre siguen valiendo. Las tres piezas están en la galería.
 - **Sync v2 con el canal Noise del núcleo (NUC-3, 2026-11-20)**: `SyncService` (`lib/features/sync/infrastructure/`) se
   reescribe sobre `rust/solokey-core` (`api/sync.rs`): canal `Noise_IK_25519_ChaChaPoly_SHA256` (celular inicia, escritorio
   responde) y delta LWW del núcleo. QR v2 `{v:2, ip, port, token, pub}`: el celular conoce la llave estática del escritorio y

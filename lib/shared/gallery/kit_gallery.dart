@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
+import '../../l10n/app_localizations.dart';
+import '../widgets/detail_group.dart';
+import '../widgets/score_ring.dart';
+import '../widgets/secure_keyboard/secure_keyboard.dart';
 import '../widgets/kit/kit.dart';
 
 /// Galería del kit de Tinta y papel (DIS-3). Solo para la build debug: se abre
@@ -36,6 +40,10 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
       themeMode: _mode,
       theme: AppTheme.light(desktop: desktop),
       darkTheme: AppTheme.dark(desktop: desktop),
+      // El teclado seguro y las piezas de la v1 leen sus textos de aquí.
+      locale: const Locale('es'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) {
           final mq = MediaQuery.of(context);
@@ -174,11 +182,16 @@ class _SectionsState extends State<_Sections> {
           _Section('Filas de la bóveda', child: _Rows()),
           _Section('Tarjeta', child: _Cards()),
           _Section('Avisos y estados', child: _Notices()),
+          _Section('Confirmar', child: _Confirms()),
+          _Section('Copiado', child: _Clipboard()),
+          _Section('Fuerza de la contraseña', child: _Strength()),
           _Section('Búsqueda y filtros', child: _SearchAndFilters()),
           _Section('Código TOTP', child: _Totp()),
           _Section('Barras del celular', child: _MobileBars()),
           _Section('Escritorio en tres paneles', child: _Desktop()),
           _Section('Sin nada', child: _Empty()),
+          _Section('Teclado seguro', child: _Keyboard()),
+          _Section('Piezas de la v1 en tokens', child: _V1Pieces()),
           _Section('Logo', child: _Logos()),
         ],
       ),
@@ -618,6 +631,125 @@ class _Notices extends StatelessWidget {
   }
 }
 
+// ── Confirmar (DIS-6) ───────────────────────────────────────────────────────
+
+class _Confirms extends StatelessWidget {
+  const _Confirms();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: AppSpace.md,
+          runSpacing: AppSpace.md,
+          children: [
+            PaperButton.secondary(
+              label: 'Abrir: cerrar sesión',
+              onPressed: () => showPaperConfirm(
+                context,
+                title: '¿Cerrar la sesión en este equipo?',
+                message: 'Tendrás que escribir tu contraseña maestra otra vez.',
+                confirmLabel: 'Cerrar sesión',
+                cancelLabel: 'Cancelar',
+                icon: Icons.lock_outline,
+              ),
+            ),
+            PaperButton.secondary(
+              label: 'Abrir: borrar',
+              onPressed: () => showPaperConfirm(
+                context,
+                title: '¿Borrar "Banco Nacional" para siempre?',
+                message: 'No se puede deshacer. Se borra también de tus '
+                    'otros equipos al sincronizar.',
+                confirmLabel: 'Borrar para siempre',
+                cancelLabel: 'Cancelar',
+                destructive: true,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        // El diálogo tal cual, sin abrirlo, para compararlo de un vistazo.
+        const IgnorePointer(
+          child: PaperConfirm(
+            title: '¿Borrar "Banco Nacional" para siempre?',
+            message: 'No se puede deshacer.',
+            confirmLabel: 'Borrar para siempre',
+            cancelLabel: 'Cancelar',
+            destructive: true,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Copiado (DIS-6) ─────────────────────────────────────────────────────────
+
+String _copied(int s) => 'Contraseña copiada · se borra en $s s';
+
+class _Clipboard extends StatelessWidget {
+  const _Clipboard();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PaperButton.secondary(
+          label: 'Copiar (abajo sale el aviso)',
+          icon: Icons.content_copy_outlined,
+          onPressed: () {
+            ScaffoldMessenger.of(context)
+              ..clearSnackBars()
+              ..showSnackBar(clipboardSnackBar(message: _copied, seconds: 30));
+          },
+        ),
+        const SizedBox(height: AppSpace.lg),
+        // El aviso quieto sobre tinta, como se ve dentro del SnackBar.
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.lg,
+            vertical: AppSpace.md,
+          ),
+          decoration: BoxDecoration(
+            color: p.ink,
+            borderRadius: AppRadius.controlAll,
+          ),
+          child: const ClipboardNotice(message: _copied, seconds: 30),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Fuerza (DIS-6) ──────────────────────────────────────────────────────────
+
+class _Strength extends StatelessWidget {
+  const _Strength();
+
+  @override
+  Widget build(BuildContext context) {
+    const levels = ['Vacía', 'Débil', 'Regular', 'Buena', 'Fuerte'];
+    final t = Theme.of(context).textTheme;
+    return PaperCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < levels.length; i++) ...[
+            if (i == 0) Text('Vacía (no se ve la palabra)', style: t.bodySmall),
+            StrengthMeter(level: i, label: levels[i]),
+            if (i < levels.length - 1) const SizedBox(height: AppSpace.lg),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 // ── Búsqueda y filtros ──────────────────────────────────────────────────────
 
 class _SearchAndFilters extends StatefulWidget {
@@ -914,6 +1046,81 @@ class _Empty extends StatelessWidget {
           onPressed: () {},
         ),
       ),
+    );
+  }
+}
+
+// ── Teclado seguro (DIS-7) ──────────────────────────────────────────────────
+
+class _Keyboard extends StatelessWidget {
+  const _Keyboard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: ClipRRect(
+          borderRadius: AppRadius.cardAll,
+          child: DecoratedBox(
+            decoration: AppDepth.card(context.palette),
+            child: SecureKeyboard(
+              onComplete: (_) {},
+              onCancel: () {},
+              hintText: 'Contraseña maestra',
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Piezas de la v1 (DIS-7) ─────────────────────────────────────────────────
+// Las que las pantallas de la v1 todavía usan, ya en tokens: así se ven
+// mientras C rehace cada pantalla con el kit.
+
+class _V1Pieces extends StatelessWidget {
+  const _V1Pieces();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(text: 'Detalle'),
+        DetailGroup(
+          children: [
+            KvRow(
+              label: 'Usuario',
+              value: 'angel.ezequiel',
+              icon: Icons.person_outline,
+            ),
+            KvRow(
+              label: 'Sitio',
+              value: 'https://banco-nacional.ejemplo.com.mx/acceso',
+              icon: Icons.link,
+            ),
+            KvRow(
+              label: 'Notas',
+              value: 'Cuenta de nómina. La tarjeta física se renueva en '
+                  'marzo; el token se pide en sucursal.',
+              multiline: true,
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpace.lg),
+        Wrap(
+          spacing: AppSpace.lg,
+          runSpacing: AppSpace.md,
+          children: [
+            ScoreRing(score: 92),
+            ScoreRing(score: 64),
+            ScoreRing(score: 31),
+          ],
+        ),
+      ],
     );
   }
 }
