@@ -23,6 +23,13 @@ versión viven en la página de Releases de GitHub.
   tipo, carpeta y su ruta, ocultas, el aviso, copiar usuario y código (lee el portapapeles) y abrir el detalle. Se borran
   `CredentialListWidget`, `FavoritesView`, `FolderListView`, `EmptyStateWidget` y sus pruebas (`mobile_home_screen_test`,
   `credential_list_widget_test`, `vault_view_test`), los textos que dejaron sin uso y `themeDim` y `themeOled` (pedido de B).
+- **Piezas que le faltaban al kit (DIS-6, 2026-11-28)**: `showPaperConfirm` / `PaperConfirm` (`kit/paper_confirm.dart`:
+  confirmación lisa con título, mensaje y botones con texto; destructiva en rojo solo si no se deshace; a 200 % o en menos de
+  320 de ancho los botones se apilan a lo ancho), `clipboardSnackBar` / `ClipboardNotice` (`kit/clipboard_notice.dart`: qué se
+  copió y en cuántos segundos se borra, con un anillo que se vacía, todo en `onInk`) y `StrengthMeter`
+  (`kit/strength_meter.dart`: cuatro marcas y una palabra; débil o sana, nunca rojo). `CopyButton.onCopy` (y los de
+  `CredentialRow` y `SecretField`) es ahora `CopyAction` (`Future<dynamic> Function()`): si devuelve `false` (huella cancelada)
+  no sale la palomita; los `Future<void>` de siempre siguen valiendo. Las tres piezas están en la galería.
 - **Sync v2 con el canal Noise del núcleo (NUC-3, 2026-11-20)**: `SyncService` (`lib/features/sync/infrastructure/`) se
   reescribe sobre `rust/solokey-core` (`api/sync.rs`): canal `Noise_IK_25519_ChaChaPoly_SHA256` (celular inicia, escritorio
   responde) y delta LWW del núcleo. QR v2 `{v:2, ip, port, token, pub}`: el celular conoce la llave estática del escritorio y

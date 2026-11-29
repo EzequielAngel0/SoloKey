@@ -127,7 +127,7 @@ class SecretField extends StatefulWidget {
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
-  final Future<void> Function()? onCopy;
+  final CopyAction? onCopy;
   final String? copyTooltip;
   final bool autofocus;
   final bool enabled;
