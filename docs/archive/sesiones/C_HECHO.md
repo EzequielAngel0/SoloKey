@@ -4,6 +4,7 @@ Lo terminado del carril C (Pantallas y flujos), una o dos líneas por ID. Lo abi
 
 | ID | Qué | Cuándo |
 |---|---|---|
+| PAN-4 | Formulario crear y editar con el kit: tipo en pastillas (fijo al editar), generador bajo la contraseña, botones de QR a la vista (cámara, pantalla, pegar) y extras en "Más opciones". E2E: `vault_e2e_test` (crear, editar, autenticador, descartar) | 2026-11-29 |
 | PAN-3 | Detalle por tipo con el kit (TOTP grande que se copia sin huella, campos completos con revelar y copiar a la vista, acciones como botones) e historial de contraseñas. E2E: `vault_e2e_test` (contraseña, TOTP y SSH) | 2026-11-29 |
 | PAN-2 | Bóveda con el kit en celular y escritorio: búsqueda fija, filtros a la vista (tipo, carpeta con su ruta, ocultas, orden), aviso "N por revisar" y copiar en un toque (contraseña con huella); barra inferior de 3. E2E: `vault_e2e_test` | 2026-11-28 |
 | PAN-1 | Acceso con el kit: primer uso en 3 pasos (maestra, confirmar un grupo del código, importar), desbloqueo con biometría primero y campo normal (teclado seguro como opción), recuperación y splash sin animación. E2E: `vault_e2e_test` (3 pasos, bloquear y desbloquear) | 2026-11-20 |

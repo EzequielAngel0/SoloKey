@@ -1462,6 +1462,34 @@ class AppLocalizationsEs extends AppLocalizations {
       'El portapapeles no tiene un enlace de autenticador (otpauth://)';
 
   @override
+  String get formGenerate => 'Generar';
+
+  @override
+  String get formTypeLabel => 'Tipo';
+
+  @override
+  String get formFavorite => 'Favorita';
+
+  @override
+  String get formMoreOptions => 'Más opciones';
+
+  @override
+  String get formMoreOptionsHint =>
+      'Campos propios, PIN extra y recordatorio de cambio';
+
+  @override
+  String get formMoreOptionsHintNoRotation => 'Campos propios y PIN extra';
+
+  @override
+  String get formPinDigitsOnly => 'Solo números';
+
+  @override
+  String get qrScanHint => 'Apunta la cámara al código QR';
+
+  @override
+  String get qrScanInvalid => 'Este código QR no sirve aquí';
+
+  @override
   String get formDupTitle => 'Posible duplicado';
 
   @override

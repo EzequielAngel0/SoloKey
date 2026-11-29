@@ -2751,6 +2751,60 @@ abstract class AppLocalizations {
   /// **'El portapapeles no tiene un enlace de autenticador (otpauth://)'**
   String get formPasteNoOtpauth;
 
+  /// No description provided for @formGenerate.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar'**
+  String get formGenerate;
+
+  /// No description provided for @formTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get formTypeLabel;
+
+  /// No description provided for @formFavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Favorita'**
+  String get formFavorite;
+
+  /// No description provided for @formMoreOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones'**
+  String get formMoreOptions;
+
+  /// No description provided for @formMoreOptionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Campos propios, PIN extra y recordatorio de cambio'**
+  String get formMoreOptionsHint;
+
+  /// No description provided for @formMoreOptionsHintNoRotation.
+  ///
+  /// In es, this message translates to:
+  /// **'Campos propios y PIN extra'**
+  String get formMoreOptionsHintNoRotation;
+
+  /// No description provided for @formPinDigitsOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo números'**
+  String get formPinDigitsOnly;
+
+  /// No description provided for @qrScanHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apunta la cámara al código QR'**
+  String get qrScanHint;
+
+  /// No description provided for @qrScanInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Este código QR no sirve aquí'**
+  String get qrScanInvalid;
+
   /// No description provided for @formDupTitle.
   ///
   /// In es, this message translates to:

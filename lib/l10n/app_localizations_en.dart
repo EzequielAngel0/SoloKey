@@ -1450,6 +1450,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'The clipboard has no authenticator link (otpauth://)';
 
   @override
+  String get formGenerate => 'Generate';
+
+  @override
+  String get formTypeLabel => 'Type';
+
+  @override
+  String get formFavorite => 'Favorite';
+
+  @override
+  String get formMoreOptions => 'More options';
+
+  @override
+  String get formMoreOptionsHint =>
+      'Your own fields, extra PIN and change reminder';
+
+  @override
+  String get formMoreOptionsHintNoRotation => 'Your own fields and extra PIN';
+
+  @override
+  String get formPinDigitsOnly => 'Numbers only';
+
+  @override
+  String get qrScanHint => 'Point the camera at the QR code';
+
+  @override
+  String get qrScanInvalid => 'This QR code doesn\'t work here';
+
+  @override
   String get formDupTitle => 'Possible duplicate';
 
   @override
