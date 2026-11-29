@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_delegates.dart';
 import '../widgets/detail_group.dart';
 import '../widgets/score_ring.dart';
 import '../widgets/secure_keyboard/secure_keyboard.dart';
@@ -44,7 +45,7 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
       darkTheme: AppTheme.dark(desktop: desktop),
       // El teclado seguro y las piezas de la v1 leen sus textos de aquí.
       locale: const Locale('es'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) =>
           ReduceMotion(child: child ?? const SizedBox.shrink()),

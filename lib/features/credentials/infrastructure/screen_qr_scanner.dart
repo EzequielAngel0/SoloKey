@@ -57,7 +57,10 @@ class ScreenQrScanner {
 
   /// Prompts the user to select a screen region, then decodes a QR from it.
   Future<ScreenQrResult> captureAndDecode() async {
-    if (!isSupported) return const ScreenQrResult(ScreenQrStatus.unsupported);
+    // La plataforma solo cuenta para la captura real: con una inyectada (pruebas) se decodifica igual.
+    if (_capture == null && !isSupported) {
+      return const ScreenQrResult(ScreenQrStatus.unsupported);
+    }
 
     final Uint8List? bytes;
     try {
