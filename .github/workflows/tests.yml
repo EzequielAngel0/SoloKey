@@ -39,6 +39,10 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # DIS-8: ningun color fijo ni alias de la v1 nuevo fuera de lib/theme (solo baja).
+      - name: Colores fijos
+        run: dart run tool/guardia_colores.dart
+
       # Solo unit/widget (test/**). Los integration_test/** van en los jobs
       # e2e-windows y e2e-android.
       - name: Test + coverage
