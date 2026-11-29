@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Hoja inferior del kit (DIS-10, 2026-11-29)**: `lib/shared/widgets/kit/paper_sheet.dart`. `showPaperSheet<T>` (contenido
+  libre: mover a una carpeta, elegir algo) y `showPaperActions` (lista de `SheetAction`: icono, nombre, una línea de ayuda, la
+  destructiva en rojo y una palomita en la vigente; la acción corre **después** de cerrar, con el contexto de quien la abrió).
+  `PaperSheet` es el cuerpo (título como encabezado, mensaje, desplazable con la letra grande) y `SheetActionTile` la fila
+  (toque de 56). Sobre el tema de hojas de DIS-1: esquinas de 12, asa a la vista, ancho máximo 560 en ventanas anchas y sin
+  animación con "reducir movimiento" (`sheetAnimationStyle: AppMotion.style`). En la galería, abierta y tal cual.
 - **Detalle por tipo con el kit (PAN-3, 2026-11-29)**: `credential_detail_screen.dart` reescrito en celular y en el panel
   derecho del escritorio: lo más usado de cada tipo arriba (TOTP: el código grande con su anillo, `TotpCode`, y "Copiar
   código" **sin huella**, como en la lista; exportar el QR sí la pide y va en la hoja del tema claro para que se lea en oscuro;
