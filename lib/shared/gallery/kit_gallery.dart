@@ -174,6 +174,9 @@ class _SectionsState extends State<_Sections> {
           _Section('Filas de la bóveda', child: _Rows()),
           _Section('Tarjeta', child: _Cards()),
           _Section('Avisos y estados', child: _Notices()),
+          _Section('Confirmar', child: _Confirms()),
+          _Section('Copiado', child: _Clipboard()),
+          _Section('Fuerza de la contraseña', child: _Strength()),
           _Section('Búsqueda y filtros', child: _SearchAndFilters()),
           _Section('Código TOTP', child: _Totp()),
           _Section('Barras del celular', child: _MobileBars()),
@@ -614,6 +617,125 @@ class _Notices extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+// ── Confirmar (DIS-6) ───────────────────────────────────────────────────────
+
+class _Confirms extends StatelessWidget {
+  const _Confirms();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: AppSpace.md,
+          runSpacing: AppSpace.md,
+          children: [
+            PaperButton.secondary(
+              label: 'Abrir: cerrar sesión',
+              onPressed: () => showPaperConfirm(
+                context,
+                title: '¿Cerrar la sesión en este equipo?',
+                message: 'Tendrás que escribir tu contraseña maestra otra vez.',
+                confirmLabel: 'Cerrar sesión',
+                cancelLabel: 'Cancelar',
+                icon: Icons.lock_outline,
+              ),
+            ),
+            PaperButton.secondary(
+              label: 'Abrir: borrar',
+              onPressed: () => showPaperConfirm(
+                context,
+                title: '¿Borrar "Banco Nacional" para siempre?',
+                message: 'No se puede deshacer. Se borra también de tus '
+                    'otros equipos al sincronizar.',
+                confirmLabel: 'Borrar para siempre',
+                cancelLabel: 'Cancelar',
+                destructive: true,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        // El diálogo tal cual, sin abrirlo, para compararlo de un vistazo.
+        const IgnorePointer(
+          child: PaperConfirm(
+            title: '¿Borrar "Banco Nacional" para siempre?',
+            message: 'No se puede deshacer.',
+            confirmLabel: 'Borrar para siempre',
+            cancelLabel: 'Cancelar',
+            destructive: true,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Copiado (DIS-6) ─────────────────────────────────────────────────────────
+
+String _copied(int s) => 'Contraseña copiada · se borra en $s s';
+
+class _Clipboard extends StatelessWidget {
+  const _Clipboard();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PaperButton.secondary(
+          label: 'Copiar (abajo sale el aviso)',
+          icon: Icons.content_copy_outlined,
+          onPressed: () {
+            ScaffoldMessenger.of(context)
+              ..clearSnackBars()
+              ..showSnackBar(clipboardSnackBar(message: _copied, seconds: 30));
+          },
+        ),
+        const SizedBox(height: AppSpace.lg),
+        // El aviso quieto sobre tinta, como se ve dentro del SnackBar.
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.lg,
+            vertical: AppSpace.md,
+          ),
+          decoration: BoxDecoration(
+            color: p.ink,
+            borderRadius: AppRadius.controlAll,
+          ),
+          child: const ClipboardNotice(message: _copied, seconds: 30),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Fuerza (DIS-6) ──────────────────────────────────────────────────────────
+
+class _Strength extends StatelessWidget {
+  const _Strength();
+
+  @override
+  Widget build(BuildContext context) {
+    const levels = ['Vacía', 'Débil', 'Regular', 'Buena', 'Fuerte'];
+    final t = Theme.of(context).textTheme;
+    return PaperCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < levels.length; i++) ...[
+            if (i == 0) Text('Vacía (no se ve la palabra)', style: t.bodySmall),
+            StrengthMeter(level: i, label: levels[i]),
+            if (i < levels.length - 1) const SizedBox(height: AppSpace.lg),
+          ],
+        ],
+      ),
     );
   }
 }

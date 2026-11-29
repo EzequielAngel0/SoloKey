@@ -26,7 +26,7 @@ class QuickCopy {
 
   /// "Copiar usuario", "Copiar contraseña", "Copiar código".
   final String tooltip;
-  final Future<void> Function() onCopy;
+  final CopyAction onCopy;
   final IconData icon;
 }
 
