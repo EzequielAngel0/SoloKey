@@ -9,6 +9,19 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Detalle por tipo con el kit (PAN-3, 2026-11-29)**: `credential_detail_screen.dart` reescrito en celular y en el panel
+  derecho del escritorio: lo más usado de cada tipo arriba (TOTP: el código grande con su anillo, `TotpCode`, y "Copiar
+  código" **sin huella**, como en la lista; exportar el QR sí la pide y va en la hoja del tema claro para que se lea en oscuro;
+  nota: su texto completo; contraseña, clave de API, SSH y passkey: sus campos en una `PaperCard`), cada campo con su nombre
+  arriba y el valor completo abajo (baja de renglón al 200 % en vez de cortarse), revelar y copiar a la vista (los secretos con
+  huella o Windows Hello, se ocultan a los 30 s y al ir a segundo plano, `SecretText` con diez puntos que no delatan el largo;
+  doble cifrado con PIN como antes), estados en `StatePill` y la rotación en un `Notice`. En la barra solo favorita y editar;
+  mover, ocultar, historial y borrar como botones abajo (nada en menús). Historial de contraseñas con el kit. `AuthHelper` deja
+  sus dos textos fijos en español y usa `authDefaultReason` y `authCancelled`. E2E: `vault_e2e_test` abre la contraseña (diez
+  puntos, pastilla de débil, copiar usuario, favorita), el TOTP (copiar código) y una llave SSH (copiar la pública, la privada
+  no aparece) y la oculta desde el detalle; tras desbloquear espera la lista que se puede tocar y a que se vaya el
+  desbloqueo (la de PAN-2 quedaba montada debajo de `/unlock`, la prueba se adelantaba y dejó `e2e-windows` en rojo en develop). Se borran las dos `credential_detail_screen_test` (ADR-0011) y los textos sin uso
+  `detailAdvanced` y `rotationNone`; los títulos de rotación dejan las mayúsculas.
 - **Bóveda con el kit (PAN-2, 2026-11-28)**: una sola lista (`presentation/vault/vault_list.dart`, `VaultList`) en el celular y
   en el panel central del escritorio: búsqueda fija arriba; filtros como pastillas a la vista (todo, favoritas, cada tipo que
   haya en la bóveda, ahora también claves de API y notas, carpeta, ocultas y el orden, que abre sus tres opciones); con una
