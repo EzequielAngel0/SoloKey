@@ -6,14 +6,13 @@ Reglas y plantilla: [`README.md`](README.md). Experiencia aprobada: [`../diseno/
 
 ## Aprobado, para desarrollar (en orden)
 
-PAN-10 hecho (2026-11-20, [`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
+PAN-10, PAN-1 y PAN-2 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
 (2026-11-20) hacerlas todas conforme B vaya terminando. **Cada PAN** rehace el flujo en móvil Y escritorio, con sus textos en español (fuente) e
 inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra las pruebas Dart viejas** de lo que reemplaza
 ([ADR-0011](../adr/0011-pruebas-e2e-principal.md)).
 
 | # | ID | Qué | Archivos de hoy | Esf. | Estado |
 |---|---|---|---|---|---|
-| 3 | PAN-2 | Bóveda: búsqueda fija, filtros con la ruta de carpetas, copiar en un toque; barra inferior de 3 | `home_screen`, `credential_card`, `favorites_view`, `folder_list_view` | L | ☐ |
 | 4 | PAN-3 | Detalle por tipo (TOTP en vivo, contraseña, SSH, nota, passkey, API key) | `credential_detail_screen`, `password_history_screen` | L | ☐ |
 | 5 | PAN-4 | Formulario crear y editar, con generador integrado y QR (cámara y pantalla) | `credential_form_screen` + `widgets/`, `qr_scanner_screen` | L | ☐ |
 | 6 | PAN-5 | Carpetas (árbol, mover, editar) dentro de la bóveda | `folder_screen`, `folder_tree` | M | ☐ |
@@ -29,6 +28,7 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 | B | DIS-1 y DIS-2 (tokens, fuentes y kit) | Todas |
 | E | Harness E2E de Android en Podman y de Windows con bóveda aislada (CAL-5) | La E2E de cada PAN |
 | A | NUC-3 (protocolo v2) para el aviso entre v1 y v2 | PAN-7 |
+| B | `CopyButton.onCopy` que devuelva si copió (hoy marca la palomita aunque se cancele la huella) | PAN-2 y PAN-3 |
 
 ## No reabre
 

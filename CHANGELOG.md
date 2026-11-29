@@ -9,6 +9,20 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Bóveda con el kit (PAN-2, 2026-11-28)**: una sola lista (`presentation/vault/vault_list.dart`, `VaultList`) en el celular y
+  en el panel central del escritorio: búsqueda fija arriba; filtros como pastillas a la vista (todo, favoritas, cada tipo que
+  haya en la bóveda, ahora también claves de API y notas, carpeta, ocultas y el orden, que abre sus tres opciones); con una
+  carpeta elegida, su ruta "Bóveda › Trabajo › Bancos" (cada tramo sube), sus subcarpetas como pastillas y "Administrar carpeta";
+  un aviso "N por revisar" (ámbar) que abre Seguridad solo si hay débiles o repetidas; y cada fila (`CredentialRow`) con
+  **copiar en un toque**: usuario, código TOTP y llave pública directo, contraseña y clave de API con huella o Windows Hello
+  (decisión del dueño). Celular: barra inferior **Bóveda · Seguridad · Ajustes** (`PaperBottomBar`), sin saludo ni anillo de
+  salud; reordenar a mano conserva su botón en la barra. Escritorio: sale la pestaña Favoritas (la guardada como última abre la
+  Bóveda); Carpetas sigue hasta PAN-5. "Mover a carpeta" deja el menú de mantener presionado y pasa al detalle
+  (`move_to_folder.dart`). `VaultFilter` suma `apiKey`, `note` y `hidden` (las ocultas quedan fuera de los demás filtros) y
+  `vaultFolderProvider` guarda la carpeta elegida. E2E: `vault_e2e_test` siembra datos reales y recorre búsqueda, filtro de
+  tipo, carpeta y su ruta, ocultas, el aviso, copiar usuario y código (lee el portapapeles) y abrir el detalle. Se borran
+  `CredentialListWidget`, `FavoritesView`, `FolderListView`, `EmptyStateWidget` y sus pruebas (`mobile_home_screen_test`,
+  `credential_list_widget_test`, `vault_view_test`), los textos que dejaron sin uso y `themeDim` y `themeOled` (pedido de B).
 - **Pantallas de acceso con el kit (PAN-1, 2026-11-20)**: primer uso en tres pasos en una sola pantalla (`setup_screen.dart`):
   crear la maestra con sus reglas como pastillas que se van cumpliendo, ver el código de recuperación una vez y **confirmar un
   grupo al azar** antes de seguir (si no coincide, el campo conserva el teclado para corregir), e importar (opcional, abre Transferir). Desbloqueo: biometría o Windows Hello primero si hay,

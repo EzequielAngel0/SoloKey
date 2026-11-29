@@ -1,0 +1,727 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:otp/otp.dart';
+
+import '../../../../core/utils/auth_helper.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../router/app_router.dart';
+import '../../../../shared/widgets/clipboard_countdown.dart';
+import '../../../../shared/widgets/kit/kit.dart';
+import '../../../folders/application/folders_provider.dart';
+import '../../../folders/domain/entities/folder.dart';
+import '../../application/credential_health_provider.dart';
+import '../../application/credentials_provider.dart';
+import '../../application/vault_view_provider.dart';
+import '../../domain/entities/credential.dart';
+import '../widgets/folder_picker_sheet.dart';
+
+/// La bóveda (PAN-2, REDISENO_V2 §4): búsqueda fija arriba, filtros a la vista
+/// (todo, favoritas, tipo, carpeta, ocultas y el orden), la ruta de la carpeta
+/// elegida y **copiar en un toque** desde cada fila. La misma pieza va en el
+/// celular (pestaña Bóveda) y en el panel central del escritorio.
+class VaultList extends ConsumerStatefulWidget {
+  const VaultList({
+    super.key,
+    required this.onOpen,
+    required this.onAdd,
+    required this.onOpenSecurity,
+    this.selectedId,
+    this.bottomPadding = AppSpace.lg,
+  });
+
+  /// Abre el detalle (ruta en el celular, panel derecho en el escritorio).
+  final ValueChanged<Credential> onOpen;
+
+  /// Crear la primera credencial desde la bóveda vacía.
+  final VoidCallback onAdd;
+
+  /// El aviso "3 por revisar" lleva a Seguridad.
+  final VoidCallback onOpenSecurity;
+
+  /// Fila marcada como abierta (panel de escritorio).
+  final String? selectedId;
+
+  /// Aire al final de la lista (el botón flotante del celular la tapa).
+  final double bottomPadding;
+
+  @override
+  ConsumerState<VaultList> createState() => _VaultListState();
+}
+
+/// Reordenar a mano solo tiene sentido viendo la bóveda entera en su orden
+/// manual: sin búsqueda, sin filtro y sin carpeta.
+bool vaultCanReorder(WidgetRef ref) =>
+    ref.watch(vaultSortProvider) == VaultSort.manual &&
+    ref.watch(vaultFilterProvider) == VaultFilter.all &&
+    ref.watch(vaultFolderProvider) == null &&
+    ref.watch(credentialSearchNotifierProvider).isEmpty;
+
+class _VaultListState extends ConsumerState<VaultList> {
+  late final TextEditingController _search = TextEditingController(
+    text: ref.read(credentialSearchNotifierProvider),
+  );
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Espera ~250 ms tras la última tecla antes de filtrar: una bóveda grande no
+  /// se vuelve a filtrar por cada letra.
+  void _onSearch(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) {
+        ref.read(credentialSearchNotifierProvider.notifier).update(value);
+      }
+    });
+  }
+
+  void _setFilter(VaultFilter f) {
+    ref.read(vaultReorderModeProvider.notifier).set(false);
+    ref.read(vaultFilterProvider.notifier).set(f);
+  }
+
+  void _setFolder(String? id) {
+    ref.read(vaultReorderModeProvider.notifier).set(false);
+    ref.read(vaultFolderProvider.notifier).set(id);
+  }
+
+  void _clearAll() {
+    _debounce?.cancel();
+    _search.clear();
+    ref.read(credentialSearchNotifierProvider.notifier).update('');
+    _setFilter(VaultFilter.all);
+    _setFolder(null);
+  }
+
+  Future<void> _pickFolder() async {
+    final picked = await showModalBottomSheet<List<String?>>(
+      context: context,
+      backgroundColor: context.palette.sheet,
+      isScrollControlled: true,
+      builder: (_) =>
+          FolderPickerSheet(selectedFolderId: ref.read(vaultFolderProvider)),
+    );
+    if (picked != null) _setFolder(picked.first);
+  }
+
+  Future<void> _pickSort(AppLocalizations l) async {
+    final current = ref.read(vaultSortProvider);
+    final picked = await showModalBottomSheet<VaultSort>(
+      context: context,
+      backgroundColor: context.palette.sheet,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.lg,
+            vertical: AppSpace.sm,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionLabel(l.vaultSortSheetTitle),
+              RadioGroup<VaultSort>(
+                groupValue: current,
+                onChanged: (s) => Navigator.pop(context, s),
+                child: Column(
+                  children: [
+                    for (final s in VaultSort.values)
+                      RadioListTile<VaultSort>(
+                        value: s,
+                        title: Text(_sortLong(s, l)),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null && picked != current) {
+      ref.read(vaultReorderModeProvider.notifier).set(false);
+      ref.read(vaultSortProvider.notifier).set(picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final p = context.palette;
+    final async = ref.watch(filteredCredentialsProvider);
+    final everything =
+        ref.watch(credentialsNotifierProvider).value ?? const <Credential>[];
+    final filter = ref.watch(vaultFilterProvider);
+    final sort = ref.watch(vaultSortProvider);
+    final folders =
+        ref.watch(foldersNotifierProvider).value ?? const <Folder>[];
+    final health = ref.watch(credentialHealthProvider);
+    final canReorder = vaultCanReorder(ref);
+    final reorder = canReorder && ref.watch(vaultReorderModeProvider);
+
+    // Si la carpeta elegida se borró (aquí o por sync), se vuelve a la raíz.
+    final folderId = ref.watch(vaultFolderProvider);
+    final folder = folderId == null
+        ? null
+        : folders.where((f) => f.id == folderId).firstOrNull;
+
+    final shown = sortCredentials(
+      (async.value ?? const <Credential>[])
+          .where((c) => matchesVaultFilter(c, filter))
+          .where((c) => folder == null || c.categoryId == folder.id)
+          .toList(),
+      sort,
+    );
+
+    // Los filtros de tipo solo aparecen si hay algo de ese tipo (o si ya está
+    // elegido): una bóveda solo de contraseñas no se llena de pastillas vacías.
+    final types = everything.map((c) => c.type).toSet();
+    bool offer(VaultFilter f, CredentialType t) =>
+        filter == f || types.contains(t);
+    final anyHidden = everything.any((c) => c.isHidden);
+
+    final pills = <Widget>[
+      FilterPill(
+        label: l.filterAll,
+        selected: filter == VaultFilter.all,
+        onTap: () => _setFilter(VaultFilter.all),
+      ),
+      FilterPill(
+        label: l.navFavorites,
+        icon: filter == VaultFilter.favorites ? Icons.star : Icons.star_border,
+        selected: filter == VaultFilter.favorites,
+        onTap: () => _setFilter(VaultFilter.favorites),
+      ),
+      for (final (f, t, label) in [
+        (VaultFilter.password, CredentialType.password, l.filterPasswords),
+        (VaultFilter.totp, CredentialType.totp, l.vaultFilterTotp),
+        (VaultFilter.passkey, CredentialType.passkey, l.vaultFilterPasskeys),
+        (VaultFilter.ssh, CredentialType.sshKey, l.vaultFilterSsh),
+        (VaultFilter.apiKey, CredentialType.apiKey, l.vaultFilterApiKeys),
+        (VaultFilter.note, CredentialType.secureNote, l.vaultFilterNotes),
+      ])
+        if (offer(f, t))
+          FilterPill(
+            label: label,
+            icon: credentialTypeIcon(t),
+            selected: filter == f,
+            onTap: () => _setFilter(f),
+          ),
+      FilterPill(
+        label: folder?.name ?? l.vaultFilterFolder,
+        icon: folder == null ? Icons.folder_outlined : Icons.folder,
+        selected: folder != null,
+        onTap: _pickFolder,
+      ),
+      if (anyHidden || filter == VaultFilter.hidden)
+        FilterPill(
+          label: l.vaultFilterHidden,
+          icon: Icons.visibility_off_outlined,
+          selected: filter == VaultFilter.hidden,
+          onTap: () => _setFilter(
+            filter == VaultFilter.hidden ? VaultFilter.all : VaultFilter.hidden,
+          ),
+        ),
+      FilterPill(
+        label: l.vaultSortPill(_sortShort(sort, l)),
+        icon: Icons.swap_vert,
+        selected: false,
+        onTap: () => _pickSort(l),
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.lg,
+            AppSpace.md,
+            AppSpace.lg,
+            AppSpace.xs,
+          ),
+          child: SearchField(
+            hint: l.homeSearchHint,
+            clearTooltip: l.commonClear,
+            controller: _search,
+            onChanged: _onSearch,
+          ),
+        ),
+        Semantics(
+          container: true,
+          label: l.vaultFiltersLabel,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+            child: Row(
+              children: [
+                for (final pill in pills) ...[
+                  pill,
+                  const SizedBox(width: AppSpace.sm),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (folder != null)
+          _FolderPath(
+            folder: folder,
+            folders: folders,
+            onSelect: _setFolder,
+          ),
+        if (health.isNotEmpty && filter != VaultFilter.hidden)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.sm,
+              AppSpace.lg,
+              0,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Tooltip(
+                message: l.vaultReviewOpen,
+                child: Semantics(
+                  button: true,
+                  hint: l.vaultReviewOpen,
+                  child: InkWell(
+                    onTap: widget.onOpenSecurity,
+                    borderRadius: AppRadius.pillAll,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: AppSpace.touch,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        child: StatePill(
+                          label: l.vaultReviewCount(health.length),
+                          tone: SafetyTone.weak,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (reorder)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.sm,
+              AppSpace.lg,
+              0,
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.drag_handle, size: 18, color: p.inkSoft),
+                const SizedBox(width: AppSpace.sm),
+                Expanded(
+                  child: Text(
+                    l.homeReorderHint,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium!.copyWith(color: p.inkSoft),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: AppSpace.sm),
+        Divider(height: 1, color: p.rule),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              await ref.read(credentialsNotifierProvider.notifier).refresh();
+              await ref.read(foldersNotifierProvider.notifier).refresh();
+            },
+            child: async.isLoading && !async.hasValue
+                ? const Center(child: CircularProgressIndicator())
+                : async.hasError
+                ? _scrollable(
+                    EmptyNote(
+                      icon: Icons.error_outline,
+                      title: l.homeLoadError('${async.error}'),
+                    ),
+                  )
+                : shown.isEmpty
+                ? _scrollable(_empty(l, filter, folder, everything.isEmpty))
+                : reorder
+                ? _reorderList(shown)
+                : ListView.separated(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpace.sm,
+                      AppSpace.sm,
+                      AppSpace.sm,
+                      widget.bottomPadding,
+                    ),
+                    itemCount: shown.length,
+                    separatorBuilder: (_, _) => Divider(
+                      height: 1,
+                      indent: AppSpace.md + 40 + AppSpace.md,
+                      color: p.ruleSoft,
+                    ),
+                    itemBuilder: (context, i) => _row(shown[i], l, health),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Envuelve un vacío para que "jalar para refrescar" funcione igual.
+  Widget _scrollable(Widget child) => LayoutBuilder(
+    builder: (context, box) => SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: box.maxHeight),
+        child: Center(child: child),
+      ),
+    ),
+  );
+
+  Widget _empty(
+    AppLocalizations l,
+    VaultFilter filter,
+    Folder? folder,
+    bool vaultEmpty,
+  ) {
+    if (vaultEmpty) {
+      return EmptyNote(
+        icon: Icons.lock_outline,
+        title: l.homeEmptyVault,
+        message: l.vaultEmptyHint,
+        action: PaperButton(
+          label: l.vaultEmptyAdd,
+          icon: Icons.add,
+          onPressed: widget.onAdd,
+        ),
+      );
+    }
+    if (filter == VaultFilter.hidden) {
+      return EmptyNote(
+        icon: Icons.visibility_off_outlined,
+        title: l.homeNoHidden,
+      );
+    }
+    final searching = _search.text.isNotEmpty;
+    if (folder != null && filter == VaultFilter.all && !searching) {
+      return EmptyNote(icon: Icons.folder_open, title: l.vaultFolderEmpty);
+    }
+    return EmptyNote(
+      icon: Icons.search_off,
+      title: l.commandNoResults,
+      message: l.vaultNoResultsHint,
+      action: PaperButton.secondary(
+        label: l.vaultClearFilters,
+        onPressed: _clearAll,
+      ),
+    );
+  }
+
+  Widget _row(
+    Credential c,
+    AppLocalizations l,
+    Map<String, Set<CredentialHealth>> health,
+  ) {
+    final h = health[c.id];
+    return CredentialRow(
+      key: ValueKey(c.id),
+      icon: credentialTypeIcon(c.type),
+      title: c.title,
+      subtitle: vaultSubtitle(c),
+      status: h == null
+          ? null
+          : StatePill(
+              label: h.contains(CredentialHealth.reused)
+                  ? l.healthReused
+                  : l.strengthWeak,
+              tone: SafetyTone.weak,
+            ),
+      copies: vaultQuickCopies(context, c, l),
+      favorite: c.isFavorite,
+      favoriteLabel: l.a11yFavorite,
+      selected: c.id == widget.selectedId,
+      onTap: () => widget.onOpen(c),
+    );
+  }
+
+  Widget _reorderList(List<Credential> shown) {
+    final p = context.palette;
+    final l = AppLocalizations.of(context);
+    return ReorderableListView.builder(
+      padding: EdgeInsets.fromLTRB(
+        AppSpace.sm,
+        AppSpace.sm,
+        AppSpace.sm,
+        widget.bottomPadding,
+      ),
+      buildDefaultDragHandles: false,
+      itemCount: shown.length,
+      onReorderItem: (from, to) {
+        final ids = shown.map((c) => c.id).toList();
+        ids.insert(to, ids.removeAt(from));
+        ref.read(credentialsNotifierProvider.notifier).reorder(ids);
+      },
+      itemBuilder: (context, i) {
+        final c = shown[i];
+        return Material(
+          key: ValueKey(c.id),
+          color: p.paper,
+          child: Row(
+            children: [
+              Expanded(
+                child: CredentialRow(
+                  icon: credentialTypeIcon(c.type),
+                  title: c.title,
+                  subtitle: vaultSubtitle(c),
+                  favorite: c.isFavorite,
+                  favoriteLabel: l.a11yFavorite,
+                ),
+              ),
+              ReorderableDragStartListener(
+                index: i,
+                child: SizedBox.square(
+                  dimension: AppSpace.touch,
+                  child: Icon(Icons.drag_handle, color: p.inkSoft),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// La ruta de la carpeta elegida, a la vista: "Bóveda › Trabajo › Bancos".
+/// Cada tramo se toca para subir; las subcarpetas salen como pastillas para
+/// bajar, y "Administrar carpeta" abre la pantalla de la carpeta.
+class _FolderPath extends StatelessWidget {
+  const _FolderPath({
+    required this.folder,
+    required this.folders,
+    required this.onSelect,
+  });
+
+  final Folder folder;
+  final List<Folder> folders;
+  final ValueChanged<String?> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
+
+    // De la carpeta a la raíz; el tope evita un ciclo si llegara uno por sync.
+    final path = <Folder>[folder];
+    var parentId = folder.parentId;
+    while (parentId != null && path.length < 32) {
+      final parent = folders.where((f) => f.id == parentId).firstOrNull;
+      if (parent == null) break;
+      path.insert(0, parent);
+      parentId = parent.parentId;
+    }
+    final children = folders.where((f) => f.parentId == folder.id).toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+    final chevron = ExcludeSemantics(
+      child: Icon(Icons.chevron_right, size: 18, color: p.inkFaint),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.md,
+        AppSpace.sm,
+        AppSpace.lg,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            container: true,
+            label: l.vaultPathLabel,
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton(
+                  onPressed: () => onSelect(null),
+                  child: Text(l.navVault),
+                ),
+                for (final f in path.take(path.length - 1)) ...[
+                  chevron,
+                  TextButton(
+                    onPressed: () => onSelect(f.id),
+                    child: Text(f.name),
+                  ),
+                ],
+                chevron,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.sm,
+                    vertical: AppSpace.md,
+                  ),
+                  child: Text(
+                    folder.name,
+                    style: t.labelLarge!.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                PaperButton.quiet(
+                  label: l.vaultManageFolder,
+                  icon: Icons.edit_outlined,
+                  onPressed: () => context.push(
+                    AppRoutes.folderDetail.replaceFirst(':id', folder.id),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (children.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: AppSpace.xs),
+              child: Wrap(
+                spacing: AppSpace.sm,
+                children: [
+                  for (final c in children)
+                    FilterPill(
+                      label: c.name,
+                      icon: Icons.folder_outlined,
+                      selected: false,
+                      onTap: () => onSelect(c.id),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+String _sortShort(VaultSort s, AppLocalizations l) => switch (s) {
+  VaultSort.manual => l.vaultSortManualShort,
+  VaultSort.titleAsc => l.vaultSortTitleShort,
+  VaultSort.updatedDesc => l.vaultSortRecentShort,
+};
+
+String _sortLong(VaultSort s, AppLocalizations l) => switch (s) {
+  VaultSort.manual => l.sortManual,
+  VaultSort.titleAsc => l.sortTitleAsc,
+  VaultSort.updatedDesc => l.sortUpdatedDesc,
+};
+
+/// Segundo renglón de la fila: el usuario; si no hay, el sitio sin "www.".
+String? vaultSubtitle(Credential c) {
+  final u = c.username?.trim();
+  if (u != null && u.isNotEmpty) return u;
+  final w = c.website?.trim();
+  if (w == null || w.isEmpty) return null;
+  final host = Uri.tryParse(w)?.host ?? '';
+  return host.isEmpty ? w : host.replaceFirst(RegExp(r'^www\.'), '');
+}
+
+/// Lo que cada tipo deja copiar en un toque desde la lista. El usuario, el
+/// código TOTP y la llave pública van directo; la contraseña y la clave de API
+/// piden la huella o Windows Hello (decisión del dueño 2026-11-28). El
+/// portapapeles se borra solo (`ClipboardService.copySecure`).
+List<QuickCopy> vaultQuickCopies(
+  BuildContext context,
+  Credential c,
+  AppLocalizations l,
+) {
+  Future<void> plain(String label, String value) =>
+      showClipboardCountdownSnackBar(
+        context: context,
+        label: label,
+        value: value,
+      );
+
+  Future<void> secret(String label, String value) async {
+    final ok = await AuthHelper.requireAuth(
+      context,
+      reason: l.vaultCopyAuthReason,
+    );
+    if (!ok || !context.mounted) return;
+    await plain(label, value);
+  }
+
+  final user = c.username?.trim();
+  final pass = c.password;
+  final hasUser = user != null && user.isNotEmpty;
+  final hasPass = pass != null && pass.isNotEmpty;
+
+  final userCopy = hasUser
+      ? QuickCopy(
+          tooltip: l.vaultCopyUser,
+          icon: Icons.person_outline,
+          onCopy: () => plain(l.fieldUsername, user),
+        )
+      : null;
+
+  return switch (c.type) {
+    CredentialType.password => [
+      ?userCopy,
+      if (hasPass)
+        QuickCopy(
+          tooltip: l.vaultCopyPassword,
+          icon: Icons.key_outlined,
+          onCopy: () => secret(l.fieldPassword, pass),
+        ),
+    ],
+    CredentialType.totp => [
+      if (hasPass)
+        QuickCopy(
+          tooltip: l.detailCopyCode,
+          icon: Icons.pin_outlined,
+          onCopy: () async {
+            final code = totpNow(pass);
+            if (code != null) await plain(l.totpClipboardLabel, code);
+          },
+        ),
+    ],
+    CredentialType.apiKey => [
+      if (hasPass)
+        QuickCopy(
+          tooltip: l.vaultCopyApiKey,
+          onCopy: () => secret(l.typeApiKey, pass),
+        ),
+    ],
+    CredentialType.sshKey => [
+      if (c.sshKeyMetadata?.publicKey.isNotEmpty ?? false)
+        QuickCopy(
+          tooltip: l.vaultCopyPublicKey,
+          onCopy: () =>
+              plain(l.vaultCopyPublicKey, c.sshKeyMetadata!.publicKey),
+        ),
+    ],
+    CredentialType.passkey => [?userCopy],
+    CredentialType.secureNote => const [],
+  };
+}
+
+/// Código TOTP de este momento (SHA-1, 6 dígitos, 30 s), o `null` si la semilla
+/// no es válida.
+String? totpNow(String secret) {
+  try {
+    final clean = secret.replaceAll(RegExp(r'\s|-'), '').toUpperCase();
+    return OTP.generateTOTPCodeString(
+      clean,
+      DateTime.now().millisecondsSinceEpoch,
+      algorithm: Algorithm.SHA1,
+      isGoogle: true,
+    );
+  } catch (_) {
+    return null;
+  }
+}

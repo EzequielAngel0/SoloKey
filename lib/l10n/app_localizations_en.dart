@@ -11,6 +11,98 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get vaultFilterTotp => 'Authenticators';
+
+  @override
+  String get vaultFilterPasskeys => 'Passkeys';
+
+  @override
+  String get vaultFilterSsh => 'SSH keys';
+
+  @override
+  String get vaultFilterApiKeys => 'API keys';
+
+  @override
+  String get vaultFilterNotes => 'Notes';
+
+  @override
+  String get vaultFilterHidden => 'Hidden';
+
+  @override
+  String get vaultFilterFolder => 'Folder';
+
+  @override
+  String get vaultFiltersLabel => 'Vault filters';
+
+  @override
+  String vaultSortPill(String order) {
+    return 'Order: $order';
+  }
+
+  @override
+  String get vaultSortManualShort => 'manual';
+
+  @override
+  String get vaultSortTitleShort => 'A-Z';
+
+  @override
+  String get vaultSortRecentShort => 'recent';
+
+  @override
+  String get vaultSortSheetTitle => 'Sort the vault';
+
+  @override
+  String vaultReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to review',
+      one: '1 to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultReviewOpen => 'Open Security';
+
+  @override
+  String get vaultPathLabel => 'Folder path';
+
+  @override
+  String get vaultManageFolder => 'Manage folder';
+
+  @override
+  String get vaultCopyUser => 'Copy username';
+
+  @override
+  String get vaultCopyPassword => 'Copy password';
+
+  @override
+  String get vaultCopyApiKey => 'Copy API key';
+
+  @override
+  String get vaultCopyPublicKey => 'Copy public key';
+
+  @override
+  String get vaultCopyAuthReason => 'Verify it\'s you to copy';
+
+  @override
+  String get vaultEmptyHint =>
+      'Save passwords, codes and keys; everything stays encrypted on this device.';
+
+  @override
+  String get vaultEmptyAdd => 'Add the first one';
+
+  @override
+  String get vaultNoResultsHint => 'Try another search or clear the filters.';
+
+  @override
+  String get vaultClearFilters => 'Clear filters';
+
+  @override
+  String get vaultFolderEmpty => 'Nothing in this folder';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -227,12 +319,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
-
-  @override
-  String get themeDim => 'Dim';
-
-  @override
-  String get themeOled => 'OLED';
 
   @override
   String get settingsWipeTitle => 'Wipe vault after failed attempts';
@@ -499,53 +585,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFabNew => 'New';
 
   @override
-  String get homeFabFolder => 'Folder';
-
-  @override
   String homeLoadError(String msg) {
     return 'Error: $msg';
   }
 
   @override
   String get homeEmptyVault => 'Your vault is empty';
-
-  @override
-  String homeCredentialCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count credentials',
-      one: '1 credential',
-      zero: 'No credentials',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String homeIssuesChip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count issues',
-      one: '1 issue',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get homeGreetingMorning => 'Good morning';
-
-  @override
-  String get homeGreetingAfternoon => 'Good afternoon';
-
-  @override
-  String get homeGreetingEvening => 'Good evening';
-
-  @override
-  String get homeHealthTooltip => 'Vault health: tap for details';
-
-  @override
-  String get homeSortTooltip => 'Sort';
 
   @override
   String get sortManual => 'Manual order';
@@ -564,12 +609,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeReorderHint => 'Drag the handle to reorder';
-
-  @override
-  String get emptyAddFirst => 'Add your first credential';
-
-  @override
-  String get emptyAddCredential => 'Add credential';
 
   @override
   String get folderDialogTitle => 'Folder';
@@ -1466,21 +1505,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folderEmptyDesc => 'There are no subfolders or credentials here.';
 
   @override
-  String get folderNoFolders => 'No folders';
-
-  @override
-  String get folderOrganize => 'Organise your credentials';
-
-  @override
-  String get folderCreateRoot => 'Create root folder';
-
-  @override
-  String get folderNewRoot => 'New root folder';
-
-  @override
-  String get folderUnassigned => 'No folder assigned';
-
-  @override
   String get folderNew => 'New folder';
 
   @override
@@ -1516,18 +1540,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get folderNoneMainVault => 'None (Main vault)';
-
-  @override
-  String get favoritesEmptyTitle => 'No favourites yet';
-
-  @override
-  String get favoritesEmptyDesc => 'Star folders or credentials';
-
-  @override
-  String get favoritesFoldersHeader => 'Favourite folders';
-
-  @override
-  String get favoritesCredentialsHeader => 'Favourite credentials';
 
   @override
   String get favoriteToggleLabel => 'Mark as favourite';
@@ -1807,12 +1819,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get desktopCreateFolder => 'Create folder';
 
   @override
-  String get desktopNoCredentials => 'No credentials';
-
-  @override
-  String get desktopNoFavorites => 'No favourites';
-
-  @override
   String get desktopSelectFolderTitle => 'Select a folder';
 
   @override
@@ -2045,12 +2051,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get homeShowHidden => 'Show hidden';
-
-  @override
-  String get homeShowActive => 'Show active';
 
   @override
   String get homeNoHidden => 'You have no hidden credentials';
