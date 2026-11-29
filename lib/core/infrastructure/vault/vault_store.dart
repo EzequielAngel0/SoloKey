@@ -187,7 +187,10 @@ class VaultStore {
 
   // ── Registros ────────────────────────────────────────────────────────────
 
-  core.VaultHandle get _handle => _session.handle;
+  /// El handle abierto (para las llamadas del nucleo que no son de registros, como el respaldo).
+  core.VaultHandle get handle => _session.handle;
+
+  core.VaultHandle get _handle => handle;
 
   /// Los registros vivos de [kind], como el JSON de cada entidad.
   Future<List<Map<String, dynamic>>> list(String kind) async {

@@ -69,4 +69,26 @@ check('magic SKVE2', e[:8] == b'SKVE2\x00\x00\x00')
 ek = argon(v['export']['password'].encode('utf-8'), base64.b64encode(e[8:40]).decode(), 65536, 3, 2)
 exp = json.loads(dec(ek, e[40:]))
 check('export: 8 credenciales y 2 carpetas', len(exp['credentials']) == 8 and len(exp['folders']) == 2)
+
+# Respaldos viejos (NUC-7): sin sal, AES-GCM con la clave de la boveda v1.
+for nombre, magia in [('skve1.skvault', b'SKVE1\x00\x00\x00'), ('vgvault1.skvault', b'VGVAULT1')]:
+    r = open('/v/respaldos/' + nombre, 'rb').read()
+    viejo = json.loads(dec(key, r[8:]))
+    check(nombre + ': magia y mismas credenciales que el export', r[:8] == magia and
+          [c['id'] for c in viejo['credentials']] == [c['id'] for c in exp['credentials']])
+
+# SKVE3 (NUC-7, el de la v2): cabecera = magia, KDF 1, memoria/pasadas/hilos u32 LE, sal(32); es el AAD del blob.
+import struct
+r = open('/v2/respaldo.skvault', 'rb').read()
+meta = json.load(open('/v2/respaldo.json', encoding='utf-8'))
+m, t, p = struct.unpack('<III', r[9:21])
+k3 = hash_secret_raw(meta['password'].encode('utf-8'), r[21:53], time_cost=t, memory_cost=m, parallelism=p,
+                     hash_len=32, type=Type.ID)
+v3 = json.loads(AESGCM(k3).decrypt(r[53:65], r[65:], r[:53]))
+check('SKVE3: magia, KDF y contenido', r[:9] == b'SKVE3\x00\x00\x00\x01' and (m, t, p) == (65536, 3, 4)
+      and v3['formato'] == 3 and sorted(c['id'] for c in v3['credentials']) == sorted(c['id'] for c in exp['credentials']))
+try:
+    AESGCM(k3).decrypt(r[53:65], r[65:], b'X' + r[1:53]); check('SKVE3: la cabecera alterada no abre', False)
+except Exception:
+    check('SKVE3: la cabecera alterada no abre', True)
 sys.exit(0 if ok else 1)

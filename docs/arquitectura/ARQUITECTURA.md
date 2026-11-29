@@ -98,6 +98,18 @@ seguro las claves de la v1 (config, metadatos, recuperación, biometría y la cl
 volver a registrar) y deja `recovery_reset_needed` si la v1 tenía código. La E2E `migracion_v1_test.dart` lo prueba con los
 vectores de CAL-2.
 
+**Respaldo `.skvault`** (NUC-7, `backup.rs`): el núcleo arma, cifra, descifra e importa; Dart (`VaultExportService`) solo pasa
+bytes, la contraseña y una vista previa sin secretos (tipo, carpeta y si ya existe).
+
+| Qué | Cómo |
+|---|---|
+| SKVE3 (lo que se escribe) | `SKVE3\0\0\0`, KDF `1` (Argon2id), memoria, pasadas e hilos (`u32` LE), sal de 32; después `nonce ‖ ct ‖ tag` con **la cabecera como AAD**. Parámetros acotados al leer (piso 64 MiB y 3 pasadas, techo de SEC-012); máximo 64 MiB |
+| Contenido | `{"formato":3,"exportedAt":ms,"credentials":[…],"folders":[…]}` con el `data` de cada registro, igual que en la bóveda |
+| Lo que se lee de la v1 | SKVE2 (sal propia, Argon2id 64 MiB, 3, 2) con su contraseña; SKVE1 y VGVAULT1 (sin sal, con la clave de la bóveda v1) solo en la bóveda que salió de esa v1. Fechas ISO-8601 sin zona = hora local (`local_offset_minutes`) |
+| Clave de la v1 | La migración la guarda en el registro interno `_core_v1_key` (tipo `_core`, cifrado con la DEK): no sale por `list` ni `get`, no se sincroniza y sobrevive a `clear` |
+| Importar | Una transacción: credenciales y carpetas elegidas, foto en el historial (las 10 últimas); reemplazar deja lápidas. Repetidos por id o por SHA-256 de título y usuario |
+| Vectores | `vectores/v1/respaldos/` (SKVE1, VGVAULT1) y `vectores/v2/` (SKVE3); fuzz `respaldo_cabecera` y `respaldo_contenido` |
+
 ## 5. Sincronización P2P
 
 | Paso | Cómo |

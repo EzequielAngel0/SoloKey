@@ -8,6 +8,8 @@ import 'package:path/path.dart' as p;
 import 'package:solokey/app/di/injection.dart';
 import 'package:solokey/core/infrastructure/vault/data_location.dart';
 import 'package:solokey/core/infrastructure/vault/vault_store.dart';
+import 'package:solokey/core/services/vault_export_service.dart';
+import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/domain/repositories/i_credential_repository.dart';
 import 'package:solokey/features/secure_files/domain/repositories/i_secure_file_repository.dart';
 import 'package:solokey/features/vault_access/application/unlock_vault_use_case.dart';
@@ -83,6 +85,55 @@ void main() {
     await unlock.execute(boveda['masterPassword'] as String);
     expect((await getIt<ICredentialRepository>().getAll()).length,
         migrated.length);
+
+    // Respaldos (NUC-7) por el servicio de la app y el nucleo: los de la v1 se abren (SKVE1 y VGVAULT1 con la clave
+    // que guardo la migracion) y todo ya esta en la boveda; el SKVE3 nuevo va, vuelve y se importa sin duplicar.
+    final export = getIt<VaultExportService>();
+    final viejos = {
+      'boveda/export.skvault': (v['export'] as Map)['password'] as String,
+      'respaldos/skve1.skvault': '',
+      'respaldos/vgvault1.skvault': '',
+    };
+    for (final e in viejos.entries) {
+      final b = await export.decryptBackup(
+          fileBytes: File(p.join(_vectorsDir, e.key)).readAsBytesSync(),
+          exportPassword: e.value);
+      final items = b.items(migrated);
+      expect(items.length, migrated.length, reason: e.key);
+      expect(items.every((i) => i.duplicate), isTrue, reason: e.key);
+      expect(b.skipped, 0, reason: e.key);
+      await b.close();
+    }
+    await expectLater(
+        export.decryptBackup(
+            fileBytes: File(p.join(_vectorsDir, 'boveda/export.skvault'))
+                .readAsBytesSync(),
+            exportPassword: 'no es la contrasena'),
+        throwsA(isA<ArgumentError>()));
+
+    final tmp = Directory.systemTemp.createTempSync('solokey-respaldo-');
+    try {
+      final path = await export.exportVaultToDirectory(
+          exportPassword: 'respaldo ñ 🔑', directoryPath: tmp.path);
+      final bytes = File(path).readAsBytesSync();
+      expect(utf8.decode(bytes.sublist(0, 5)), 'SKVE3');
+      final b = await export.decryptBackup(
+          fileBytes: bytes, exportPassword: 'respaldo ñ 🔑');
+      final r = await export.performSelectiveImport(
+        backup: b,
+        mode: ImportMode.merge,
+        typeFilter: CredentialType.values.toSet(),
+        folderFilter: {...b.folderNames.keys, kNoFolderFilterId},
+      );
+      await b.close();
+      expect(r.success, isTrue, reason: r.message);
+      expect(r.credentialsImported, migrated.length);
+      final despues = await getIt<ICredentialRepository>().getAll();
+      expect(despues.map((c) => c.title).toSet(), titles);
+      expect(despues.length, migrated.length);
+    } finally {
+      tmp.deleteSync(recursive: true);
+    }
     unlock.lock();
   }, skip: !e2eCanWipe || _vectorsDir.isEmpty);
 }

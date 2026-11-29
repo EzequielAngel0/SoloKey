@@ -34,7 +34,7 @@ Qué protege la app, contra qué, y lo que sigue abierto. Los controles técnico
 | SEC-009 | **Recuperar con el código deja la bóveda ilegible**: `resetMasterPassword` deriva la clave nueva de la contraseña nueva con la sal vieja y no re-cifra nada; además cambia el código por uno nuevo que nunca se muestra y no aplica la doble codificación de la maestra | ✓ Arreglado en la v2 (NUC-2, 2026-11-20): la app recupera por el núcleo, que re-envuelve la DEK sin re-cifrar (`vault.rs`, prueba `recuperar_con_codigo_conserva_los_datos`). **En la v1.1.0 sigue roto: no usar la recuperación ahí** (reproducido: 0 de 1 credenciales legibles tras recuperar) |
 | SEC-010 | `bio_master_key` es la clave de la bóveda en base64 en el almacén seguro; la biometría es solo una pantalla delante (también en el autofill) | ◐ Abierto en la v1: el almacén seguro la protege de otras apps, no de quien tenga la sesión del usuario. La v2 la envuelve con una llave del sistema que exige la biometría (A + D) |
 | SEC-011 | Lo copiado no se marca como sensible: Android 13+ enseña la vista previa y el historial de Windows (Win+V, y su sync en la nube) lo guarda | ◐ Abierto en la v1: se limpia a los N segundos, pero el historial de Windows conserva la copia. La v2 marca el contenido (D + C) |
-| SEC-012 | El núcleo de la v2 lee de la cabecera de la bóveda los parámetros de Argon2id y los usa sin límites | ✓ Arreglado (2026-11-20): rango acotado al crear, abrir y cambiar la maestra (piso: los de la v1; techo: 256 MiB, 8 pasadas, 8 hilos); prueba `tests/cabecera_kdf.rs` y fuzz `cabecera_kdf` en verde. Era: memoria `4294967295` KiB aborta el proceso (pide 4 TiB), iteraciones `4294967295` lo cuelgan y `8` KiB con 1 pasada se acepta (fuerza bruta barata si alguien cambia la cabecera). |
+| SEC-012 | El núcleo de la v2 lee de la cabecera de la bóveda los parámetros de Argon2id y los usa sin límites | ✓ Arreglado (2026-11-20): rango acotado al crear, abrir y cambiar la maestra (piso: los de la v1; techo: 256 MiB, 8 pasadas, 8 hilos); prueba `tests/cabecera_kdf.rs` y fuzz `cabecera_kdf` en verde. El respaldo SKVE3 (NUC-7, 2026-11-29) aplica el mismo rango a los parámetros de su cabecera, que además va como AAD (fuzz `respaldo_cabecera`). Era: memoria `4294967295` KiB aborta el proceso (pide 4 TiB), iteraciones `4294967295` lo cuelgan y `8` KiB con 1 pasada se acepta (fuerza bruta barata si alguien cambia la cabecera). |
 
 Los hallazgos 001 a 007 son de la auditoría del 2026-03-30 (v1.0.0); su estado se comprobó en el código el 2026-11-14. El
 SEC-008 salió al revisar la arquitectura ese mismo día. SEC-009 a 011 salieron del modelo de amenazas de la v2 (SEG-1,
@@ -52,6 +52,6 @@ SEC-008 salió al revisar la arquitectura ese mismo día. SEC-009 a 011 salieron
 | Qué | Dónde |
 |---|---|
 | Cumplir los requisitos del modelo de amenazas | Cada carril, fila por fila: [`AMENAZAS_V2.md`](AMENAZAS_V2.md) |
-| Fuzz de lo que entra de fuera (CSV, `otpauth://`, `.skvault`, mensajes de sync) | SEG-2 |
+| Fuzz de lo que entra de fuera (CSV y `otpauth://`; `.skvault` y sync ya tienen) | SEG-2 con NUC-10 |
 | Escaneo diario de dependencias (OSV, `pub outdated`, Dependabot) | La sesión general: `tool/escaneo-deps.ps1` (PLA-6) |
 | Passkeys reales (WebAuthn) | Plan y riesgos en [`WEBAUTHN.md`](WEBAUTHN.md); sin carril todavía |

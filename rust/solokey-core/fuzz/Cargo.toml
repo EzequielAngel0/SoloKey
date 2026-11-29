@@ -15,6 +15,7 @@ tempfile = "3"
 # La misma version que el nucleo: el objetivo cabecera_kdf cambia la cabecera a mano.
 rusqlite = { version = "0.41", features = ["bundled"] }
 solokey-core = { path = ".." }
+serde_json = "1"
 
 [workspace]
 members = ["."]
@@ -67,6 +68,20 @@ bench = false
 [[bin]]
 name = "sync_converge"
 path = "fuzz_targets/sync_converge.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "respaldo_cabecera"
+path = "fuzz_targets/respaldo_cabecera.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "respaldo_contenido"
+path = "fuzz_targets/respaldo_contenido.rs"
 test = false
 doc = false
 bench = false

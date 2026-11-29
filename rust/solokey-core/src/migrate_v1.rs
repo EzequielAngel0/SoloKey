@@ -380,8 +380,13 @@ pub fn migrate(
     let db_copy = backup(src, backup_dir, secure_storage_backup)?;
 
     // 3. Convertir desde la copia a un temporal
-    let (expected, contents, mut report) =
+    let (mut expected, contents, mut report) =
         read_v1(&db_copy, &backup_dir.join("secure_files"), v1_key.as_ref())?;
+    // La clave de la v1 se queda dentro de la v2 (cifrada con la DEK, local): abre los respaldos SKVE1 y VGVAULT1
+    // que la v1 cifro con ella (NUC-7).
+    expected
+        .records
+        .push(vault::legacy_v1_key_record(v1_key.as_ref())?);
     drop(v1_key);
     let tmp = with_suffix(dest, ".migrando");
     vault::wipe(&tmp)?;

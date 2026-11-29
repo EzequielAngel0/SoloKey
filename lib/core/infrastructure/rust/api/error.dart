@@ -47,6 +47,9 @@ enum FailureCode {
 
   /// Datos alterados, formato roto o fuera de protocolo.
   corrupt,
+
+  /// Respaldo SKVE1 o VGVAULT1 (de la v1) que esta boveda no puede abrir.
+  legacyBackup,
   io,
   other,
 }
