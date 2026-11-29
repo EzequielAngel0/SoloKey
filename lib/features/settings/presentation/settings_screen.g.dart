@@ -39,7 +39,7 @@ abstract class _$SettingsNotifier extends $AsyncNotifier<AppSecuritySettings> {
   FutureOr<AppSecuritySettings> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<AppSecuritySettings>, AppSecuritySettings>;
     final element =
@@ -50,7 +50,7 @@ abstract class _$SettingsNotifier extends $AsyncNotifier<AppSecuritySettings> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 

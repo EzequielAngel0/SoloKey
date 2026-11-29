@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'credential.dart';
@@ -9,14 +9,14 @@ part of 'credential.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$CustomField {
 
- String get label; String get value;// stored encrypted
- bool get isSecret;
+ String get label; String get value; bool get isSecret;
 /// Create a copy of CustomField
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,21 @@ $CustomFieldCopyWith<CustomField> get copyWith => _$CustomFieldCopyWithImpl<Cust
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomField&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value)&&(identical(other.isSecret, isSecret) || other.isSecret == isSecret));
+  final _this = this as CustomField;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomField&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.isSecret, _this.isSecret) || other.isSecret == _this.isSecret));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,label,value,isSecret);
+int get hashCode {
+  final _this = this as CustomField;
+  return Object.hash(runtimeType,_this.label,_this.value,_this.isSecret);
+}
 
 @override
 String toString() {
-  return 'CustomField(label: $label, value: $value, isSecret: $isSecret)';
+  final _this = this as CustomField;
+  return 'CustomField(label: ${_this.label}, value: ${_this.value}, isSecret: ${_this.isSecret})';
 }
 
 
@@ -67,7 +72,7 @@ class _$CustomFieldCopyWithImpl<$Res>
 /// Create a copy of CustomField
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? label = null,Object? value = null,Object? isSecret = null,}) {
-  return _then(_self.copyWith(
+  return _then(CustomField(
 label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String,isSecret: null == isSecret ? _self.isSecret : isSecret // ignore: cast_nullable_to_non_nullable
@@ -217,7 +222,6 @@ class _CustomField implements CustomField {
 
 @override final  String label;
 @override final  String value;
-// stored encrypted
 @override@JsonKey() final  bool isSecret;
 
 /// Create a copy of CustomField
@@ -233,16 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomField&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value)&&(identical(other.isSecret, isSecret) || other.isSecret == isSecret));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomField&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value)&&(identical(other.isSecret, isSecret) || other.isSecret == isSecret));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,label,value,isSecret);
+int get hashCode {
+    return Object.hash(runtimeType,label,value,isSecret);
+}
 
 @override
 String toString() {
-  return 'CustomField(label: $label, value: $value, isSecret: $isSecret)';
+    return 'CustomField(label: $label, value: $value, isSecret: $isSecret)';
 }
 
 
@@ -305,16 +311,21 @@ $PasskeyMetadataCopyWith<PasskeyMetadata> get copyWith => _$PasskeyMetadataCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PasskeyMetadata&&(identical(other.rpId, rpId) || other.rpId == rpId)&&(identical(other.rpName, rpName) || other.rpName == rpName)&&(identical(other.credentialId, credentialId) || other.credentialId == credentialId)&&(identical(other.aaguid, aaguid) || other.aaguid == aaguid)&&(identical(other.userDisplayName, userDisplayName) || other.userDisplayName == userDisplayName)&&(identical(other.userVerificationRequired, userVerificationRequired) || other.userVerificationRequired == userVerificationRequired));
+  final _this = this as PasskeyMetadata;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PasskeyMetadata&&(identical(other.rpId, _this.rpId) || other.rpId == _this.rpId)&&(identical(other.rpName, _this.rpName) || other.rpName == _this.rpName)&&(identical(other.credentialId, _this.credentialId) || other.credentialId == _this.credentialId)&&(identical(other.aaguid, _this.aaguid) || other.aaguid == _this.aaguid)&&(identical(other.userDisplayName, _this.userDisplayName) || other.userDisplayName == _this.userDisplayName)&&(identical(other.userVerificationRequired, _this.userVerificationRequired) || other.userVerificationRequired == _this.userVerificationRequired));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,rpId,rpName,credentialId,aaguid,userDisplayName,userVerificationRequired);
+int get hashCode {
+  final _this = this as PasskeyMetadata;
+  return Object.hash(runtimeType,_this.rpId,_this.rpName,_this.credentialId,_this.aaguid,_this.userDisplayName,_this.userVerificationRequired);
+}
 
 @override
 String toString() {
-  return 'PasskeyMetadata(rpId: $rpId, rpName: $rpName, credentialId: $credentialId, aaguid: $aaguid, userDisplayName: $userDisplayName, userVerificationRequired: $userVerificationRequired)';
+  final _this = this as PasskeyMetadata;
+  return 'PasskeyMetadata(rpId: ${_this.rpId}, rpName: ${_this.rpName}, credentialId: ${_this.credentialId}, aaguid: ${_this.aaguid}, userDisplayName: ${_this.userDisplayName}, userVerificationRequired: ${_this.userVerificationRequired})';
 }
 
 
@@ -343,7 +354,7 @@ class _$PasskeyMetadataCopyWithImpl<$Res>
 /// Create a copy of PasskeyMetadata
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? rpId = null,Object? rpName = freezed,Object? credentialId = null,Object? aaguid = freezed,Object? userDisplayName = freezed,Object? userVerificationRequired = null,}) {
-  return _then(_self.copyWith(
+  return _then(PasskeyMetadata(
 rpId: null == rpId ? _self.rpId : rpId // ignore: cast_nullable_to_non_nullable
 as String,rpName: freezed == rpName ? _self.rpName : rpName // ignore: cast_nullable_to_non_nullable
 as String?,credentialId: null == credentialId ? _self.credentialId : credentialId // ignore: cast_nullable_to_non_nullable
@@ -520,16 +531,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PasskeyMetadata&&(identical(other.rpId, rpId) || other.rpId == rpId)&&(identical(other.rpName, rpName) || other.rpName == rpName)&&(identical(other.credentialId, credentialId) || other.credentialId == credentialId)&&(identical(other.aaguid, aaguid) || other.aaguid == aaguid)&&(identical(other.userDisplayName, userDisplayName) || other.userDisplayName == userDisplayName)&&(identical(other.userVerificationRequired, userVerificationRequired) || other.userVerificationRequired == userVerificationRequired));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PasskeyMetadata&&(identical(other.rpId, rpId) || other.rpId == rpId)&&(identical(other.rpName, rpName) || other.rpName == rpName)&&(identical(other.credentialId, credentialId) || other.credentialId == credentialId)&&(identical(other.aaguid, aaguid) || other.aaguid == aaguid)&&(identical(other.userDisplayName, userDisplayName) || other.userDisplayName == userDisplayName)&&(identical(other.userVerificationRequired, userVerificationRequired) || other.userVerificationRequired == userVerificationRequired));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,rpId,rpName,credentialId,aaguid,userDisplayName,userVerificationRequired);
+int get hashCode {
+    return Object.hash(runtimeType,rpId,rpName,credentialId,aaguid,userDisplayName,userVerificationRequired);
+}
 
 @override
 String toString() {
-  return 'PasskeyMetadata(rpId: $rpId, rpName: $rpName, credentialId: $credentialId, aaguid: $aaguid, userDisplayName: $userDisplayName, userVerificationRequired: $userVerificationRequired)';
+    return 'PasskeyMetadata(rpId: $rpId, rpName: $rpName, credentialId: $credentialId, aaguid: $aaguid, userDisplayName: $userDisplayName, userVerificationRequired: $userVerificationRequired)';
 }
 
 
@@ -576,10 +589,7 @@ as bool,
 /// @nodoc
 mixin _$SshKeyMetadata {
 
- String get privateKey;// stored encrypted
- String get publicKey;// stored encrypted
- String? get passphrase;// stored encrypted
- String get keyType;
+ String get privateKey; String get publicKey; String? get passphrase; String get keyType;
 /// Create a copy of SshKeyMetadata
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -592,16 +602,21 @@ $SshKeyMetadataCopyWith<SshKeyMetadata> get copyWith => _$SshKeyMetadataCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SshKeyMetadata&&(identical(other.privateKey, privateKey) || other.privateKey == privateKey)&&(identical(other.publicKey, publicKey) || other.publicKey == publicKey)&&(identical(other.passphrase, passphrase) || other.passphrase == passphrase)&&(identical(other.keyType, keyType) || other.keyType == keyType));
+  final _this = this as SshKeyMetadata;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SshKeyMetadata&&(identical(other.privateKey, _this.privateKey) || other.privateKey == _this.privateKey)&&(identical(other.publicKey, _this.publicKey) || other.publicKey == _this.publicKey)&&(identical(other.passphrase, _this.passphrase) || other.passphrase == _this.passphrase)&&(identical(other.keyType, _this.keyType) || other.keyType == _this.keyType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,privateKey,publicKey,passphrase,keyType);
+int get hashCode {
+  final _this = this as SshKeyMetadata;
+  return Object.hash(runtimeType,_this.privateKey,_this.publicKey,_this.passphrase,_this.keyType);
+}
 
 @override
 String toString() {
-  return 'SshKeyMetadata(privateKey: $privateKey, publicKey: $publicKey, passphrase: $passphrase, keyType: $keyType)';
+  final _this = this as SshKeyMetadata;
+  return 'SshKeyMetadata(privateKey: ${_this.privateKey}, publicKey: ${_this.publicKey}, passphrase: ${_this.passphrase}, keyType: ${_this.keyType})';
 }
 
 
@@ -630,7 +645,7 @@ class _$SshKeyMetadataCopyWithImpl<$Res>
 /// Create a copy of SshKeyMetadata
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? privateKey = null,Object? publicKey = null,Object? passphrase = freezed,Object? keyType = null,}) {
-  return _then(_self.copyWith(
+  return _then(SshKeyMetadata(
 privateKey: null == privateKey ? _self.privateKey : privateKey // ignore: cast_nullable_to_non_nullable
 as String,publicKey: null == publicKey ? _self.publicKey : publicKey // ignore: cast_nullable_to_non_nullable
 as String,passphrase: freezed == passphrase ? _self.passphrase : passphrase // ignore: cast_nullable_to_non_nullable
@@ -780,11 +795,8 @@ class _SshKeyMetadata implements SshKeyMetadata {
   factory _SshKeyMetadata.fromJson(Map<String, dynamic> json) => _$SshKeyMetadataFromJson(json);
 
 @override final  String privateKey;
-// stored encrypted
 @override final  String publicKey;
-// stored encrypted
 @override final  String? passphrase;
-// stored encrypted
 @override@JsonKey() final  String keyType;
 
 /// Create a copy of SshKeyMetadata
@@ -800,16 +812,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SshKeyMetadata&&(identical(other.privateKey, privateKey) || other.privateKey == privateKey)&&(identical(other.publicKey, publicKey) || other.publicKey == publicKey)&&(identical(other.passphrase, passphrase) || other.passphrase == passphrase)&&(identical(other.keyType, keyType) || other.keyType == keyType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SshKeyMetadata&&(identical(other.privateKey, privateKey) || other.privateKey == privateKey)&&(identical(other.publicKey, publicKey) || other.publicKey == publicKey)&&(identical(other.passphrase, passphrase) || other.passphrase == passphrase)&&(identical(other.keyType, keyType) || other.keyType == keyType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,privateKey,publicKey,passphrase,keyType);
+int get hashCode {
+    return Object.hash(runtimeType,privateKey,publicKey,passphrase,keyType);
+}
 
 @override
 String toString() {
-  return 'SshKeyMetadata(privateKey: $privateKey, publicKey: $publicKey, passphrase: $passphrase, keyType: $keyType)';
+    return 'SshKeyMetadata(privateKey: $privateKey, publicKey: $publicKey, passphrase: $passphrase, keyType: $keyType)';
 }
 
 
@@ -854,9 +868,7 @@ as String,
 /// @nodoc
 mixin _$Credential {
 
- String get id; CredentialType get type; String get title; String? get username; String? get password;// stored encrypted; holds passkey private key handle too
- String? get website; String? get notes;// stored encrypted
- List<CustomField> get customFields; String? get categoryId; String? get folderId; bool get isFavorite; bool get isDoubleEncrypted;/// Hidden/archived: kept out of the main list (shown in the "Ocultas" view).
+ String get id; CredentialType get type; String get title; String? get username; String? get password; String? get website; String? get notes; List<CustomField> get customFields; String? get categoryId; String? get folderId; bool get isFavorite; bool get isDoubleEncrypted;/// Hidden/archived: kept out of the main list (shown in the "Ocultas" view).
  bool get isHidden;/// Manual sort order for the main list (ascending; lower = higher up).
  int get sortOrder; DateTime get createdAt; DateTime get updatedAt;/// Present only when [type] == [CredentialType.passkey]
  PasskeyMetadata? get passkeyMetadata;/// Present only when [type] == [CredentialType.sshKey]
@@ -877,16 +889,21 @@ $CredentialCopyWith<Credential> get copyWith => _$CredentialCopyWithImpl<Credent
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Credential&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.website, website) || other.website == website)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.customFields, customFields)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.isFavorite, isFavorite) || other.isFavorite == isFavorite)&&(identical(other.isDoubleEncrypted, isDoubleEncrypted) || other.isDoubleEncrypted == isDoubleEncrypted)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.passkeyMetadata, passkeyMetadata) || other.passkeyMetadata == passkeyMetadata)&&(identical(other.sshKeyMetadata, sshKeyMetadata) || other.sshKeyMetadata == sshKeyMetadata)&&(identical(other.rotationInterval, rotationInterval) || other.rotationInterval == rotationInterval)&&(identical(other.customRotationDays, customRotationDays) || other.customRotationDays == customRotationDays)&&(identical(other.lastRotationPromptedAt, lastRotationPromptedAt) || other.lastRotationPromptedAt == lastRotationPromptedAt));
+  final _this = this as Credential;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Credential&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.website, _this.website) || other.website == _this.website)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&const DeepCollectionEquality().equals(other.customFields, _this.customFields)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.isFavorite, _this.isFavorite) || other.isFavorite == _this.isFavorite)&&(identical(other.isDoubleEncrypted, _this.isDoubleEncrypted) || other.isDoubleEncrypted == _this.isDoubleEncrypted)&&(identical(other.isHidden, _this.isHidden) || other.isHidden == _this.isHidden)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.passkeyMetadata, _this.passkeyMetadata) || other.passkeyMetadata == _this.passkeyMetadata)&&(identical(other.sshKeyMetadata, _this.sshKeyMetadata) || other.sshKeyMetadata == _this.sshKeyMetadata)&&(identical(other.rotationInterval, _this.rotationInterval) || other.rotationInterval == _this.rotationInterval)&&(identical(other.customRotationDays, _this.customRotationDays) || other.customRotationDays == _this.customRotationDays)&&(identical(other.lastRotationPromptedAt, _this.lastRotationPromptedAt) || other.lastRotationPromptedAt == _this.lastRotationPromptedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,type,title,username,password,website,notes,const DeepCollectionEquality().hash(customFields),categoryId,folderId,isFavorite,isDoubleEncrypted,isHidden,sortOrder,createdAt,updatedAt,passkeyMetadata,sshKeyMetadata,rotationInterval,customRotationDays,lastRotationPromptedAt]);
+int get hashCode {
+  final _this = this as Credential;
+  return Object.hashAll([runtimeType,_this.id,_this.type,_this.title,_this.username,_this.password,_this.website,_this.notes,const DeepCollectionEquality().hash(_this.customFields),_this.categoryId,_this.folderId,_this.isFavorite,_this.isDoubleEncrypted,_this.isHidden,_this.sortOrder,_this.createdAt,_this.updatedAt,_this.passkeyMetadata,_this.sshKeyMetadata,_this.rotationInterval,_this.customRotationDays,_this.lastRotationPromptedAt]);
+}
 
 @override
 String toString() {
-  return 'Credential(id: $id, type: $type, title: $title, username: $username, password: $password, website: $website, notes: $notes, customFields: $customFields, categoryId: $categoryId, folderId: $folderId, isFavorite: $isFavorite, isDoubleEncrypted: $isDoubleEncrypted, isHidden: $isHidden, sortOrder: $sortOrder, createdAt: $createdAt, updatedAt: $updatedAt, passkeyMetadata: $passkeyMetadata, sshKeyMetadata: $sshKeyMetadata, rotationInterval: $rotationInterval, customRotationDays: $customRotationDays, lastRotationPromptedAt: $lastRotationPromptedAt)';
+  final _this = this as Credential;
+  return 'Credential(id: ${_this.id}, type: ${_this.type}, title: ${_this.title}, username: ${_this.username}, password: ${_this.password}, website: ${_this.website}, notes: ${_this.notes}, customFields: ${_this.customFields}, categoryId: ${_this.categoryId}, folderId: ${_this.folderId}, isFavorite: ${_this.isFavorite}, isDoubleEncrypted: ${_this.isDoubleEncrypted}, isHidden: ${_this.isHidden}, sortOrder: ${_this.sortOrder}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, passkeyMetadata: ${_this.passkeyMetadata}, sshKeyMetadata: ${_this.sshKeyMetadata}, rotationInterval: ${_this.rotationInterval}, customRotationDays: ${_this.customRotationDays}, lastRotationPromptedAt: ${_this.lastRotationPromptedAt})';
 }
 
 
@@ -915,7 +932,7 @@ class _$CredentialCopyWithImpl<$Res>
 /// Create a copy of Credential
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? title = null,Object? username = freezed,Object? password = freezed,Object? website = freezed,Object? notes = freezed,Object? customFields = null,Object? categoryId = freezed,Object? folderId = freezed,Object? isFavorite = null,Object? isDoubleEncrypted = null,Object? isHidden = null,Object? sortOrder = null,Object? createdAt = null,Object? updatedAt = null,Object? passkeyMetadata = freezed,Object? sshKeyMetadata = freezed,Object? rotationInterval = null,Object? customRotationDays = freezed,Object? lastRotationPromptedAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Credential(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as CredentialType,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -1102,7 +1119,7 @@ return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_t
 @JsonSerializable()
 
 class _Credential implements Credential {
-  const _Credential({required this.id, required this.type, required this.title, this.username, this.password, this.website, this.notes, final  List<CustomField> customFields = const [], this.categoryId, this.folderId, this.isFavorite = false, this.isDoubleEncrypted = false, this.isHidden = false, this.sortOrder = 0, required this.createdAt, required this.updatedAt, this.passkeyMetadata, this.sshKeyMetadata, this.rotationInterval = 'none', this.customRotationDays, this.lastRotationPromptedAt}): _customFields = customFields;
+  const _Credential({required this.id, required this.type, required this.title, this.username, this.password, this.website, this.notes,  List<CustomField> customFields = const [], this.categoryId, this.folderId, this.isFavorite = false, this.isDoubleEncrypted = false, this.isHidden = false, this.sortOrder = 0, required this.createdAt, required this.updatedAt, this.passkeyMetadata, this.sshKeyMetadata, this.rotationInterval = 'none', this.customRotationDays, this.lastRotationPromptedAt}): _customFields = customFields;
   factory _Credential.fromJson(Map<String, dynamic> json) => _$CredentialFromJson(json);
 
 @override final  String id;
@@ -1110,12 +1127,9 @@ class _Credential implements Credential {
 @override final  String title;
 @override final  String? username;
 @override final  String? password;
-// stored encrypted; holds passkey private key handle too
 @override final  String? website;
 @override final  String? notes;
-// stored encrypted
  final  List<CustomField> _customFields;
-// stored encrypted
 @override@JsonKey() List<CustomField> get customFields {
   if (_customFields is EqualUnmodifiableListView) return _customFields;
   // ignore: implicit_dynamic_type
@@ -1157,16 +1171,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Credential&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.website, website) || other.website == website)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other._customFields, _customFields)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.isFavorite, isFavorite) || other.isFavorite == isFavorite)&&(identical(other.isDoubleEncrypted, isDoubleEncrypted) || other.isDoubleEncrypted == isDoubleEncrypted)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.passkeyMetadata, passkeyMetadata) || other.passkeyMetadata == passkeyMetadata)&&(identical(other.sshKeyMetadata, sshKeyMetadata) || other.sshKeyMetadata == sshKeyMetadata)&&(identical(other.rotationInterval, rotationInterval) || other.rotationInterval == rotationInterval)&&(identical(other.customRotationDays, customRotationDays) || other.customRotationDays == customRotationDays)&&(identical(other.lastRotationPromptedAt, lastRotationPromptedAt) || other.lastRotationPromptedAt == lastRotationPromptedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Credential&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.website, website) || other.website == website)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.customFields, _customFields)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.isFavorite, isFavorite) || other.isFavorite == isFavorite)&&(identical(other.isDoubleEncrypted, isDoubleEncrypted) || other.isDoubleEncrypted == isDoubleEncrypted)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.passkeyMetadata, passkeyMetadata) || other.passkeyMetadata == passkeyMetadata)&&(identical(other.sshKeyMetadata, sshKeyMetadata) || other.sshKeyMetadata == sshKeyMetadata)&&(identical(other.rotationInterval, rotationInterval) || other.rotationInterval == rotationInterval)&&(identical(other.customRotationDays, customRotationDays) || other.customRotationDays == customRotationDays)&&(identical(other.lastRotationPromptedAt, lastRotationPromptedAt) || other.lastRotationPromptedAt == lastRotationPromptedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,type,title,username,password,website,notes,const DeepCollectionEquality().hash(_customFields),categoryId,folderId,isFavorite,isDoubleEncrypted,isHidden,sortOrder,createdAt,updatedAt,passkeyMetadata,sshKeyMetadata,rotationInterval,customRotationDays,lastRotationPromptedAt]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,type,title,username,password,website,notes,const DeepCollectionEquality().hash(_customFields),categoryId,folderId,isFavorite,isDoubleEncrypted,isHidden,sortOrder,createdAt,updatedAt,passkeyMetadata,sshKeyMetadata,rotationInterval,customRotationDays,lastRotationPromptedAt]);
+}
 
 @override
 String toString() {
-  return 'Credential(id: $id, type: $type, title: $title, username: $username, password: $password, website: $website, notes: $notes, customFields: $customFields, categoryId: $categoryId, folderId: $folderId, isFavorite: $isFavorite, isDoubleEncrypted: $isDoubleEncrypted, isHidden: $isHidden, sortOrder: $sortOrder, createdAt: $createdAt, updatedAt: $updatedAt, passkeyMetadata: $passkeyMetadata, sshKeyMetadata: $sshKeyMetadata, rotationInterval: $rotationInterval, customRotationDays: $customRotationDays, lastRotationPromptedAt: $lastRotationPromptedAt)';
+    return 'Credential(id: $id, type: $type, title: $title, username: $username, password: $password, website: $website, notes: $notes, customFields: $customFields, categoryId: $categoryId, folderId: $folderId, isFavorite: $isFavorite, isDoubleEncrypted: $isDoubleEncrypted, isHidden: $isHidden, sortOrder: $sortOrder, createdAt: $createdAt, updatedAt: $updatedAt, passkeyMetadata: $passkeyMetadata, sshKeyMetadata: $sshKeyMetadata, rotationInterval: $rotationInterval, customRotationDays: $customRotationDays, lastRotationPromptedAt: $lastRotationPromptedAt)';
 }
 
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:solokey/features/settings/domain/entities/app_security_settings.dart';
 import 'package:solokey/features/settings/domain/repositories/i_settings_repository.dart';
