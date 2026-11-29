@@ -6,13 +6,12 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 ## Aprobado, para desarrollar (en orden)
 
-Aprobado por el dueño el 2026-11-29 (propuestas de la sesión B; DIS-10 y 11 ✓ en [`B_HECHO`](../archive/sesiones/B_HECHO.md)).
+Aprobado por el dueño el 2026-11-29 (propuestas de la sesión B; DIS-10 a 12 ✓ en [`B_HECHO`](../archive/sesiones/B_HECHO.md)).
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | DIS-12 | Resumen de salud: puntaje en su anillo, qué hacer y un conteo por estado que filtra | S | ☐ | Para PAN-6 |
-| 2 | DIS-13 | Paleta de comandos (solo la presentación): campo, grupos, coincidencia en negrita, teclado y atajos a la vista | M | ☐ | Para PAN-9 |
-| 3 | DIS-14 | Guardia de contraste: cada texto sobre cada fondo, claro y oscuro, AA, en el pre-commit y el CI | S | ☐ | `tool/guardia_contraste.dart` |
+| 1 | DIS-13 | Paleta de comandos (solo la presentación): campo, grupos, coincidencia en negrita, teclado y atajos a la vista | M | ☐ | Para PAN-9 |
+| 2 | DIS-14 | Guardia de contraste: cada texto sobre cada fondo, claro y oscuro, AA, en el pre-commit y el CI | S | ☐ | `tool/guardia_contraste.dart` |
 
 ## Necesita de otros carriles
 
@@ -26,6 +25,7 @@ Aprobado por el dueño el 2026-11-29 (propuestas de la sesión B; DIS-10 y 11 �
 | C | Confirmar con `showPaperConfirm` (no `AlertDialog` a mano) y la fuerza con `StrengthMeter`; `CopyButton.onCopy` puede devolver `false` si no se copió | Pantallas con el kit |
 | C | Hojas inferiores con `showPaperSheet` o `showPaperActions` (DIS-10), no `showModalBottomSheet` a mano: hoy 11 archivos la arman con radio 20 y alias | Carpetas y ajustes (PAN-5, PAN-8) |
 | C | Ajustes con `SettingGroup` y sus filas (DIS-11): `SettingToggle`, `SettingOptions` (2 a 4, tema e idioma), `SettingChoice` (muchas, abre hoja) y `SettingLink`; fuera los `_ToggleTile`, `_SliderTile` y `_DataRow` a mano | Ajustes (PAN-8) |
+| C | La cabecera de la auditoría con `HealthSummary` (DIS-12): puntaje, qué hacer y conteos que filtran la lista; fuera la tarjeta con degradado de `security_audit_screen` | Seguridad (PAN-6) |
 | C | Cambiar `Image.asset('assets/logo/solokey_mark.png')` y `SoloKey.png` (arranque, crear bóveda, desbloqueo, menú de escritorio, vacío) por `SoloKeyMark`: sin teñir sale la S azul de la v1 | Logo plano en la app |
 
 ## No reabre

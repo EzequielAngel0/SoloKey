@@ -210,6 +210,7 @@ class _SectionsState extends State<_Sections> {
           _Section('Confirmar', child: _Confirms()),
           _Section('Hoja inferior', child: _Sheets()),
           _Section('Ajustes', child: _Settings()),
+          _Section('Resumen de salud', child: _Health()),
           _Section('Copiado', child: _Clipboard()),
           _Section('Fuerza de la contraseña', child: _Strength()),
           _Section('Búsqueda y filtros', child: _SearchAndFilters()),
@@ -960,6 +961,72 @@ class _SettingsState extends State<_Settings> {
               destructive: true,
               onTap: () {},
             ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// ── Resumen de salud (DIS-12) ───────────────────────────────────────────────
+
+class _Health extends StatefulWidget {
+  const _Health();
+
+  @override
+  State<_Health> createState() => _HealthState();
+}
+
+class _HealthState extends State<_Health> {
+  String? _filter;
+
+  HealthCount _count(String label, int n, SafetyTone tone, {IconData? icon}) =>
+      HealthCount(
+        label: label,
+        count: n,
+        tone: tone,
+        icon: icon,
+        selected: _filter == label,
+        onTap: () => setState(() => _filter = _filter == label ? null : label),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HealthSummary(
+          title: 'Salud de la bóveda',
+          score: 62,
+          scoreLabel: 'Puntaje 62 de 100',
+          verdict: 'Cambia primero las 3 comprometidas.',
+          footnote: 'Revisado hace un momento · con filtraciones (HIBP)',
+          counts: [
+            _count('Comprometidas', 3, SafetyTone.breach),
+            _count('Débiles', 5, SafetyTone.weak),
+            _count(
+              'Repetidas',
+              2,
+              SafetyTone.weak,
+              icon: Icons.content_copy_outlined,
+            ),
+            _count('Sanas', 41, SafetyTone.sound),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        const HealthSummary(
+          title: 'Salud de la bóveda',
+          score: 96,
+          scoreLabel: 'Puntaje 96 de 100',
+          verdict: 'Todo en orden.',
+          counts: [
+            HealthCount(
+              label: 'Comprometidas',
+              count: 0,
+              tone: SafetyTone.breach,
+            ),
+            HealthCount(label: 'Débiles', count: 0, tone: SafetyTone.weak),
+            HealthCount(label: 'Sanas', count: 51, tone: SafetyTone.sound),
           ],
         ),
       ],
