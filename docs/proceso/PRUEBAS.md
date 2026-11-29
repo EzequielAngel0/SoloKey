@@ -34,8 +34,9 @@ integración (Windows y Android, patrones anti-flaky) está en
 
 Los dos pisos de cobertura son **trinquetes**: se suben al cubrir más y nunca se bajan para que pase un cambio. El de Dart
 (`coverage_min.txt`) tiene una excepción del dueño (2026-11-20): la rama que mueve código a Rust y borra sus pruebas Dart
-(ADR-0011), o la de C que reescribe una pantalla y borra sus pruebas de widgets, fija el piso en lo medido, redondeado hacia abajo a
-un decimal, y lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2; PAN-1: de 60,4 a 55,6). Se retira cuando no queden pruebas Dart.
+(ADR-0011), la de C que reescribe una pantalla y borra sus pruebas de widgets, o la de B que suma una pieza al kit sin pruebas
+Dart (dueño, 2026-11-29; la cubre la E2E de la galería, CAL-1), fija el piso en lo medido, redondeado hacia abajo a un decimal, y
+lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2; PAN-1: de 60,4 a 55,6; DIS-11: de 48,9 a 48,4). Se retira cuando no queden pruebas Dart.
 El de Rust (`coverage_rust_min.txt`, CAL-5) no tiene excepción.
 
 **Runners**: el CI corre en máquinas de GitHub (`ubuntu-latest` y `windows-2022`), gratis por ser un repo público. **No hay

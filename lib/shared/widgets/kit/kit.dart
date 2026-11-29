@@ -22,6 +22,7 @@ export 'paper_sheet.dart';
 export 'safety_tone.dart';
 export 'search_and_filters.dart';
 export 'secret_field.dart';
+export 'setting_rows.dart';
 export 'solokey_logo.dart';
 export 'state_pill.dart';
 export 'strength_meter.dart';
