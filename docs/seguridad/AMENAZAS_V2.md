@@ -43,7 +43,7 @@ Estado de la v1: ✓ cubierto · ◐ en parte · ✗ no. La columna *Requisito v
 |---|---|---|---|
 | Robo del archivo: fuerza bruta de la maestra | ✓ Argon2id 64 MiB, 3, 4 | Parámetros en la cabecera versionada; al leerlos, rango acotado y nunca por debajo de los de la v1 (✓ SEC-012, 2026-11-20) | A (NUC-2) |
 | Robo del archivo: se ve qué hay y cuándo cambió | ✗ tipo, carpeta, fechas y orden en claro | Solo id y versión en claro (ADR-0009) | A (NUC-2) |
-| Manipular la BD (cambiar filas, mover un blob a otro registro) | ◐ GCM detecta cambios del blob, pero no que se cambió de fila | AES-GCM con el id del registro y la versión como datos asociados (AAD) | A (NUC-2) |
+| Manipular la BD (cambiar filas, mover un blob a otro registro) | ◐ GCM detecta cambios del blob, pero no que se cambió de fila | AES-GCM con el id del registro y la versión como datos asociados (AAD); fuzz `boveda_archivo`: un archivo cambiado no abre o lee lo original (✓ 2026-11-28; que falten filas no se detecta) | A (NUC-2) + E (SEG-2) |
 | Restos de la v1 tras migrar | ✗ (no hay migración) | La copia previa queda cifrada como estaba; la v1 migrada se borra solo cuando el usuario lo confirma y se dice dónde queda la copia | A (NUC-2) |
 | Clave de la biometría legible sin biometría | ✗ `bio_master_key` es la clave en base64 en el almacén seguro; la biometría solo es un paso de interfaz (SEC-010) | Envolver la clave con una llave del sistema que exija la biometría: Keystore con `setUserAuthenticationRequired` en Android, Windows Hello (`KeyCredentialManager`) en Windows | A + D |
 | Respaldos del sistema se llevan la bóveda | ✓ `allowBackup="false"` (SEC-006) | Igual en la v2 (lo revisa D al tocar el manifiesto) | D |
@@ -63,7 +63,7 @@ Estado de la v1: ✓ cubierto · ◐ en parte · ✗ no. La columna *Requisito v
 | Ver tamaños, horas y forma del intercambio | ✗ `ws://` (SEC-008) | Canal Noise entero; solo el descubrimiento en claro (ADR-0010) | A (NUC-3) |
 | Suplantar a un par ya emparejado | ✓ reto HMAC con `K_sync` | Patrón con las dos llaves estáticas fijadas (KK o IK tras el emparejamiento); llave del par mal = se corta y se dice | A (NUC-3) |
 | Emparejamiento interceptado | ◐ token de un uso en el QR | El QR lleva la llave estática y un secreto de un uso que entra al handshake (PSK); caduca en minutos | A (NUC-3) |
-| Repetir o reordenar mensajes viejos | ◐ LWW por fecha | Contador por sesión en el canal y versión por registro; un registro con versión vieja no pisa uno nuevo | A (NUC-3) |
+| Repetir o reordenar mensajes viejos | ◐ LWW por fecha | Contador por sesión en el canal y versión por registro; un registro con versión vieja no pisa uno nuevo; fuzz `sync_converge`: los dos equipos quedan iguales con LWW (✓ 2026-11-28) | A (NUC-3) + E (SEG-2) |
 | Mezclar v1 y v2 | n/a | Versión en el primer mensaje; v1 con v2 se rechaza con un mensaje claro (ADR-0010) | A (NUC-3) |
 | Desbloqueo remoto: la clave viaja | ◐ envuelta con la llave del par | Igual, dentro de Noise, con confirmación en el celular que muestre qué equipo pide | A + C |
 | Mensaje enorme o malformado tumba al otro | ✗ sin límites | Tamaño máximo por mensaje y por registro antes de descifrar; parser cubierto por fuzz (◐ `sync_trama` y `sync_mensaje`, verdes) | A + E (SEG-2) |

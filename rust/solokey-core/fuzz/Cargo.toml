@@ -13,7 +13,7 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 tempfile = "3"
 # La misma version que el nucleo: el objetivo cabecera_kdf cambia la cabecera a mano.
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
 solokey-core = { path = ".." }
 
 [workspace]
@@ -53,6 +53,20 @@ bench = false
 [[bin]]
 name = "cabecera_kdf"
 path = "fuzz_targets/cabecera_kdf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "boveda_archivo"
+path = "fuzz_targets/boveda_archivo.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sync_converge"
+path = "fuzz_targets/sync_converge.rs"
 test = false
 doc = false
 bench = false
