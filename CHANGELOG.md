@@ -9,6 +9,16 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Widgets compartidos viejos a Tinta y papel (DIS-7, 2026-11-28)**: los de `lib/shared/widgets/` que las pantallas aún usan
+  pasan a los tokens o delegan en el kit **sin cambiar su API** (las pantallas no se tocan): `showClipboardCountdownSnackBar`
+  usa `clipboardSnackBar`; `CopyFeedbackButton` es `CopyButton`; `EmptyState` es `EmptyNote`; `PasswordStrengthIndicator` es
+  `StrengthMeter`; `SoloFilterChip` es `FilterPill` y su barra ya no tiene alto fijo; `ScoreRing` toma el color del estado
+  (sana, débil, filtrada) con el número en Mono; `DetailGroup`, `SectionHeader` (`SectionLabel`) y `KvRow` (se apila a 200 %),
+  `StatusChip`, `TypeBadge` y `SecureTextField` con los estilos del tema. **Teclado seguro** liso: sin degradado ni
+  animación, teclas con borde fino, borrar en tinta (no rojo) y arreglados la pestaña activa y "Confirmar", que en oscuro
+  quedaban tinta sobre tinta. Fuera `StepIndicator`, `PasswordRequirementsChecklist` y `ClipboardCountdown` (sin uso) y las
+  pruebas `kit_widgets_test` y `password_strength_indicator_test` (ADR-0011). En la galería: teclado seguro y las piezas de
+  la v1.
 - **Bóveda con el kit (PAN-2, 2026-11-28)**: una sola lista (`presentation/vault/vault_list.dart`, `VaultList`) en el celular y
   en el panel central del escritorio: búsqueda fija arriba; filtros como pastillas a la vista (todo, favoritas, cada tipo que
   haya en la bóveda, ahora también claves de API y notas, carpeta, ocultas y el orden, que abre sus tres opciones); con una

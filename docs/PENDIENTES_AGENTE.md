@@ -168,7 +168,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | NUC-7, 8, 9 y 10 (aprobados 2026-11-28); NUC-1, 2, 3 y 6 ✓; NUC-5 después de la v2.0.0 |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-7, 8 y 9 (aprobados 2026-11-28); DIS-1 a 6 ✓ |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-8 y 9 (aprobados 2026-11-28); DIS-1 a 7 ✓ |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-3 a PAN-9 (PAN-10, PAN-1 y PAN-2 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-1 ✓ 2026-11-20); PLA-7 y 8 aprobados, el dueño dice cuándo; PLA-9 y 10 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-5 ◐, CAL-1, SEG-2 ◐ (CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |

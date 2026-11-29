@@ -2,49 +2,52 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_palette.dart';
 import '../../theme/app_theme.dart';
+import 'kit/safety_tone.dart';
 
-/// Circular 0–100 score gauge (e.g. vault Security Score). Colour follows the
-/// value: green ≥80, amber ≥50, red below. UX overhaul L0 kit.
+/// Puntaje de 0 a 100 en un anillo (salud de la bóveda). El color es el del
+/// estado: sana desde 80, débil desde 50, comprometida abajo; el número se lee
+/// sin color.
 class ScoreRing extends StatelessWidget {
   const ScoreRing({super.key, required this.score, this.size = 56});
 
   final int score;
   final double size;
 
-  Color _color(AppPalette p) {
-    if (score >= 80) return p.success;
-    if (score >= 50) return p.warning;
-    return p.danger;
-  }
+  SafetyTone get tone => score >= 80
+      ? SafetyTone.sound
+      : score >= 50
+      ? SafetyTone.weak
+      : SafetyTone.breach;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final color = _color(p);
-    return SizedBox(
-      width: size,
-      height: size,
+    return SizedBox.square(
+      dimension: size,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          SizedBox(
-            width: size,
-            height: size,
+          SizedBox.square(
+            dimension: size,
             child: CircularProgressIndicator(
-              value: (score.clamp(0, 100)) / 100.0,
-              backgroundColor: p.divider,
-              color: color,
+              value: score.clamp(0, 100) / 100.0,
+              backgroundColor: p.rule,
+              color: tone.ink(p),
               strokeWidth: size > 40 ? 5 : 3,
               strokeCap: StrokeCap.round,
             ),
           ),
-          Text(
-            '$score',
-            style: TextStyle(
-              color: p.textPrimary,
-              fontSize: size * 0.3,
-              fontWeight: FontWeight.w800,
-              fontFamily: AppTheme.monoFamily,
+          // El número va dentro del anillo: no crece con la letra del sistema
+          // para no salirse; el lector de pantalla lo lee igual.
+          MediaQuery.withNoTextScaling(
+            child: Text(
+              '$score',
+              style: TextStyle(
+                color: p.ink,
+                fontSize: size * 0.3,
+                fontWeight: FontWeight.w700,
+                fontFamily: AppTheme.monoFamily,
+              ),
             ),
           ),
         ],

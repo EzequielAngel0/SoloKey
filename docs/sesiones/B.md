@@ -8,9 +8,8 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | DIS-7 | Widgets compartidos viejos (`lib/shared/widgets/`) a tokens y al kit, sin cambiar su API | M | Aprobado 2026-11-28 | Las pantallas de C no cambian |
-| 2 | DIS-8 | Guardia de colores fijos y alias de la v1 en el pre-commit y el CI, con base que solo baja | S | Aprobado 2026-11-28 | `tool/guardia_colores.dart` |
-| 3 | DIS-9 | Reducir animaciones: respetar "Mostrar animaciones" de Windows y el ajuste de Android en toda la app | S | Aprobado 2026-11-28 | `AppMotion` |
+| 1 | DIS-8 | Guardia de colores fijos y alias de la v1 en el pre-commit y el CI, con base que solo baja | S | Aprobado 2026-11-28 | `tool/guardia_colores.dart` |
+| 2 | DIS-9 | Reducir animaciones: respetar "Mostrar animaciones" de Windows y el ajuste de Android en toda la app | S | Aprobado 2026-11-28 | `AppMotion` |
 
 ## Necesita de otros carriles
 

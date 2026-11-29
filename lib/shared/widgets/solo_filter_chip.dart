@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../theme/app_palette.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_tokens.dart';
+import 'kit/search_and_filters.dart';
 
-/// A flat Graphite Pro pill chip used for vault filters (Todos · Favoritos ·
-/// Contraseñas · TOTP · …). Selected = solid [AppPalette.primary]; unselected =
-/// [AppPalette.surface] with a hairline border. No glow, no gradient.
+/// v1: el filtro del kit ([FilterPill]). Al rehacer cada pantalla, C usa
+/// [FilterPill] directo.
 class SoloFilterChip extends StatelessWidget {
   const SoloFilterChip({
     super.key,
@@ -21,57 +20,25 @@ class SoloFilterChip extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
 
-  /// Optional accent for the unselected icon/dot (e.g. a credential type color).
+  /// v1: se ignora; los tipos se distinguen por icono, no por color.
   final Color? accent;
 
   @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final fg = selected ? p.onPrimary : p.textBody;
-    return Material(
-      color: selected ? p.primary : p.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.rPill),
-        side: BorderSide(color: selected ? p.primary : p.divider),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 15,
-                  color: selected ? p.onPrimary : (accent ?? p.textMuted),
-                ),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FilterPill(
+    label: label,
+    selected: selected,
+    onTap: onTap,
+    icon: icon,
+  );
 }
 
-/// Horizontal, scrollable row of [SoloFilterChip]s with consistent spacing.
+/// Fila de filtros que se desliza de lado. Sin alto fijo: con la letra al
+/// 200 % los filtros crecen en vez de cortarse.
 class SoloFilterChipBar extends StatelessWidget {
   const SoloFilterChipBar({
     super.key,
     required this.children,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpace.lg),
   });
 
   final List<Widget> children;
@@ -79,14 +46,16 @@ class SoloFilterChipBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: padding,
-        itemCount: children.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 9),
-        itemBuilder: (_, i) => Center(child: children[i]),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: padding,
+      child: Row(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(width: AppSpace.sm),
+            children[i],
+          ],
+        ],
       ),
     );
   }
