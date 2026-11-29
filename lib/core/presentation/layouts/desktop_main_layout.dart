@@ -11,14 +11,13 @@ import '../../../../theme/app_theme.dart';
 import '../../../../features/credentials/application/credential_health_provider.dart';
 import '../../../../features/credentials/application/credentials_provider.dart';
 import '../../../../features/credentials/application/vault_view_provider.dart';
-import '../../../../features/credentials/domain/entities/credential.dart';
 import '../../../../features/credentials/presentation/credential_detail_screen.dart';
 import '../../../../features/credentials/presentation/credential_form_screen.dart';
 import '../../../../features/credentials/presentation/security_audit_screen.dart';
 import '../../../../features/credentials/presentation/widgets/command_palette.dart';
 import '../../../../features/credentials/presentation/widgets/credential_card.dart';
-import '../../../../features/credentials/presentation/widgets/credential_list_widget.dart';
-import '../../../../features/credentials/presentation/widgets/empty_state_widget.dart';
+import '../../../../features/credentials/presentation/vault/vault_list.dart';
+import '../../../../shared/widgets/kit/bars.dart';
 import '../../../../features/folders/application/folders_provider.dart';
 import '../../../../features/folders/presentation/widgets/folder_tree.dart';
 import '../../../../features/settings/domain/entities/app_security_settings.dart';
@@ -48,19 +47,9 @@ class DesktopMainLayout extends ConsumerStatefulWidget {
 }
 
 class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
-  final _searchCtrl = TextEditingController();
-  Timer? _searchDebounce;
-
   /// Whether the persisted sidebar/tab prefs have been applied to the ephemeral
   /// state providers yet. Seeded once, after the settings first load.
   bool _seededDesktopPrefs = false;
-
-  @override
-  void dispose() {
-    _searchDebounce?.cancel();
-    _searchCtrl.dispose();
-    super.dispose();
-  }
 
   /// Applies the persisted sidebar-collapsed + last-tab prefs to the ephemeral
   /// providers once the settings have loaded (they reset every launch). Done in
@@ -73,7 +62,8 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
       ref.read(desktopSidebarCollapsedProvider.notifier).state =
           settings.desktopSidebarCollapsed;
       // Guard against a stale/out-of-range persisted index.
-      final tab = settings.desktopLastTab;
+      // La 2 era Favoritas, que en la v2 es un filtro de la bóveda (PAN-2).
+      final tab = settings.desktopLastTab == 2 ? 0 : settings.desktopLastTab;
       if (tab >= 0 && tab <= 6) {
         ref.read(desktopSelectedNavigationProvider.notifier).state = tab;
       }
@@ -91,27 +81,6 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
     final s = ref.read(settingsNotifierProvider).value;
     if (s == null) return;
     ref.read(settingsNotifierProvider.notifier).save(mutate(s));
-  }
-
-  /// Debounced search, mirroring mobile: waits ~250ms after the last keystroke
-  /// before hitting the filtering provider so typing in a large vault does not
-  /// refilter per character. The immediate `setState` refreshes the clear button
-  /// / reorder affordance without waiting for the debounce.
-  void _onSearchChanged(String value) {
-    _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 250), () {
-      if (mounted) {
-        ref.read(credentialSearchNotifierProvider.notifier).update(value);
-      }
-    });
-    setState(() {});
-  }
-
-  void _clearSearch() {
-    _searchDebounce?.cancel();
-    _searchCtrl.clear();
-    ref.read(credentialSearchNotifierProvider.notifier).update('');
-    setState(() {});
   }
 
   /// Runs a remappable desktop [AppShortcut]. The key combinations themselves
@@ -192,15 +161,6 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
     );
   }
 
-  /// Persists the new manual order after a drag in the desktop credentials list.
-  void _onReorder(List<Credential> visible, int oldIndex, int newIndex) {
-    // newIndex ya viene ajustado por onReorderItem (no restar 1).
-    final ids = visible.map((c) => c.id).toList();
-    final moved = ids.removeAt(oldIndex);
-    ids.insert(newIndex, moved);
-    ref.read(credentialsNotifierProvider.notifier).reorder(ids);
-  }
-
   Widget _buildContentArea(int tabIndex) {
     final palette = context.palette;
     // For tabs that take full width (Security Audit, Settings, Sync/Transfer)
@@ -253,6 +213,62 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
   }
 
   Widget _buildMiddleListPane(int tabIndex) {
+    if (tabIndex != 1) return _buildVaultPane();
+    return _buildFoldersPane();
+  }
+
+  /// La bóveda (PAN-2): la misma lista del celular, más densa en el panel. El
+  /// detalle se abre a la derecha; las favoritas son un filtro, ya no pestaña.
+  Widget _buildVaultPane() {
+    final l10n = AppLocalizations.of(context);
+    final canReorder = vaultCanReorder(ref);
+    final reordering = canReorder && ref.watch(vaultReorderModeProvider);
+    void create() {
+      ref.read(desktopSelectedCredentialIdProvider.notifier).state = null;
+      ref.read(desktopRightPaneModeProvider.notifier).state =
+          RightPaneMode.create;
+    }
+
+    return Scaffold(
+      appBar: PaperTopBar(
+        title: l10n.navVault,
+        automaticallyImplyLeading: false,
+        textScale: MediaQuery.textScalerOf(context).scale(1),
+        actions: [
+          if (canReorder)
+            IconButton(
+              icon: Icon(reordering ? Icons.check : Icons.swap_vert),
+              tooltip: reordering
+                  ? l10n.homeReorderDone
+                  : l10n.homeReorderStart,
+              onPressed: () =>
+                  ref.read(vaultReorderModeProvider.notifier).toggle(),
+            ),
+          IconButton(
+            icon: const Icon(Icons.add),
+            tooltip: l10n.desktopNewCredentialTooltip,
+            onPressed: create,
+          ),
+        ],
+      ),
+      body: VaultList(
+        selectedId: ref.watch(desktopSelectedCredentialIdProvider),
+        onOpen: (c) {
+          ref.read(desktopSelectedCredentialIdProvider.notifier).state = c.id;
+          ref.read(desktopRightPaneModeProvider.notifier).state =
+              RightPaneMode.details;
+        },
+        onAdd: create,
+        onOpenSecurity: () =>
+            ref.read(desktopSelectedNavigationProvider.notifier).state = 3,
+      ),
+    );
+  }
+
+  /// Carpetas: árbol arriba y lo de la carpeta abajo, con arrastrar para mover.
+  /// Se rehace en PAN-5.
+  Widget _buildFoldersPane() {
+    const tabIndex = 1;
     final palette = context.palette;
     final l10n = AppLocalizations.of(context);
     final credentialsAsync = ref.watch(filteredCredentialsProvider);
@@ -263,87 +279,21 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
       appBar: AppBar(
         backgroundColor: palette.background,
         title: Text(
-          tabIndex == 0
-              ? l10n.navVault
-              : tabIndex == 1
-              ? l10n.navFolders
-              : l10n.navFavorites,
+          l10n.navFolders,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         centerTitle: false,
         actions: [
-          if (tabIndex == 1)
-            IconButton(
-              icon: Icon(
-                Icons.create_new_folder_rounded,
-                color: palette.primary,
-              ),
-              tooltip: l10n.desktopNewFolderTooltip,
-              onPressed: () => _createRootFolder(context, ref),
-            )
-          else
-            IconButton(
-              icon: Icon(Icons.add_rounded, color: palette.primary),
-              tooltip: l10n.desktopNewCredentialTooltip,
-              onPressed: () {
-                ref.read(desktopRightPaneModeProvider.notifier).state =
-                    RightPaneMode.create;
-                ref.read(desktopSelectedCredentialIdProvider.notifier).state =
-                    null;
-              },
+          IconButton(
+            icon: Icon(
+              Icons.create_new_folder_rounded,
+              color: palette.primary,
             ),
+            tooltip: l10n.desktopNewFolderTooltip,
+            onPressed: () => _createRootFolder(context, ref),
+          ),
           const SizedBox(width: 8),
         ],
-        bottom: tabIndex == 1
-            ? null
-            : PreferredSize(
-                preferredSize: const Size.fromHeight(60),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: TextField(
-                    controller: _searchCtrl,
-                    onChanged: _onSearchChanged,
-                    style: TextStyle(color: palette.textPrimary, fontSize: 14),
-                    decoration: InputDecoration(
-                      hintText: l10n.commonSearch,
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        color: palette.textMuted,
-                        size: 20,
-                      ),
-                      suffixIcon: _searchCtrl.text.isNotEmpty
-                          ? IconButton(
-                              icon: Icon(
-                                Icons.close_rounded,
-                                color: palette.textMuted,
-                                size: 18,
-                              ),
-                              tooltip: l10n.commonClear,
-                              onPressed: _clearSearch,
-                            )
-                          : null,
-                      filled: true,
-                      fillColor: palette.card,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: palette.divider),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: palette.divider),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(
-                          color: palette.primary,
-                          width: 1.5,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                    ),
-                  ),
-                ),
-              ),
       ),
       body: credentialsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -429,41 +379,7 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
             );
           }
 
-          // Credentials or Favorites list. La lista principal excluye las
-          // ocultas (igual que en movil); las favoritas se mantienen tal cual.
-          // El orden sigue el mismo selector que en movil (vaultSortProvider).
-          final sort = ref.watch(vaultSortProvider);
-          final list = sortCredentials(
-            tabIndex == 0
-                ? creds.where((c) => !c.isHidden).toList()
-                : creds.where((c) => c.isFavorite).toList(),
-            sort,
-          );
-
-          if (list.isEmpty) {
-            return EmptyStateWidget(
-              message: tabIndex == 0
-                  ? l10n.desktopNoCredentials
-                  : l10n.desktopNoFavorites,
-              onAdd: () {
-                ref.read(desktopRightPaneModeProvider.notifier).state =
-                    RightPaneMode.create;
-              },
-            );
-          }
-
-          // Reorden por drag solo en la lista principal, sin busqueda y con el
-          // orden manual (reordenar un orden calculado no aplica).
-          final canReorder =
-              tabIndex == 0 &&
-              _searchCtrl.text.isEmpty &&
-              sort == VaultSort.manual;
-          return CredentialListWidget(
-            credentials: list,
-            reorderMode: canReorder,
-            sectioned: sort == VaultSort.titleAsc,
-            onReorder: canReorder ? (o, n) => _onReorder(list, o, n) : null,
-          );
+          return const SizedBox.shrink();
         },
       ),
     );
@@ -578,11 +494,6 @@ class _DesktopSidebar extends ConsumerWidget {
             icon: Icons.folder_rounded,
             label: l10n.navFolders,
             index: 1,
-          ),
-          _SidebarItemData(
-            icon: Icons.star_rounded,
-            label: l10n.navFavorites,
-            index: 2,
           ),
         ],
       ),

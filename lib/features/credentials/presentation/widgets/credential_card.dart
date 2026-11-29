@@ -17,7 +17,7 @@ import '../../domain/entities/credential.dart';
 import '../../application/credentials_provider.dart';
 import '../../application/credential_health_provider.dart';
 import 'credential_icon.dart';
-import 'folder_picker_sheet.dart';
+import 'move_to_folder.dart';
 
 /// Resolves the themed accent color for a credential [type].
 Color credentialTypeColor(CredentialType type, AppPalette p) => switch (type) {
@@ -202,39 +202,8 @@ class CredentialCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _moveFolder(BuildContext context, WidgetRef ref) async {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
-
-    // Reuse the hierarchical picker (tree + create-subfolder) instead of a flat
-    // list, so nested folders are reachable. It returns `[folderId]` (or
-    // `[null]` for the vault root); `null` means the sheet was dismissed.
-    final picked = await showModalBottomSheet<List<String?>>(
-      context: context,
-      backgroundColor: palette.drawer,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => FolderPickerSheet(selectedFolderId: credential.categoryId),
-    );
-    if (picked == null) return; // dismissed
-    final target = picked.first;
-    if (target == credential.categoryId) return; // unchanged
-
-    // Plain-column move (no re-encryption, no password-history entry); bumps
-    // updatedAt so the change syncs.
-    await ref
-        .read(credentialsNotifierProvider.notifier)
-        .moveToFolder(credential.id, target);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l10n.cardMovedSuccess),
-        backgroundColor: palette.success,
-        duration: const Duration(seconds: 2),
-      ));
-    }
-  }
+  Future<void> _moveFolder(BuildContext context, WidgetRef ref) =>
+      moveCredentialToFolder(context, ref, credential);
 
   /// Subtitle under the title: prefer the username, else the site host, else
   /// nothing (keeps the row compact for TOTP/notes without a username).

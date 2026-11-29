@@ -17,6 +17,7 @@ import '../application/credential_health_provider.dart';
 import '../../../shared/widgets/status_chip.dart';
 import '../domain/entities/credential.dart';
 import 'widgets/credential_card.dart' show credentialTypeColor, credentialTypeLabel;
+import 'widgets/move_to_folder.dart';
 import '../../../core/utils/auth_helper.dart';
 import '../../../shared/widgets/clipboard_countdown.dart';
 import '../../../app/di/injection.dart';
@@ -166,6 +167,11 @@ class _DetailView extends ConsumerWidget {
                 ),
               );
             },
+          ),
+          IconButton(
+            icon: const Icon(Icons.drive_file_move_outlined),
+            tooltip: l10n.cardMoveToFolder,
+            onPressed: () => moveCredentialToFolder(context, ref, credential),
           ),
           IconButton(
             icon: const Icon(Icons.edit_rounded),

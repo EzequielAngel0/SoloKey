@@ -99,6 +99,168 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
+  /// No description provided for @vaultFilterTotp.
+  ///
+  /// In es, this message translates to:
+  /// **'Autenticadores'**
+  String get vaultFilterTotp;
+
+  /// No description provided for @vaultFilterPasskeys.
+  ///
+  /// In es, this message translates to:
+  /// **'Passkeys'**
+  String get vaultFilterPasskeys;
+
+  /// No description provided for @vaultFilterSsh.
+  ///
+  /// In es, this message translates to:
+  /// **'Llaves SSH'**
+  String get vaultFilterSsh;
+
+  /// No description provided for @vaultFilterApiKeys.
+  ///
+  /// In es, this message translates to:
+  /// **'Claves de API'**
+  String get vaultFilterApiKeys;
+
+  /// No description provided for @vaultFilterNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas'**
+  String get vaultFilterNotes;
+
+  /// No description provided for @vaultFilterHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultas'**
+  String get vaultFilterHidden;
+
+  /// No description provided for @vaultFilterFolder.
+  ///
+  /// In es, this message translates to:
+  /// **'Carpeta'**
+  String get vaultFilterFolder;
+
+  /// No description provided for @vaultFiltersLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros de la bóveda'**
+  String get vaultFiltersLabel;
+
+  /// No description provided for @vaultSortPill.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden: {order}'**
+  String vaultSortPill(String order);
+
+  /// No description provided for @vaultSortManualShort.
+  ///
+  /// In es, this message translates to:
+  /// **'a mano'**
+  String get vaultSortManualShort;
+
+  /// No description provided for @vaultSortTitleShort.
+  ///
+  /// In es, this message translates to:
+  /// **'A-Z'**
+  String get vaultSortTitleShort;
+
+  /// No description provided for @vaultSortRecentShort.
+  ///
+  /// In es, this message translates to:
+  /// **'recientes'**
+  String get vaultSortRecentShort;
+
+  /// No description provided for @vaultSortSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar la bóveda'**
+  String get vaultSortSheetTitle;
+
+  /// No description provided for @vaultReviewCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 por revisar} other{{count} por revisar}}'**
+  String vaultReviewCount(int count);
+
+  /// No description provided for @vaultReviewOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir Seguridad'**
+  String get vaultReviewOpen;
+
+  /// No description provided for @vaultPathLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ruta de la carpeta'**
+  String get vaultPathLabel;
+
+  /// No description provided for @vaultManageFolder.
+  ///
+  /// In es, this message translates to:
+  /// **'Administrar carpeta'**
+  String get vaultManageFolder;
+
+  /// No description provided for @vaultCopyUser.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar usuario'**
+  String get vaultCopyUser;
+
+  /// No description provided for @vaultCopyPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar contraseña'**
+  String get vaultCopyPassword;
+
+  /// No description provided for @vaultCopyApiKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar clave de API'**
+  String get vaultCopyApiKey;
+
+  /// No description provided for @vaultCopyPublicKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar llave pública'**
+  String get vaultCopyPublicKey;
+
+  /// No description provided for @vaultCopyAuthReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu identidad para copiar'**
+  String get vaultCopyAuthReason;
+
+  /// No description provided for @vaultEmptyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda contraseñas, códigos y llaves; todo queda cifrado en este equipo.'**
+  String get vaultEmptyHint;
+
+  /// No description provided for @vaultEmptyAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar la primera'**
+  String get vaultEmptyAdd;
+
+  /// No description provided for @vaultNoResultsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con otra búsqueda o quita los filtros.'**
+  String get vaultNoResultsHint;
+
+  /// No description provided for @vaultClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtros'**
+  String get vaultClearFilters;
+
+  /// No description provided for @vaultFolderEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay nada en esta carpeta'**
+  String get vaultFolderEmpty;
+
   /// No description provided for @commonCancel.
   ///
   /// In es, this message translates to:
@@ -470,18 +632,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Oscuro'**
   String get themeDark;
-
-  /// No description provided for @themeDim.
-  ///
-  /// In es, this message translates to:
-  /// **'Tenue'**
-  String get themeDim;
-
-  /// No description provided for @themeOled.
-  ///
-  /// In es, this message translates to:
-  /// **'OLED'**
-  String get themeOled;
 
   /// No description provided for @settingsWipeTitle.
   ///
@@ -993,12 +1143,6 @@ abstract class AppLocalizations {
   /// **'Nueva'**
   String get homeFabNew;
 
-  /// No description provided for @homeFabFolder.
-  ///
-  /// In es, this message translates to:
-  /// **'Carpeta'**
-  String get homeFabFolder;
-
   /// No description provided for @homeLoadError.
   ///
   /// In es, this message translates to:
@@ -1010,48 +1154,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu bóveda está vacía'**
   String get homeEmptyVault;
-
-  /// No description provided for @homeCredentialCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =0{Sin credenciales} =1{1 credencial} other{{count} credenciales}}'**
-  String homeCredentialCount(int count);
-
-  /// No description provided for @homeIssuesChip.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 aviso} other{{count} avisos}}'**
-  String homeIssuesChip(int count);
-
-  /// No description provided for @homeGreetingMorning.
-  ///
-  /// In es, this message translates to:
-  /// **'Buenos dias'**
-  String get homeGreetingMorning;
-
-  /// No description provided for @homeGreetingAfternoon.
-  ///
-  /// In es, this message translates to:
-  /// **'Buenas tardes'**
-  String get homeGreetingAfternoon;
-
-  /// No description provided for @homeGreetingEvening.
-  ///
-  /// In es, this message translates to:
-  /// **'Buenas noches'**
-  String get homeGreetingEvening;
-
-  /// No description provided for @homeHealthTooltip.
-  ///
-  /// In es, this message translates to:
-  /// **'Salud de la bóveda: toca para ver detalles'**
-  String get homeHealthTooltip;
-
-  /// No description provided for @homeSortTooltip.
-  ///
-  /// In es, this message translates to:
-  /// **'Ordenar'**
-  String get homeSortTooltip;
 
   /// No description provided for @sortManual.
   ///
@@ -1088,18 +1190,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Arrastra desde el asa para reordenar'**
   String get homeReorderHint;
-
-  /// No description provided for @emptyAddFirst.
-  ///
-  /// In es, this message translates to:
-  /// **'Añade tu primera credencial'**
-  String get emptyAddFirst;
-
-  /// No description provided for @emptyAddCredential.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir credencial'**
-  String get emptyAddCredential;
 
   /// No description provided for @folderDialogTitle.
   ///
@@ -2763,36 +2853,6 @@ abstract class AppLocalizations {
   /// **'No hay subcarpetas ni credenciales aquí.'**
   String get folderEmptyDesc;
 
-  /// No description provided for @folderNoFolders.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin carpetas'**
-  String get folderNoFolders;
-
-  /// No description provided for @folderOrganize.
-  ///
-  /// In es, this message translates to:
-  /// **'Organiza tus credenciales'**
-  String get folderOrganize;
-
-  /// No description provided for @folderCreateRoot.
-  ///
-  /// In es, this message translates to:
-  /// **'Crear carpeta raíz'**
-  String get folderCreateRoot;
-
-  /// No description provided for @folderNewRoot.
-  ///
-  /// In es, this message translates to:
-  /// **'Nueva carpeta raíz'**
-  String get folderNewRoot;
-
-  /// No description provided for @folderUnassigned.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin carpeta asignada'**
-  String get folderUnassigned;
-
   /// No description provided for @folderNew.
   ///
   /// In es, this message translates to:
@@ -2846,30 +2906,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ninguna (Bóveda principal)'**
   String get folderNoneMainVault;
-
-  /// No description provided for @favoritesEmptyTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'No tienes favoritos'**
-  String get favoritesEmptyTitle;
-
-  /// No description provided for @favoritesEmptyDesc.
-  ///
-  /// In es, this message translates to:
-  /// **'Marca carpetas o credenciales con una estrella'**
-  String get favoritesEmptyDesc;
-
-  /// No description provided for @favoritesFoldersHeader.
-  ///
-  /// In es, this message translates to:
-  /// **'Carpetas Favoritas'**
-  String get favoritesFoldersHeader;
-
-  /// No description provided for @favoritesCredentialsHeader.
-  ///
-  /// In es, this message translates to:
-  /// **'Credenciales Favoritas'**
-  String get favoritesCredentialsHeader;
 
   /// No description provided for @favoriteToggleLabel.
   ///
@@ -3351,18 +3387,6 @@ abstract class AppLocalizations {
   /// **'Crear carpeta'**
   String get desktopCreateFolder;
 
-  /// No description provided for @desktopNoCredentials.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin credenciales'**
-  String get desktopNoCredentials;
-
-  /// No description provided for @desktopNoFavorites.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin favoritas'**
-  String get desktopNoFavorites;
-
   /// No description provided for @desktopSelectFolderTitle.
   ///
   /// In es, this message translates to:
@@ -3704,18 +3728,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{hace 1 d} other{hace {count} d}}'**
   String relativeDays(int count);
-
-  /// No description provided for @homeShowHidden.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver ocultas'**
-  String get homeShowHidden;
-
-  /// No description provided for @homeShowActive.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver activas'**
-  String get homeShowActive;
 
   /// No description provided for @homeNoHidden.
   ///

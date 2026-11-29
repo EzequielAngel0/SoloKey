@@ -1,7 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:solokey/features/credentials/application/credentials_provider.dart';
+import 'package:solokey/features/credentials/domain/entities/credential.dart';
+import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
+import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
+import 'package:solokey/features/folders/application/folders_provider.dart';
+import 'package:solokey/shared/widgets/kit/kit.dart';
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
 import 'package:solokey/features/vault_access/presentation/unlock_screen.dart';
@@ -11,10 +18,12 @@ import 'package:solokey/main.dart' as app;
 
 import 'support/e2e_helpers.dart';
 
-/// Happy-path E2E against the REAL stack (encrypted DB + Keystore/DPAPI), PAN-1:
-/// first use in three steps (master password → confirm one group of the
+/// Happy-path E2E against the REAL stack (encrypted DB + Keystore/DPAPI).
+/// PAN-1: first use in three steps (master password → confirm one group of the
 /// recovery code → import, skipped), land in the vault, lock it, and unlock it
-/// again with the master password field.
+/// again with the master password field. PAN-2: the vault with real data
+/// (search, type filter, folder path, hidden, the review notice, copy in one
+/// tap and open the detail), on mobile and desktop alike.
 ///
 /// ⚠️ DESTRUCTIVE: it needs a CLEAN vault, so it wipes local storage via
 /// [resetVault]. Both this test and `resetVault` are hard-gated behind
@@ -70,26 +79,151 @@ void main() {
     await waitFor(tester, find.text(l.setupStepImport));
     await _tapButton(tester, l.setupImportDone);
 
-    // Unlocked vault: the add-credential affordance (Icons.add_rounded) exists
-    // in both mobile and desktop home layouts.
-    await waitFor(tester, find.byIcon(Icons.add_rounded));
+    // Unlocked vault: the same VaultList on mobile and desktop (PAN-2).
+    await waitFor(tester, find.byType(VaultList));
     expect(find.byType(SetupScreen), findsNothing);
 
     // Lock it the way the app does (auto-lock, tray, shortcut), then unlock with
     // the master password field.
     ProviderScope.containerOf(
-      tester.element(find.byIcon(Icons.add_rounded).first),
+      tester.element(find.byType(VaultList)),
     ).read(vaultNotifierProvider.notifier).lock();
     await waitFor(tester, find.byType(UnlockScreen));
     await enterByLabel(tester, l.unlockMasterPasswordHint, masterPassword);
     await _tapButton(tester, l.unlockButton);
 
-    await waitFor(tester, find.byIcon(Icons.add_rounded),
+    await waitFor(tester, find.byType(VaultList),
         timeout: const Duration(seconds: 60));
     expect(find.byType(UnlockScreen), findsNothing);
+
+    await _vaultFlow(tester, l);
   },
       // Never runs by accident: only on a disposable device with the opt-in.
       skip: !e2eCanWipe);
+}
+
+/// PAN-2. Seeds real (encrypted) data through the app's own notifiers, then
+/// drives the vault the way a person does: search, a type filter, a folder with
+/// its path, the hidden view, the "to review" notice, copy in one tap and open
+/// the detail. Only no-auth copies (username, TOTP code): copying a password
+/// asks for biometrics, which a runner does not have.
+Future<void> _vaultFlow(WidgetTester tester, AppLocalizations l) async {
+  final container =
+      ProviderScope.containerOf(tester.element(find.byType(VaultList)));
+  final creds = container.read(credentialsNotifierProvider.notifier);
+  final now = DateTime.now();
+  final work = await container
+      .read(foldersNotifierProvider.notifier)
+      .createFolder(name: 'Trabajo');
+  await creds.save(Credential(
+    id: 'e2e-banco',
+    type: CredentialType.password,
+    title: 'Banco',
+    username: 'ana@example.com',
+    password: 'abc', // weak on purpose: feeds the "1 to review" notice
+    createdAt: now,
+    updatedAt: now,
+  ));
+  await creds.moveToFolder('e2e-banco', work.id);
+  await creds.save(Credential(
+    id: 'e2e-github',
+    type: CredentialType.totp,
+    title: 'GitHub',
+    password: 'JBSWY3DPEHPK3PXP', // public RFC test seed
+    isFavorite: true,
+    createdAt: now,
+    updatedAt: now,
+  ));
+  await creds.save(Credential(
+    id: 'e2e-viejo',
+    type: CredentialType.secureNote,
+    title: 'Viejo',
+    notes: 'n',
+    createdAt: now,
+    updatedAt: now,
+  ));
+  await creds.setHidden('e2e-viejo', true);
+
+  await waitFor(tester, find.text('Banco'));
+  expect(find.text('GitHub'), findsOneWidget);
+  expect(find.text('Viejo'), findsNothing, reason: 'hidden stays out');
+  expect(find.text(l.vaultReviewCount(1)), findsOneWidget);
+
+  // Search (debounced ~250 ms), then clear it with its visible button.
+  await tester.enterText(
+    find.descendant(
+        of: find.byType(SearchField), matching: find.byType(TextField)),
+    'git',
+  );
+  await _waitGone(tester, find.text('Banco'));
+  expect(find.text('GitHub'), findsOneWidget);
+  await _tapTarget(tester, find.byTooltip(l.commonClear));
+  await waitFor(tester, find.text('Banco'));
+
+  // A type filter, then back to everything.
+  await _tapTarget(tester, find.text(l.vaultFilterTotp));
+  await _waitGone(tester, find.text('Banco'));
+  await _tapTarget(tester, find.text(l.filterAll));
+  await waitFor(tester, find.text('Banco'));
+
+  // Folder: pick it in the tree; the path stays in view; its root goes back.
+  await _tapTarget(tester, find.text(l.vaultFilterFolder));
+  await waitFor(tester, find.text('Trabajo'));
+  await _tapTarget(tester, find.text('Trabajo').last);
+  await waitFor(tester, find.text(l.vaultManageFolder));
+  expect(find.text('Banco'), findsOneWidget);
+  expect(find.text('GitHub'), findsNothing);
+  await _tapTarget(tester, find.widgetWithText(TextButton, l.navVault));
+  await waitFor(tester, find.text('GitHub'));
+  expect(find.text(l.vaultManageFolder), findsNothing);
+
+  // Hidden is one more filter.
+  await _tapTarget(tester, find.text(l.vaultFilterHidden));
+  await waitFor(tester, find.text('Viejo'));
+  expect(find.text('Banco'), findsNothing);
+  await _tapTarget(tester, find.text(l.vaultFilterHidden));
+  await waitFor(tester, find.text('Banco'));
+
+  // Copy in one tap, without opening anything.
+  await _tapTarget(tester, find.byTooltip(l.vaultCopyUser));
+  await _expectClipboard(tester, (v) => v == 'ana@example.com');
+  await _tapTarget(tester, find.byTooltip(l.detailCopyCode));
+  await _expectClipboard(tester, (v) => RegExp(r'^\d{6}$').hasMatch(v));
+
+  // A row opens its detail (route on mobile, right pane on desktop).
+  await _tapTarget(tester, find.text('Banco'));
+  await waitFor(tester, find.byType(CredentialDetailScreen));
+}
+
+/// Closes the soft keyboard, then taps the first match (scrolled into view).
+Future<void> _tapTarget(WidgetTester tester, Finder finder) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump(const Duration(milliseconds: 300));
+  await tapVisible(tester, finder.first);
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
+/// Pumps until [finder] matches nothing (the list refilters asynchronously).
+Future<void> _waitGone(WidgetTester tester, Finder finder) async {
+  final end = DateTime.now().add(const Duration(seconds: 10));
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (finder.evaluate().isEmpty) return;
+  }
+  fail('Still visible after 10 s: $finder');
+}
+
+/// Polls the system clipboard: the copy runs async (and on Android through the
+/// platform channel). Zero-Print: never prints what it read.
+Future<void> _expectClipboard(
+    WidgetTester tester, bool Function(String) ok) async {
+  final end = DateTime.now().add(const Duration(seconds: 10));
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 200));
+    final v = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+    if (v != null && ok(v)) return;
+  }
+  fail('The clipboard never got the expected value');
 }
 
 /// Types [text] in the field labelled [label] and presses the keyboard's Done

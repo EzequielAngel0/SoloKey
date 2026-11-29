@@ -11,6 +11,99 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get vaultFilterTotp => 'Autenticadores';
+
+  @override
+  String get vaultFilterPasskeys => 'Passkeys';
+
+  @override
+  String get vaultFilterSsh => 'Llaves SSH';
+
+  @override
+  String get vaultFilterApiKeys => 'Claves de API';
+
+  @override
+  String get vaultFilterNotes => 'Notas';
+
+  @override
+  String get vaultFilterHidden => 'Ocultas';
+
+  @override
+  String get vaultFilterFolder => 'Carpeta';
+
+  @override
+  String get vaultFiltersLabel => 'Filtros de la bóveda';
+
+  @override
+  String vaultSortPill(String order) {
+    return 'Orden: $order';
+  }
+
+  @override
+  String get vaultSortManualShort => 'a mano';
+
+  @override
+  String get vaultSortTitleShort => 'A-Z';
+
+  @override
+  String get vaultSortRecentShort => 'recientes';
+
+  @override
+  String get vaultSortSheetTitle => 'Ordenar la bóveda';
+
+  @override
+  String vaultReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count por revisar',
+      one: '1 por revisar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultReviewOpen => 'Abrir Seguridad';
+
+  @override
+  String get vaultPathLabel => 'Ruta de la carpeta';
+
+  @override
+  String get vaultManageFolder => 'Administrar carpeta';
+
+  @override
+  String get vaultCopyUser => 'Copiar usuario';
+
+  @override
+  String get vaultCopyPassword => 'Copiar contraseña';
+
+  @override
+  String get vaultCopyApiKey => 'Copiar clave de API';
+
+  @override
+  String get vaultCopyPublicKey => 'Copiar llave pública';
+
+  @override
+  String get vaultCopyAuthReason => 'Verifica tu identidad para copiar';
+
+  @override
+  String get vaultEmptyHint =>
+      'Guarda contraseñas, códigos y llaves; todo queda cifrado en este equipo.';
+
+  @override
+  String get vaultEmptyAdd => 'Agregar la primera';
+
+  @override
+  String get vaultNoResultsHint =>
+      'Prueba con otra búsqueda o quita los filtros.';
+
+  @override
+  String get vaultClearFilters => 'Quitar filtros';
+
+  @override
+  String get vaultFolderEmpty => 'No hay nada en esta carpeta';
+
+  @override
   String get commonCancel => 'Cancelar';
 
   @override
@@ -228,12 +321,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get themeDark => 'Oscuro';
-
-  @override
-  String get themeDim => 'Tenue';
-
-  @override
-  String get themeOled => 'OLED';
 
   @override
   String get settingsWipeTitle => 'Borrar bóveda tras intentos fallidos';
@@ -503,53 +590,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeFabNew => 'Nueva';
 
   @override
-  String get homeFabFolder => 'Carpeta';
-
-  @override
   String homeLoadError(String msg) {
     return 'Error: $msg';
   }
 
   @override
   String get homeEmptyVault => 'Tu bóveda está vacía';
-
-  @override
-  String homeCredentialCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count credenciales',
-      one: '1 credencial',
-      zero: 'Sin credenciales',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String homeIssuesChip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count avisos',
-      one: '1 aviso',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get homeGreetingMorning => 'Buenos dias';
-
-  @override
-  String get homeGreetingAfternoon => 'Buenas tardes';
-
-  @override
-  String get homeGreetingEvening => 'Buenas noches';
-
-  @override
-  String get homeHealthTooltip => 'Salud de la bóveda: toca para ver detalles';
-
-  @override
-  String get homeSortTooltip => 'Ordenar';
 
   @override
   String get sortManual => 'Orden manual';
@@ -568,12 +614,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeReorderHint => 'Arrastra desde el asa para reordenar';
-
-  @override
-  String get emptyAddFirst => 'Añade tu primera credencial';
-
-  @override
-  String get emptyAddCredential => 'Añadir credencial';
 
   @override
   String get folderDialogTitle => 'Carpeta';
@@ -1477,21 +1517,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get folderEmptyDesc => 'No hay subcarpetas ni credenciales aquí.';
 
   @override
-  String get folderNoFolders => 'Sin carpetas';
-
-  @override
-  String get folderOrganize => 'Organiza tus credenciales';
-
-  @override
-  String get folderCreateRoot => 'Crear carpeta raíz';
-
-  @override
-  String get folderNewRoot => 'Nueva carpeta raíz';
-
-  @override
-  String get folderUnassigned => 'Sin carpeta asignada';
-
-  @override
   String get folderNew => 'Nueva carpeta';
 
   @override
@@ -1527,19 +1552,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get folderNoneMainVault => 'Ninguna (Bóveda principal)';
-
-  @override
-  String get favoritesEmptyTitle => 'No tienes favoritos';
-
-  @override
-  String get favoritesEmptyDesc =>
-      'Marca carpetas o credenciales con una estrella';
-
-  @override
-  String get favoritesFoldersHeader => 'Carpetas Favoritas';
-
-  @override
-  String get favoritesCredentialsHeader => 'Credenciales Favoritas';
 
   @override
   String get favoriteToggleLabel => 'Marcar como favorita';
@@ -1822,12 +1834,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get desktopCreateFolder => 'Crear carpeta';
 
   @override
-  String get desktopNoCredentials => 'Sin credenciales';
-
-  @override
-  String get desktopNoFavorites => 'Sin favoritas';
-
-  @override
   String get desktopSelectFolderTitle => 'Selecciona una carpeta';
 
   @override
@@ -2061,12 +2067,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get homeShowHidden => 'Ver ocultas';
-
-  @override
-  String get homeShowActive => 'Ver activas';
 
   @override
   String get homeNoHidden => 'No tienes credenciales ocultas';

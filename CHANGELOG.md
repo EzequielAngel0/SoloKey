@@ -9,6 +9,20 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Bóveda con el kit (PAN-2, 2026-11-28)**: una sola lista (`presentation/vault/vault_list.dart`, `VaultList`) en el celular y
+  en el panel central del escritorio: búsqueda fija arriba; filtros como pastillas a la vista (todo, favoritas, cada tipo que
+  haya en la bóveda, ahora también claves de API y notas, carpeta, ocultas y el orden, que abre sus tres opciones); con una
+  carpeta elegida, su ruta "Bóveda › Trabajo › Bancos" (cada tramo sube), sus subcarpetas como pastillas y "Administrar carpeta";
+  un aviso "N por revisar" (ámbar) que abre Seguridad solo si hay débiles o repetidas; y cada fila (`CredentialRow`) con
+  **copiar en un toque**: usuario, código TOTP y llave pública directo, contraseña y clave de API con huella o Windows Hello
+  (decisión del dueño). Celular: barra inferior **Bóveda · Seguridad · Ajustes** (`PaperBottomBar`), sin saludo ni anillo de
+  salud; reordenar a mano conserva su botón en la barra. Escritorio: sale la pestaña Favoritas (la guardada como última abre la
+  Bóveda); Carpetas sigue hasta PAN-5. "Mover a carpeta" deja el menú de mantener presionado y pasa al detalle
+  (`move_to_folder.dart`). `VaultFilter` suma `apiKey`, `note` y `hidden` (las ocultas quedan fuera de los demás filtros) y
+  `vaultFolderProvider` guarda la carpeta elegida. E2E: `vault_e2e_test` siembra datos reales y recorre búsqueda, filtro de
+  tipo, carpeta y su ruta, ocultas, el aviso, copiar usuario y código (lee el portapapeles) y abrir el detalle. Se borran
+  `CredentialListWidget`, `FavoritesView`, `FolderListView`, `EmptyStateWidget` y sus pruebas (`mobile_home_screen_test`,
+  `credential_list_widget_test`, `vault_view_test`), los textos que dejaron sin uso y `themeDim` y `themeOled` (pedido de B).
 - **Sync v2 con el canal Noise del núcleo (NUC-3, 2026-11-20)**: `SyncService` (`lib/features/sync/infrastructure/`) se
   reescribe sobre `rust/solokey-core` (`api/sync.rs`): canal `Noise_IK_25519_ChaChaPoly_SHA256` (celular inicia, escritorio
   responde) y delta LWW del núcleo. QR v2 `{v:2, ip, port, token, pub}`: el celular conoce la llave estática del escritorio y
