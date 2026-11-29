@@ -20,6 +20,7 @@ import '../l10n/language_mode.dart';
 import '../router/app_router.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_transitions.dart';
+import '../theme/reduce_motion.dart';
 import '../theme/ui_density.dart';
 import 'di/injection.dart';
 
@@ -355,6 +356,11 @@ class _AppState extends ConsumerState<App> with WindowListener, TrayListener {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
+        // DIS-9: "reducir movimiento" del sistema (Windows lo lee ReduceMotion).
+        themeAnimationStyle:
+            ReduceMotion.systemAsks() ? AnimationStyle.noAnimation : null,
+        builder: (context, child) =>
+            ReduceMotion(child: child ?? const SizedBox.shrink()),
       ),
     );
   }

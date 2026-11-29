@@ -80,26 +80,24 @@ docs/arquitectura/ARQUITECTURA.md y docs/seguridad/SEGURIDAD.md. Quita tu worktr
 Resumen AL FINAL, con el CI terminado.
 ```
 
-### B · Diseño (fase 2)
+### B · Diseño (proponer)
 
 ```text
 SESION B de SoloKey (Diseno, sistema visual). Desarrollas COMPLETO lo aprobado de tu carril y nada de otro.
-Worktree: git worktree add ..\SoloKey-B -b feat/b-tokens-tinta-y-papel origin/develop.
+Worktree: git worktree add ..\SoloKey-B -b feat/b-<algo> origin/develop.
 Carga la skill solokey (§3 gustos del dueno) y las skills interface-design, mobile-android-design y flutter-theming-apps. Lee
 docs/sesiones/README.md, docs/sesiones/B.md, docs/adr/0013 y docs/diseno/REDISENO_V2.md §3 y §4. ListAgents y avisa que eres B.
-Antes de empezar comprueba en el ▶ que D termino PLA-5 y PLA-4; si no, no toques codigo.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/B.md: DIS-1, DIS-2, DIS-3, DIS-5, DIS-4.
-- Decidido, no re-preguntar: Tinta y papel (el unico color es el estado de seguridad), Atkinson Hyperlegible Next y Mono
-  empaquetadas, claro + oscuro + sistema, sin vibraciones, todo liso, esquinas de 12, borde fino y sombra suave.
-- El dueno revisa en la app, no en maquetas: deja la galeria (DIS-3) corriendo en Windows y dile donde abrirla. Afina los
-  tonos con el ahi. Letra al 200% y modo oscuro siempre.
-- Al reescribir el tema borra sus pruebas Dart viejas; sin pruebas unitarias ni de widgets nuevas (ADR-0011).
-Gates: flutter analyze en 0, lo que quede de flutter test en verde, build_runner si tocas freezed/riverpod. Rama corta por ID,
-commit de una linea sin acentos ni firma, merge --no-ff a develop y push; luego
-git -C C:\Proyectos\Flutter\SoloKey pull --ff-only origin develop (si esta en develop y limpia).
-Al cerrar cada ID: CHANGELOG [Unreleased], lo hecho a docs/archive/sesiones/B_HECHO.md y el ▶ de docs/PENDIENTES_AGENTE.md
-(avisa cuando DIS-2 este listo: destraba a C). Quita tu worktree con .\tool\quitar-worktree.ps1 al final. Resumen AL FINAL,
-con el CI terminado.
+DIS-1 a 9 estan hechos (docs/archive/sesiones/B_HECHO.md). AL EMPEZAR, pregunta al dueno (AskUserQuestion) si quieres que
+propongas mejoras nuevas del sistema visual: 3 a 5, cada una comprobando que no existe; lo que elija queda aprobado en B.md.
+- Decidido, no re-preguntar: Tinta y papel, Atkinson Hyperlegible Next y Mono, claro + oscuro + sistema, sin vibraciones,
+  todo liso, esquinas de 12, borde fino y sombra suave.
+- El dueno revisa en la app: deja la galeria corriendo en Windows (copia del build fuera del worktree) y dile donde abrirla.
+  Letra al 200% y modo oscuro siempre. Sin pruebas unitarias ni de widgets nuevas (ADR-0011).
+Gates: flutter analyze en 0, la guardia de colores (tool/guardia_colores.dart) y flutter test en verde; antes de flutter test,
+.\tool\build.ps1 -Nucleo -Salida rust\dist. Rama corta por ID, commit de una linea sin acentos ni firma, merge --no-ff a
+develop y push; luego git -C C:\Proyectos\Flutter\SoloKey pull --ff-only origin develop (si esta en develop y limpia).
+Al cerrar cada ID: CHANGELOG [Unreleased], lo hecho a docs/archive/sesiones/B_HECHO.md y el ▶ de docs/PENDIENTES_AGENTE.md.
+Quita tu worktree con .\tool\quitar-worktree.ps1 al final. Resumen AL FINAL, con el CI terminado.
 ```
 
 ### C · Pantallas (fase 4)
@@ -168,7 +166,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | NUC-7, 8, 9 y 10 (aprobados 2026-11-28); NUC-1, 2, 3 y 6 ✓; NUC-5 después de la v2.0.0 |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-9 (aprobado 2026-11-28); DIS-1 a 8 ✓ |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 9 ✓); la próxima sesión propone |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-3 a PAN-9 (PAN-10, PAN-1 y PAN-2 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-1 ✓ 2026-11-20); PLA-7 y 8 aprobados, el dueño dice cuándo; PLA-9 y 10 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-5 ◐, CAL-1, SEG-2 ◐ (CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |

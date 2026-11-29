@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Reducir movimiento en toda la app (DIS-9, 2026-11-28)**: el motor de Windows solo pasa el alto contraste, así que
+  `ReduceMotion` (`lib/theme/reduce_motion.dart`) lee "Mostrar animaciones en Windows" (`SystemParametersInfoW`
+  `SPI_GETCLIENTAREAANIMATION`, por `dart:ffi`) y, si está apagado, pone `disableAnimations` en el `MediaQuery` de la app; se
+  relee al volver a la app. En Android llega solo ("Quitar animaciones"). `AppMotion.reduced(context)` y
+  `AppMotion.style(context)` (`AnimationStyle.noAnimation` o el de siempre): sin animación el cambio de tema
+  (`themeAnimationStyle`), `showPaperConfirm` y el aviso de copiado. La galería suma "Con movimiento / Reducido" para verlo.
 - **Guardia de colores fijos (DIS-8, 2026-11-28)**: `tool/guardia_colores.dart` cuenta por archivo de `lib/` (fuera de
   `lib/theme/`, `lib/l10n/`, el puente de Rust y lo generado) los `Colors.x` (menos `transparent`), `Color(0x..)`,
   `Color.fromARGB`/`fromRGBO`, los alias de la v1 de `AppPalette` (leídos de su sección) y `AppTheme.rCard`/`rInput`/`rPill`.

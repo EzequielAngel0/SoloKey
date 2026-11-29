@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/infrastructure/clipboard/clipboard_service.dart';
 import '../../app/di/injection.dart';
 import '../../l10n/app_localizations.dart';
+import '../../theme/app_tokens.dart';
 import 'kit/clipboard_notice.dart';
 
 /// Copia [value] con borrado automático y muestra el aviso del kit
@@ -22,5 +23,6 @@ Future<void> showClipboardCountdownSnackBar({
         message: (s) => l10n.clipboardCopiedClears(label, s),
         seconds: seconds,
       ),
+      snackBarAnimationStyle: AppMotion.style(context),
     );
 }

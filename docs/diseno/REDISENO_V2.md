@@ -66,7 +66,7 @@ compila en Podman, la DLL de Windows de forma cruzada ([ADR-0012](../adr/0012-to
   empaquetadas sin red. Cuerpo 16 en móvil y 14 en
   escritorio; en una contraseña revelada, números y símbolos con otro peso, no otro color.
 - **Movimiento**: transiciones cortas (200 ms o menos) y nada decorativo (fuera el escalonado de listas y el shimmer);
-  respeta "reducir movimiento".
+  respeta "reducir movimiento" (en Windows lo lee la app, DIS-9: el motor no lo pasa).
 
 ## 4. Experiencia
 
