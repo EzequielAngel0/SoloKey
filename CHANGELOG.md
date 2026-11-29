@@ -9,6 +9,17 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Sync v2 con el canal Noise del núcleo (NUC-3, 2026-11-20)**: `SyncService` (`lib/features/sync/infrastructure/`) se
+  reescribe sobre `rust/solokey-core` (`api/sync.rs`): canal `Noise_IK_25519_ChaChaPoly_SHA256` (celular inicia, escritorio
+  responde) y delta LWW del núcleo. QR v2 `{v:2, ip, port, token, pub}`: el celular conoce la llave estática del escritorio y
+  manda `{id, name, token}` cifrado en el primer mensaje; el escritorio fija la llave del celular (`solokey_sync2_peers`) y el
+  celular la del escritorio (`solokey_sync2_desktop`). El token del QR es de **un solo uso y caduca a los 10 minutos** (otro
+  celular necesita un QR nuevo); reconectar no lo pide. Dentro del canal, byte 0 = mensaje del delta y 1 = control JSON
+  (`remote_unlock_token`, `approval_request`, `sync_request`, `wifi_unlock`, `ping`...); cualquiera de los dos arranca una ronda
+  (`SyncSession.start`) y el otro contesta solo (`onFrame` sin bóveda + `process`). Un par con la v1 (QR sin `v` o JSON en texto)
+  se rechaza con un aviso claro (`PeerVersionException`, `kPeerV1Message`, `kPeerV2Message`). E2E nueva
+  `integration_test/sync_v2_test.dart` (escritorio real contra un celular hecho con el núcleo y al revés, en loopback) en el
+  runner y en `tests.yml`; núcleo: `SyncInbound`, `SyncStep`, `protocol::is_summary` y tres pruebas nuevas.
 - **Pantallas de acceso con el kit (PAN-1, 2026-11-20)**: primer uso en tres pasos en una sola pantalla (`setup_screen.dart`):
   crear la maestra con sus reglas como pastillas que se van cumpliendo, ver el código de recuperación una vez y **confirmar un
   grupo al azar** antes de seguir (si no coincide, el campo conserva el teclado para corregir), e importar (opcional, abre Transferir). Desbloqueo: biometría o Windows Hello primero si hay,
@@ -19,7 +30,6 @@ versión viven en la página de Releases de GitHub.
   bloquea y desbloquea con el campo; cierra el teclado antes de cada toque para que no tape el botón en Android. Se borran las
   pruebas de widgets de setup, unlock, recuperación y `RecoveryCodeDisplay` (ADR-0011) y los textos que ya nadie usaba; el
   piso de cobertura Dart baja de 60,4 a 55,6, lo medido (excepción del dueño en `docs/proceso/PRUEBAS.md`).
-
 - **Galería del kit (DIS-3, 2026-11-20)**: `lib/main_galeria.dart` (solo debug; en release lanza `StateError`) abre
   `KitGalleryApp` (`lib/shared/gallery/kit_gallery.dart`) con todo el kit y la paleta con sus hex, y controles de tema (claro,
   oscuro, sistema), letra (100, 150, 200 %) y celular o escritorio; arranca en oscuro, 200 % y escritorio. Es un punto de entrada
@@ -135,6 +145,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Cambiado
 
+- **Fuera la sync de Dart (NUC-3, 2026-11-20)**: se borran `DeltaSyncManager` y el canal X25519 + AES-GCM de `SyncService`
+  (claves `solokey_sync_key`, `solokey_sync_devices`, `solokey_server_device_keys` y `solokey_desktop_endpoint`, que
+  `removePairingKey` también borra). Pruebas Dart borradas (ADR-0011): `delta_sync_manager_test` y `pairing_payload_test`. Una
+  v1 y una v2 no sincronizan entre sí: hay que actualizar los dos equipos y volver a emparejar.
 - **PLA-10, Flutter 3.50.1 (2026-11-28)**: el Flutter del equipo pasó a 3.50.1 y `pub get` dejaba de resolver (freezed 3 y
   riverpod_generator 4 contra el `test_api` del SDK). Proyecto y CI (`tests.yml`, y con él las imágenes `solokey-build` y
   `solokey-ci-linux`) a 3.50.1, con freezed 4.0, injectable 3 e injectable_generator 3.1 y json_annotation 4.12 (código generado
@@ -145,7 +159,6 @@ versión viven en la página de Releases de GitHub.
   variables `GIT_*` antes de correr `flutter`: con ellas, Flutter 3.50 calculaba su versión sobre este repo y guardaba
   `0.0.0-unknown` en `bin/cache/flutter.version.json`, que rompía `pub get` en todo el equipo. Android no cambia (compileSdk 36,
   minSdk 24, NDK 28.2, AGP 8.11 soportado). Las demás mayores de PLA-10 siguen pendientes.
-
 - **Logo plano (DIS-4, 2026-11-20)**: el dueño eligió en la galería la S con cerradura de siempre, sin degradado ni azul: ficha de
   tinta (`#15171A`) con la S en papel. `SoloKeyMark` (la marca en un color, por defecto la tinta del tema; usa
   `solokey_mark.png` como máscara) y `SoloKeyAppIcon` en el kit. `tool/logo/generar_iconos.dart` (`flutter test` como motor de
