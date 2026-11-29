@@ -11,6 +11,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get authDefaultReason => 'Verify your identity to continue';
+
+  @override
+  String get authCancelled => 'Your identity was not verified';
+
+  @override
   String get vaultFilterTotp => 'Authenticators';
 
   @override
@@ -556,9 +562,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commandHintClose => 'Close';
 
   @override
-  String get detailAdvanced => 'Advanced';
-
-  @override
   String get detailTotpSecret => 'Secret key';
 
   @override
@@ -750,13 +753,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rotationNone => 'None';
+  String get rotationOverdueTitle => 'Time to change this password';
 
   @override
-  String get rotationOverdueTitle => 'PASSWORD ROTATION OVERDUE';
-
-  @override
-  String get rotationReminderTitle => 'ROTATION REMINDER';
+  String get rotationReminderTitle => 'Change reminder';
 
   @override
   String rotationOverdueBody(int days) {

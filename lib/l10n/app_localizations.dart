@@ -99,6 +99,18 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
+  /// No description provided for @authDefaultReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu identidad para continuar'**
+  String get authDefaultReason;
+
+  /// No description provided for @authCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'No se verificó tu identidad'**
+  String get authCancelled;
+
   /// No description provided for @vaultFilterTotp.
   ///
   /// In es, this message translates to:
@@ -1089,12 +1101,6 @@ abstract class AppLocalizations {
   /// **'Cerrar'**
   String get commandHintClose;
 
-  /// No description provided for @detailAdvanced.
-  ///
-  /// In es, this message translates to:
-  /// **'Avanzado'**
-  String get detailAdvanced;
-
   /// No description provided for @detailTotpSecret.
   ///
   /// In es, this message translates to:
@@ -1443,22 +1449,16 @@ abstract class AppLocalizations {
   /// **'Personalizado ({days} días)'**
   String rotationCustom(int days);
 
-  /// No description provided for @rotationNone.
-  ///
-  /// In es, this message translates to:
-  /// **'Ninguno'**
-  String get rotationNone;
-
   /// No description provided for @rotationOverdueTitle.
   ///
   /// In es, this message translates to:
-  /// **'ROTACIÓN DE CONTRASEÑA VENCIDA'**
+  /// **'Toca cambiar esta contraseña'**
   String get rotationOverdueTitle;
 
   /// No description provided for @rotationReminderTitle.
   ///
   /// In es, this message translates to:
-  /// **'RECORDATORIO DE ROTACIÓN'**
+  /// **'Recordatorio de cambio'**
   String get rotationReminderTitle;
 
   /// No description provided for @rotationOverdueBody.
