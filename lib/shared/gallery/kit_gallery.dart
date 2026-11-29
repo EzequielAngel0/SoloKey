@@ -208,6 +208,7 @@ class _SectionsState extends State<_Sections> {
           _Section('Tarjeta', child: _Cards()),
           _Section('Avisos y estados', child: _Notices()),
           _Section('Confirmar', child: _Confirms()),
+          _Section('Hoja inferior', child: _Sheets()),
           _Section('Copiado', child: _Clipboard()),
           _Section('Fuerza de la contraseña', child: _Strength()),
           _Section('Búsqueda y filtros', child: _SearchAndFilters()),
@@ -686,7 +687,8 @@ class _Confirms extends StatelessWidget {
               onPressed: () => showPaperConfirm(
                 context,
                 title: '¿Borrar "Banco Nacional" para siempre?',
-                message: 'No se puede deshacer. Se borra también de tus '
+                message:
+                    'No se puede deshacer. Se borra también de tus '
                     'otros equipos al sincronizar.',
                 confirmLabel: 'Borrar para siempre',
                 cancelLabel: 'Cancelar',
@@ -704,6 +706,128 @@ class _Confirms extends StatelessWidget {
             confirmLabel: 'Borrar para siempre',
             cancelLabel: 'Cancelar',
             destructive: true,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Hoja inferior (DIS-10) ──────────────────────────────────────────────────
+
+List<SheetAction> _folderActions(
+  BuildContext context, {
+  bool favorite = false,
+}) {
+  void done(String what) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(what)));
+  return [
+    SheetAction(
+      label: favorite ? 'Quitar de favoritas' : 'Marcar como favorita',
+      icon: favorite ? Icons.star : Icons.star_outline,
+      onSelected: () => done('Favorita'),
+    ),
+    SheetAction(
+      label: 'Cambiar el nombre',
+      icon: Icons.edit_outlined,
+      onSelected: () => done('Cambiar el nombre'),
+    ),
+    SheetAction(
+      label: 'Mover a otra carpeta',
+      icon: Icons.drive_file_move_outline,
+      detail: 'Hoy en Trabajo / Clientes',
+      onSelected: () => done('Mover'),
+    ),
+    SheetAction(
+      label: 'Borrar la carpeta',
+      icon: Icons.delete_outline,
+      detail: 'Sus credenciales pasan a la bóveda, no se borran',
+      destructive: true,
+      onSelected: () => done('Borrar'),
+    ),
+  ];
+}
+
+class _Sheets extends StatefulWidget {
+  const _Sheets();
+
+  @override
+  State<_Sheets> createState() => _SheetsState();
+}
+
+class _SheetsState extends State<_Sheets> {
+  String _lock = '5 minutos';
+
+  static const _locks = ['1 minuto', '5 minutos', '15 minutos', 'Nunca'];
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: AppSpace.md,
+          runSpacing: AppSpace.md,
+          children: [
+            PaperButton.secondary(
+              label: 'Abrir: acciones de carpeta',
+              onPressed: () => showPaperActions(
+                context,
+                title: 'Clientes',
+                actions: _folderActions(context),
+              ),
+            ),
+            PaperButton.secondary(
+              label: 'Abrir: elegir un valor',
+              onPressed: () => showPaperActions(
+                context,
+                title: 'Bloquear la bóveda',
+                message: 'Después de este tiempo sin usarla.',
+                actions: [
+                  for (final l in _locks)
+                    SheetAction(
+                      label: l,
+                      icon: Icons.lock_clock_outlined,
+                      selected: l == _lock,
+                      onSelected: () => setState(() => _lock = l),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        // La hoja tal cual, sin abrirla, para verla con la letra de la galería.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: PaperSheet.maxWidth),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.raised,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.sheet),
+                ),
+                border: Border.all(color: p.rule),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(top: AppSpace.lg),
+                child: IgnorePointer(
+                  child: PaperSheet(
+                    title: 'Clientes',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final a in _folderActions(context, favorite: true))
+                          SheetActionTile(action: a, onTap: () {}),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -1132,7 +1256,8 @@ class _V1Pieces extends StatelessWidget {
             ),
             KvRow(
               label: 'Notas',
-              value: 'Cuenta de nómina. La tarjeta física se renueva en '
+              value:
+                  'Cuenta de nómina. La tarjeta física se renueva en '
                   'marzo; el token se pide en sucursal.',
               multiline: true,
             ),
