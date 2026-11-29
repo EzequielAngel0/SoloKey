@@ -69,3 +69,33 @@ pub fn recovery_code_key(code: &str) -> Result<SecretKey, CoreError> {
     k.copy_from_slice(&raw);
     Ok(k)
 }
+
+/// Hexadecimal en minusculas.
+pub(crate) fn hex_encode(bytes: &[u8]) -> String {
+    const D: &[u8; 16] = b"0123456789abcdef";
+    let mut s = String::with_capacity(bytes.len() * 2);
+    for &b in bytes {
+        s.push(D[(b >> 4) as usize] as char);
+        s.push(D[(b & 0xf) as usize] as char);
+    }
+    s
+}
+
+/// Lee hexadecimal (mayusculas o minusculas). `None` si no lo es.
+pub(crate) fn hex_decode(s: &str) -> Option<Vec<u8>> {
+    fn nib(c: u8) -> Option<u8> {
+        match c {
+            b'0'..=b'9' => Some(c - b'0'),
+            b'a'..=b'f' => Some(c - b'a' + 10),
+            b'A'..=b'F' => Some(c - b'A' + 10),
+            _ => None,
+        }
+    }
+    let b = s.as_bytes();
+    if b.len() % 2 != 0 {
+        return None;
+    }
+    b.chunks(2)
+        .map(|p| Some((nib(p[0])? << 4) | nib(p[1])?))
+        .collect()
+}

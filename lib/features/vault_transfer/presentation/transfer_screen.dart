@@ -223,6 +223,15 @@ class _TransferScreenState extends ConsumerState<TransferScreen>
   /// Shows the selection sheet for [backup], then performs a selective import
   /// of the chosen credential types and folders.
   Future<void> _runSelectiveImport(DecryptedBackup backup) async {
+    try {
+      await _selectAndImport(backup);
+    } finally {
+      // Lo descifrado vive en el nucleo hasta aqui, se importe o se cancele.
+      await backup.close();
+    }
+  }
+
+  Future<void> _selectAndImport(DecryptedBackup backup) async {
     final existing =
         ref.read(credentialsNotifierProvider).value ?? const [];
     final selection = await showModalBottomSheet<_ImportSelection>(
@@ -846,21 +855,17 @@ class _ImportSelectionSheet extends StatefulWidget {
 class _ImportSelectionSheetState extends State<_ImportSelectionSheet> {
   final Map<CredentialType, int> _typeCounts = {};
   final Map<String, int> _folderCounts = {}; // key -> count
-  final Map<String, String> _folderNames = {};
+  late final Map<String, String> _folderNames = widget.backup.folderNames;
+  late final List<BackupItem> _items = widget.backup.items(widget.existing);
   final Set<CredentialType> _selectedTypes = {};
   final Set<String> _selectedFolderKeys = {};
 
   @override
   void initState() {
     super.initState();
-    for (final c in widget.backup.credentials) {
+    for (final c in _items) {
       _typeCounts[c.type] = (_typeCounts[c.type] ?? 0) + 1;
-      // La carpeta de la credencial se guarda en `categoryId` (no en `folderId`).
-      final key = c.categoryId ?? kNoFolderFilterId;
-      _folderCounts[key] = (_folderCounts[key] ?? 0) + 1;
-    }
-    for (final f in widget.backup.folders) {
-      _folderNames[f.id] = f.name;
+      _folderCounts[c.folderKey] = (_folderCounts[c.folderKey] ?? 0) + 1;
     }
     // Everything selected by default.
     _selectedTypes.addAll(_typeCounts.keys);
@@ -886,13 +891,12 @@ class _ImportSelectionSheetState extends State<_ImportSelectionSheet> {
     final typeList = _typeCounts.keys.toList();
 
     // Duplicates among the CURRENT selection vs the existing vault.
-    final selectedIncoming = widget.backup.credentials
+    final duplicateCount = _items
         .where((c) =>
+            c.duplicate &&
             _selectedTypes.contains(c.type) &&
-            _selectedFolderKeys.contains(c.categoryId ?? kNoFolderFilterId))
-        .toList();
-    final duplicateCount =
-        VaultExportService.countDuplicates(selectedIncoming, widget.existing);
+            _selectedFolderKeys.contains(c.folderKey))
+        .length;
 
     final folderList = _folderCounts.keys.toList()
       ..sort((a, b) {

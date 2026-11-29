@@ -1,0 +1,10 @@
+{
+  "contenido": "las credenciales y carpetas de vectores/v1 migradas (forma del registro de la boveda v2)",
+  "formato": "SKVE3",
+  "kdf": {
+    "iterations": 3,
+    "memoryKiB": 65536,
+    "parallelism": 4
+  },
+  "password": "respaldo de prueba v2 ñ 🔑"
+}

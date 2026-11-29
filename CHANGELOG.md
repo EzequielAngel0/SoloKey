@@ -9,6 +9,21 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Respaldo `.skvault` en el núcleo (NUC-7, 2026-11-29)**: `rust/solokey-core/src/backup.rs` y `api/backup.rs`
+  (`backup_export`, `backup_open`, `backup_import`; lo descifrado queda en `OpenedBackup`, opaco, hasta `close`). Escribe
+  **SKVE3**: magia, KDF `1`, memoria/pasadas/hilos `u32` LE y sal de 32 como AAD del AES-GCM; parámetros acotados al leer (piso
+  64 MiB y 3, techo de SEC-012) y 64 MiB como máximo; contenido `{"formato":3,…}` con el `data` de los registros. Lee SKVE2 de
+  la v1 y SKVE1 y VGVAULT1 con la clave de la v1, que la migración ahora guarda en el registro interno `_core_v1_key` (tipo
+  `_core`: fuera de `list`/`get`, `put` y `remove` lo rechazan, la sync no lo manda y `clear` lo conserva); sin ella,
+  `FailureCode.legacyBackup`. Convierte el `Credential.toJson` de la v1 (fechas ISO-8601 sin zona con el desfase local) al
+  registro de la v2, descarta ids internos y entradas rotas (`skipped`). Importar va en una transacción con foto en el historial
+  (10 últimas) y lápidas al reemplazar; repetidos por id o SHA-256 de título y usuario. `VaultExportService` pasa solo bytes y
+  la vista previa (`DecryptedBackup.items`, `folderNames`, `close`); CSV y `otpauth://` siguen en Dart hasta NUC-10.
+  Vectores `vectores/v1/respaldos/` (SKVE1, VGVAULT1, generados en Podman por `tool/vectores_v1/respaldos_viejos.ps1`) y
+  `vectores/v2/respaldo.skvault` (SKVE3); `verificar.ps1` los relee en Python. Fuzz `respaldo_cabecera` y `respaldo_contenido`.
+  La E2E `migracion_v1_test.dart` abre los tres formatos de la v1 por la app y hace ida y vuelta de un SKVE3. Fuera
+  `test/core/vault_export_service_test.dart` (ADR-0011). `rust/puente.ps1` fija `cargo-expand` 1.0.127 (la última pide rustc
+  1.96).
 - **Reducir movimiento en toda la app (DIS-9, 2026-11-28)**: el motor de Windows solo pasa el alto contraste, así que
   `ReduceMotion` (`lib/theme/reduce_motion.dart`) lee "Mostrar animaciones en Windows" (`SystemParametersInfoW`
   `SPI_GETCLIENTAREAANIMATION`, por `dart:ffi`) y, si está apagado, pone `disableAnimations` en el `MediaQuery` de la app; se

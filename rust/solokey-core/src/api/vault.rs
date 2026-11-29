@@ -102,6 +102,11 @@ pub struct CreatedVault {
     pub recovery_code: String,
 }
 
+/// Registro interno del nucleo (la clave de la v1): Flutter no lo ve ni lo cambia.
+fn is_internal(id: &str, kind: &str) -> bool {
+    id == vault::LEGACY_V1_KEY_ID || kind == vault::CORE_KIND
+}
+
 fn closed() -> CoreFailure {
     CoreFailure::closed()
 }
@@ -242,28 +247,42 @@ impl VaultHandle {
         self.with(|v| {
             Ok(v.list(kind.as_deref(), include_deleted)
                 .into_iter()
+                .filter(|r| r.kind != vault::CORE_KIND)
                 .map(Into::into)
                 .collect())
         })
     }
 
     pub fn get(&self, id: String) -> Result<Option<VaultRecord>, CoreFailure> {
-        self.with(|v| Ok(v.get(&id).map(Into::into)))
+        self.with(|v| {
+            Ok(v.get(&id)
+                .filter(|r| r.kind != vault::CORE_KIND)
+                .map(Into::into))
+        })
     }
 
-    /// Inserta o reemplaza varios registros en una transaccion.
+    /// Inserta o reemplaza varios registros en una transaccion. Los internos del nucleo no se tocan desde aqui.
     pub fn put(&self, records: Vec<VaultRecord>) -> Result<(), CoreFailure> {
         let records: Vec<Record> = records.into_iter().map(Into::into).collect();
+        if records.iter().any(|r| is_internal(&r.id, &r.kind)) {
+            return Err(CoreError::Format.into());
+        }
         self.with(|v| v.put_many(&records))
     }
 
     /// Borra dejando lapida (la sync propaga el borrado).
     pub fn remove(&self, id: String, at: i64) -> Result<(), CoreFailure> {
+        if is_internal(&id, "") {
+            return Err(CoreError::Format.into());
+        }
         self.with(|v| v.remove(&id, at))
     }
 
     /// Borra sin lapida.
     pub fn purge(&self, id: String) -> Result<(), CoreFailure> {
+        if is_internal(&id, "") {
+            return Err(CoreError::Format.into());
+        }
         self.with(|v| v.purge(&id))
     }
 
