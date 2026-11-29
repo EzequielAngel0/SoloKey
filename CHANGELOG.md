@@ -9,6 +9,19 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Detalle por tipo con el kit (PAN-3, 2026-11-29)**: `credential_detail_screen.dart` reescrito en celular y en el panel
+  derecho del escritorio: lo más usado de cada tipo arriba (TOTP: el código grande con su anillo, `TotpCode`, y "Copiar
+  código" **sin huella**, como en la lista; exportar el QR sí la pide y va en la hoja del tema claro para que se lea en oscuro;
+  nota: su texto completo; contraseña, clave de API, SSH y passkey: sus campos en una `PaperCard`), cada campo con su nombre
+  arriba y el valor completo abajo (baja de renglón al 200 % en vez de cortarse), revelar y copiar a la vista (los secretos con
+  huella o Windows Hello, se ocultan a los 30 s y al ir a segundo plano, `SecretText` con diez puntos que no delatan el largo;
+  doble cifrado con PIN como antes), estados en `StatePill` y la rotación en un `Notice`. En la barra solo favorita y editar;
+  mover, ocultar, historial y borrar como botones abajo (nada en menús). Historial de contraseñas con el kit. `AuthHelper` deja
+  sus dos textos fijos en español y usa `authDefaultReason` y `authCancelled`. E2E: `vault_e2e_test` abre la contraseña (diez
+  puntos, pastilla de débil, copiar usuario, favorita), el TOTP (copiar código) y una llave SSH (copiar la pública, la privada
+  no aparece) y la oculta desde el detalle; tras desbloquear espera la lista que se puede tocar y a que se vaya el
+  desbloqueo (la de PAN-2 quedaba montada debajo de `/unlock`, la prueba se adelantaba y dejó `e2e-windows` en rojo en develop). Se borran las dos `credential_detail_screen_test` (ADR-0011) y los textos sin uso
+  `detailAdvanced` y `rotationNone`; los títulos de rotación dejan las mayúsculas.
 - **Cobertura del núcleo y red nueva en `PRUEBAS.md` (CAL-5, 2026-11-29)**: `rust\cobertura.ps1 [-Archivos]` mide las líneas del
   núcleo con `cargo-llvm-cov` 0.6.15 en Podman (imagen `solokey-cobertura`, de `rust/cobertura/Containerfile`), sin
   `frb_generated.rs`, contra el trinquete `tool/coverage_rust_min.txt` (77,0; medido 77,06); el job `rust` de `tests.yml` corre
@@ -210,7 +223,8 @@ versión viven en la página de Releases de GitHub.
   `solokey-ci-linux`) a 3.50.1, con freezed 4.0, injectable 3 e injectable_generator 3.1 y json_annotation 4.12 (código generado
   rehecho; el JSON de los modelos no cambia). `package:flutter/material.dart` queda obsoleto desde la 3.47: todos los imports pasan
   a `package:material_ui/material_ui.dart` (paquete `material_ui` 1.11) y `l10n.yaml` silencia el aviso solo en lo que genera
-  `gen-l10n`. Riverpod sube a 3.5, que lanza al escribir el estado de un provider ya desechado: `refresh()` de credenciales,
+  `gen-l10n`. Los delegados de idioma son los de `material_ui` (`lib/l10n/app_delegates.dart`): con los de
+  `flutter_localizations` cada TextField fallaba en español con "No MaterialLocalizations found" (aviso del carril E). Riverpod sube a 3.5, que lanza al escribir el estado de un provider ya desechado: `refresh()` de credenciales,
   carpetas y archivos seguros mira `ref.mounted` (tres pruebas en rojo sin el arreglo). Los hooks de `.githooks/` quitan las
   variables `GIT_*` antes de correr `flutter`: con ellas, Flutter 3.50 calculaba su versión sobre este repo y guardaba
   `0.0.0-unknown` en `bin/cache/flutter.version.json`, que rompía `pub get` en todo el equipo. compileSdk 36, minSdk 24 y NDK 28.2

@@ -8,6 +8,7 @@ import 'package:solokey/features/credentials/presentation/security_audit_screen.
 import 'package:solokey/features/settings/domain/entities/app_security_settings.dart';
 import 'package:solokey/features/settings/presentation/settings_screen.dart';
 import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/l10n/app_delegates.dart';
 import 'package:solokey/router/app_router.dart';
 import 'package:solokey/theme/app_theme.dart';
 
@@ -163,7 +164,7 @@ void main() {
         ],
         child: MaterialApp.router(
           theme: AppTheme.dark(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
         ),

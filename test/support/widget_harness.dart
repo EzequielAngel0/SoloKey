@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:solokey/app/di/provider_retry.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/l10n/app_delegates.dart';
 import 'package:solokey/theme/app_theme.dart';
 
 /// Minimal shell every SoloKey widget test needs, in one place:
@@ -34,7 +35,7 @@ Future<void> pumpApp(
       overrides: overrides,
       child: MaterialApp(
         theme: theme ?? AppTheme.dark(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: child,
       ),

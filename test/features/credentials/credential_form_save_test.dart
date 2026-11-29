@@ -18,6 +18,7 @@ import 'package:solokey/features/credentials/presentation/widgets/favorite_toggl
 import 'package:solokey/features/folders/application/folders_provider.dart';
 import 'package:solokey/features/folders/domain/entities/folder.dart';
 import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/l10n/app_delegates.dart';
 import 'package:solokey/shared/widgets/secure_text_field.dart';
 import 'package:solokey/theme/app_theme.dart';
 
@@ -602,7 +603,7 @@ void main() {
           ],
           child: MaterialApp.router(
             theme: AppTheme.dark(),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
           ),

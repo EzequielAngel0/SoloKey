@@ -1,4 +1,6 @@
 {
+  "authDefaultReason": "Verify your identity to continue",
+  "authCancelled": "Your identity was not verified",
   "vaultFilterTotp": "Authenticators",
   "vaultFilterPasskeys": "Passkeys",
   "vaultFilterSsh": "SSH keys",
@@ -177,7 +179,6 @@
   "commandHintNavigate": "Navigate",
   "commandHintSelect": "Open",
   "commandHintClose": "Close",
-  "detailAdvanced": "Advanced",
   "detailTotpSecret": "Secret key",
   "detailCopyCode": "Copy code",
   "healthReused": "Reused",
@@ -244,9 +245,8 @@
   "rotationQuarterly": "Every 3 months",
   "rotationSemiAnnually": "Every 6 months",
   "rotationCustom": "Custom ({days} days)",
-  "rotationNone": "None",
-  "rotationOverdueTitle": "PASSWORD ROTATION OVERDUE",
-  "rotationReminderTitle": "ROTATION REMINDER",
+  "rotationOverdueTitle": "Time to change this password",
+  "rotationReminderTitle": "Change reminder",
   "rotationOverdueBody": "You should change this password. More than {days} days have passed since the last update.",
   "rotationReminderBody": "Next change required in {days} days ({interval}).",
 

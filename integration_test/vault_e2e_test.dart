@@ -40,66 +40,79 @@ void main() {
   // 12+ chars, upper, digit and symbol → passes the master password rules.
   const masterPassword = 'TestVault#2026';
 
-  testWidgets('first use in 3 steps → vault → lock → unlock with the field',
-      (tester) async {
-    await resetVault(); // clean state = brand-new vault (gated + backed up)
+  testWidgets(
+    'first use in 3 steps → vault → lock → unlock with the field',
+    (tester) async {
+      await resetVault(); // clean state = brand-new vault (gated + backed up)
 
-    // main() installs the app's own error handlers; give the test its handler
-    // back once the app is up, or a failure only shows as an opaque
-    // "_pendingExceptionDetails != null" and tearDownAll hangs.
-    final testOnError = FlutterError.onError;
-    app.main(const <String>[]); // not awaited (desktop main awaits window setup)
-    await waitFor(tester, find.byType(SetupScreen));
-    FlutterError.onError = testOnError;
-    final l = AppLocalizations.of(tester.element(find.byType(SetupScreen)));
+      // main() installs the app's own error handlers; give the test its handler
+      // back once the app is up, or a failure only shows as an opaque
+      // "_pendingExceptionDetails != null" and tearDownAll hangs.
+      final testOnError = FlutterError.onError;
+      app.main(
+        const <String>[],
+      ); // not awaited (desktop main awaits window setup)
+      await waitFor(tester, find.byType(SetupScreen));
+      FlutterError.onError = testOnError;
+      final l = AppLocalizations.of(tester.element(find.byType(SetupScreen)));
 
-    // Step 1: master password + confirmation.
-    await enterByLabel(tester, l.unlockMasterPasswordHint, masterPassword);
-    await enterByLabel(tester, l.setupConfirmLabel, masterPassword);
-    await _tapButton(tester, l.setupCreateButton);
+      // Step 1: master password + confirmation.
+      await enterByLabel(tester, l.unlockMasterPasswordHint, masterPassword);
+      await enterByLabel(tester, l.setupConfirmLabel, masterPassword);
+      await _tapButton(tester, l.setupCreateButton);
 
-    // Step 2: the code is shown once; a wrong group is refused, the right one
-    // moves on. The group asked for is random, so read it from the label.
-    await waitFor(tester, find.text(l.setupStepSaveCode),
-        timeout: const Duration(seconds: 60)); // Argon2id on a slow emulator
-    final code =
-        tester.widget<SelectableText>(find.byType(SelectableText)).data!;
-    final groups = code.split('-');
-    final asked = List.generate(groups.length, (i) => i + 1).firstWhere(
-          (n) => fieldByLabel(l.setupCodeConfirmLabel(n)).evaluate().isNotEmpty,
-        );
-    final groupField = l.setupCodeConfirmLabel(asked);
+      // Step 2: the code is shown once; a wrong group is refused, the right one
+      // moves on. The group asked for is random, so read it from the label.
+      await waitFor(
+        tester,
+        find.text(l.setupStepSaveCode),
+        timeout: const Duration(seconds: 60),
+      ); // Argon2id on a slow emulator
+      final code = tester
+          .widget<SelectableText>(find.byType(SelectableText))
+          .data!;
+      final groups = code.split('-');
+      final asked = List.generate(groups.length, (i) => i + 1).firstWhere(
+        (n) => fieldByLabel(l.setupCodeConfirmLabel(n)).evaluate().isNotEmpty,
+      );
+      final groupField = l.setupCodeConfirmLabel(asked);
 
-    await _typeAndSubmit(tester, groupField, 'NOPE');
-    await waitFor(tester, find.text(l.setupCodeConfirmWrong(asked)));
+      await _typeAndSubmit(tester, groupField, 'NOPE');
+      await waitFor(tester, find.text(l.setupCodeConfirmWrong(asked)));
 
-    await _typeAndSubmit(tester, groupField, groups[asked - 1]);
+      await _typeAndSubmit(tester, groupField, groups[asked - 1]);
 
-    // Step 3: import is optional; go straight into the vault.
-    await waitFor(tester, find.text(l.setupStepImport));
-    await _tapButton(tester, l.setupImportDone);
+      // Step 3: import is optional; go straight into the vault.
+      await waitFor(tester, find.text(l.setupStepImport));
+      await _tapButton(tester, l.setupImportDone);
 
-    // Unlocked vault: the same VaultList on mobile and desktop (PAN-2).
-    await waitFor(tester, find.byType(VaultList));
-    expect(find.byType(SetupScreen), findsNothing);
+      // Unlocked vault: the same VaultList on mobile and desktop (PAN-2).
+      await waitFor(tester, find.byType(VaultList));
+      expect(find.byType(SetupScreen), findsNothing);
 
-    // Lock it the way the app does (auto-lock, tray, shortcut), then unlock with
-    // the master password field.
-    ProviderScope.containerOf(
-      tester.element(find.byType(VaultList)),
-    ).read(vaultNotifierProvider.notifier).lock();
-    await waitFor(tester, find.byType(UnlockScreen));
-    await enterByLabel(tester, l.unlockMasterPasswordHint, masterPassword);
-    await _tapButton(tester, l.unlockButton);
+      // Lock it the way the app does (auto-lock, tray, shortcut), then unlock with
+      // the master password field.
+      ProviderScope.containerOf(
+        tester.element(find.byType(VaultList)),
+      ).read(vaultNotifierProvider.notifier).lock();
+      await waitFor(tester, find.byType(UnlockScreen));
+      await enterByLabel(tester, l.unlockMasterPasswordHint, masterPassword);
+      await _tapButton(tester, l.unlockButton);
 
-    await waitFor(tester, find.byType(VaultList),
-        timeout: const Duration(seconds: 60));
-    expect(find.byType(UnlockScreen), findsNothing);
+      // The list may still be mounted under the unlock route: wait for the
+      // one you can touch, then for the unlock screen to really leave.
+      await waitFor(
+        tester,
+        find.byType(VaultList).hitTestable(),
+        timeout: const Duration(seconds: 60),
+      );
+      await _waitGone(tester, find.byType(UnlockScreen));
 
-    await _vaultFlow(tester, l);
-  },
-      // Never runs by accident: only on a disposable device with the opt-in.
-      skip: !e2eCanWipe);
+      await _vaultFlow(tester, l);
+    },
+    // Never runs by accident: only on a disposable device with the opt-in.
+    skip: !e2eCanWipe,
+  );
 }
 
 /// PAN-2. Seeds real (encrypted) data through the app's own notifiers, then
@@ -108,40 +121,47 @@ void main() {
 /// the detail. Only no-auth copies (username, TOTP code): copying a password
 /// asks for biometrics, which a runner does not have.
 Future<void> _vaultFlow(WidgetTester tester, AppLocalizations l) async {
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(VaultList)));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(VaultList)),
+  );
   final creds = container.read(credentialsNotifierProvider.notifier);
   final now = DateTime.now();
   final work = await container
       .read(foldersNotifierProvider.notifier)
       .createFolder(name: 'Trabajo');
-  await creds.save(Credential(
-    id: 'e2e-banco',
-    type: CredentialType.password,
-    title: 'Banco',
-    username: 'ana@example.com',
-    password: 'abc', // weak on purpose: feeds the "1 to review" notice
-    createdAt: now,
-    updatedAt: now,
-  ));
+  await creds.save(
+    Credential(
+      id: 'e2e-banco',
+      type: CredentialType.password,
+      title: 'Banco',
+      username: 'ana@example.com',
+      password: 'abc', // weak on purpose: feeds the "1 to review" notice
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
   await creds.moveToFolder('e2e-banco', work.id);
-  await creds.save(Credential(
-    id: 'e2e-github',
-    type: CredentialType.totp,
-    title: 'GitHub',
-    password: 'JBSWY3DPEHPK3PXP', // public RFC test seed
-    isFavorite: true,
-    createdAt: now,
-    updatedAt: now,
-  ));
-  await creds.save(Credential(
-    id: 'e2e-viejo',
-    type: CredentialType.secureNote,
-    title: 'Viejo',
-    notes: 'n',
-    createdAt: now,
-    updatedAt: now,
-  ));
+  await creds.save(
+    Credential(
+      id: 'e2e-github',
+      type: CredentialType.totp,
+      title: 'GitHub',
+      password: 'JBSWY3DPEHPK3PXP', // public RFC test seed
+      isFavorite: true,
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+  await creds.save(
+    Credential(
+      id: 'e2e-viejo',
+      type: CredentialType.secureNote,
+      title: 'Viejo',
+      notes: 'n',
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
   await creds.setHidden('e2e-viejo', true);
 
   await waitFor(tester, find.text('Banco'));
@@ -152,7 +172,9 @@ Future<void> _vaultFlow(WidgetTester tester, AppLocalizations l) async {
   // Search (debounced ~250 ms), then clear it with its visible button.
   await tester.enterText(
     find.descendant(
-        of: find.byType(SearchField), matching: find.byType(TextField)),
+      of: find.byType(SearchField),
+      matching: find.byType(TextField),
+    ),
     'git',
   );
   await _waitGone(tester, find.text('Banco'));
@@ -193,11 +215,95 @@ Future<void> _vaultFlow(WidgetTester tester, AppLocalizations l) async {
   // A row opens its detail (route on mobile, right pane on desktop).
   await _tapTarget(tester, find.text('Banco'));
   await waitFor(tester, find.byType(CredentialDetailScreen));
+
+  await _detailFlow(tester, l, creds, now);
 }
 
-/// Closes the soft keyboard, then taps the first match (scrolled into view).
+/// PAN-3. The detail of each type: the password stays hidden (ten dots, never
+/// the real length) with its state pill, the username copies directly, the
+/// favourite toggles in the bar; the TOTP code is the hero and copies without
+/// biometrics; an SSH key copies its public key; "Hide" takes it off the list.
+/// Revealing or copying a secret asks for biometrics, which a runner lacks.
+Future<void> _detailFlow(
+  WidgetTester tester,
+  AppLocalizations l,
+  CredentialsNotifier creds,
+  DateTime now,
+) async {
+  Finder inDetail(Finder f) =>
+      find.descendant(of: find.byType(CredentialDetailScreen), matching: f);
+  Finder inList(Finder f) =>
+      find.descendant(of: find.byType(VaultList), matching: f);
+
+  // Password: user in clear, secret as ten dots, the weak pill.
+  await waitFor(tester, inDetail(find.text('ana@example.com')));
+  expect(inDetail(find.text('•' * 10)), findsOneWidget);
+  expect(inDetail(find.text('abc')), findsNothing, reason: 'never in clear');
+  expect(inDetail(find.text(l.strengthWeak)), findsOneWidget);
+  await _tapTarget(
+    tester,
+    inDetail(find.byTooltip(l.detailCopyField(l.fieldUsername))),
+  );
+  await _expectClipboard(tester, (v) => v == 'ana@example.com');
+  await _tapTarget(tester, inDetail(find.byTooltip(l.detailAddFavorite)));
+  await waitFor(tester, inDetail(find.byTooltip(l.detailRemoveFavorite)));
+
+  // TOTP: the live code with its ring; copying it needs no biometrics.
+  await _backToVault(tester);
+  await _tapTarget(tester, inList(find.text('GitHub')));
+  await waitFor(tester, inDetail(find.byType(TotpCode)));
+  await _tapTarget(tester, inDetail(find.text(l.detailCopyCode)));
+  await _expectClipboard(tester, (v) => RegExp(r'^\d{6}$').hasMatch(v));
+
+  // SSH: the public key copies directly; the private one stays hidden.
+  await creds.save(
+    Credential(
+      id: 'e2e-ssh',
+      type: CredentialType.sshKey,
+      title: 'Servidor',
+      sshKeyMetadata: const SshKeyMetadata(
+        privateKey: 'e2e-private-key',
+        publicKey: 'ssh-ed25519 AAAAE2E e2e@solokey',
+      ),
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+  await _backToVault(tester);
+  await _tapTarget(tester, inList(find.text('Servidor')));
+  await waitFor(tester, inDetail(find.text('ssh-ed25519 AAAAE2E e2e@solokey')));
+  expect(inDetail(find.text('e2e-private-key')), findsNothing);
+  await _tapTarget(
+    tester,
+    inDetail(find.byTooltip(l.detailCopyField(l.fieldPublicKey))),
+  );
+  await _expectClipboard(tester, (v) => v == 'ssh-ed25519 AAAAE2E e2e@solokey');
+
+  // "Hide" is a visible button, not a menu: the row leaves the vault.
+  await _tapTarget(tester, inDetail(find.text(l.detailHide)));
+  await _backToVault(tester);
+  await _waitGone(tester, inList(find.text('Servidor')));
+}
+
+/// On mobile the detail is a pushed route: go back to the list. On desktop the
+/// list never leaves the screen.
+Future<void> _backToVault(WidgetTester tester) async {
+  if (find.byType(VaultList).hitTestable().evaluate().isEmpty) {
+    await tester.pageBack();
+  }
+  await waitFor(tester, find.byType(VaultList).hitTestable());
+}
+
+/// Closes the soft keyboard and any snackbar (a copy leaves one at the bottom
+/// that can cover a button on a phone), then taps the first match (scrolled
+/// into view).
 Future<void> _tapTarget(WidgetTester tester, Finder finder) async {
   FocusManager.instance.primaryFocus?.unfocus();
+  for (final m in tester.stateList<ScaffoldMessengerState>(
+    find.byType(ScaffoldMessenger),
+  )) {
+    m.clearSnackBars();
+  }
   await tester.pump(const Duration(milliseconds: 300));
   await tapVisible(tester, finder.first);
   await tester.pump(const Duration(milliseconds: 300));
@@ -216,7 +322,9 @@ Future<void> _waitGone(WidgetTester tester, Finder finder) async {
 /// Polls the system clipboard: the copy runs async (and on Android through the
 /// platform channel). Zero-Print: never prints what it read.
 Future<void> _expectClipboard(
-    WidgetTester tester, bool Function(String) ok) async {
+  WidgetTester tester,
+  bool Function(String) ok,
+) async {
   final end = DateTime.now().add(const Duration(seconds: 10));
   while (DateTime.now().isBefore(end)) {
     await tester.pump(const Duration(milliseconds: 200));
@@ -231,10 +339,16 @@ Future<void> _expectClipboard(
 /// avoids the real Android IME pushing its stale text back when the field
 /// loses focus.
 Future<void> _typeAndSubmit(
-    WidgetTester tester, String label, String text) async {
+  WidgetTester tester,
+  String label,
+  String text,
+) async {
   await enterByLabel(tester, label, text);
-  expect(tester.widget<TextField>(fieldByLabel(label)).controller?.text, text,
-      reason: 'the field "$label" does not hold what was typed');
+  expect(
+    tester.widget<TextField>(fieldByLabel(label)).controller?.text,
+    text,
+    reason: 'the field "$label" does not hold what was typed',
+  );
   await tester.testTextInput.receiveAction(TextInputAction.done);
   await tester.pump(const Duration(milliseconds: 200));
 }
