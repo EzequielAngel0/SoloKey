@@ -420,7 +420,11 @@ Future<void> _tapTarget(WidgetTester tester, Finder finder) async {
   for (final m in tester.stateList<ScaffoldMessengerState>(
     find.byType(ScaffoldMessenger),
   )) {
-    m.clearSnackBars();
+    // clearSnackBars lets the current one slide out (it can still cover the
+    // save bar); remove it at once.
+    m
+      ..clearSnackBars()
+      ..removeCurrentSnackBar();
   }
   await tester.pump(const Duration(milliseconds: 300));
   await tapVisible(tester, finder.first);
