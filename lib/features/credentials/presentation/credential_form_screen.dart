@@ -1,34 +1,49 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import 'package:window_manager/window_manager.dart';
+
+import '../../../app/di/injection.dart';
+import '../../../core/infrastructure/security/double_envelope_service.dart';
 import '../../../core/presentation/layouts/desktop_layout_state.dart';
 import '../../../core/presentation/layouts/responsive_layout.dart';
+import '../../../core/services/ssh_key_generator_service.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/secure_text_field.dart';
-import '../../../shared/widgets/vault_app_bar.dart';
-import '../../../theme/app_palette.dart';
+import '../../../shared/widgets/kit/kit.dart';
+import '../../folders/application/folders_provider.dart';
+import '../../folders/domain/entities/folder.dart';
 import '../application/credentials_provider.dart';
 import '../application/duplicate_detector.dart';
-import '../../folders/application/folders_provider.dart';
 import '../domain/entities/credential.dart';
 import '../domain/otpauth.dart';
 import '../infrastructure/screen_qr_scanner.dart';
+import 'credential_detail_screen.dart' show credentialTypeName;
 import 'qr_scanner_screen.dart';
-import 'widgets/form_section.dart';
-import 'widgets/save_button.dart';
-import 'widgets/type_selector_premium.dart';
-import 'widgets/password_row_widget.dart';
-import 'widgets/favorite_toggle.dart';
 import 'widgets/folder_picker_sheet.dart';
-import 'widgets/totp_fields_section.dart';
-import 'widgets/ssh_key_fields_section.dart';
-import '../../../app/di/injection.dart';
-import '../../../core/infrastructure/security/double_envelope_service.dart';
-import '../../../core/services/ssh_key_generator_service.dart';
+import 'widgets/password_generator_panel.dart';
 
+/// Los tipos que se crean a mano. Las passkeys las crea cada sitio.
+const _creatableTypes = [
+  CredentialType.password,
+  CredentialType.totp,
+  CredentialType.apiKey,
+  CredentialType.secureNote,
+  CredentialType.sshKey,
+];
+
+/// Prefijo de un campo con cifrado doble (lo pone [DoubleEnvelopeService]).
+const _doubleEnc = 'double_enc_v1:';
+
+/// Crear y editar una credencial (PAN-4), en celular y en el panel derecho del
+/// escritorio. El tipo va en pastillas arriba (empieza en Contraseña; al editar
+/// queda fijo), la contraseña trae el generador debajo, el autenticador sus
+/// botones de QR a la vista, y lo poco usado (campos propios, PIN extra,
+/// recordatorio de cambio) se pliega en "Más opciones". Guardar queda fijo
+/// abajo. Salir con cambios sin guardar pregunta antes.
 class CredentialFormScreen extends ConsumerStatefulWidget {
   const CredentialFormScreen({super.key, this.existingId});
   final String? existingId;
@@ -38,85 +53,57 @@ class CredentialFormScreen extends ConsumerStatefulWidget {
       _CredentialFormScreenState();
 }
 
-class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen>
-    with SingleTickerProviderStateMixin {
+class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // Shared controllers
   final _titleCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
-
-  // Password / Login
   final _usernameCtrl = TextEditingController();
-  final _passwordCtrl = TextEditingController();
+  final _passwordCtrl = SecretTextController();
   final _websiteCtrl = TextEditingController();
-
-  // API Key
   final _serviceCtrl = TextEditingController();
-  final _apiKeyCtrl = TextEditingController();
+  final _apiKeyCtrl = SecretTextController();
   final _endpointCtrl = TextEditingController();
   final _scopesCtrl = TextEditingController();
-
-  // TOTP
-  final _totpSecretCtrl = TextEditingController();
+  final _totpSecretCtrl = SecretTextController();
   final _totpIssuerCtrl = TextEditingController();
+  final _sshPrivateKeyCtrl = TextEditingController();
+  final _sshPublicKeyCtrl = TextEditingController();
+  final _sshPassphraseCtrl = SecretTextController();
+  final _pinCtrl = SecretTextController();
+  final _customDaysCtrl = TextEditingController();
 
   CredentialType _type = CredentialType.password;
   String? _folderId;
   bool _isFavorite = false;
   bool _isLoading = false;
-  bool _showGenerator = false;
+  bool _isGeneratingSsh = false;
+  bool _moreOpen = false;
   Credential? _existing;
+  String _sshKeyType = 'Ed25519';
+  bool _isDoubleEncrypted = false;
+  bool _savePinBiometrically = false;
+  String _rotationInterval = 'none';
+  DateTime? _lastRotationPromptedAt;
+  final List<_FieldDraft> _drafts = [];
 
-  /// Snapshot of the form right after load; used to detect unsaved changes.
+  /// Lo que había al abrir: con él se sabe si hay cambios sin guardar.
   String _baseline = '';
 
-  // SSH Key specific controllers
-  final _sshPrivateKeyCtrl = TextEditingController();
-  final _sshPublicKeyCtrl = TextEditingController();
-  final _sshPassphraseCtrl = TextEditingController();
-  String _sshKeyType = 'Ed25519';
-
-  // Double Envelope encryption state
-  bool _isDoubleEncrypted = false;
-  final _secondaryPinCtrl = TextEditingController();
-  bool _savePinBiometrically = false;
-
-  bool _isGeneratingSshKey = false;
-  List<CustomField> _customFields = [];
-
-  // Password Rotation Reminder state
-  String _rotationInterval = 'none';
-  int? _customRotationDays;
-  DateTime? _lastRotationPromptedAt;
-  final _customRotationDaysCtrl = TextEditingController();
-
-  late AnimationController _saveAnimCtrl;
-  late Animation<double> _saveScale;
+  bool get _isEdit => _existing != null;
 
   @override
   void initState() {
     super.initState();
-    _saveAnimCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    );
-    _saveScale = Tween<double>(
-      begin: 1.0,
-      end: 0.95,
-    ).animate(CurvedAnimation(parent: _saveAnimCtrl, curve: Curves.easeInOut));
     if (widget.existingId != null) {
       _loadExisting();
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
+        // En escritorio, la carpeta abierta es la de la credencial nueva.
         if (ResponsiveLayout.isDesktop(context)) {
-          final activeFolderId = ref.read(desktopSelectedFolderIdProvider);
-          if (activeFolderId != null) {
-            setState(() {
-              _folderId = activeFolderId;
-            });
-          }
+          final folderId = ref.read(desktopSelectedFolderIdProvider);
+          if (folderId != null) setState(() => _folderId = folderId);
         }
         _captureBaseline();
       });
@@ -124,573 +111,412 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen>
     _captureBaseline();
   }
 
-  /// Serialises every user-editable field into a single string so we can detect
-  /// unsaved changes by comparing against the baseline captured after load.
-  String _currentSnapshot() => [
+  String _snapshot() => [
     _type.name,
-    _titleCtrl.text,
-    _notesCtrl.text,
-    _usernameCtrl.text,
-    _passwordCtrl.text,
-    _websiteCtrl.text,
-    _serviceCtrl.text,
-    _apiKeyCtrl.text,
-    _endpointCtrl.text,
-    _scopesCtrl.text,
-    _totpSecretCtrl.text,
-    _totpIssuerCtrl.text,
-    _sshPrivateKeyCtrl.text,
-    _sshPublicKeyCtrl.text,
-    _sshPassphraseCtrl.text,
-    _secondaryPinCtrl.text,
-    _customRotationDaysCtrl.text,
+    for (final c in _controllers) c.text,
     _sshKeyType,
     _folderId ?? '',
     _rotationInterval,
     '$_isFavorite',
     '$_isDoubleEncrypted',
     '$_savePinBiometrically',
-    _customFields.map((f) => '${f.label}${f.value}${f.isSecret}').join(''),
-  ].join('');
+    for (final d in _drafts) '${d.label.text}${d.value.text}${d.secret}',
+  ].join('\u0000');
 
-  void _captureBaseline() => _baseline = _currentSnapshot();
+  List<TextEditingController> get _controllers => [
+    _titleCtrl,
+    _notesCtrl,
+    _usernameCtrl,
+    _passwordCtrl,
+    _websiteCtrl,
+    _serviceCtrl,
+    _apiKeyCtrl,
+    _endpointCtrl,
+    _scopesCtrl,
+    _totpSecretCtrl,
+    _totpIssuerCtrl,
+    _sshPrivateKeyCtrl,
+    _sshPublicKeyCtrl,
+    _sshPassphraseCtrl,
+    _pinCtrl,
+    _customDaysCtrl,
+  ];
 
-  bool get _isDirty => _currentSnapshot() != _baseline;
+  void _captureBaseline() => _baseline = _snapshot();
+
+  bool get _isDirty => _snapshot() != _baseline;
 
   void _loadExisting() {
     final creds = ref.read(credentialsNotifierProvider).value;
-    _existing = creds?.where((c) => c.id == widget.existingId).firstOrNull;
-    if (_existing != null) {
-      _titleCtrl.text = _existing!.title;
-      _notesCtrl.text = _existing!.notes ?? '';
-      _type = _existing!.type;
-      _isFavorite = _existing!.isFavorite;
-      _folderId = _existing!.categoryId;
-      _isDoubleEncrypted = _existing!.isDoubleEncrypted;
-
-      // Populate type-specific fields from customFields map
-      final cf = {for (final f in _existing!.customFields) f.label: f.value};
-      _usernameCtrl.text = _existing!.username ?? '';
-      _passwordCtrl.text = _existing!.password ?? '';
-      _websiteCtrl.text = _existing!.website ?? '';
-      _serviceCtrl.text = cf['service'] ?? '';
-      _apiKeyCtrl.text = _existing!.password ?? '';
-      _endpointCtrl.text = cf['endpoint'] ?? '';
-      _scopesCtrl.text = cf['scopes'] ?? '';
-      _totpSecretCtrl.text = _existing!.password ?? '';
-      _totpIssuerCtrl.text = cf['issuer'] ?? '';
-
-      if (_type == CredentialType.sshKey && _existing!.sshKeyMetadata != null) {
-        final ssh = _existing!.sshKeyMetadata!;
-        _sshPrivateKeyCtrl.text = ssh.privateKey;
-        _sshPublicKeyCtrl.text = ssh.publicKey;
-        _sshPassphraseCtrl.text = ssh.passphrase ?? '';
-        _sshKeyType = ssh.keyType;
-      }
-
-      // Check if biometric PIN was saved
-      if (_isDoubleEncrypted) {
-        getIt<DoubleEnvelopeService>()
-            .getPinFromSecureStorage(_existing!.id)
-            .then((savedPin) {
-              if (mounted && savedPin != null) {
-                setState(() {
-                  _savePinBiometrically = true;
-                  _secondaryPinCtrl.text = savedPin;
-                });
-                _captureBaseline();
-              }
-            });
-      }
-      _customFields = _existing!.customFields
-          .where((f) => f.label != 'scopes' && f.label != 'issuer')
-          .toList();
-      _rotationInterval = _existing!.rotationInterval;
-      _customRotationDays = _existing!.customRotationDays;
-      _lastRotationPromptedAt = _existing!.lastRotationPromptedAt;
-      _customRotationDaysCtrl.text = _customRotationDays?.toString() ?? '';
-      _captureBaseline();
+    final c = creds?.where((c) => c.id == widget.existingId).firstOrNull;
+    if (c == null) return;
+    _existing = c;
+    final cf = {for (final f in c.customFields) f.label: f.value};
+    _titleCtrl.text = c.title;
+    _notesCtrl.text = c.notes ?? '';
+    _type = c.type;
+    _isFavorite = c.isFavorite;
+    _folderId = c.categoryId;
+    _isDoubleEncrypted = c.isDoubleEncrypted;
+    _usernameCtrl.text = c.username ?? '';
+    _passwordCtrl.text = c.password ?? '';
+    _websiteCtrl.text = c.website ?? '';
+    // La clave de API guarda el servicio en `username` y la dirección en
+    // `website` (las versiones viejas, en campos propios).
+    _serviceCtrl.text = c.username ?? cf['service'] ?? '';
+    _apiKeyCtrl.text = c.password ?? '';
+    _endpointCtrl.text = c.website ?? cf['endpoint'] ?? '';
+    _scopesCtrl.text = cf['scopes'] ?? '';
+    _totpSecretCtrl.text = c.password ?? '';
+    _totpIssuerCtrl.text = cf['issuer'] ?? '';
+    final ssh = c.sshKeyMetadata;
+    if (c.type == CredentialType.sshKey && ssh != null) {
+      _sshPrivateKeyCtrl.text = ssh.privateKey;
+      _sshPublicKeyCtrl.text = ssh.publicKey;
+      _sshPassphraseCtrl.text = ssh.passphrase ?? '';
+      _sshKeyType = ssh.keyType;
     }
+    for (final f in c.customFields) {
+      if (const {'scopes', 'issuer', 'service', 'endpoint'}.contains(f.label)) {
+        continue;
+      }
+      _drafts.add(
+        _FieldDraft(label: f.label, value: f.value, secret: f.isSecret),
+      );
+    }
+    _rotationInterval = c.rotationInterval;
+    _customDaysCtrl.text = c.customRotationDays?.toString() ?? '';
+    _lastRotationPromptedAt = c.lastRotationPromptedAt;
+    // Lo que ya está en uso no se esconde.
+    _moreOpen =
+        _drafts.isNotEmpty || _isDoubleEncrypted || _rotationInterval != 'none';
+
+    if (_isDoubleEncrypted) {
+      getIt<DoubleEnvelopeService>().getPinFromSecureStorage(c.id).then((pin) {
+        if (!mounted || pin == null) return;
+        setState(() {
+          _savePinBiometrically = true;
+          _pinCtrl.text = pin;
+        });
+        _captureBaseline();
+      });
+    }
+    _captureBaseline();
   }
 
   @override
   void dispose() {
-    _saveAnimCtrl.dispose();
-    for (final c in [
-      _titleCtrl,
-      _notesCtrl,
-      _usernameCtrl,
-      _passwordCtrl,
-      _websiteCtrl,
-      _serviceCtrl,
-      _apiKeyCtrl,
-      _endpointCtrl,
-      _scopesCtrl,
-      _totpSecretCtrl,
-      _totpIssuerCtrl,
-      _sshPrivateKeyCtrl,
-      _sshPublicKeyCtrl,
-      _sshPassphraseCtrl,
-      _secondaryPinCtrl,
-      _customRotationDaysCtrl,
-    ]) {
+    for (final c in _controllers) {
       c.dispose();
+    }
+    for (final d in _drafts) {
+      d.dispose();
     }
     super.dispose();
   }
 
+  // ── Armar la credencial ────────────────────────────────────────────────
+
+  String? _opt(TextEditingController c) {
+    final v = c.text.trim();
+    return v.isEmpty ? null : v;
+  }
+
+  List<CustomField> get _customFields => [
+    for (final d in _drafts)
+      if (d.label.text.trim().isNotEmpty)
+        CustomField(
+          label: d.label.text.trim(),
+          value: d.value.text.trim(),
+          isSecret: d.secret,
+        ),
+  ];
+
+  bool get _hasRotation =>
+      _type == CredentialType.password ||
+      _type == CredentialType.apiKey ||
+      _type == CredentialType.sshKey;
+
   Credential _buildCredential() {
     final now = DateTime.now();
+    final e = _existing;
 
-    // Check if secret was rotated to reset lastRotationPromptedAt
-    bool isPasswordChanged = false;
-    if (_existing != null) {
-      if (_type == CredentialType.password &&
-          _passwordCtrl.text != _existing!.password) {
-        isPasswordChanged = true;
-      } else if (_type == CredentialType.apiKey &&
-          _apiKeyCtrl.text != _existing!.password) {
-        isPasswordChanged = true;
-      } else if (_type == CredentialType.sshKey &&
-          _sshPrivateKeyCtrl.text != _existing!.password) {
-        isPasswordChanged = true;
+    // Cambiar el secreto reinicia el recordatorio de cambio.
+    final secretNow = switch (_type) {
+      CredentialType.password => _passwordCtrl.text,
+      CredentialType.apiKey => _apiKeyCtrl.text,
+      CredentialType.sshKey => _sshPrivateKeyCtrl.text.trim(),
+      _ => null,
+    };
+    final rotated =
+        e != null &&
+        secretNow != null &&
+        secretNow !=
+            (_type == CredentialType.sshKey
+                ? e.sshKeyMetadata?.privateKey
+                : e.password);
+    final rotation = _hasRotation ? _rotationInterval : 'none';
+    final customDays = rotation == 'custom'
+        ? int.tryParse(_customDaysCtrl.text.trim())
+        : null;
+    final lastPrompted = rotated ? null : _lastRotationPromptedAt;
+
+    if (_type == CredentialType.passkey) {
+      return e!.copyWith(
+        title: _titleCtrl.text.trim(),
+        notes: _opt(_notesCtrl),
+        isFavorite: _isFavorite,
+        categoryId: _folderId,
+        updatedAt: now,
+      );
+    }
+
+    final base = Credential(
+      id: e?.id ?? const Uuid().v4(),
+      type: _type,
+      title: _titleCtrl.text.trim(),
+      notes: _opt(_notesCtrl),
+      customFields: _customFields,
+      isFavorite: _isFavorite,
+      categoryId: _folderId,
+      isDoubleEncrypted: _isDoubleEncrypted,
+      createdAt: e?.createdAt ?? now,
+      updatedAt: now,
+      rotationInterval: rotation,
+      customRotationDays: customDays,
+      lastRotationPromptedAt: lastPrompted,
+    );
+
+    return switch (_type) {
+      CredentialType.password => base.copyWith(
+        username: _opt(_usernameCtrl),
+        password: _passwordCtrl.text.isEmpty ? null : _passwordCtrl.text,
+        website: _opt(_websiteCtrl),
+      ),
+      CredentialType.apiKey => base.copyWith(
+        username: _opt(_serviceCtrl),
+        password: _apiKeyCtrl.text.isEmpty ? null : _apiKeyCtrl.text,
+        website: _opt(_endpointCtrl),
+        customFields: [
+          ...base.customFields,
+          if (_opt(_scopesCtrl) != null)
+            CustomField(label: 'scopes', value: _opt(_scopesCtrl)!),
+        ],
+      ),
+      CredentialType.totp => base.copyWith(
+        password: _opt(_totpSecretCtrl),
+        customFields: [
+          ...base.customFields,
+          if (_opt(_totpIssuerCtrl) != null)
+            CustomField(label: 'issuer', value: _opt(_totpIssuerCtrl)!),
+        ],
+      ),
+      CredentialType.sshKey => base.copyWith(
+        password: _opt(_sshPrivateKeyCtrl),
+        sshKeyMetadata: SshKeyMetadata(
+          privateKey: _sshPrivateKeyCtrl.text.trim(),
+          publicKey: _sshPublicKeyCtrl.text.trim(),
+          passphrase: _opt(_sshPassphraseCtrl),
+          keyType: _sshKeyType,
+        ),
+      ),
+      CredentialType.secureNote || CredentialType.passkey => base,
+    };
+  }
+
+  /// Cifrado doble: con PIN, cifra lo secreto que aún no lo esté; al apagarlo,
+  /// lo descifra con el PIN. El PIN se guarda para la huella solo si se pidió.
+  Future<Credential> _applyDoubleEnvelope(Credential c) async {
+    final l = AppLocalizations.of(context);
+    final svc = getIt<DoubleEnvelopeService>();
+    final pin = _pinCtrl.text.trim();
+
+    if (_isDoubleEncrypted) {
+      if (pin.isEmpty && !_isEdit) throw Exception(l.formErrPinRequiredEnable);
+      if (pin.isEmpty) return c;
+      Future<String> enc(String v) async => v.startsWith(_doubleEnc)
+          ? v
+          : await svc.encryptField(plaintext: v, pin: pin);
+      final ssh = c.sshKeyMetadata;
+      final out = c.copyWith(
+        password: c.password == null ? null : await enc(c.password!),
+        sshKeyMetadata: ssh == null
+            ? null
+            : ssh.copyWith(
+                privateKey: await enc(ssh.privateKey),
+                passphrase: ssh.passphrase == null
+                    ? null
+                    : await enc(ssh.passphrase!),
+              ),
+        customFields: [
+          for (final f in c.customFields)
+            f.isSecret ? f.copyWith(value: await enc(f.value)) : f,
+        ],
+        isDoubleEncrypted: true,
+      );
+      if (_savePinBiometrically) {
+        await svc.savePinToSecureStorage(credentialId: out.id, pin: pin);
+      } else {
+        await svc.deletePinFromSecureStorage(out.id);
       }
+      return out;
     }
-    final resolvedLastPrompted = isPasswordChanged
-        ? null
-        : _lastRotationPromptedAt;
 
-    switch (_type) {
-      case CredentialType.password:
-        return Credential(
-          id: _existing?.id ?? const Uuid().v4(),
-          type: _type,
-          title: _titleCtrl.text.trim(),
-          username: _usernameCtrl.text.trim().isEmpty
-              ? null
-              : _usernameCtrl.text.trim(),
-          password: _passwordCtrl.text.isEmpty ? null : _passwordCtrl.text,
-          website: _websiteCtrl.text.trim().isEmpty
-              ? null
-              : _websiteCtrl.text.trim(),
-          notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-          customFields: _customFields,
-          isFavorite: _isFavorite,
-          categoryId: _folderId,
-          createdAt: _existing?.createdAt ?? now,
-          updatedAt: now,
-          rotationInterval: _rotationInterval,
-          customRotationDays: _customRotationDays,
-          lastRotationPromptedAt: resolvedLastPrompted,
-        );
-
-      case CredentialType.apiKey:
-        return Credential(
-          id: _existing?.id ?? const Uuid().v4(),
-          type: _type,
-          title: _titleCtrl.text.trim(),
-          username: _serviceCtrl.text.trim().isEmpty
-              ? null
-              : _serviceCtrl.text.trim(),
-          password: _apiKeyCtrl.text.isEmpty ? null : _apiKeyCtrl.text,
-          website: _endpointCtrl.text.trim().isEmpty
-              ? null
-              : _endpointCtrl.text.trim(),
-          notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-          customFields: [
-            ..._customFields,
-            if (_scopesCtrl.text.trim().isNotEmpty)
-              CustomField(label: 'scopes', value: _scopesCtrl.text.trim()),
-          ],
-          isFavorite: _isFavorite,
-          categoryId: _folderId,
-          createdAt: _existing?.createdAt ?? now,
-          updatedAt: now,
-          rotationInterval: _rotationInterval,
-          customRotationDays: _customRotationDays,
-          lastRotationPromptedAt: resolvedLastPrompted,
-        );
-
-      case CredentialType.secureNote:
-        return Credential(
-          id: _existing?.id ?? const Uuid().v4(),
-          type: _type,
-          title: _titleCtrl.text.trim(),
-          notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-          customFields: _customFields,
-          isFavorite: _isFavorite,
-          categoryId: _folderId,
-          createdAt: _existing?.createdAt ?? now,
-          updatedAt: now,
-          rotationInterval: _rotationInterval,
-          customRotationDays: _customRotationDays,
-          lastRotationPromptedAt: resolvedLastPrompted,
-        );
-
-      case CredentialType.totp:
-        return Credential(
-          id: _existing?.id ?? const Uuid().v4(),
-          type: _type,
-          title: _titleCtrl.text.trim(),
-          password: _totpSecretCtrl.text.isEmpty
-              ? null
-              : _totpSecretCtrl.text.trim(),
-          notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-          customFields: [
-            ..._customFields,
-            if (_totpIssuerCtrl.text.trim().isNotEmpty)
-              CustomField(label: 'issuer', value: _totpIssuerCtrl.text.trim()),
-          ],
-          isFavorite: _isFavorite,
-          categoryId: _folderId,
-          createdAt: _existing?.createdAt ?? now,
-          updatedAt: now,
-          rotationInterval: _rotationInterval,
-          customRotationDays: _customRotationDays,
-          lastRotationPromptedAt: resolvedLastPrompted,
-        );
-
-      case CredentialType.sshKey:
-        return Credential(
-          id: _existing?.id ?? const Uuid().v4(),
-          type: _type,
-          title: _titleCtrl.text.trim(),
-          password: _sshPrivateKeyCtrl.text.isEmpty
-              ? null
-              : _sshPrivateKeyCtrl.text.trim(),
-          notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-          customFields: _customFields,
-          isFavorite: _isFavorite,
-          categoryId: _folderId,
-          isDoubleEncrypted: _isDoubleEncrypted,
-          createdAt: _existing?.createdAt ?? now,
-          updatedAt: now,
-          sshKeyMetadata: SshKeyMetadata(
-            privateKey: _sshPrivateKeyCtrl.text.trim(),
-            publicKey: _sshPublicKeyCtrl.text.trim(),
-            passphrase: _sshPassphraseCtrl.text.isEmpty
-                ? null
-                : _sshPassphraseCtrl.text.trim(),
-            keyType: _sshKeyType,
-          ),
-          rotationInterval: _rotationInterval,
-          customRotationDays: _customRotationDays,
-          lastRotationPromptedAt: resolvedLastPrompted,
-        );
-
-      case CredentialType.passkey:
-        return _existing!.copyWith(
-          updatedAt: now,
-          rotationInterval: _rotationInterval,
-          customRotationDays: _customRotationDays,
-          lastRotationPromptedAt: resolvedLastPrompted,
-        );
-    }
+    if (_existing?.isDoubleEncrypted != true) return c;
+    if (pin.isEmpty) throw Exception(l.formErrPinRequiredDisable);
+    Future<String> dec(String v) async => v.startsWith(_doubleEnc)
+        ? await svc.decryptField(encryptedValue: v, pin: pin)
+        : v;
+    final ssh = c.sshKeyMetadata;
+    final out = c.copyWith(
+      password: c.password == null ? null : await dec(c.password!),
+      sshKeyMetadata: ssh == null
+          ? null
+          : ssh.copyWith(
+              privateKey: await dec(ssh.privateKey),
+              passphrase: ssh.passphrase == null
+                  ? null
+                  : await dec(ssh.passphrase!),
+            ),
+      customFields: [
+        for (final f in c.customFields)
+          f.isSecret ? f.copyWith(value: await dec(f.value)) : f,
+      ],
+      isDoubleEncrypted: false,
+    );
+    await svc.deletePinFromSecureStorage(out.id);
+    return out;
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-    final l10n = AppLocalizations.of(context);
+    final l = AppLocalizations.of(context);
+    // Lo plegado también se revisa: si algo de "Más opciones" está en uso, se
+    // abre antes de validar para que el error quede a la vista.
+    final extrasInUse =
+        _drafts.isNotEmpty ||
+        _isDoubleEncrypted ||
+        (_hasRotation && _rotationInterval == 'custom');
+    if (extrasInUse && !_moreOpen) {
+      setState(() => _moreOpen = true);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (!mounted || !_formKey.currentState!.validate()) return;
 
-    // Warn (non-blocking) about a likely duplicate when creating a new entry.
-    if (_existing == null) {
+    if (!_isEdit) {
       final all = ref.read(credentialsNotifierProvider).value ?? const [];
+      final isApi = _type == CredentialType.apiKey;
       final dup = findDuplicate(
         all: all,
         type: _type,
-        username: _type == CredentialType.apiKey
-            ? _serviceCtrl.text
-            : _usernameCtrl.text,
-        website: _type == CredentialType.apiKey
-            ? _endpointCtrl.text
-            : _websiteCtrl.text,
+        username: isApi ? _serviceCtrl.text : _usernameCtrl.text,
+        website: isApi ? _endpointCtrl.text : _websiteCtrl.text,
       );
-      if (dup != null && !await _confirmDuplicate(dup.title)) return;
+      if (dup != null) {
+        final go = await showPaperConfirm(
+          context,
+          title: l.formDupTitle,
+          message: l.formDupMessage(dup.title),
+          confirmLabel: l.formDupSaveAnyway,
+          cancelLabel: l.formDupReview,
+          icon: Icons.content_copy_outlined,
+        );
+        if (!go || !mounted) return;
+      }
     }
 
-    await _saveAnimCtrl.forward();
-    await _saveAnimCtrl.reverse();
     setState(() => _isLoading = true);
-
-    var credential = _buildCredential();
     try {
-      if (_isDoubleEncrypted) {
-        final pin = _secondaryPinCtrl.text.trim();
-        if (pin.isEmpty && _existing == null) {
-          throw Exception(l10n.formErrPinRequiredEnable);
-        }
-
-        if (pin.isNotEmpty) {
-          final doubleEnvelopeService = getIt<DoubleEnvelopeService>();
-
-          String? encryptedPassword;
-          if (credential.password != null &&
-              !credential.password!.startsWith('double_enc_v1:')) {
-            encryptedPassword = await doubleEnvelopeService.encryptField(
-              plaintext: credential.password!,
-              pin: pin,
-            );
-          } else {
-            encryptedPassword = credential.password;
-          }
-
-          SshKeyMetadata? encryptedSshMetadata;
-          if (credential.sshKeyMetadata != null) {
-            final ssh = credential.sshKeyMetadata!;
-            final encPriv = ssh.privateKey.startsWith('double_enc_v1:')
-                ? ssh.privateKey
-                : await doubleEnvelopeService.encryptField(
-                    plaintext: ssh.privateKey,
-                    pin: pin,
-                  );
-            final encPass =
-                (ssh.passphrase != null &&
-                    !ssh.passphrase!.startsWith('double_enc_v1:'))
-                ? await doubleEnvelopeService.encryptField(
-                    plaintext: ssh.passphrase!,
-                    pin: pin,
-                  )
-                : ssh.passphrase;
-            encryptedSshMetadata = ssh.copyWith(
-              privateKey: encPriv,
-              passphrase: encPass,
-            );
-          }
-
-          final List<CustomField> encryptedCustomFields = [];
-          for (final field in credential.customFields) {
-            if (field.isSecret && !field.value.startsWith('double_enc_v1:')) {
-              final encValue = await doubleEnvelopeService.encryptField(
-                plaintext: field.value,
-                pin: pin,
-              );
-              encryptedCustomFields.add(field.copyWith(value: encValue));
-            } else {
-              encryptedCustomFields.add(field);
-            }
-          }
-
-          credential = credential.copyWith(
-            password: encryptedPassword,
-            sshKeyMetadata: encryptedSshMetadata,
-            customFields: encryptedCustomFields,
-            isDoubleEncrypted: true,
-          );
-
-          if (_savePinBiometrically) {
-            await doubleEnvelopeService.savePinToSecureStorage(
-              credentialId: credential.id,
-              pin: pin,
-            );
-          } else {
-            await doubleEnvelopeService.deletePinFromSecureStorage(
-              credential.id,
-            );
-          }
-        }
+      final credential = await _applyDoubleEnvelope(_buildCredential());
+      final notifier = ref.read(credentialsNotifierProvider.notifier);
+      if (_isEdit) {
+        await notifier.updateCredential(credential);
       } else {
-        if (_existing?.isDoubleEncrypted == true) {
-          final pin = _secondaryPinCtrl.text.trim();
-          if (pin.isEmpty) {
-            throw Exception(l10n.formErrPinRequiredDisable);
-          }
-          final doubleEnvelopeService = getIt<DoubleEnvelopeService>();
-
-          String? decryptedPassword;
-          if (credential.password != null &&
-              credential.password!.startsWith('double_enc_v1:')) {
-            decryptedPassword = await doubleEnvelopeService.decryptField(
-              encryptedValue: credential.password!,
-              pin: pin,
-            );
-          } else {
-            decryptedPassword = credential.password;
-          }
-
-          SshKeyMetadata? decryptedSshMetadata;
-          if (credential.sshKeyMetadata != null) {
-            final ssh = credential.sshKeyMetadata!;
-            final decPriv = ssh.privateKey.startsWith('double_enc_v1:')
-                ? await doubleEnvelopeService.decryptField(
-                    encryptedValue: ssh.privateKey,
-                    pin: pin,
-                  )
-                : ssh.privateKey;
-            final decPass =
-                (ssh.passphrase != null &&
-                    ssh.passphrase!.startsWith('double_enc_v1:'))
-                ? await doubleEnvelopeService.decryptField(
-                    encryptedValue: ssh.passphrase!,
-                    pin: pin,
-                  )
-                : ssh.passphrase;
-            decryptedSshMetadata = ssh.copyWith(
-              privateKey: decPriv,
-              passphrase: decPass,
-            );
-          }
-
-          final List<CustomField> decryptedCustomFields = [];
-          for (final field in credential.customFields) {
-            if (field.isSecret && field.value.startsWith('double_enc_v1:')) {
-              final decValue = await doubleEnvelopeService.decryptField(
-                encryptedValue: field.value,
-                pin: pin,
-              );
-              decryptedCustomFields.add(field.copyWith(value: decValue));
-            } else {
-              decryptedCustomFields.add(field);
-            }
-          }
-
-          credential = credential.copyWith(
-            password: decryptedPassword,
-            sshKeyMetadata: decryptedSshMetadata,
-            customFields: decryptedCustomFields,
-            isDoubleEncrypted: false,
-          );
-
-          await doubleEnvelopeService.deletePinFromSecureStorage(credential.id);
-        }
+        await notifier.save(credential);
       }
-
-      if (_existing == null) {
-        await ref.read(credentialsNotifierProvider.notifier).save(credential);
+      _captureBaseline(); // nada sin guardar: salir no pregunta
+      if (!mounted) return;
+      _say(_isEdit ? l.formSaved : l.formCreated);
+      if (ResponsiveLayout.isDesktop(context)) {
+        ref.read(desktopSelectedCredentialIdProvider.notifier).state =
+            credential.id;
+        ref.read(desktopRightPaneModeProvider.notifier).state =
+            RightPaneMode.details;
       } else {
-        await ref
-            .read(credentialsNotifierProvider.notifier)
-            .updateCredential(credential);
-      }
-      _captureBaseline(); // nothing left unsaved → exit guard won't fire
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(
-                  Icons.check_circle_rounded,
-                  color: Colors.white,
-                  size: 18,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  _existing == null ? l10n.formCreated : l10n.formSaved,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            backgroundColor: context.palette.success,
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 2),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        );
-        if (ResponsiveLayout.isDesktop(context)) {
-          ref.read(desktopRightPaneModeProvider.notifier).state =
-              RightPaneMode.details;
-          ref.read(desktopSelectedCredentialIdProvider.notifier).state =
-              credential.id;
-        } else {
-          context.pop();
-        }
+        context.pop();
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.commonErrorDetail('$e')),
-            backgroundColor: context.palette.danger,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      if (mounted) _say(l.commonErrorDetail('$e'));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  /// Parses an `otpauth://` payload and fills the TOTP fields (secret, and
-  /// issuer / title when empty). Returns the parsed data on success, `null` on
-  /// failure. Shared by camera scan, desktop screen scan and clipboard paste.
-  OtpAuth? _applyOtpauth(String code) {
+  void _say(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  /// Sale si no hay cambios o si se aceptó descartarlos.
+  Future<bool> _confirmDiscard() async {
+    if (!_isDirty || _isLoading) return true;
+    final l = AppLocalizations.of(context);
+    return showPaperConfirm(
+      context,
+      title: l.formDiscardTitle,
+      message: l.formDiscardMessage,
+      confirmLabel: l.formDiscardLeave,
+      cancelLabel: l.formDiscardKeep,
+      destructive: true,
+    );
+  }
+
+  /// Escritorio: el panel no tiene pila de rutas; cerrar vuelve al detalle
+  /// (editar) o al panel vacío (crear).
+  Future<void> _closePane() async {
+    if (!await _confirmDiscard() || !mounted) return;
+    ref.read(desktopRightPaneModeProvider.notifier).state = _isEdit
+        ? RightPaneMode.details
+        : RightPaneMode.none;
+  }
+
+  // ── Autenticador: QR y enlace ──────────────────────────────────────────
+
+  /// Llena el autenticador con un enlace `otpauth://`. `false` si no lo era.
+  bool _applyOtpauth(String code, String okMsg) {
+    final l = AppLocalizations.of(context);
     final otp = OtpauthParser.parse(code);
-    if (otp == null) return null;
-
-    // Title defaults to the account label, falling back to the issuer.
-    final suggestedTitle = otp.accountName ?? otp.issuer;
-
+    if (otp == null) return false;
+    final title = otp.accountName ?? otp.issuer;
     setState(() {
       _totpSecretCtrl.text = otp.secret;
       if (otp.issuer != null && _totpIssuerCtrl.text.isEmpty) {
         _totpIssuerCtrl.text = otp.issuer!;
       }
-      if (suggestedTitle != null && _titleCtrl.text.isEmpty) {
-        _titleCtrl.text = suggestedTitle;
-      }
+      if (title != null && _titleCtrl.text.isEmpty) _titleCtrl.text = title;
     });
-    return otp;
-  }
-
-  void _showTotpAppliedSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(
-              Icons.check_circle_rounded,
-              color: Colors.white,
-              size: 18,
-            ),
-            const SizedBox(width: 8),
-            Text(message),
-          ],
-        ),
-        backgroundColor: context.palette.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
-  }
-
-  /// Applies an `otpauth://` payload and shows the right feedback: a success
-  /// snackbar for standard TOTP, or a warning when the params (algorithm /
-  /// digits / period) differ from what SoloKey generates. Returns false when
-  /// [code] was not a valid otpauth payload (so callers show their own error).
-  bool _applyAndReport(String code, String successMsg) {
-    final otp = _applyOtpauth(code);
-    if (otp == null) return false;
-    if (otp.isStandard) {
-      _showTotpAppliedSnackBar(successMsg);
-    } else {
-      _showWarn(AppLocalizations.of(context).formTotpNonStandard);
-    }
+    _say(otp.isStandard ? okMsg : l.formTotpNonStandard);
     return true;
   }
 
-  /// Mobile: open the camera scanner and apply the scanned otpauth URI.
-  Future<void> _scanQr() async {
-    final l10n = AppLocalizations.of(context);
+  Future<void> _scanCamera() async {
+    final l = AppLocalizations.of(context);
     final code = await Navigator.of(
       context,
     ).push<String>(MaterialPageRoute(builder: (_) => const QrScannerScreen()));
     if (code == null || !mounted) return;
-    if (!_applyAndReport(code, l10n.formQrScanned)) {
-      _showError(l10n.formQrNotTotp);
-    }
+    if (!_applyOtpauth(code, l.formQrScanned)) _say(l.formQrNotTotp);
   }
 
-  /// Desktop (Windows/macOS/Linux): hide SoloKey, let the user select a screen
-  /// region, decode any QR inside it and prefill the TOTP fields.
-  Future<void> _scanQrFromScreen() async {
-    final l10n = AppLocalizations.of(context);
-    // Hide our window so it doesn't cover the QR while the region is selected.
+  /// Windows: SoloKey se minimiza para no tapar el QR, se elige la zona y se
+  /// lee el código. La captura vive solo en memoria.
+  Future<void> _scanScreen() async {
+    final l = AppLocalizations.of(context);
     try {
       await windowManager.minimize();
     } catch (_) {}
     await Future<void>.delayed(const Duration(milliseconds: 350));
-
     ScreenQrResult result;
     try {
       result = await ScreenQrScanner().captureAndDecode();
@@ -702,1179 +528,785 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen>
         await windowManager.focus();
       } catch (_) {}
     }
-
     if (!mounted) return;
     switch (result.status) {
       case ScreenQrStatus.ok:
-        if (!_applyAndReport(result.payload!, l10n.formQrScanned)) {
-          _showError(l10n.formQrNotTotp);
+        if (!_applyOtpauth(result.payload!, l.formQrScanned)) {
+          _say(l.formQrNotTotp);
         }
       case ScreenQrStatus.noQr:
-        _showError(l10n.formQrScreenNoQr);
+        _say(l.formQrScreenNoQr);
       case ScreenQrStatus.error:
       case ScreenQrStatus.unsupported:
-        _showError(l10n.formQrScreenError);
+        _say(l.formQrScreenError);
       case ScreenQrStatus.cancelled:
-        break; // user backed out — stay silent
+        break;
     }
   }
 
-  Future<void> _pasteTotpFromClipboard() async {
-    final l10n = AppLocalizations.of(context);
+  Future<void> _pasteLink() async {
+    final l = AppLocalizations.of(context);
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     if (!mounted) return;
     final text = data?.text?.trim() ?? '';
-    if (text.isEmpty || !_applyAndReport(text, l10n.formPasteApplied)) {
-      _showError(l10n.formPasteNoOtpauth);
+    if (text.isEmpty || !_applyOtpauth(text, l.formPasteApplied)) {
+      _say(l.formPasteNoOtpauth);
     }
   }
 
-  void _showError(String msg) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: context.palette.danger,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _showWarn(String msg) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(
-              Icons.warning_amber_rounded,
-              color: Colors.white,
-              size: 18,
-            ),
-            const SizedBox(width: 8),
-            Expanded(child: Text(msg)),
-          ],
-        ),
-        backgroundColor: context.palette.warning,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 4),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
-  }
-
-  /// Warns that [title] looks like a duplicate. Returns `true` to save anyway,
-  /// `false` to go back and review (non-blocking, per the "aviso, no bloqueo").
-  Future<bool> _confirmDuplicate(String title) async {
-    final l10n = AppLocalizations.of(context);
-    final palette = context.palette;
-    final proceed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: palette.drawer,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          l10n.formDupTitle,
-          style: TextStyle(
-            color: palette.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: Text(
-          l10n.formDupMessage(title),
-          style: TextStyle(color: palette.textMuted, fontSize: 13, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              l10n.formDupReview,
-              style: TextStyle(color: palette.textMuted),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              l10n.formDupSaveAnyway,
-              style: TextStyle(
-                color: palette.warning,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    return proceed ?? false;
-  }
-
-  /// Asks the user to confirm leaving the form when there are unsaved changes.
-  /// Returns `true` when it's safe to leave (no changes, or the user discards).
-  Future<bool> _confirmDiscard() async {
-    if (!_isDirty || _isLoading) return true;
-    final l10n = AppLocalizations.of(context);
-    final palette = context.palette;
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: palette.drawer,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          l10n.formDiscardTitle,
-          style: TextStyle(
-            color: palette.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: Text(
-          l10n.formDiscardMessage,
-          style: TextStyle(color: palette.textMuted, fontSize: 13, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              l10n.formDiscardKeep,
-              style: TextStyle(color: palette.textMuted),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              l10n.formDiscardLeave,
-              style: TextStyle(
-                color: palette.danger,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    return leave ?? false;
-  }
-
-  /// Desktop close/back: confirm discard, then return the right pane to details
-  /// (edit) or the empty state (create).
-  Future<void> _handleDesktopClose() async {
-    if (!await _confirmDiscard()) return;
-    if (!mounted) return;
-    ref.read(desktopRightPaneModeProvider.notifier).state = _existing != null
-        ? RightPaneMode.details
-        : RightPaneMode.none;
-  }
-
-  Future<void> _generateSshKey() async {
-    final l10n = AppLocalizations.of(context);
-    setState(() => _isGeneratingSshKey = true);
+  Future<void> _generateSsh() async {
+    final l = AppLocalizations.of(context);
+    setState(() => _isGeneratingSsh = true);
     try {
-      final generator = getIt<SshKeyGeneratorService>();
-      final result = await generator.generateEd25519KeyPair(
-        comment: _titleCtrl.text.trim().isEmpty
+      final title = _titleCtrl.text.trim();
+      final pair = await getIt<SshKeyGeneratorService>().generateEd25519KeyPair(
+        comment: title.isEmpty
             ? 'solokey-generated'
-            : _titleCtrl.text.trim().toLowerCase().replaceAll(
-                RegExp(r'\s+'),
-                '-',
-              ),
+            : title.toLowerCase().replaceAll(RegExp(r'\s+'), '-'),
       );
-      if (mounted) {
-        setState(() {
-          _sshPrivateKeyCtrl.text = result.privateKey;
-          _sshPublicKeyCtrl.text = result.publicKey;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: Colors.white,
-                  size: 18,
-                ),
-                const SizedBox(width: 8),
-                Text(l10n.formSshGenerated),
-              ],
-            ),
-            backgroundColor: context.palette.success,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        );
-      }
-    } catch (e) {
-      _showError(l10n.formSshGenError);
+      if (!mounted) return;
+      setState(() {
+        _sshPrivateKeyCtrl.text = pair.privateKey;
+        _sshPublicKeyCtrl.text = pair.publicKey;
+      });
+      _say(l.formSshGenerated);
+    } catch (_) {
+      _say(l.formSshGenError);
     } finally {
-      if (mounted) {
-        setState(() => _isGeneratingSshKey = false);
-      }
+      if (mounted) setState(() => _isGeneratingSsh = false);
     }
   }
 
-  Widget _buildCustomFieldsSection() {
-    if (_type == CredentialType.passkey) return const SizedBox.shrink();
-
-    final typeColor = _typeColor(_type);
-    final l10n = AppLocalizations.of(context);
-
-    return FormSection(
-      icon: Icons.add_circle_outline_rounded,
-      accentColor: typeColor,
-      title: l10n.formCustomFieldsTitle,
-      children: [
-        if (_customFields.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Text(
-              l10n.formNoCustomFields,
-              style: TextStyle(
-                color: context.palette.textDisabled,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ...List.generate(_customFields.length, (index) {
-          final field = _customFields[index];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              field.label,
-                              style: TextStyle(
-                                color: context.palette.textMuted,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          if (field.isSecret)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: typeColor.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                l10n.formSecretBadge,
-                                style: TextStyle(
-                                  color: typeColor,
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        field.isSecret ? '••••••••••••' : field.value,
-                        style: TextStyle(
-                          color: context.palette.textPrimary,
-                          fontSize: 14,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: Icon(
-                    Icons.edit_outlined,
-                    size: 20,
-                    color: context.palette.textMuted,
-                  ),
-                  tooltip: l10n.formEditField,
-                  onPressed: () => _showCustomFieldDialog(index: index),
-                ),
-                IconButton(
-                  icon: Icon(
-                    Icons.delete_outline_rounded,
-                    size: 20,
-                    color: context.palette.danger,
-                  ),
-                  tooltip: l10n.formDeleteField,
-                  onPressed: () {
-                    setState(() {
-                      _customFields.removeAt(index);
-                    });
-                  },
-                ),
-              ],
-            ),
-          );
-        }),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: _showCustomFieldDialog,
-            icon: const Icon(Icons.add_rounded, size: 16),
-            label: Text(l10n.formAddField),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: typeColor,
-              side: BorderSide(color: typeColor, width: 1.2),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _showCustomFieldDialog({int? index}) async {
-    final l10n = AppLocalizations.of(context);
-    final isEditing = index != null;
-    final labelCtrl = TextEditingController(
-      text: isEditing ? _customFields[index].label : '',
-    );
-    final valueCtrl = TextEditingController(
-      text: isEditing ? _customFields[index].value : '',
-    );
-    bool isSecret = isEditing ? _customFields[index].isSecret : false;
-
-    // Check if the current value is double encrypted and decrypt it for editing
-    if (isEditing &&
-        _existing?.isDoubleEncrypted == true &&
-        valueCtrl.text.startsWith('double_enc_v1:')) {
-      final pin = _secondaryPinCtrl.text.trim();
-      if (pin.isNotEmpty) {
-        try {
-          final plain = await getIt<DoubleEnvelopeService>().decryptField(
-            encryptedValue: valueCtrl.text,
-            pin: pin,
-          );
-          valueCtrl.text = plain;
-        } catch (_) {}
-      }
-    }
-
-    final dialogFormKey = GlobalKey<FormState>();
-
-    if (!mounted) return;
-
-    await showDialog<void>(
+  Future<void> _pickFolder() async {
+    FocusScope.of(context).unfocus();
+    final picked = await showModalBottomSheet<List<String?>>(
       context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              backgroundColor: context.palette.drawer,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              title: Text(
-                isEditing ? l10n.formEditField : l10n.formNewCustomField,
-                style: TextStyle(
-                  color: context.palette.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              content: Form(
-                key: dialogFormKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextFormField(
-                      controller: labelCtrl,
-                      style: TextStyle(color: context.palette.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: l10n.formFieldNameLabel,
-                        hintText: l10n.formFieldNameHint,
-                      ),
-                      validator: (v) => v == null || v.trim().isEmpty
-                          ? l10n.formNameRequired
-                          : null,
-                      textCapitalization: TextCapitalization.sentences,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: valueCtrl,
-                      style: TextStyle(color: context.palette.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: l10n.formFieldValueLabel,
-                        hintText: l10n.formFieldValueHint,
-                      ),
-                      validator: (v) => v == null || v.trim().isEmpty
-                          ? l10n.formValueRequired
-                          : null,
-                    ),
-                    const SizedBox(height: 12),
-                    SwitchListTile(
-                      value: isSecret,
-                      activeThumbColor: _typeColor(_type),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        l10n.formSecretField,
-                        style: TextStyle(
-                          color: context.palette.textPrimary,
-                          fontSize: 14,
-                        ),
-                      ),
-                      subtitle: Text(
-                        l10n.formSecretFieldSub,
-                        style: TextStyle(
-                          color: context.palette.textMuted,
-                          fontSize: 11,
-                        ),
-                      ),
-                      onChanged: (v) {
-                        setDialogState(() => isSecret = v);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    l10n.commonCancel,
-                    style: TextStyle(color: context.palette.textDisabled),
-                  ),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _typeColor(_type),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  onPressed: () {
-                    if (!dialogFormKey.currentState!.validate()) return;
-
-                    final newField = CustomField(
-                      label: labelCtrl.text.trim(),
-                      value: valueCtrl.text.trim(),
-                      isSecret: isSecret,
-                    );
-
-                    setState(() {
-                      if (isEditing) {
-                        _customFields[index] = newField;
-                      } else {
-                        _customFields.add(newField);
-                      }
-                    });
-
-                    Navigator.pop(context);
-                  },
-                  child: Text(isEditing ? l10n.commonSave : l10n.formAdd),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      backgroundColor: context.palette.sheet,
+      isScrollControlled: true,
+      builder: (_) => FolderPickerSheet(selectedFolderId: _folderId),
     );
-
-    labelCtrl.dispose();
-    valueCtrl.dispose();
+    if (picked != null && mounted) setState(() => _folderId = picked.first);
   }
+
+  // ── Validación ─────────────────────────────────────────────────────────
+
+  String? _required(String? v) => (v == null || v.trim().isEmpty)
+      ? AppLocalizations.of(context).formFieldRequired
+      : null;
+
+  /// Dirección opcional: vacía pasa; si no, un host con punto ("github.com"
+  /// vale, se asume https://).
+  String? _urlOptional(String? v) {
+    final s = v?.trim() ?? '';
+    if (s.isEmpty) return null;
+    final bad = AppLocalizations.of(context).formErrInvalidUrl;
+    if (s.contains(' ')) return bad;
+    final host = Uri.tryParse(s.contains('://') ? s : 'https://$s')?.host ?? '';
+    if (host.isEmpty ||
+        !host.contains('.') ||
+        host.startsWith('.') ||
+        host.endsWith('.')) {
+      return bad;
+    }
+    return null;
+  }
+
+  /// Clave del autenticador: A a Z y 2 a 7 (se ignoran espacios y guiones).
+  String? _totpSecret(String? v) {
+    final l = AppLocalizations.of(context);
+    final raw = (v ?? '').trim();
+    if (raw.isEmpty) return l.formFieldRequired;
+    final s = raw.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
+    if (s.replaceAll('=', '').length < 8 ||
+        !RegExp(r'^[A-Z2-7]+=*$').hasMatch(s)) {
+      return l.formErrInvalidTotp;
+    }
+    return null;
+  }
+
+  String _titleHint(AppLocalizations l) => switch (_type) {
+    CredentialType.password => l.formHintPassword,
+    CredentialType.apiKey => l.formHintApiKey,
+    CredentialType.secureNote => l.formHintSecureNote,
+    CredentialType.totp => l.formHintTotp,
+    CredentialType.passkey => l.formHintPasskey,
+    CredentialType.sshKey => l.formHintSshKey,
+  };
+
+  // ── Pantalla ───────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
-    final isEdit = _existing != null;
-    final typeColor = _typeColor(_type);
-    final l10n = AppLocalizations.of(context);
+    final l = AppLocalizations.of(context);
+    final p = context.palette;
+    final desktop = ResponsiveLayout.isDesktop(context);
 
     return PopScope(
-      // Always intercept: dirtiness is read live in the callback (typing in a
-      // field doesn't rebuild this State, so a build-time `canPop` would be stale).
+      // Siempre se intercepta: escribir no reconstruye este State, así que un
+      // `canPop` calculado al construir quedaría viejo.
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         final navigator = Navigator.of(context);
-        if (await _confirmDiscard() && context.mounted) {
-          navigator.pop();
-        }
+        if (await _confirmDiscard() && context.mounted) navigator.pop();
       },
       child: Scaffold(
-        appBar: VaultAppBar(
-          title: isEdit ? l10n.formEditTitle : l10n.formNewTitle,
-          leading: ResponsiveLayout.isDesktop(context)
+        appBar: PaperTopBar(
+          title: _isEdit ? l.formEditTitle : l.formNewTitle,
+          textScale: MediaQuery.textScalerOf(context).scale(1),
+          leading: desktop
               ? IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  tooltip: l10n.commonClose,
-                  onPressed: _handleDesktopClose,
+                  icon: const Icon(Icons.close),
+                  tooltip: l.commonClose,
+                  onPressed: _closePane,
                 )
               : null,
-          actions: [
-            if (!_isLoading)
-              TextButton.icon(
-                onPressed: _save,
-                icon: const Icon(Icons.check_rounded, size: 18),
-                label: Text(
-                  isEdit ? l10n.commonSave : l10n.commonCreate,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                style: TextButton.styleFrom(
-                  foregroundColor: context.palette.primary,
-                ),
-              ),
-          ],
         ),
         body: Form(
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-            children: [
-              TypeSelectorPremium(
-                selected: _type,
-                isEditing: isEdit,
-                onChanged: (t) => setState(() {
-                  _type = t;
-                  _showGenerator = false;
-                }),
-              ),
-              const SizedBox(height: 24),
-
-              FormSection(
-                icon: Icons.badge_rounded,
-                accentColor: typeColor,
-                title: l10n.formSectionIdentification,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.lg,
+                  AppSpace.lg,
+                  AppSpace.lg,
+                  AppSpace.xxl,
+                ),
                 children: [
-                  TextFormField(
-                    controller: _titleCtrl,
-                    style: TextStyle(
-                      color: context.palette.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                  _typeChooser(l),
+                  const SizedBox(height: AppSpace.lg),
+                  PaperCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          controller: _titleCtrl,
+                          decoration: InputDecoration(
+                            labelText: l.formTitleLabel,
+                            hintText: _titleHint(l),
+                          ),
+                          validator: _required,
+                          textCapitalization: TextCapitalization.sentences,
+                        ),
+                        ..._typeFields(l),
+                      ],
                     ),
-                    decoration: InputDecoration(
-                      labelText: l10n.formTitleLabel,
-                      hintText: _titleHintFor(l10n),
-                      prefixIcon: Icon(
-                        _typeIcon(_type),
-                        size: 18,
-                        color: typeColor.withValues(alpha: 0.7),
+                  ),
+                  if (_type != CredentialType.secureNote) ...[
+                    const SizedBox(height: AppSpace.lg),
+                    PaperCard(
+                      child: TextFormField(
+                        controller: _notesCtrl,
+                        minLines: 2,
+                        maxLines: 6,
+                        decoration: InputDecoration(
+                          labelText: l.formNotesLabel,
+                          hintText: l.formNotesHint,
+                          alignLabelWithHint: true,
+                        ),
                       ),
                     ),
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? l10n.formFieldRequired
-                        : null,
-                    textCapitalization: TextCapitalization.sentences,
-                  ),
-                  const SizedBox(height: 12),
-                  FavoriteToggle(
-                    value: _isFavorite,
-                    onChanged: (v) {
-                      setState(() => _isFavorite = v);
-                    },
-                  ),
+                  ],
+                  const SizedBox(height: AppSpace.lg),
+                  _organize(l),
+                  if (_type != CredentialType.passkey) ...[
+                    const SizedBox(height: AppSpace.lg),
+                    _moreOptions(l),
+                  ],
                 ],
               ),
-              const SizedBox(height: 16),
+            ),
+          ),
+        ),
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            color: p.paper,
+            border: Border(top: BorderSide(color: p.ruleSoft)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.lg,
+                AppSpace.md,
+                AppSpace.lg,
+                AppSpace.md,
+              ),
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: PaperButton(
+                    label: _isEdit ? l.formSaveChanges : l.formCreateCredential,
+                    icon: _isEdit ? Icons.check : Icons.add,
+                    onPressed: _isLoading ? null : _save,
+                    busy: _isLoading,
+                    expand: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
-              _buildFieldsByType(),
+  /// Crear: las pastillas de tipo, a la vista. Editar: el tipo, fijo.
+  Widget _typeChooser(AppLocalizations l) {
+    if (_isEdit) {
+      return Row(
+        children: [
+          Icon(credentialTypeIcon(_type), color: context.palette.inkSoft),
+          const SizedBox(width: AppSpace.sm),
+          Flexible(
+            child: Text(
+              credentialTypeName(_type, l),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel(l.formTypeLabel),
+        const SizedBox(height: AppSpace.sm),
+        Wrap(
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.sm,
+          children: [
+            for (final t in _creatableTypes)
+              FilterPill(
+                label: credentialTypeName(t, l),
+                icon: credentialTypeIcon(t),
+                selected: _type == t,
+                onTap: () => setState(() => _type = t),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 
-              if (_type != CredentialType.totp) ...[
-                const SizedBox(height: 16),
-                FormSection(
-                  icon: Icons.notes_rounded,
-                  accentColor: typeColor,
-                  title: _type == CredentialType.secureNote
-                      ? l10n.formSectionContent
-                      : l10n.formSectionNotes,
+  List<Widget> _typeFields(AppLocalizations l) {
+    const gap = SizedBox(height: AppSpace.md);
+    final reveal = l.detailRevealSecret;
+    final hide = l.detailHideSecret;
+    switch (_type) {
+      case CredentialType.password:
+        return [
+          gap,
+          TextFormField(
+            controller: _usernameCtrl,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: l.formUserEmailLabel,
+              hintText: l.formUserEmailHint,
+            ),
+          ),
+          gap,
+          SecretField(
+            controller: _passwordCtrl,
+            label: l.fieldPassword,
+            revealTooltip: l.commonShowPassword,
+            hideTooltip: l.commonHidePassword,
+          ),
+          PasswordGeneratorPanel(target: _passwordCtrl),
+          gap,
+          TextFormField(
+            controller: _websiteCtrl,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            validator: _urlOptional,
+            decoration: InputDecoration(
+              labelText: l.formWebsiteLabel,
+              hintText: l.formWebsiteHint,
+            ),
+          ),
+        ];
+      case CredentialType.apiKey:
+        return [
+          gap,
+          TextFormField(
+            controller: _serviceCtrl,
+            validator: _required,
+            decoration: InputDecoration(
+              labelText: l.formServiceNameLabel,
+              hintText: l.formServiceNameHint,
+            ),
+          ),
+          gap,
+          SecretField(
+            controller: _apiKeyCtrl,
+            label: l.formApiKeyLabel,
+            revealTooltip: reveal,
+            hideTooltip: hide,
+            validator: (v) =>
+                (v == null || v.isEmpty) ? l.formFieldRequired : null,
+          ),
+          gap,
+          TextFormField(
+            controller: _endpointCtrl,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            validator: _urlOptional,
+            decoration: InputDecoration(
+              labelText: l.formEndpointLabel,
+              hintText: 'https://api.example.com/v1',
+            ),
+          ),
+          gap,
+          TextFormField(
+            controller: _scopesCtrl,
+            decoration: InputDecoration(
+              labelText: l.formScopesLabel,
+              hintText: 'read:user, write:repo',
+            ),
+          ),
+        ];
+      case CredentialType.totp:
+        final camera = Platform.isAndroid || Platform.isIOS;
+        return [
+          gap,
+          Text(
+            l.formTotpDesc,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium!.copyWith(color: context.palette.inkSoft),
+          ),
+          gap,
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: [
+              if (camera)
+                PaperButton.secondary(
+                  label: l.formScanQr,
+                  icon: Icons.qr_code_scanner,
+                  onPressed: _scanCamera,
+                ),
+              if (ScreenQrScanner.isSupported)
+                PaperButton.secondary(
+                  label: l.formScanQrScreen,
+                  icon: Icons.screenshot_monitor_outlined,
+                  onPressed: _scanScreen,
+                ),
+              PaperButton.secondary(
+                label: l.formPasteTotp,
+                icon: Icons.content_paste,
+                onPressed: _pasteLink,
+              ),
+            ],
+          ),
+          gap,
+          TextFormField(
+            controller: _totpIssuerCtrl,
+            decoration: InputDecoration(
+              labelText: l.formAccountIssuerLabel,
+              hintText: l.formAccountIssuerHint,
+            ),
+          ),
+          gap,
+          SecretField(
+            controller: _totpSecretCtrl,
+            label: l.formTotpSecretLabel,
+            revealTooltip: reveal,
+            hideTooltip: hide,
+            validator: _totpSecret,
+          ),
+        ];
+      case CredentialType.secureNote:
+        return [
+          gap,
+          TextFormField(
+            controller: _notesCtrl,
+            minLines: 6,
+            maxLines: 16,
+            decoration: InputDecoration(
+              labelText: l.formSecureContentLabel,
+              hintText: l.formSecureContentHint,
+              alignLabelWithHint: true,
+            ),
+            validator: (v) =>
+                (v == null || v.trim().isEmpty) ? l.formContentRequired : null,
+          ),
+        ];
+      case CredentialType.sshKey:
+        return [
+          gap,
+          SectionLabel(l.fieldKeyType),
+          const SizedBox(height: AppSpace.sm),
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: [
+              for (final k in const ['Ed25519', 'RSA', 'ECDSA'])
+                FilterPill(
+                  label: k,
+                  selected: _sshKeyType == k,
+                  onTap: () => setState(() => _sshKeyType = k),
+                ),
+            ],
+          ),
+          if (_sshKeyType == 'Ed25519') ...[
+            gap,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: PaperButton.secondary(
+                label: l.formGenerateSsh,
+                icon: Icons.autorenew,
+                busy: _isGeneratingSsh,
+                onPressed: _isGeneratingSsh ? null : _generateSsh,
+              ),
+            ),
+          ],
+          gap,
+          TextFormField(
+            controller: _sshPrivateKeyCtrl,
+            minLines: 3,
+            maxLines: 8,
+            autocorrect: false,
+            enableSuggestions: false,
+            style: AppTheme.mono(Theme.of(context).textTheme.bodyMedium),
+            decoration: InputDecoration(
+              labelText: l.fieldPrivateKey,
+              alignLabelWithHint: true,
+            ),
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? l.formPrivateKeyRequired
+                : null,
+          ),
+          gap,
+          TextFormField(
+            controller: _sshPublicKeyCtrl,
+            minLines: 1,
+            maxLines: 4,
+            autocorrect: false,
+            style: AppTheme.mono(Theme.of(context).textTheme.bodyMedium),
+            decoration: InputDecoration(labelText: l.formPublicKeyOptional),
+          ),
+          gap,
+          SecretField(
+            controller: _sshPassphraseCtrl,
+            label: l.formKeyPassphraseOptional,
+            revealTooltip: reveal,
+            hideTooltip: hide,
+          ),
+        ];
+      case CredentialType.passkey:
+        return [
+          gap,
+          Notice(
+            title: l.formPasskeyDesc,
+            message: l.formPasskeyHint,
+            tone: SafetyTone.neutral,
+            icon: Icons.fingerprint,
+          ),
+        ];
+    }
+  }
+
+  /// Carpeta (con su ruta) y favorita, como pastillas.
+  Widget _organize(AppLocalizations l) {
+    final folders = ref.watch(foldersNotifierProvider).value ?? const [];
+    return PaperCard(
+      title: l.formSectionOrganization,
+      child: Wrap(
+        spacing: AppSpace.sm,
+        runSpacing: AppSpace.sm,
+        children: [
+          FilterPill(
+            label: _folderPath(folders) ?? l.formMainVault,
+            icon: Icons.folder_outlined,
+            selected: false,
+            onTap: _pickFolder,
+          ),
+          FilterPill(
+            label: l.formFavorite,
+            icon: _isFavorite ? Icons.star : Icons.star_border,
+            selected: _isFavorite,
+            onTap: () => setState(() => _isFavorite = !_isFavorite),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// "Trabajo › Bancos"; el tope evita un ciclo si llegara uno por sync.
+  String? _folderPath(List<Folder> folders) {
+    var f = folders.where((f) => f.id == _folderId).firstOrNull;
+    if (f == null) return null;
+    final names = <String>[f.name];
+    while (f!.parentId != null && names.length < 32) {
+      final parentId = f.parentId;
+      f = folders.where((x) => x.id == parentId).firstOrNull;
+      if (f == null) break;
+      names.insert(0, f.name);
+    }
+    return names.join(' › ');
+  }
+
+  /// "Más opciones": campos propios, cifrado doble y recordatorio de cambio.
+  Widget _moreOptions(AppLocalizations l) {
+    final t = Theme.of(context).textTheme;
+    final p = context.palette;
+    const gap = SizedBox(height: AppSpace.md);
+    return PaperCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: _moreOpen,
+            child: InkWell(
+              borderRadius: AppRadius.cardAll,
+              onTap: () => setState(() => _moreOpen = !_moreOpen),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.lg),
+                child: Row(
                   children: [
-                    TextFormField(
-                      controller: _notesCtrl,
-                      style: TextStyle(color: context.palette.textPrimary),
-                      maxLines: _type == CredentialType.secureNote ? 10 : 4,
-                      decoration: InputDecoration(
-                        labelText: _type == CredentialType.secureNote
-                            ? l10n.formSecureContentLabel
-                            : l10n.formNotesLabel,
-                        hintText: _type == CredentialType.secureNote
-                            ? l10n.formSecureContentHint
-                            : l10n.formNotesHint,
-                        alignLabelWithHint: true,
+                    Icon(Icons.tune, color: p.inkSoft),
+                    const SizedBox(width: AppSpace.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.formMoreOptions, style: t.titleMedium),
+                          Text(
+                            _hasRotation
+                                ? l.formMoreOptionsHint
+                                : l.formMoreOptionsHintNoRotation,
+                            style: t.bodySmall!.copyWith(color: p.inkSoft),
+                          ),
+                        ],
                       ),
-                      validator: _type == CredentialType.secureNote
-                          ? (v) => v == null || v.trim().isEmpty
-                                ? l10n.formContentRequired
-                                : null
-                          : null,
+                    ),
+                    Icon(
+                      _moreOpen ? Icons.expand_less : Icons.expand_more,
+                      color: p.ink,
                     ),
                   ],
                 ),
-              ],
-
-              const SizedBox(height: 16),
-              _buildCustomFieldsSection(),
-
-              const SizedBox(height: 16),
-              _buildDoubleEncryptionSection(),
-
-              const SizedBox(height: 16),
-              _buildRotationReminderSection(),
-
-              const SizedBox(height: 16),
-              FormSection(
-                icon: Icons.folder_rounded,
-                accentColor: context.palette.textMuted,
-                title: l10n.formSectionOrganization,
+              ),
+            ),
+          ),
+          if (_moreOpen)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.lg,
+                0,
+                AppSpace.lg,
+                AppSpace.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Consumer(
-                    builder: (context, ref, _) {
-                      final folders =
-                          ref.watch(foldersNotifierProvider).value ?? [];
-                      final currentFolder = folders
-                          .where((f) => f.id == _folderId)
-                          .firstOrNull;
-
-                      return InkWell(
-                        onTap: () async {
-                          FocusScope.of(context).unfocus();
-                          final List<String?>? selection =
-                              await showModalBottomSheet<List<String?>>(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: context.palette.drawer,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(20),
-                                  ),
-                                ),
-                                builder: (_) => FolderPickerSheet(
-                                  selectedFolderId: _folderId,
-                                ),
-                              );
-                          if (selection != null) {
-                            setState(() => _folderId = selection.first);
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: InputDecorator(
-                          decoration: InputDecoration(
-                            labelText: l10n.formFolderLabel,
-                            prefixIcon: Icon(
-                              Icons.folder_outlined,
-                              color: context.palette.textMuted,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  currentFolder?.name ?? l10n.formMainVault,
-                                  style: TextStyle(
-                                    color: currentFolder == null
-                                        ? context.palette.textMuted
-                                        : context.palette.textPrimary,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              Icon(
-                                Icons.arrow_drop_down_rounded,
-                                color: context.palette.textMuted,
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                  Divider(color: p.ruleSoft, height: 1),
+                  gap,
+                  SectionLabel(l.formCustomFieldsTitle),
+                  for (var i = 0; i < _drafts.length; i++) _draftRow(l, i),
+                  const SizedBox(height: AppSpace.sm),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: PaperButton.quiet(
+                      label: l.formAddField,
+                      icon: Icons.add,
+                      onPressed: () =>
+                          setState(() => _drafts.add(_FieldDraft())),
+                    ),
                   ),
+                  gap,
+                  Divider(color: p.ruleSoft, height: 1),
+                  gap,
+                  ..._doubleEncryption(l),
+                  if (_hasRotation) ...[
+                    gap,
+                    Divider(color: p.ruleSoft, height: 1),
+                    gap,
+                    ..._rotation(l),
+                  ],
                 ],
               ),
-
-              const SizedBox(height: 32),
-
-              ScaleTransition(
-                scale: _saveScale,
-                child: _isLoading
-                    ? Center(
-                        child: CircularProgressIndicator(
-                          color: context.palette.accent,
-                        ),
-                      )
-                    : SaveButton(
-                        label: isEdit
-                            ? l10n.formSaveChanges
-                            : l10n.formCreateCredential,
-                        color: typeColor,
-                        onPressed: _save,
-                        icon: isEdit ? Icons.save_rounded : Icons.add_rounded,
-                      ),
-              ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
     );
   }
 
-  /// Optional URL: empty passes; otherwise it must parse to a host with a dot.
-  /// Accepts bare hosts ("github.com") by assuming an https:// scheme.
-  String? _validateUrlOptional(String? v) {
-    final s = v?.trim() ?? '';
-    if (s.isEmpty) return null;
-    if (s.contains(' ')) return AppLocalizations.of(context).formErrInvalidUrl;
-    final candidate = s.contains('://') ? s : 'https://$s';
-    final uri = Uri.tryParse(candidate);
-    final host = uri?.host ?? '';
-    if (uri == null ||
-        host.isEmpty ||
-        !host.contains('.') ||
-        host.startsWith('.') ||
-        host.endsWith('.')) {
-      return AppLocalizations.of(context).formErrInvalidUrl;
-    }
-    return null;
-  }
-
-  /// Required Base32 (RFC 4648) TOTP secret. Spaces and dashes are ignored, case
-  /// is normalised; only A–Z and 2–7 (with optional `=` padding) are allowed.
-  String? _validateTotpSecret(String? v) {
-    final l10n = AppLocalizations.of(context);
-    final raw = (v ?? '').trim();
-    if (raw.isEmpty) return l10n.formFieldRequired;
-    final s = raw.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
-    final unpadded = s.replaceAll('=', '');
-    if (unpadded.length < 8 || !RegExp(r'^[A-Z2-7]+=*$').hasMatch(s)) {
-      return l10n.formErrInvalidTotp;
-    }
-    return null;
-  }
-
-  String _titleHintFor(AppLocalizations l10n) => switch (_type) {
-    CredentialType.password => l10n.formHintPassword,
-    CredentialType.apiKey => l10n.formHintApiKey,
-    CredentialType.secureNote => l10n.formHintSecureNote,
-    CredentialType.totp => l10n.formHintTotp,
-    CredentialType.passkey => l10n.formHintPasskey,
-    CredentialType.sshKey => l10n.formHintSshKey,
-  };
-
-  IconData _typeIcon(CredentialType t) => switch (t) {
-    CredentialType.password => Icons.lock_rounded,
-    CredentialType.apiKey => Icons.key_rounded,
-    CredentialType.secureNote => Icons.note_rounded,
-    CredentialType.totp => Icons.access_time_rounded,
-    CredentialType.passkey => Icons.fingerprint_rounded,
-    CredentialType.sshKey => Icons.terminal_rounded,
-  };
-
-  Color _typeColor(CredentialType t) => switch (t) {
-    CredentialType.password => context.palette.typePassword,
-    CredentialType.apiKey => context.palette.typeApiKey,
-    CredentialType.secureNote => context.palette.typeNote,
-    CredentialType.totp => context.palette.typeTotp,
-    CredentialType.passkey => context.palette.typePasskey,
-    CredentialType.sshKey => context.palette.typeSshKey,
-  };
-
-  Widget _buildFieldsByType() {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      transitionBuilder: (child, animation) => FadeTransition(
-        opacity: animation,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.05),
-            end: Offset.zero,
-          ).animate(animation),
-          child: child,
-        ),
-      ),
-      child: KeyedSubtree(
-        key: ValueKey(_type),
-        child: switch (_type) {
-          CredentialType.password => _buildPasswordFields(),
-          CredentialType.apiKey => _buildApiKeyFields(),
-          CredentialType.secureNote => const SizedBox.shrink(),
-          CredentialType.totp => _buildTotpFields(),
-          CredentialType.passkey => _buildPasskeyInfo(),
-          CredentialType.sshKey => _buildSshKeyFields(),
-        },
-      ),
-    );
-  }
-
-  Widget _buildPasswordFields() {
-    final l10n = AppLocalizations.of(context);
-    return FormSection(
-      icon: Icons.lock_rounded,
-      accentColor: context.palette.typePassword,
-      title: l10n.formSectionLogin,
-      children: [
-        TextFormField(
-          controller: _usernameCtrl,
-          style: TextStyle(color: context.palette.textPrimary),
-          decoration: InputDecoration(
-            labelText: l10n.formUserEmailLabel,
-            hintText: l10n.formUserEmailHint,
-            prefixIcon: Icon(
-              Icons.person_outline_rounded,
-              size: 18,
-              color: context.palette.textMuted,
-            ),
-          ),
-          keyboardType: TextInputType.emailAddress,
-        ),
-        const SizedBox(height: 14),
-        PasswordRowWidget(
-          ctrl: _passwordCtrl,
-          label: l10n.fieldPassword,
-          showGenerator: _showGenerator,
-          showStrength: true,
-          onToggleGenerator: (v) => setState(() => _showGenerator = v),
-        ),
-        const SizedBox(height: 14),
-        TextFormField(
-          controller: _websiteCtrl,
-          style: TextStyle(color: context.palette.textPrimary),
-          keyboardType: TextInputType.url,
-          validator: _validateUrlOptional,
-          decoration: InputDecoration(
-            labelText: l10n.formWebsiteLabel,
-            hintText: l10n.formWebsiteHint,
-            prefixIcon: Icon(
-              Icons.language_rounded,
-              size: 18,
-              color: context.palette.textMuted,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildApiKeyFields() {
-    final l10n = AppLocalizations.of(context);
-    return FormSection(
-      icon: Icons.key_rounded,
-      accentColor: context.palette.typeApiKey,
-      title: l10n.formSectionApi,
-      children: [
-        TextFormField(
-          controller: _serviceCtrl,
-          style: TextStyle(color: context.palette.textPrimary),
-          decoration: InputDecoration(
-            labelText: l10n.formServiceNameLabel,
-            hintText: l10n.formServiceNameHint,
-            prefixIcon: Icon(
-              Icons.cloud_rounded,
-              size: 18,
-              color: context.palette.textMuted,
-            ),
-          ),
-          validator: (v) =>
-              v == null || v.trim().isEmpty ? l10n.formFieldRequired : null,
-        ),
-        const SizedBox(height: 14),
-        PasswordRowWidget(
-          ctrl: _apiKeyCtrl,
-          label: l10n.formApiKeyLabel,
-          showGenerator: _showGenerator,
-          onToggleGenerator: (v) => setState(() => _showGenerator = v),
-          validator: (v) =>
-              v == null || v.isEmpty ? l10n.formFieldRequired : null,
-        ),
-        const SizedBox(height: 14),
-        TextFormField(
-          controller: _endpointCtrl,
-          style: TextStyle(color: context.palette.textPrimary),
-          keyboardType: TextInputType.url,
-          validator: _validateUrlOptional,
-          decoration: InputDecoration(
-            labelText: l10n.formEndpointLabel,
-            hintText: 'https://api.example.com/v1',
-            prefixIcon: Icon(
-              Icons.link_rounded,
-              size: 18,
-              color: context.palette.textMuted,
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        TextFormField(
-          controller: _scopesCtrl,
-          style: TextStyle(color: context.palette.textPrimary),
-          decoration: InputDecoration(
-            labelText: l10n.formScopesLabel,
-            hintText: 'read:user, write:repo…',
-            prefixIcon: Icon(
-              Icons.security_rounded,
-              size: 18,
-              color: context.palette.textMuted,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTotpFields() {
-    final isDesktopScan = ScreenQrScanner.isSupported;
-    return TotpFieldsSection(
-      issuerCtrl: _totpIssuerCtrl,
-      secretCtrl: _totpSecretCtrl,
-      onScan: isDesktopScan ? _scanQrFromScreen : _scanQr,
-      onPaste: _pasteTotpFromClipboard,
-      secretValidator: _validateTotpSecret,
-      isDesktopScan: isDesktopScan,
-    );
-  }
-
-  Widget _buildPasskeyInfo() {
-    final l10n = AppLocalizations.of(context);
-    return FormSection(
-      icon: Icons.fingerprint_rounded,
-      accentColor: context.palette.typePasskey,
-      title: l10n.formSectionPasskey,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: context.palette.typePasskey.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: context.palette.typePasskey.withValues(alpha: 0.2),
-            ),
-          ),
-          child: Column(
+  Widget _draftRow(AppLocalizations l, int i) {
+    final d = _drafts[i];
+    final valueLabel = l.formFieldValueLabel;
+    String? need(String? v, String msg) =>
+        (v == null || v.trim().isEmpty) ? msg : null;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.fingerprint_rounded,
-                color: context.palette.typePasskey,
-                size: 32,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.formPasskeyDesc,
-                style: TextStyle(
-                  color: context.palette.textMuted,
-                  fontSize: 13,
-                  height: 1.5,
+              Expanded(
+                child: TextFormField(
+                  controller: d.label,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: l.formFieldNameLabel,
+                    hintText: l.formFieldNameHint,
+                  ),
+                  validator: (v) => need(v, l.formNameRequired),
                 ),
-                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.formPasskeyHint,
-                style: TextStyle(
-                  color: context.palette.textDisabled,
-                  fontSize: 12,
-                  height: 1.4,
-                ),
-                textAlign: TextAlign.center,
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: l.formDeleteField,
+                onPressed: () => setState(() => _drafts.removeAt(i).dispose()),
               ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSshKeyFields() {
-    final l10n = AppLocalizations.of(context);
-    return SshKeyFieldsSection(
-      keyType: _sshKeyType,
-      onKeyTypeChanged: (val) => setState(() => _sshKeyType = val),
-      isGenerating: _isGeneratingSshKey,
-      onGenerate: _generateSshKey,
-      privateKeyCtrl: _sshPrivateKeyCtrl,
-      publicKeyCtrl: _sshPublicKeyCtrl,
-      passphraseCtrl: _sshPassphraseCtrl,
-      privateKeyValidator: (v) =>
-          (v == null || v.trim().isEmpty) ? l10n.formPrivateKeyRequired : null,
-    );
-  }
-
-  Widget _buildDoubleEncryptionSection() {
-    if (_type == CredentialType.passkey) return const SizedBox.shrink();
-
-    final l10n = AppLocalizations.of(context);
-    return FormSection(
-      icon: Icons.enhanced_encryption_rounded,
-      accentColor: context.palette.secondary,
-      title: l10n.formSectionDoubleEnc,
-      children: [
-        SwitchListTile(
-          value: _isDoubleEncrypted,
-          onChanged: (v) {
-            setState(() {
-              _isDoubleEncrypted = v;
-              if (!v) {
-                _secondaryPinCtrl.clear();
-                _savePinBiometrically = false;
-              }
-            });
-          },
-          title: Text(
-            l10n.formEnableDoubleEnc,
-            style: TextStyle(
-              color: context.palette.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          subtitle: Text(
-            l10n.formDoubleEncDesc,
-            style: TextStyle(color: context.palette.textMuted, fontSize: 12),
-          ),
-          activeThumbColor: context.palette.secondary,
-          contentPadding: EdgeInsets.zero,
-        ),
-        if (_isDoubleEncrypted) ...[
-          const SizedBox(height: 14),
-          SecureTextField(
-            controller: _secondaryPinCtrl,
-            label: _existing?.isDoubleEncrypted == true
-                ? l10n.formPinSecondaryEditLabel
-                : l10n.formPinSecondaryLabel,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            validator: (v) {
-              if (_isDoubleEncrypted &&
-                  _existing == null &&
-                  (v == null || v.trim().isEmpty)) {
-                return l10n.formPinSecondaryRequired;
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            value: _savePinBiometrically,
-            onChanged: (v) {
-              setState(() => _savePinBiometrically = v);
-            },
-            title: Text(
-              l10n.formBiometricUnlock,
-              style: TextStyle(
-                color: context.palette.textPrimary,
-                fontSize: 13,
+          const SizedBox(height: AppSpace.sm),
+          if (d.secret)
+            SecretField(
+              key: ObjectKey(d),
+              controller: d.value,
+              label: valueLabel,
+              revealTooltip: l.detailRevealSecret,
+              hideTooltip: l.detailHideSecret,
+              validator: (v) => need(v, l.formValueRequired),
+            )
+          else
+            TextFormField(
+              key: ObjectKey(d),
+              controller: d.value,
+              decoration: InputDecoration(
+                labelText: valueLabel,
+                hintText: l.formFieldValueHint,
               ),
+              validator: (v) => need(v, l.formValueRequired),
             ),
-            subtitle: Text(
-              l10n.formBiometricUnlockSub,
-              style: TextStyle(color: context.palette.textMuted, fontSize: 11),
+          const SizedBox(height: AppSpace.sm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilterPill(
+              label: l.formSecretField,
+              icon: d.secret ? Icons.lock : Icons.lock_open,
+              selected: d.secret,
+              onTap: () => setState(() => d.secret = !d.secret),
             ),
-            activeThumbColor: context.palette.secondary,
-            contentPadding: EdgeInsets.zero,
           ),
         ],
-      ],
+      ),
     );
   }
 
-  Widget _buildRotationReminderSection() {
-    if (_type != CredentialType.password &&
-        _type != CredentialType.apiKey &&
-        _type != CredentialType.sshKey) {
-      return const SizedBox.shrink();
-    }
-
-    final typeColor = _typeColor(_type);
-    final l10n = AppLocalizations.of(context);
-
-    return FormSection(
-      icon: Icons.update_rounded,
-      accentColor: typeColor,
-      title: l10n.formSectionRotation,
-      children: [
-        DropdownButtonFormField<String>(
-          initialValue: _rotationInterval,
-          style: TextStyle(color: context.palette.textPrimary),
-          dropdownColor: context.palette.drawer,
-          decoration: InputDecoration(
-            labelText: l10n.formRotationLabel,
-            prefixIcon: Icon(
-              Icons.alarm_rounded,
-              size: 18,
-              color: context.palette.textMuted,
-            ),
-          ),
-          items: [
-            DropdownMenuItem(value: 'none', child: Text(l10n.formRotNone)),
-            DropdownMenuItem(
-              value: 'monthly',
-              child: Text(l10n.formRotMonthly),
-            ),
-            DropdownMenuItem(
-              value: 'quarterly',
-              child: Text(l10n.rotationQuarterly),
-            ),
-            DropdownMenuItem(
-              value: 'semiAnnually',
-              child: Text(l10n.rotationSemiAnnually),
-            ),
-            DropdownMenuItem(value: 'custom', child: Text(l10n.formRotCustom)),
-          ],
-          onChanged: (val) {
-            if (val != null) {
-              setState(() {
-                _rotationInterval = val;
-                if (val != 'custom') {
-                  _customRotationDays = null;
-                  _customRotationDaysCtrl.clear();
-                }
-              });
+  List<Widget> _doubleEncryption(AppLocalizations l) {
+    return [
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: _isDoubleEncrypted,
+        title: Text(l.formEnableDoubleEnc),
+        subtitle: Text(l.formDoubleEncDesc),
+        onChanged: (v) => setState(() {
+          _isDoubleEncrypted = v;
+          if (!v) _savePinBiometrically = false;
+        }),
+      ),
+      // Al apagarlo en una que ya lo tenía, el PIN hace falta para descifrar.
+      if (_isDoubleEncrypted || _existing?.isDoubleEncrypted == true) ...[
+        const SizedBox(height: AppSpace.sm),
+        SecretField(
+          controller: _pinCtrl,
+          label: _existing?.isDoubleEncrypted == true
+              ? l.formPinSecondaryEditLabel
+              : l.formPinSecondaryLabel,
+          revealTooltip: l.detailRevealSecret,
+          hideTooltip: l.detailHideSecret,
+          validator: (v) {
+            final s = v?.trim() ?? '';
+            if (s.isEmpty) {
+              return _isDoubleEncrypted && !_isEdit
+                  ? l.formPinSecondaryRequired
+                  : null;
             }
+            return RegExp(r'^\d+$').hasMatch(s) ? null : l.formPinDigitsOnly;
           },
         ),
-        if (_rotationInterval == 'custom') ...[
-          const SizedBox(height: 14),
-          TextFormField(
-            controller: _customRotationDaysCtrl,
-            style: TextStyle(color: context.palette.textPrimary),
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: l10n.formCustomDaysLabel,
-              hintText: 'ej. 45, 90',
-              prefixIcon: Icon(
-                Icons.date_range_rounded,
-                size: 18,
-                color: context.palette.textMuted,
-              ),
-            ),
-            validator: (v) {
-              if (_rotationInterval == 'custom') {
-                if (v == null || v.trim().isEmpty) {
-                  return l10n.formCustomDaysRequired;
-                }
-                final days = int.tryParse(v);
-                if (days == null || days <= 0) {
-                  return l10n.formCustomDaysInvalid;
-                }
-              }
-              return null;
-            },
-            onChanged: (v) {
-              _customRotationDays = int.tryParse(v);
-            },
-          ),
-        ],
       ],
-    );
+      if (_isDoubleEncrypted)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _savePinBiometrically,
+          title: Text(l.formBiometricUnlock),
+          subtitle: Text(l.formBiometricUnlockSub),
+          onChanged: (v) => setState(() => _savePinBiometrically = v),
+        ),
+    ];
+  }
+
+  List<Widget> _rotation(AppLocalizations l) {
+    final options = [
+      ('none', l.formRotNone),
+      ('monthly', l.formRotMonthly),
+      ('quarterly', l.rotationQuarterly),
+      ('semiAnnually', l.rotationSemiAnnually),
+      ('custom', l.formRotCustom),
+    ];
+    return [
+      SectionLabel(l.formRotationLabel),
+      const SizedBox(height: AppSpace.sm),
+      Wrap(
+        spacing: AppSpace.sm,
+        runSpacing: AppSpace.sm,
+        children: [
+          for (final (value, label) in options)
+            FilterPill(
+              label: label,
+              selected: _rotationInterval == value,
+              onTap: () => setState(() => _rotationInterval = value),
+            ),
+        ],
+      ),
+      if (_rotationInterval == 'custom') ...[
+        const SizedBox(height: AppSpace.md),
+        TextFormField(
+          controller: _customDaysCtrl,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: InputDecoration(
+            labelText: l.formCustomDaysLabel,
+            hintText: '45, 90',
+          ),
+          validator: (v) {
+            if ((v ?? '').trim().isEmpty) return l.formCustomDaysRequired;
+            final days = int.tryParse(v!.trim());
+            return (days == null || days <= 0) ? l.formCustomDaysInvalid : null;
+          },
+        ),
+      ],
+    ];
+  }
+}
+
+/// Un campo propio mientras se edita.
+class _FieldDraft {
+  _FieldDraft({String label = '', String value = '', this.secret = false})
+    : label = TextEditingController(text: label),
+      value = TextEditingController(text: value);
+
+  final TextEditingController label;
+  final TextEditingController value;
+  bool secret;
+
+  void dispose() {
+    label.dispose();
+    value.dispose();
   }
 }

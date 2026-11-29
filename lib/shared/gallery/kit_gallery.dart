@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_delegates.dart';
 import '../widgets/detail_group.dart';
 import '../widgets/score_ring.dart';
 import '../widgets/secure_keyboard/secure_keyboard.dart';
@@ -44,7 +45,7 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
       darkTheme: AppTheme.dark(desktop: desktop),
       // El teclado seguro y las piezas de la v1 leen sus textos de aquí.
       locale: const Locale('es'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) =>
           ReduceMotion(child: child ?? const SizedBox.shrink()),
@@ -207,6 +208,9 @@ class _SectionsState extends State<_Sections> {
           _Section('Tarjeta', child: _Cards()),
           _Section('Avisos y estados', child: _Notices()),
           _Section('Confirmar', child: _Confirms()),
+          _Section('Hoja inferior', child: _Sheets()),
+          _Section('Ajustes', child: _Settings()),
+          _Section('Resumen de salud', child: _Health()),
           _Section('Copiado', child: _Clipboard()),
           _Section('Fuerza de la contraseña', child: _Strength()),
           _Section('Búsqueda y filtros', child: _SearchAndFilters()),
@@ -685,7 +689,8 @@ class _Confirms extends StatelessWidget {
               onPressed: () => showPaperConfirm(
                 context,
                 title: '¿Borrar "Banco Nacional" para siempre?',
-                message: 'No se puede deshacer. Se borra también de tus '
+                message:
+                    'No se puede deshacer. Se borra también de tus '
                     'otros equipos al sincronizar.',
                 confirmLabel: 'Borrar para siempre',
                 cancelLabel: 'Cancelar',
@@ -704,6 +709,325 @@ class _Confirms extends StatelessWidget {
             cancelLabel: 'Cancelar',
             destructive: true,
           ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Hoja inferior (DIS-10) ──────────────────────────────────────────────────
+
+List<SheetAction> _folderActions(
+  BuildContext context, {
+  bool favorite = false,
+}) {
+  void done(String what) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(what)));
+  return [
+    SheetAction(
+      label: favorite ? 'Quitar de favoritas' : 'Marcar como favorita',
+      icon: favorite ? Icons.star : Icons.star_outline,
+      onSelected: () => done('Favorita'),
+    ),
+    SheetAction(
+      label: 'Cambiar el nombre',
+      icon: Icons.edit_outlined,
+      onSelected: () => done('Cambiar el nombre'),
+    ),
+    SheetAction(
+      label: 'Mover a otra carpeta',
+      icon: Icons.drive_file_move_outline,
+      detail: 'Hoy en Trabajo / Clientes',
+      onSelected: () => done('Mover'),
+    ),
+    SheetAction(
+      label: 'Borrar la carpeta',
+      icon: Icons.delete_outline,
+      detail: 'Sus credenciales pasan a la bóveda, no se borran',
+      destructive: true,
+      onSelected: () => done('Borrar'),
+    ),
+  ];
+}
+
+class _Sheets extends StatefulWidget {
+  const _Sheets();
+
+  @override
+  State<_Sheets> createState() => _SheetsState();
+}
+
+class _SheetsState extends State<_Sheets> {
+  String _lock = '5 minutos';
+
+  static const _locks = ['1 minuto', '5 minutos', '15 minutos', 'Nunca'];
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: AppSpace.md,
+          runSpacing: AppSpace.md,
+          children: [
+            PaperButton.secondary(
+              label: 'Abrir: acciones de carpeta',
+              onPressed: () => showPaperActions(
+                context,
+                title: 'Clientes',
+                actions: _folderActions(context),
+              ),
+            ),
+            PaperButton.secondary(
+              label: 'Abrir: elegir un valor',
+              onPressed: () => showPaperActions(
+                context,
+                title: 'Bloquear la bóveda',
+                message: 'Después de este tiempo sin usarla.',
+                actions: [
+                  for (final l in _locks)
+                    SheetAction(
+                      label: l,
+                      icon: Icons.lock_clock_outlined,
+                      selected: l == _lock,
+                      onSelected: () => setState(() => _lock = l),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        // La hoja tal cual, sin abrirla, para verla con la letra de la galería.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: PaperSheet.maxWidth),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.raised,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.sheet),
+                ),
+                border: Border.all(color: p.rule),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(top: AppSpace.lg),
+                child: IgnorePointer(
+                  child: PaperSheet(
+                    title: 'Clientes',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final a in _folderActions(context, favorite: true))
+                          SheetActionTile(action: a, onTap: () {}),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Ajustes (DIS-11) ────────────────────────────────────────────────────────
+
+class _Settings extends StatefulWidget {
+  const _Settings();
+
+  @override
+  State<_Settings> createState() => _SettingsState();
+}
+
+class _SettingsState extends State<_Settings> {
+  bool _hello = true;
+  bool _hibp = false;
+  String _theme = 'system';
+  int _lock = 5;
+  int _wipe = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingGroup(
+          title: 'Acceso',
+          footnote: 'Se aplica solo en este equipo.',
+          children: [
+            SettingToggle(
+              icon: Icons.fingerprint,
+              label: 'Desbloquear con Windows Hello',
+              detail: 'Tu contraseña maestra sigue sirviendo.',
+              value: _hello,
+              onChanged: (v) => setState(() => _hello = v),
+            ),
+            SettingChoice<int>(
+              icon: Icons.lock_clock_outlined,
+              label: 'Bloquear la bóveda',
+              detail: 'Después de este tiempo sin usarla.',
+              value: _lock,
+              options: const [
+                SettingOption(1, '1 minuto'),
+                SettingOption(5, '5 minutos'),
+                SettingOption(15, '15 minutos'),
+                SettingOption(60, '1 hora'),
+                SettingOption(
+                  0,
+                  'Nunca',
+                  detail: 'Solo si nadie más usa el equipo',
+                ),
+              ],
+              onChanged: (v) => setState(() => _lock = v),
+            ),
+            SettingChoice<int>(
+              icon: Icons.delete_sweep_outlined,
+              label: 'Borrar tras intentos fallidos',
+              value: _wipe,
+              options: const [
+                SettingOption(0, 'Nunca'),
+                SettingOption(10, 'A los 10 intentos'),
+                SettingOption(20, 'A los 20 intentos'),
+              ],
+              onChanged: (v) => setState(() => _wipe = v),
+            ),
+            const SettingToggle(
+              icon: Icons.keyboard_outlined,
+              label: 'Teclado seguro',
+              detail: 'Deshabilitado: así se ve una fila que no se puede usar.',
+              value: false,
+              onChanged: null,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        SettingGroup(
+          title: 'Apariencia',
+          children: [
+            SettingOptions<String>(
+              icon: Icons.contrast,
+              label: 'Tema',
+              value: _theme,
+              options: const [
+                SettingOption(
+                  'light',
+                  'Claro',
+                  icon: Icons.light_mode_outlined,
+                ),
+                SettingOption('dark', 'Oscuro', icon: Icons.dark_mode_outlined),
+                SettingOption(
+                  'system',
+                  'Como el sistema',
+                  icon: Icons.computer_outlined,
+                ),
+              ],
+              onChanged: (v) => setState(() => _theme = v),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        SettingGroup(
+          title: 'Datos',
+          children: [
+            SettingLink(
+              icon: Icons.sync,
+              label: 'Sincronizar',
+              value: '2 equipos',
+              onTap: () {},
+            ),
+            SettingToggle(
+              icon: Icons.travel_explore,
+              label: 'Revisar filtraciones (HIBP)',
+              detail: 'Manda solo el inicio del hash, nunca la contraseña.',
+              value: _hibp,
+              onChanged: (v) => setState(() => _hibp = v),
+            ),
+            SettingLink(
+              icon: Icons.download_outlined,
+              label: 'Importar y exportar',
+              detail: 'Bitwarden, 1Password, CSV',
+              onTap: () {},
+            ),
+            SettingLink(
+              icon: Icons.delete_forever_outlined,
+              label: 'Borrar la bóveda de este equipo',
+              destructive: true,
+              onTap: () {},
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// ── Resumen de salud (DIS-12) ───────────────────────────────────────────────
+
+class _Health extends StatefulWidget {
+  const _Health();
+
+  @override
+  State<_Health> createState() => _HealthState();
+}
+
+class _HealthState extends State<_Health> {
+  String? _filter;
+
+  HealthCount _count(String label, int n, SafetyTone tone, {IconData? icon}) =>
+      HealthCount(
+        label: label,
+        count: n,
+        tone: tone,
+        icon: icon,
+        selected: _filter == label,
+        onTap: () => setState(() => _filter = _filter == label ? null : label),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HealthSummary(
+          title: 'Salud de la bóveda',
+          score: 62,
+          scoreLabel: 'Puntaje 62 de 100',
+          verdict: 'Cambia primero las 3 comprometidas.',
+          footnote: 'Revisado hace un momento · con filtraciones (HIBP)',
+          counts: [
+            _count('Comprometidas', 3, SafetyTone.breach),
+            _count('Débiles', 5, SafetyTone.weak),
+            _count(
+              'Repetidas',
+              2,
+              SafetyTone.weak,
+              icon: Icons.content_copy_outlined,
+            ),
+            _count('Sanas', 41, SafetyTone.sound),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        const HealthSummary(
+          title: 'Salud de la bóveda',
+          score: 96,
+          scoreLabel: 'Puntaje 96 de 100',
+          verdict: 'Todo en orden.',
+          counts: [
+            HealthCount(
+              label: 'Comprometidas',
+              count: 0,
+              tone: SafetyTone.breach,
+            ),
+            HealthCount(label: 'Débiles', count: 0, tone: SafetyTone.weak),
+            HealthCount(label: 'Sanas', count: 51, tone: SafetyTone.sound),
+          ],
         ),
       ],
     );
@@ -1131,7 +1455,8 @@ class _V1Pieces extends StatelessWidget {
             ),
             KvRow(
               label: 'Notas',
-              value: 'Cuenta de nómina. La tarjeta física se renueva en '
+              value:
+                  'Cuenta de nómina. La tarjeta física se renueva en '
                   'marzo; el token se pide en sucursal.',
               multiline: true,
             ),

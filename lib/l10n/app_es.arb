@@ -1,4 +1,6 @@
 {
+  "authDefaultReason": "Verifica tu identidad para continuar",
+  "authCancelled": "No se verificó tu identidad",
   "vaultFilterTotp": "Autenticadores",
   "vaultFilterPasskeys": "Passkeys",
   "vaultFilterSsh": "Llaves SSH",
@@ -206,7 +208,6 @@
   "commandHintNavigate": "Navegar",
   "commandHintSelect": "Abrir",
   "commandHintClose": "Cerrar",
-  "detailAdvanced": "Avanzado",
   "detailTotpSecret": "Clave secreta",
   "detailCopyCode": "Copiar código",
   "healthReused": "Repetida",
@@ -292,9 +293,8 @@
   "@rotationCustom": {
     "placeholders": { "days": { "type": "int" } }
   },
-  "rotationNone": "Ninguno",
-  "rotationOverdueTitle": "ROTACIÓN DE CONTRASEÑA VENCIDA",
-  "rotationReminderTitle": "RECORDATORIO DE ROTACIÓN",
+  "rotationOverdueTitle": "Toca cambiar esta contraseña",
+  "rotationReminderTitle": "Recordatorio de cambio",
   "rotationOverdueBody": "Debes cambiar esta contraseña. Han pasado más de {days} días desde la última actualización.",
   "@rotationOverdueBody": {
     "placeholders": { "days": { "type": "int" } }
@@ -553,6 +553,15 @@
   "formPasteTotp": "Pegar enlace del autenticador",
   "formPasteApplied": "Autenticador rellenado desde el portapapeles",
   "formPasteNoOtpauth": "El portapapeles no tiene un enlace de autenticador (otpauth://)",
+  "formGenerate": "Generar",
+  "formTypeLabel": "Tipo",
+  "formFavorite": "Favorita",
+  "formMoreOptions": "Más opciones",
+  "formMoreOptionsHint": "Campos propios, PIN extra y recordatorio de cambio",
+  "formMoreOptionsHintNoRotation": "Campos propios y PIN extra",
+  "formPinDigitsOnly": "Solo números",
+  "qrScanHint": "Apunta la cámara al código QR",
+  "qrScanInvalid": "Este código QR no sirve aquí",
   "formDupTitle": "Posible duplicado",
   "formDupMessage": "\"{title}\" ya usa este usuario. ¿Guardar de todos modos?",
   "@formDupMessage": {

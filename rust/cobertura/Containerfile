@@ -1,0 +1,9 @@
+# Imagen de la cobertura del nucleo (CAL-5, ADR-0011): la misma toolchain que rust/cargo.ps1 mas cargo-llvm-cov
+# fijado. La construye rust/cobertura.ps1 como localhost/solokey-cobertura:<version>. Nada va al host (ADR-0012).
+FROM docker.io/library/rust:1.91-slim-bookworm
+
+ARG LLVM_COV=0.6.15
+
+RUN rustup component add llvm-tools-preview \
+ && cargo install --locked cargo-llvm-cov --version ${LLVM_COV} \
+ && rm -rf /usr/local/cargo/registry

@@ -99,6 +99,18 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
+  /// No description provided for @authDefaultReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu identidad para continuar'**
+  String get authDefaultReason;
+
+  /// No description provided for @authCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'No se verificó tu identidad'**
+  String get authCancelled;
+
   /// No description provided for @vaultFilterTotp.
   ///
   /// In es, this message translates to:
@@ -1089,12 +1101,6 @@ abstract class AppLocalizations {
   /// **'Cerrar'**
   String get commandHintClose;
 
-  /// No description provided for @detailAdvanced.
-  ///
-  /// In es, this message translates to:
-  /// **'Avanzado'**
-  String get detailAdvanced;
-
   /// No description provided for @detailTotpSecret.
   ///
   /// In es, this message translates to:
@@ -1443,22 +1449,16 @@ abstract class AppLocalizations {
   /// **'Personalizado ({days} días)'**
   String rotationCustom(int days);
 
-  /// No description provided for @rotationNone.
-  ///
-  /// In es, this message translates to:
-  /// **'Ninguno'**
-  String get rotationNone;
-
   /// No description provided for @rotationOverdueTitle.
   ///
   /// In es, this message translates to:
-  /// **'ROTACIÓN DE CONTRASEÑA VENCIDA'**
+  /// **'Toca cambiar esta contraseña'**
   String get rotationOverdueTitle;
 
   /// No description provided for @rotationReminderTitle.
   ///
   /// In es, this message translates to:
-  /// **'RECORDATORIO DE ROTACIÓN'**
+  /// **'Recordatorio de cambio'**
   String get rotationReminderTitle;
 
   /// No description provided for @rotationOverdueBody.
@@ -2750,6 +2750,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El portapapeles no tiene un enlace de autenticador (otpauth://)'**
   String get formPasteNoOtpauth;
+
+  /// No description provided for @formGenerate.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar'**
+  String get formGenerate;
+
+  /// No description provided for @formTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get formTypeLabel;
+
+  /// No description provided for @formFavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Favorita'**
+  String get formFavorite;
+
+  /// No description provided for @formMoreOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones'**
+  String get formMoreOptions;
+
+  /// No description provided for @formMoreOptionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Campos propios, PIN extra y recordatorio de cambio'**
+  String get formMoreOptionsHint;
+
+  /// No description provided for @formMoreOptionsHintNoRotation.
+  ///
+  /// In es, this message translates to:
+  /// **'Campos propios y PIN extra'**
+  String get formMoreOptionsHintNoRotation;
+
+  /// No description provided for @formPinDigitsOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo números'**
+  String get formPinDigitsOnly;
+
+  /// No description provided for @qrScanHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apunta la cámara al código QR'**
+  String get qrScanHint;
+
+  /// No description provided for @qrScanInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Este código QR no sirve aquí'**
+  String get qrScanInvalid;
 
   /// No description provided for @formDupTitle.
   ///

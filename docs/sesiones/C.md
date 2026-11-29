@@ -6,15 +6,13 @@ Reglas y plantilla: [`README.md`](README.md). Experiencia aprobada: [`../diseno/
 
 ## Aprobado, para desarrollar (en orden)
 
-PAN-10, PAN-1 y PAN-2 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
+PAN-10 y PAN-1 a PAN-4 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
 (2026-11-20) hacerlas todas conforme B vaya terminando. **Cada PAN** rehace el flujo en móvil Y escritorio, con sus textos en español (fuente) e
 inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra las pruebas Dart viejas** de lo que reemplaza
 ([ADR-0011](../adr/0011-pruebas-e2e-principal.md)).
 
 | # | ID | Qué | Archivos de hoy | Esf. | Estado |
 |---|---|---|---|---|---|
-| 4 | PAN-3 | Detalle por tipo (TOTP en vivo, contraseña, SSH, nota, passkey, API key) | `credential_detail_screen`, `password_history_screen` | L | ☐ |
-| 5 | PAN-4 | Formulario crear y editar, con generador integrado y QR (cámara y pantalla) | `credential_form_screen` + `widgets/`, `qr_scanner_screen` | L | ☐ |
 | 6 | PAN-5 | Carpetas (árbol, mover, editar) dentro de la bóveda | `folder_screen`, `folder_tree` | M | ☐ |
 | 7 | PAN-6 | Seguridad: auditoría con el color de estado, HIBP opcional, rotación | `security_audit_screen`, `security_hub_view` | M | ☐ |
 | 8 | PAN-7 | Sync: vincular por QR, pares, "sincronizar ahora", aviso v1/v2 | `pairing_screen`, `sync_summary_card` | M | ☐ |
@@ -28,7 +26,6 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 | B | DIS-1 y DIS-2 (tokens, fuentes y kit) | Todas |
 | E | Harness E2E de Android en Podman y de Windows con bóveda aislada (CAL-5) | La E2E de cada PAN |
 | A | NUC-3 (protocolo v2) para el aviso entre v1 y v2 | PAN-7 |
-| B | `CopyButton.onCopy` que devuelva si copió (hoy marca la palomita aunque se cancele la huella) | PAN-2 y PAN-3 |
 
 ## No reabre
 

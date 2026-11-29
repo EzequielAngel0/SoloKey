@@ -11,6 +11,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get authDefaultReason => 'Verify your identity to continue';
+
+  @override
+  String get authCancelled => 'Your identity was not verified';
+
+  @override
   String get vaultFilterTotp => 'Authenticators';
 
   @override
@@ -556,9 +562,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commandHintClose => 'Close';
 
   @override
-  String get detailAdvanced => 'Advanced';
-
-  @override
   String get detailTotpSecret => 'Secret key';
 
   @override
@@ -750,13 +753,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rotationNone => 'None';
+  String get rotationOverdueTitle => 'Time to change this password';
 
   @override
-  String get rotationOverdueTitle => 'PASSWORD ROTATION OVERDUE';
-
-  @override
-  String get rotationReminderTitle => 'ROTATION REMINDER';
+  String get rotationReminderTitle => 'Change reminder';
 
   @override
   String rotationOverdueBody(int days) {
@@ -1448,6 +1448,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get formPasteNoOtpauth =>
       'The clipboard has no authenticator link (otpauth://)';
+
+  @override
+  String get formGenerate => 'Generate';
+
+  @override
+  String get formTypeLabel => 'Type';
+
+  @override
+  String get formFavorite => 'Favorite';
+
+  @override
+  String get formMoreOptions => 'More options';
+
+  @override
+  String get formMoreOptionsHint =>
+      'Your own fields, extra PIN and change reminder';
+
+  @override
+  String get formMoreOptionsHintNoRotation => 'Your own fields and extra PIN';
+
+  @override
+  String get formPinDigitsOnly => 'Numbers only';
+
+  @override
+  String get qrScanHint => 'Point the camera at the QR code';
+
+  @override
+  String get qrScanInvalid => 'This QR code doesn\'t work here';
 
   @override
   String get formDupTitle => 'Possible duplicate';

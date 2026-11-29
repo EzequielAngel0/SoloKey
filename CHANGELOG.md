@@ -24,6 +24,63 @@ versión viven en la página de Releases de GitHub.
   La E2E `migracion_v1_test.dart` abre los tres formatos de la v1 por la app y hace ida y vuelta de un SKVE3. Fuera
   `test/core/vault_export_service_test.dart` (ADR-0011). `rust/puente.ps1` fija `cargo-expand` 1.0.127 (la última pide rustc
   1.96).
+- **Resumen de salud del kit (DIS-12, 2026-11-29)**: `lib/shared/widgets/kit/health_summary.dart`. `HealthSummary`: el puntaje
+  en el `ScoreRing` de siempre (72, con su texto para el lector), el título, una frase de qué hacer y una nota de cuándo se
+  revisó; debajo, un `HealthCount` por estado (comprometidas, débiles, repetidas, sanas) que se toca para filtrar (el vigente con
+  borde de tinta de 2). **El color solo si hay algo que decir**: un conteo en cero va en la hoja con su icono en tinta suave; los
+  números van en tinta y monoespaciados, el icono dice el estado. Liso, sin degradados; con la letra al 150 % o más la frase baja
+  bajo el anillo y los conteos se acomodan en renglones. En la galería, con problemas y todo en orden. Sin pruebas Dart (ADR-0011): el piso de cobertura baja de 48,4 a 48,1
+  (lo medido, 48,15; excepción de `PRUEBAS.md`).
+- **Filas de ajustes del kit (DIS-11, 2026-11-29)**: `lib/shared/widgets/kit/setting_rows.dart`, con **el valor de hoy siempre a
+  la vista**. `SettingGroup` (encabezado, hoja con separadores finos y nota al pie), `SettingToggle` (toda la fila cambia el
+  interruptor; `MergeSemantics` para el lector), `SettingOptions<T>` (2 a 4 opciones como `FilterPill`), `SettingChoice<T>`
+  (muestra la vigente y abre `showPaperActions` con una palomita en la de hoy) y `SettingLink` (a otra pantalla, con resumen y
+  la variante destructiva en rojo). Toque de 56; deshabilitada en `inkGhost`; con la letra al 150 % o más el valor baja bajo el
+  nombre en vez de apretarlo. En la galería, una pantalla de ajustes de ejemplo. Sin pruebas Dart (ADR-0011): el piso de cobertura
+  baja de 48,9 a 48,4 (lo medido, 48,41), con la excepción de `PRUEBAS.md` que el dueño amplió a B el 2026-11-29.
+- **Formulario de crear y editar con el kit (PAN-4, 2026-11-29)**: `credential_form_screen.dart` reescrito (de 1880 a unas
+  1000 líneas) en celular y en el panel derecho del escritorio, con lo que decidió el dueño: el tipo en pastillas
+  (`FilterPill`) arriba, empieza en Contraseña y al editar queda fijo (ya no se ofrece Passkey al crear: guardarla tronaba);
+  el generador bajo la contraseña (`PasswordGeneratorPanel`: "Generar" la llena al instante, el largo y los tipos de letra a la
+  vista, y cambiar una opción vuelve a generar si el campo sigue con lo generado; la fuerza con `PasswordStrengthIndicator`);
+  el autenticador con sus botones a la vista (cámara en el celular, leer de la pantalla en Windows por el canal
+  `solokey/screen_clip` de PLA-10, pegar enlace) y la clave debajo; campos propios, cifrado doble y recordatorio de cambio
+  plegados en "Más opciones" (se abre solo si algo de ahí está en uso o falla al validar). Los campos propios se editan en
+  línea, sin diálogo; carpeta (con su ruta) y favorita como pastillas; guardar fijo abajo; duplicado y descartar con
+  `showPaperConfirm`. Arreglado: editar una clave de API perdía el servicio y la dirección (se leían de campos propios que
+  ya no se escriben), y editar una passkey ignoraba el título, las notas, la carpeta y la favorita. El escáner de QR
+  (`qr_scanner_screen.dart`, también del emparejamiento) usa `PaperTopBar` y sus textos salen de l10n. Se borran
+  `form_section`, `save_button`, `type_selector_premium`, `password_row_widget`, `password_strength_meter`,
+  `favorite_toggle`, `ssh_key_fields_section` y `totp_fields_section`, con sus pruebas Dart (`credential_form_save_test`,
+  `credential_form_screen_test`, `totp_fields_section_test`, `type_selector_premium_test`). E2E: `vault_e2e_test`
+  (crear con "Generar", editar con el tipo fijo, autenticador por enlace pegado y el aviso de descartar). 9 textos nuevos
+  en es y en. Cobertura de Dart: de 55,6 a 48,9 (excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets
+  borradas; ya con la hoja de DIS-10, que no trae pruebas Dart).
+- **Hoja inferior del kit (DIS-10, 2026-11-29)**: `lib/shared/widgets/kit/paper_sheet.dart`. `showPaperSheet<T>` (contenido
+  libre: mover a una carpeta, elegir algo) y `showPaperActions` (lista de `SheetAction`: icono, nombre, una línea de ayuda, la
+  destructiva en rojo y una palomita en la vigente; la acción corre **después** de cerrar, con el contexto de quien la abrió).
+  `PaperSheet` es el cuerpo (título como encabezado, mensaje, desplazable con la letra grande) y `SheetActionTile` la fila
+  (toque de 56). Sobre el tema de hojas de DIS-1: esquinas de 12, asa a la vista, ancho máximo 560 en ventanas anchas y sin
+  animación con "reducir movimiento" (`sheetAnimationStyle: AppMotion.style`). En la galería, abierta y tal cual.
+- **Detalle por tipo con el kit (PAN-3, 2026-11-29)**: `credential_detail_screen.dart` reescrito en celular y en el panel
+  derecho del escritorio: lo más usado de cada tipo arriba (TOTP: el código grande con su anillo, `TotpCode`, y "Copiar
+  código" **sin huella**, como en la lista; exportar el QR sí la pide y va en la hoja del tema claro para que se lea en oscuro;
+  nota: su texto completo; contraseña, clave de API, SSH y passkey: sus campos en una `PaperCard`), cada campo con su nombre
+  arriba y el valor completo abajo (baja de renglón al 200 % en vez de cortarse), revelar y copiar a la vista (los secretos con
+  huella o Windows Hello, se ocultan a los 30 s y al ir a segundo plano, `SecretText` con diez puntos que no delatan el largo;
+  doble cifrado con PIN como antes), estados en `StatePill` y la rotación en un `Notice`. En la barra solo favorita y editar;
+  mover, ocultar, historial y borrar como botones abajo (nada en menús). Historial de contraseñas con el kit. `AuthHelper` deja
+  sus dos textos fijos en español y usa `authDefaultReason` y `authCancelled`. E2E: `vault_e2e_test` abre la contraseña (diez
+  puntos, pastilla de débil, copiar usuario, favorita), el TOTP (copiar código) y una llave SSH (copiar la pública, la privada
+  no aparece) y la oculta desde el detalle; tras desbloquear espera la lista que se puede tocar y a que se vaya el
+  desbloqueo (la de PAN-2 quedaba montada debajo de `/unlock`, la prueba se adelantaba y dejó `e2e-windows` en rojo en develop). Se borran las dos `credential_detail_screen_test` (ADR-0011) y los textos sin uso
+  `detailAdvanced` y `rotationNone`; los títulos de rotación dejan las mayúsculas.
+- **Cobertura del núcleo y red nueva en `PRUEBAS.md` (CAL-5, 2026-11-29)**: `rust\cobertura.ps1 [-Archivos]` mide las líneas del
+  núcleo con `cargo-llvm-cov` 0.6.15 en Podman (imagen `solokey-cobertura`, de `rust/cobertura/Containerfile`), sin
+  `frb_generated.rs`, contra el trinquete `tool/coverage_rust_min.txt` (77,0; medido 77,06); el job `rust` de `tests.yml` corre
+  lo mismo. `PRUEBAS.md` reescrito con la red de la v2 (§La red, §Gates, reglas 1 y 7). `tool\build.ps1` marca como nuevas las
+  fuentes de Rust al copiarlas: el volumen `solokey-build-target` lo comparten los worktrees y `tar` conserva las fechas, así que
+  salía el DLL del núcleo de otra rama (en `flutter test`, el hash de flutter_rust_bridge no cuadraba).
 - **Reducir movimiento en toda la app (DIS-9, 2026-11-28)**: el motor de Windows solo pasa el alto contraste, así que
   `ReduceMotion` (`lib/theme/reduce_motion.dart`) lee "Mostrar animaciones en Windows" (`SystemParametersInfoW`
   `SPI_GETCLIENTAREAANIMATION`, por `dart:ffi`) y, si está apagado, pone `disableAnimations` en el `MediaQuery` de la app; se
@@ -219,7 +276,8 @@ versión viven en la página de Releases de GitHub.
   `solokey-ci-linux`) a 3.50.1, con freezed 4.0, injectable 3 e injectable_generator 3.1 y json_annotation 4.12 (código generado
   rehecho; el JSON de los modelos no cambia). `package:flutter/material.dart` queda obsoleto desde la 3.47: todos los imports pasan
   a `package:material_ui/material_ui.dart` (paquete `material_ui` 1.11) y `l10n.yaml` silencia el aviso solo en lo que genera
-  `gen-l10n`. Riverpod sube a 3.5, que lanza al escribir el estado de un provider ya desechado: `refresh()` de credenciales,
+  `gen-l10n`. Los delegados de idioma son los de `material_ui` (`lib/l10n/app_delegates.dart`): con los de
+  `flutter_localizations` cada TextField fallaba en español con "No MaterialLocalizations found" (aviso del carril E). Riverpod sube a 3.5, que lanza al escribir el estado de un provider ya desechado: `refresh()` de credenciales,
   carpetas y archivos seguros mira `ref.mounted` (tres pruebas en rojo sin el arreglo). Los hooks de `.githooks/` quitan las
   variables `GIT_*` antes de correr `flutter`: con ellas, Flutter 3.50 calculaba su versión sobre este repo y guardaba
   `0.0.0-unknown` en `bin/cache/flutter.version.json`, que rompía `pub get` en todo el equipo. compileSdk 36, minSdk 24 y NDK 28.2

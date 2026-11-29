@@ -11,6 +11,12 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get authDefaultReason => 'Verifica tu identidad para continuar';
+
+  @override
+  String get authCancelled => 'No se verificó tu identidad';
+
+  @override
   String get vaultFilterTotp => 'Autenticadores';
 
   @override
@@ -561,9 +567,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commandHintClose => 'Cerrar';
 
   @override
-  String get detailAdvanced => 'Avanzado';
-
-  @override
   String get detailTotpSecret => 'Clave secreta';
 
   @override
@@ -756,13 +759,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get rotationNone => 'Ninguno';
+  String get rotationOverdueTitle => 'Toca cambiar esta contraseña';
 
   @override
-  String get rotationOverdueTitle => 'ROTACIÓN DE CONTRASEÑA VENCIDA';
-
-  @override
-  String get rotationReminderTitle => 'RECORDATORIO DE ROTACIÓN';
+  String get rotationReminderTitle => 'Recordatorio de cambio';
 
   @override
   String rotationOverdueBody(int days) {
@@ -1460,6 +1460,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get formPasteNoOtpauth =>
       'El portapapeles no tiene un enlace de autenticador (otpauth://)';
+
+  @override
+  String get formGenerate => 'Generar';
+
+  @override
+  String get formTypeLabel => 'Tipo';
+
+  @override
+  String get formFavorite => 'Favorita';
+
+  @override
+  String get formMoreOptions => 'Más opciones';
+
+  @override
+  String get formMoreOptionsHint =>
+      'Campos propios, PIN extra y recordatorio de cambio';
+
+  @override
+  String get formMoreOptionsHintNoRotation => 'Campos propios y PIN extra';
+
+  @override
+  String get formPinDigitsOnly => 'Solo números';
+
+  @override
+  String get qrScanHint => 'Apunta la cámara al código QR';
+
+  @override
+  String get qrScanInvalid => 'Este código QR no sirve aquí';
 
   @override
   String get formDupTitle => 'Posible duplicado';

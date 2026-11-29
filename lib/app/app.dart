@@ -16,6 +16,7 @@ import '../features/settings/domain/repositories/i_settings_repository.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/vault_access/application/vault_state_provider.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/app_delegates.dart';
 import '../l10n/language_mode.dart';
 import '../router/app_router.dart';
 import '../theme/app_theme.dart';
@@ -353,7 +354,7 @@ class _AppState extends ConsumerState<App> with WindowListener, TrayListener {
         darkTheme: darkTheme,
         themeMode: themeMode,
         locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         // DIS-9: "reducir movimiento" del sistema (Windows lo lee ReduceMotion).

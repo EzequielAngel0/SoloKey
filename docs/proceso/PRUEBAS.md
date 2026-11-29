@@ -5,21 +5,22 @@ integración (Windows y Android, patrones anti-flaky) está en
 [`PRUEBAS_INTEGRACION.md`](PRUEBAS_INTEGRACION.md); la checklist PC + celular, en
 [`PRUEBAS_EN_DISPOSITIVOS.md`](PRUEBAS_EN_DISPOSITIVOS.md).
 
-> **La v2 cambia la red** (decidido el 2026-11-15): E2E en Android y Windows como red principal, pruebas unitarias solo en Rust,
-> y las de Dart se borran al reescribir cada parte ([ADR-0011](../adr/0011-pruebas-e2e-principal.md)); todo en Podman salvo lo
-> que Windows exige ([ADR-0012](../adr/0012-todo-en-podman.md)). Esta guía describe la v1 hasta que el carril E la reescriba (CAL-5).
+> **La red de la v2** (ADR-0011, desde 2026-11-15): E2E en Android y Windows por flujo como red principal y pruebas unitarias
+> **solo en Rust**. Las pruebas Dart que quedan son de la v1 y se borran al reescribir cada parte, en la misma rama que trae su
+> E2E. Todo corre en Podman salvo lo que Windows exige ([ADR-0012](../adr/0012-todo-en-podman.md)).
 
 ## La red
 
 | Nivel | Dónde | Cómo se corre | Notas |
 |---|---|---|---|
-| Unit | `test/**` (espeja `lib/**`) | `flutter test` | Cripto, servicios, use cases, providers, lógica pura con tiempo inyectado. |
-| Widget | `test/**` con `test/support/widget_harness.dart` | `flutter test` | Behavioral: interactúa (tocar, escribir, revelar), no solo "renderiza". Fakes en `test/support/`. |
-| Integración | `integration_test/**` | `.\run_integration_tests.ps1` | Con datos aislados (`--dart-define=SOLOKEY_DATA_DIR=<carpeta>`, NUC-6): `vault_e2e_test`, `migracion_v1_test` (vectores de CAL-2) y `sync_v2_test` (sync contra un par del núcleo en loopback) solo borran esa carpeta y sin la bandera se omiten. Solo con el runner, que además respalda con hash la bóveda real y la restaura en `finally`. En CI, `e2e-windows` corre lo mismo en cada push. |
-| Respaldo del runner | `tool/respaldo-boveda.psm1` | `.\tool\probar-respaldo-boveda.ps1` | Sobre una bóveda falsa en `%TEMP%`; correrla al tocar el módulo o `Runner.rc`. |
-| Vectores de la v1 | [`vectores/v1/`](../../vectores/v1/LEEME.md) | `.\tool\vectores_v1\verificar.ps1` | Python en Podman, sin Dart; los usan `cargo test` del núcleo y `migracion_v1_test` (NUC-2). Se regeneran desde `main`. |
-| Núcleo Rust | `rust/solokey-core/` (`src/**` y `tests/**`) | `.\rust\cargo.ps1 test` | En Podman; las pruebas de la v1 leen `vectores/v1/`. Clippy: `.\rust\cargo.ps1 clippy --all-targets -- -D warnings` |
-| Fuzz del núcleo | `rust/solokey-core/fuzz/` | `.\rust\fuzz.ps1 [-Objetivo <o>] [-Segundos 60]` | En Podman; un fallo deja su entrada en `fuzz/artifacts/<o>/` y se repite con `-Reproducir` |
+| E2E en Windows | `integration_test/**` | `.\run_integration_tests.ps1` (local) · job `e2e-windows` (CI, `windows-2022`) | Con datos aislados (`--dart-define=SOLOKEY_DATA_DIR=<carpeta>`, NUC-6): las que borran (`vault_e2e_test`, `migracion_v1_test` con los vectores de CAL-2, `sync_v2_test` contra un par del núcleo en loopback) solo tocan esa carpeta y sin la bandera se omiten. El runner además respalda con hash la bóveda real y la restaura en `finally` (cinturón). Un archivo por invocación (instancia única) |
+| E2E en Android | `integration_test/**` | `.\tool\build.ps1 -E2e` (emulador en Podman) · job `e2e-android` (CI, Android 14) | Corre todos los `*_test.dart`, uno por vez; el emulador nace vacío y muere con el contenedor |
+| Núcleo Rust | `rust/solokey-core/` (`src/**` y `tests/**`) | `.\rust\cargo.ps1 test` · job `rust` | En Podman; las pruebas de la v1 leen `vectores/v1/`. Clippy: `.\rust\cargo.ps1 clippy --all-targets -- -D warnings` |
+| Cobertura del núcleo | `tool/coverage_rust_min.txt` | `.\rust\cobertura.ps1 [-Archivos]` · job `rust` | `cargo-llvm-cov` en Podman (imagen `solokey-cobertura`), sin `frb_generated.rs`; trinquete de líneas |
+| Fuzz del núcleo | `rust/solokey-core/fuzz/` | `.\rust\fuzz.ps1 [-Objetivo <o>] [-Segundos 60]` | En Podman; un fallo deja su entrada en `fuzz/artifacts/<o>/` y se repite con `-Reproducir`. Objetivos: lo que entra de fuera ([`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md)) |
+| Vectores de la v1 | [`vectores/v1/`](../../vectores/v1/LEEME.md) | `.\tool\vectores_v1\verificar.ps1` | Python en Podman, sin Dart; los usan `cargo test` y `migracion_v1_test`. Se regeneran desde `main` |
+| Respaldo del runner | `tool/respaldo-boveda.psm1` | `.\tool\probar-respaldo-boveda.ps1` | Sobre una bóveda falsa en `%TEMP%`; correrla al tocar el módulo o `Runner.rc` |
+| Dart de la v1 (se retira) | `test/**` | `flutter test` | Unitarias y de widgets de lo que aún no se reescribe; no se agregan nuevas |
 | Dispositivos | PC + celular en la misma red | a mano | [`PRUEBAS_EN_DISPOSITIVOS.md`](PRUEBAS_EN_DISPOSITIVOS.md) |
 
 ## Gates
@@ -27,24 +28,31 @@ integración (Windows y Android, patrones anti-flaky) está en
 | Gate | Qué exige | Dónde |
 |---|---|---|
 | `pre-commit` | `flutter analyze` en 0, la guardia de colores (`tool/guardia_colores.dart`, DIS-8) y `flutter test` verde (solo si el commit toca `.dart`) | `.githooks/` (activar: `git config core.hooksPath .githooks`; quitan las variables `GIT_*` antes de `flutter`, ver PLA-10 en el CHANGELOG) |
-| `pre-push` | `flutter test --coverage` sobre el piso de `tool/coverage_min.txt` | `.githooks/` + `tool/check_coverage.dart` |
-| CI | analyze + guardia de colores + test + cobertura; `cargo test` + clippy del núcleo (`rust`); `integration_test/` en Windows (`e2e-windows`) y en un emulador de Android 14 (`e2e-android`). En `main`, `develop` y PRs | `.github/workflows/tests.yml` (Flutter 3.50.1) |
+| `pre-push` | `flutter test --coverage` sobre el piso de `tool/coverage_min.txt`. Necesita el núcleo en `rust\dist` (`.\tool\build.ps1 -Nucleo -Salida rust\dist`) | `.githooks/` + `tool/check_coverage.dart` |
+| Antes de commitear Rust | `.\rust\cargo.ps1 test` verde (y `.\rust\fuzz.ps1` si tocaste algo que lee de fuera) | a mano, en Podman |
+| CI | `analyze-test-coverage` (Dart, con la guardia de colores); `rust`: `cargo test`, clippy y cobertura de líneas sobre `tool/coverage_rust_min.txt`; `e2e-windows` y `e2e-android`. En `main`, `develop` y PRs | `.github/workflows/tests.yml` (Flutter 3.50.1) |
 
-El piso de cobertura es un **trinquete**: se sube al cubrir más y nunca se baja para que pase un cambio. Única excepción (dueño, 2026-11-20): la rama que mueve código a Rust y borra sus pruebas Dart (ADR-0011) fija el piso en lo medido, redondeado hacia abajo a un decimal, y lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2). El dueño la amplió el mismo día a las ramas de C que reescriben una
-pantalla y borran sus pruebas de widgets (PAN-1: de 60,4 a 55,6); la red de esas pantallas son las E2E de Windows y Android.
+Los dos pisos de cobertura son **trinquetes**: se suben al cubrir más y nunca se bajan para que pase un cambio. El de Dart
+(`coverage_min.txt`) tiene una excepción del dueño (2026-11-20): la rama que mueve código a Rust y borra sus pruebas Dart
+(ADR-0011), la de C que reescribe una pantalla y borra sus pruebas de widgets, o la de B que suma una pieza al kit sin pruebas
+Dart (dueño, 2026-11-29; la cubre la E2E de la galería, CAL-1), fija el piso en lo medido, redondeado hacia abajo a un decimal, y
+lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2; PAN-1: de 60,4 a 55,6; DIS-11 y 12: de 48,9 a 48,1). Se retira cuando no queden pruebas Dart.
+El de Rust (`coverage_rust_min.txt`, CAL-5) no tiene excepción.
 
-**Runners**: el CI corre en máquinas de GitHub (`ubuntu-latest`), gratis por ser un repo público. **No hay runners propios**: nada
-que encender ni apagar; esperar el resultado con `gh run watch`. Por qué: [ADR-0007](../adr/0007-red-de-calidad-y-ci.md).
+**Runners**: el CI corre en máquinas de GitHub (`ubuntu-latest` y `windows-2022`), gratis por ser un repo público. **No hay
+runners propios**: nada que encender ni apagar; esperar el resultado con `gh run watch`. Por qué: [ADR-0007](../adr/0007-red-de-calidad-y-ci.md).
 
 ## Reglas
 
-1. **Toca código, toca sus tests**: unit para lógica, widget para UI.
+1. **Toca código, toca su prueba**: lo del núcleo, `cargo test` (y un objetivo de fuzz si lee algo de fuera); una pantalla o un
+   flujo, su E2E en Android y Windows, con la regla 7. Nada de pruebas unitarias ni de widgets nuevas en Dart.
 2. **Prueba que tu prueba falla.** Después de escribirla, revierte el arreglo, mírala en ROJO y restaura. Un test que nunca se vio en rojo no ha demostrado nada.
 3. **El modo de fallo importa.** "Sin red" es una conexión que LANZA, no un par que contesta con un campo vacío; un archivo corrupto no es un archivo ausente. Cada guard vive en uno solo de esos caminos.
 4. **Fixtures con datos reales.** Antes de inventar el formato de un campo, míralo en lo que la app guarda o el par manda de verdad (blob cifrado, payload de sync, fecha).
 5. **Rojo en CI y verde en local casi siempre es el sistema operativo** (CI es Linux, el equipo es Windows): reprodúcelo en un contenedor Linux con el SDK de `tests.yml` antes de subir timeouts o llamarlo "flaky". Busca `Platform.isX`, rutas, fuentes y rasterizado.
 6. **CI verde no prueba que el gate siga vivo.** Si un cambio de dependencias deja un paso sin analizar nada, sigue en verde: lee la salida, no solo el código de salida.
-7. **Letra al 200% y modo oscuro** (desde la v2): cada pantalla nueva se monta con `textScaler` 2.0 y con datos LARGOS en los dos temas sin desbordes. La pantalla vacía casi nunca se desborda; la que trae datos sí.
+7. **Letra al 200 % y modo oscuro**: cada pantalla de la v2 se recorre con la letra al 200 % y datos LARGOS (y sus errores a
+   la vista) en los dos temas sin desbordes. La pantalla vacía casi nunca se desborda; la que trae datos sí.
 
 ## Trampas conocidas
 
