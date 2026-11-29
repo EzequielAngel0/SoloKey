@@ -1,19 +1,16 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-// file_picker 11 no exporta su interfaz de plataforma, que es el único punto
-// para inyectar un selector falso: se importa de src/ solo en las pruebas.
-// ignore: implementation_imports
-import 'package:file_picker/src/platform/file_picker_platform_interface.dart';
 
-export 'package:file_picker/src/platform/file_picker_platform_interface.dart'
-    show FilePickerPlatform;
+export 'package:file_picker/file_picker.dart' show FilePickerPlatform;
 
 /// Headless [FilePickerPlatform] for widget tests: it never opens a native dialog.
 ///
-/// - `pickFiles` returns [pickResult] (build one with [pickedFile]); `null`
+/// - `pickFile` / `pickFiles` return [pickResult] (build one with [pickedFile]); `null`
 ///   models the user cancelling the open dialog.
-/// - `saveFile` returns [savePath]; `null` models cancelling the save dialog.
+/// - `saveFile` writes the bytes to [savePath] and returns its `file:` Uri, like the
+///   desktop picker of file_picker 13; `null` models cancelling the save dialog.
 ///
 /// Both members log their call count so a test can assert the screen actually
 /// reached the OS seam. Register it with
@@ -22,47 +19,94 @@ export 'package:file_picker/src/platform/file_picker_platform_interface.dart'
 class FakeFilePicker extends FilePickerPlatform {
   FakeFilePicker({this.pickResult, this.savePath});
 
-  FilePickerResult? pickResult;
+  List<PlatformFile>? pickResult;
   String? savePath;
 
   int pickCalls = 0;
   int saveCalls = 0;
 
   @override
-  Future<FilePickerResult?> pickFiles({
+  Future<PlatformFile?> pickFile({
     String? dialogTitle,
     String? initialDirectory,
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
     int compressionQuality = 0,
-    bool allowMultiple = false,
-    bool withData = false,
-    bool withReadStream = false,
-    bool lockParentWindow = false,
-    bool readSequential = false,
-    bool cancelUploadOnWindowBlur = true,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
   }) async {
     pickCalls++;
-    return pickResult;
+    final files = pickResult;
+    return files == null || files.isEmpty ? null : files.first;
   }
 
   @override
-  Future<String?> saveFile({
+  Future<List<PlatformFile>> pickFiles({
     String? dialogTitle,
-    String? fileName,
     String? initialDirectory,
     FileType type = FileType.any,
     List<String>? allowedExtensions,
-    Uint8List? bytes,
-    bool lockParentWindow = false,
+    Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    pickCalls++;
+    return pickResult ?? const [];
+  }
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    Function(FilePickerStatus)? onFileSaving,
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
   }) async {
     saveCalls++;
-    return savePath;
+    final path = savePath;
+    if (path == null) return null;
+    await File(path).writeAsBytes(bytes);
+    return Uri.file(path);
   }
 }
 
-/// Builds a [FilePickerResult] with a single in-memory file, mirroring what the
-/// real picker hands back when called with `withData: true`.
-FilePickerResult pickedFile(String name, Uint8List bytes) =>
-    FilePickerResult([PlatformFile(name: name, size: bytes.length, bytes: bytes)]);
+/// A single in-memory picked file, what the real picker hands back.
+List<PlatformFile> pickedFile(String name, Uint8List bytes) => [_MemoryFile(name, bytes)];
+
+final class _MemoryFile extends PlatformFile {
+  _MemoryFile(this.name, this._bytes);
+
+  @override
+  final String name;
+  final Uint8List _bytes;
+
+  @override
+  Uri get uri => Uri.parse('memory:$name');
+
+  @override
+  Never get xFile => throw UnimplementedError('las pruebas leen con readAsBytes');
+
+  @override
+  int? lengthSync() => _bytes.length;
+
+  @override
+  Future<int?> length() async => _bytes.length;
+
+  @override
+  Future<Uint8List> readAsBytes() async => _bytes;
+
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(_bytes);
+}

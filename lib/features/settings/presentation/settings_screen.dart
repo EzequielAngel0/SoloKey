@@ -7,9 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../app/autostart.dart';
 import '../../../app/di/injection.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/presentation/shortcuts/app_shortcuts.dart';
@@ -69,12 +69,12 @@ class SettingsNotifier extends _$SettingsNotifier {
     if (previous != null &&
         previous.autostartEnabled != settings.autostartEnabled &&
         !kIsWeb &&
-        (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
+        Platform.isWindows) {
       try {
         if (settings.autostartEnabled) {
-          await launchAtStartup.enable();
+          Autostart.enable();
         } else {
-          await launchAtStartup.disable();
+          Autostart.disable();
         }
       } catch (_) {
         // No bloquear el guardado si el registro de autostart falla.
@@ -1298,9 +1298,10 @@ class _ScheduledBackupTile extends ConsumerWidget {
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: () async {
-                    final picked =
-                        await FilePicker.getDirectoryPath();
-                    if (picked != null) setLocal(() => dir = picked);
+                    final picked = await FilePicker.pickDirectory();
+                    if (picked != null && picked.scheme == 'file') {
+                      setLocal(() => dir = picked.toFilePath());
+                    }
                   },
                   icon: const Icon(Icons.folder_open_rounded, size: 18),
                   label: Text(
