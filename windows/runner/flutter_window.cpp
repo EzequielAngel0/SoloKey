@@ -1,5 +1,6 @@
 #include "flutter_window.h"
 
+#include <cwchar>
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -29,8 +30,11 @@ bool FlutterWindow::OnCreate() {
   RegisterScreenClip(flutter_controller_->engine()->messenger());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
-  flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
+  // Con --minimized (arranque con Windows) la ventana queda oculta en la bandeja: window_manager 0.7 ya
+  // no la esconde antes del primer frame (pla-10).
+  const bool start_hidden = wcsstr(::GetCommandLineW(), L"--minimized") != nullptr;
+  flutter_controller_->engine()->SetNextFrameCallback([this, start_hidden]() {
+    if (!start_hidden) this->Show();
   });
 
   // Flutter can complete the first frame before the "show window" callback is

@@ -23,6 +23,7 @@ import '../theme/app_theme.dart';
 import '../theme/app_transitions.dart';
 import '../theme/reduce_motion.dart';
 import '../theme/ui_density.dart';
+import 'desktop_window.dart';
 import 'di/injection.dart';
 
 class App extends ConsumerStatefulWidget {
@@ -32,11 +33,12 @@ class App extends ConsumerStatefulWidget {
   ConsumerState<App> createState() => _AppState();
 }
 
-class _AppState extends ConsumerState<App> with WindowListener, TrayListener {
+class _AppState extends ConsumerState<App> with TrayListener {
   late final AppLifecycleObserver _observer;
   Timer? _trayLockTimer;
   Timer? _saveBoundsTimer;
   StreamSubscription<String>? _approvalSub;
+  ListenerId? _windowListener;
 
   @override
   void initState() {
@@ -75,7 +77,9 @@ class _AppState extends ConsumerState<App> with WindowListener, TrayListener {
     }
 
     if (!kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
-      windowManager.addListener(this);
+      // La X esconde en la bandeja; solo 'Salir' del menu cierra (window_manager 0.7, pla-10).
+      DesktopWindow.preventClose(_startTrayLockTimer);
+      _windowListener = DesktopWindow.current?.addListener(_onWindowEvent);
       trayManager.addListener(this);
       _initSystemTray();
     }
@@ -87,7 +91,8 @@ class _AppState extends ConsumerState<App> with WindowListener, TrayListener {
     _saveBoundsTimer?.cancel();
     _approvalSub?.cancel();
     if (!kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
-      windowManager.removeListener(this);
+      final id = _windowListener;
+      if (id != null) DesktopWindow.current?.removeListener(id);
       trayManager.removeListener(this);
     }
     _observer.dispose();
@@ -168,35 +173,18 @@ class _AppState extends ConsumerState<App> with WindowListener, TrayListener {
     _trayLockTimer = null;
   }
 
-  @override
-  void onWindowClose() async {
-    final isPreventClose = await windowManager.isPreventClose();
-    if (isPreventClose) {
-      await windowManager.hide();
-      _startTrayLockTimer();
+  void _onWindowEvent(WindowEvent event) {
+    switch (event) {
+      case WindowMinimizedEvent():
+        _startTrayLockTimer();
+      case WindowRestoredEvent() || WindowFocusedEvent():
+        _cancelTrayLockTimer();
+      case WindowResizedEvent() || WindowMovedEvent():
+        _scheduleSaveBounds();
+      default:
+        break;
     }
   }
-
-  @override
-  void onWindowMinimize() {
-    _startTrayLockTimer();
-  }
-
-  @override
-  void onWindowRestore() {
-    _cancelTrayLockTimer();
-  }
-
-  @override
-  void onWindowFocus() {
-    _cancelTrayLockTimer();
-  }
-
-  @override
-  void onWindowResized() => _scheduleSaveBounds();
-
-  @override
-  void onWindowMoved() => _scheduleSaveBounds();
 
   /// Debounces bounds persistence so a drag/resize gesture writes once when it
   /// settles, not per frame.
@@ -212,12 +200,10 @@ class _AppState extends ConsumerState<App> with WindowListener, TrayListener {
   /// store the "normal" bounds. Best-effort: failures never disrupt the app.
   Future<void> _persistWindowBounds() async {
     try {
-      if (!await windowManager.isVisible()) return;
-      if (await windowManager.isMinimized() ||
-          await windowManager.isMaximized()) {
-        return;
-      }
-      final bounds = await windowManager.getBounds();
+      final window = DesktopWindow.current;
+      if (window == null || !window.isVisible) return;
+      if (window.isMinimized || window.isMaximized) return;
+      final bounds = window.bounds.toRect();
       final notifier = ref.read(settingsNotifierProvider.notifier);
       final current = ref.read(settingsNotifierProvider).value;
       if (current == null) return;
@@ -234,8 +220,7 @@ class _AppState extends ConsumerState<App> with WindowListener, TrayListener {
 
   @override
   void onTrayIconMouseDown() {
-    windowManager.show();
-    windowManager.focus();
+    DesktopWindow.bringToFront();
     _cancelTrayLockTimer();
   }
 
@@ -248,29 +233,26 @@ class _AppState extends ConsumerState<App> with WindowListener, TrayListener {
   void onTrayMenuItemClick(MenuItem menuItem) {
     switch (menuItem.key) {
       case 'show_window':
-        windowManager.show();
-        windowManager.focus();
+        DesktopWindow.bringToFront();
         _cancelTrayLockTimer();
       case 'new_credential':
         // Trae la ventana al frente y abre el formulario de nueva credencial en
         // la pestana Boveda. Si esta bloqueada, el guard del router redirige a
         // /unlock y el modo create queda listo tras desbloquear.
-        windowManager.show();
-        windowManager.focus();
+        DesktopWindow.bringToFront();
         _cancelTrayLockTimer();
         ref.read(desktopSelectedNavigationProvider.notifier).state = 0;
         ref.read(desktopSelectedCredentialIdProvider.notifier).state = null;
         ref.read(desktopRightPaneModeProvider.notifier).state =
             RightPaneMode.create;
       case 'sync':
-        windowManager.show();
-        windowManager.focus();
+        DesktopWindow.bringToFront();
         _cancelTrayLockTimer();
         ref.read(desktopSelectedNavigationProvider.notifier).state = 5;
       case 'lock_vault':
         ref.read(vaultNotifierProvider.notifier).lock();
       case 'exit_app':
-        windowManager.destroy();
+        DesktopWindow.quit();
     }
   }
 

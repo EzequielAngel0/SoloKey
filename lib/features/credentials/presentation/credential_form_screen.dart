@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
-import 'package:window_manager/window_manager.dart';
+import '../../../app/desktop_window.dart';
 import '../../../core/presentation/layouts/desktop_layout_state.dart';
 import '../../../core/presentation/layouts/responsive_layout.dart';
 import '../../../l10n/app_localizations.dart';
@@ -686,9 +686,7 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen>
   Future<void> _scanQrFromScreen() async {
     final l10n = AppLocalizations.of(context);
     // Hide our window so it doesn't cover the QR while the region is selected.
-    try {
-      await windowManager.minimize();
-    } catch (_) {}
+    DesktopWindow.minimize();
     await Future<void>.delayed(const Duration(milliseconds: 350));
 
     ScreenQrResult result;
@@ -697,10 +695,7 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen>
     } catch (_) {
       result = const ScreenQrResult(ScreenQrStatus.error);
     } finally {
-      try {
-        await windowManager.restore();
-        await windowManager.focus();
-      } catch (_) {}
+      DesktopWindow.bringToFront();
     }
 
     if (!mounted) return;

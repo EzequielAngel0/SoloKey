@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
 import 'package:local_notifier/local_notifier.dart';
-import 'package:window_manager/window_manager.dart';
 
+import '../../app/desktop_window.dart';
 import '../../l10n/app_localizations.dart';
 import 'notification_navigation.dart';
 import 'rotation_schedule.dart';
@@ -286,8 +286,7 @@ class NotificationService {
         body: l10n.notifSyncBody(count),
       );
       notification.onClick = () {
-        windowManager.show();
-        windowManager.focus();
+        DesktopWindow.bringToFront();
         NotificationNavigation.openSync();
       };
       await notification.show();
@@ -351,8 +350,7 @@ class NotificationService {
       body: l10n.notifRotationBodyCount(due.length),
     );
     notification.onClick = () {
-      windowManager.show();
-      windowManager.focus();
+      DesktopWindow.bringToFront();
       if (due.length == 1) NotificationNavigation.openCredential(due.single.id);
     };
     await notification.show();
