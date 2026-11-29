@@ -99,24 +99,16 @@ class _DetailView extends ConsumerWidget {
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l.detailDeleteTitle),
-        content: Text(l.detailDeleteBody(credential.title)),
-        actions: [
-          PaperButton.quiet(
-            label: l.commonCancel,
-            onPressed: () => Navigator.pop(dialog, false),
-          ),
-          PaperButton.destructive(
-            label: l.commonDelete,
-            onPressed: () => Navigator.pop(dialog, true),
-          ),
-        ],
-      ),
+    final confirmed = await showPaperConfirm(
+      context,
+      title: l.detailDeleteTitle,
+      message: l.detailDeleteBody(credential.title),
+      confirmLabel: l.commonDelete,
+      cancelLabel: l.commonCancel,
+      destructive: true,
+      icon: Icons.delete_outline,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     final auth = await AuthHelper.requireAuth(
       context,
       reason: l.detailDeleteAuthReason,

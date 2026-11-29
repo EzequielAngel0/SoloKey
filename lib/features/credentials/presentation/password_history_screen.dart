@@ -81,24 +81,15 @@ class PasswordHistoryScreen extends ConsumerWidget {
     String password,
   ) async {
     final l = AppLocalizations.of(context);
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l.historyRestoreTitle),
-        content: Text(l.historyRestoreBody),
-        actions: [
-          PaperButton.quiet(
-            label: l.commonCancel,
-            onPressed: () => Navigator.pop(dialog, false),
-          ),
-          PaperButton(
-            label: l.historyRestoreConfirm,
-            onPressed: () => Navigator.pop(dialog, true),
-          ),
-        ],
-      ),
+    final confirm = await showPaperConfirm(
+      context,
+      title: l.historyRestoreTitle,
+      message: l.historyRestoreBody,
+      confirmLabel: l.historyRestoreConfirm,
+      cancelLabel: l.commonCancel,
+      icon: Icons.restore,
     );
-    if (confirm != true || !context.mounted) return;
+    if (!confirm || !context.mounted) return;
     final ok = await AuthHelper.requireAuth(context);
     if (!ok || !context.mounted) return;
 
