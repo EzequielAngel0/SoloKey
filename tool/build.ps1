@@ -170,6 +170,10 @@ tar -C /src --exclude=./.git --exclude=./build --exclude=./.dart_tool --exclude=
   --exclude=./android/.gradle --exclude=./android/local.properties --exclude=./rust/target --exclude=./.claude \
   -cf - . | tar -C /work -xf -
 cd /work
+# tar conserva las fechas y solokey-build-target lo comparten todos los worktrees: si otro compilo despues
+# un nucleo distinto, Cargo veria estas fuentes mas viejas que su binario y no recompilaria (salia el DLL de
+# otra rama). Se marcan como nuevas: solo se recompila solokey-core, no sus dependencias.
+find rust -path rust/target -prune -o -type f \( -name '*.rs' -o -name 'Cargo.toml' \) -exec touch {} +
 flutter pub get > /tmp/pub.log 2>&1 || { cat /tmp/pub.log; exit 1; }
 $Comando
 "@
