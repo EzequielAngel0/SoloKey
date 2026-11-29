@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Filas de ajustes del kit (DIS-11, 2026-11-29)**: `lib/shared/widgets/kit/setting_rows.dart`, con **el valor de hoy siempre a
+  la vista**. `SettingGroup` (encabezado, hoja con separadores finos y nota al pie), `SettingToggle` (toda la fila cambia el
+  interruptor; `MergeSemantics` para el lector), `SettingOptions<T>` (2 a 4 opciones como `FilterPill`), `SettingChoice<T>`
+  (muestra la vigente y abre `showPaperActions` con una palomita en la de hoy) y `SettingLink` (a otra pantalla, con resumen y
+  la variante destructiva en rojo). Toque de 56; deshabilitada en `inkGhost`; con la letra al 150 % o más el valor baja bajo el
+  nombre en vez de apretarlo. En la galería, una pantalla de ajustes de ejemplo. Sin pruebas Dart (ADR-0011): el piso de cobertura
+  baja de 48,9 a 48,4 (lo medido, 48,41), con la excepción de `PRUEBAS.md` que el dueño amplió a B el 2026-11-29.
 - **Formulario de crear y editar con el kit (PAN-4, 2026-11-29)**: `credential_form_screen.dart` reescrito (de 1880 a unas
   1000 líneas) en celular y en el panel derecho del escritorio, con lo que decidió el dueño: el tipo en pastillas
   (`FilterPill`) arriba, empieza en Contraseña y al editar queda fijo (ya no se ofrece Passkey al crear: guardarla tronaba);

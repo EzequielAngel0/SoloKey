@@ -209,6 +209,7 @@ class _SectionsState extends State<_Sections> {
           _Section('Avisos y estados', child: _Notices()),
           _Section('Confirmar', child: _Confirms()),
           _Section('Hoja inferior', child: _Sheets()),
+          _Section('Ajustes', child: _Settings()),
           _Section('Copiado', child: _Clipboard()),
           _Section('Fuerza de la contraseña', child: _Strength()),
           _Section('Búsqueda y filtros', child: _SearchAndFilters()),
@@ -829,6 +830,137 @@ class _SheetsState extends State<_Sheets> {
               ),
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Ajustes (DIS-11) ────────────────────────────────────────────────────────
+
+class _Settings extends StatefulWidget {
+  const _Settings();
+
+  @override
+  State<_Settings> createState() => _SettingsState();
+}
+
+class _SettingsState extends State<_Settings> {
+  bool _hello = true;
+  bool _hibp = false;
+  String _theme = 'system';
+  int _lock = 5;
+  int _wipe = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingGroup(
+          title: 'Acceso',
+          footnote: 'Se aplica solo en este equipo.',
+          children: [
+            SettingToggle(
+              icon: Icons.fingerprint,
+              label: 'Desbloquear con Windows Hello',
+              detail: 'Tu contraseña maestra sigue sirviendo.',
+              value: _hello,
+              onChanged: (v) => setState(() => _hello = v),
+            ),
+            SettingChoice<int>(
+              icon: Icons.lock_clock_outlined,
+              label: 'Bloquear la bóveda',
+              detail: 'Después de este tiempo sin usarla.',
+              value: _lock,
+              options: const [
+                SettingOption(1, '1 minuto'),
+                SettingOption(5, '5 minutos'),
+                SettingOption(15, '15 minutos'),
+                SettingOption(60, '1 hora'),
+                SettingOption(
+                  0,
+                  'Nunca',
+                  detail: 'Solo si nadie más usa el equipo',
+                ),
+              ],
+              onChanged: (v) => setState(() => _lock = v),
+            ),
+            SettingChoice<int>(
+              icon: Icons.delete_sweep_outlined,
+              label: 'Borrar tras intentos fallidos',
+              value: _wipe,
+              options: const [
+                SettingOption(0, 'Nunca'),
+                SettingOption(10, 'A los 10 intentos'),
+                SettingOption(20, 'A los 20 intentos'),
+              ],
+              onChanged: (v) => setState(() => _wipe = v),
+            ),
+            const SettingToggle(
+              icon: Icons.keyboard_outlined,
+              label: 'Teclado seguro',
+              detail: 'Deshabilitado: así se ve una fila que no se puede usar.',
+              value: false,
+              onChanged: null,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        SettingGroup(
+          title: 'Apariencia',
+          children: [
+            SettingOptions<String>(
+              icon: Icons.contrast,
+              label: 'Tema',
+              value: _theme,
+              options: const [
+                SettingOption(
+                  'light',
+                  'Claro',
+                  icon: Icons.light_mode_outlined,
+                ),
+                SettingOption('dark', 'Oscuro', icon: Icons.dark_mode_outlined),
+                SettingOption(
+                  'system',
+                  'Como el sistema',
+                  icon: Icons.computer_outlined,
+                ),
+              ],
+              onChanged: (v) => setState(() => _theme = v),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        SettingGroup(
+          title: 'Datos',
+          children: [
+            SettingLink(
+              icon: Icons.sync,
+              label: 'Sincronizar',
+              value: '2 equipos',
+              onTap: () {},
+            ),
+            SettingToggle(
+              icon: Icons.travel_explore,
+              label: 'Revisar filtraciones (HIBP)',
+              detail: 'Manda solo el inicio del hash, nunca la contraseña.',
+              value: _hibp,
+              onChanged: (v) => setState(() => _hibp = v),
+            ),
+            SettingLink(
+              icon: Icons.download_outlined,
+              label: 'Importar y exportar',
+              detail: 'Bitwarden, 1Password, CSV',
+              onTap: () {},
+            ),
+            SettingLink(
+              icon: Icons.delete_forever_outlined,
+              label: 'Borrar la bóveda de este equipo',
+              destructive: true,
+              onTap: () {},
+            ),
+          ],
         ),
       ],
     );
