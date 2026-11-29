@@ -8,6 +8,7 @@ import 'package:solokey/features/sync/domain/i_sync_service.dart';
 import 'package:solokey/features/sync/presentation/pairing_screen.dart';
 import 'package:solokey/features/sync/presentation/widgets/sync_summary_card.dart';
 import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/l10n/app_delegates.dart';
 import 'package:solokey/theme/app_theme.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -55,7 +56,7 @@ void main() {
         child: MaterialApp(
           locale: const Locale('en'),
           theme: AppTheme.dark(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const PairingScreen(),
         ),
