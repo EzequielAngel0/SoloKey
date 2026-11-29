@@ -8,17 +8,13 @@ el host).
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| | | Nada: PLA-1 hecho el 2026-11-20 | | | |
+| 1 | PLA-10 | Resto de las mayores de Flutter 3.50 (la subida del SDK ya entró el 2026-11-28) | M | ◐ | [PLA-9 y PLA-10](#pla-9-y-pla-10) |
+| 2 | PLA-7 | Dependabot (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
+| 3 | PLA-8 | `tool\escaneo-ramas.ps1` (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
 
 ## Aprobado, sin desarrollar (el dueño dice cuándo)
 
-Aprobados el 2026-11-14 junto con PLA-6 como un paquete ("los escaneos"), redactados y **sin construir** hasta que el dueño lo
-pida. Plan en [Detalle: escaneos](#detalle-escaneos-pla-6-a-8).
-
-| ID | Qué | Esf. |
-|---|---|---|
-| PLA-7 | Dependabot: `.github/dependabot.yml` (pub y Actions, semanal, a `develop`) y encender las alertas del repo | S |
-| PLA-8 | `tool\escaneo-ramas.ps1`: worktrees y ramas ya mergeadas, carpetas `..\SoloKey-*` huérfanas, ramas viejas sin PR | S |
+Nada: PLA-7 y PLA-8 pasaron a *Aprobado, para desarrollar* el 2026-11-28.
 
 ## En espera
 
@@ -26,13 +22,13 @@ pida. Plan en [Detalle: escaneos](#detalle-escaneos-pla-6-a-8).
 |---|---|---|---|
 | PLA-2 | Empaquetado macOS, Linux e iOS | XL | Hardware; diferido por el dueño |
 | PLA-9 | `flutter_secure_storage` 11 | S | Que el celular del dueño haya abierto un build con la 10 (la 11 ya no lee EncryptedSharedPreferences de la v9) |
-| PLA-10 | Mayores que piden Flutter ≥ 3.47 o AGP 9: `window_manager` 0.7, `tray_manager` 0.9, `hotkey_manager` 0.4, `desktop_drop` 0.8+, `share_plus` 13, `file_picker` 13, `flutter_local_notifications` 23, freezed 4, injectable 3 y `drift_flutter` 0.3 | M | Subir Flutter (y AGP 9 con Kotlin integrado) |
 
 ## Necesita de otros carriles
 
 | De | Qué | Para |
 |---|---|---|
 | A | Estructura de `rust/` (NUC-1) | PLA-3 y el `Cargo.lock` de PLA-6 |
+| C | `VaultNotifier` (`vault_state_provider.dart`) escribe el estado tras cada `await` sin mirar `ref.mounted`: con Riverpod 3.5 lanza si la pantalla se cerró antes (en `unlock`, el `catch` vuelve a escribir y lanza otra vez). Hoy ninguna prueba lo toca | Que no falle el desbloqueo al salir de la pantalla a medias |
 
 ## No reabre
 
@@ -49,6 +45,10 @@ pida. Plan en [Detalle: escaneos](#detalle-escaneos-pla-6-a-8).
 - Lo que quedó fuera de PLA-4 (hecho el 2026-11-19, ver `../archive/sesiones/D_HECHO.md`). `drift`, `cryptography` y `shelf*`
   se van con el núcleo Rust: subirlos solo si lo exige otra dependencia.
 - PLA-9: con la 10 instalada, la 11 solo cambia el plugin de Android; probar la subida 9 → 10 → 11 en el emulador antes de mergear.
+- PLA-10, hecho el 2026-11-28: Flutter 3.50.1, freezed 4, injectable 3 y `material_ui` (ver `../archive/sesiones/D_HECHO.md`).
+  Falta, una por commit: `window_manager` 0.7, `tray_manager` 0.9, `hotkey_manager` 0.4, `desktop_drop` 0.8+, `share_plus` 13,
+  `file_picker` 13 y `flutter_local_notifications` 23 (esta pide compileSdk 37 y AGP 9.1). `drift_flutter` ya no está.
+  Ya no va solo: cada una toca pocos archivos.
 - PLA-10: el CI de Windows sigue en `windows-2022`: con Visual Studio 18 (`windows-latest`) `local_auth_windows` y
   `flutter_local_notifications_windows` no compilan (`<experimental/coroutine>`, aviso del carril E).
 

@@ -2,7 +2,7 @@
 
 **Lo abierto que hacen las sesiones, en tablas.** Lo del dueño está en [`PENDIENTES_DUENO.md`](PENDIENTES_DUENO.md); lo cerrado
 sale al archivo ([`archive/`](archive/README.md)); lo que cambió en el código, en [`../CHANGELOG.md`](../CHANGELOG.md).
-Regla: [`README.md`](README.md) §"Regla de documentación". **Actualizado: 2026-11-20.**
+Regla: [`README.md`](README.md) §"Regla de documentación". **Actualizado: 2026-11-28.**
 
 Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con todo decidido el 2026-11-15
 ([`diseno/REDISENO_V2.md`](diseno/REDISENO_V2.md) §1, ADR [0008 a 0013](adr/README.md)). Solo se publica la **v2.0.0 al final**.
@@ -18,6 +18,10 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 | 4 | Pantallas (PAN-10, luego PAN-1 a 9) + formato v2 y migración (NUC-2, NUC-6) + harness E2E (CAL-5 ◐: CI de Windows ✓; CAL-3 ✓) | C, A y E | ◐ PAN-10 y PAN-1 ✓ (2026-11-20); NUC-2 y NUC-6 ✓ (2026-11-20: la app usa la bóveda v2 y migra la v1 al desbloquear; **no abrir un build de develop con una bóveda real**; las E2E van con `SOLOKEY_DATA_DIR`); PAN-2 a 9 (C, con el kit de DIS-2 en `lib/shared/widgets/kit/`) |
 | 5 | Sync v2 (NUC-3), logo (DIS-4 ✓ 2026-11-20), firma (PLA-1 ✓ 2026-11-20), 200% y fuzz (CAL-1, SEG-2 ◐; amenazas SEG-1 ✓) | A, B, D y E | ⊘ espera a 4; SEG-2 ◐ (2026-11-19): fuzz de sync, recuperación y cabecera; encontró SEC-012 (✓ arreglado por A, 2026-11-20) |
 | 6 | v2.0.0 a `main`, con el permiso del dueño | General | ⊘ espera a 5 |
+
+**Flutter 3.50.1 desde el 2026-11-28 (PLA-10)**: el equipo y `develop` usan 3.50.1, con `material_ui` en vez de
+`package:flutter/material.dart`. Cada carril trae `develop` a su rama **antes de su próximo commit de `.dart`**: el
+pre-commit viejo rompe la caché de Flutter de todo el equipo (CHANGELOG, PLA-10).
 
 **Como mucho dos sesiones pesadas a la vez** (build de Flutter, Rust, Podman o emulador) y una ligera. Abrir una sesión por
 prompt; `ListAgents` antes de tocar el emulador o el celular. Reglas y plantilla: [`sesiones/README.md`](sesiones/README.md).
@@ -118,26 +122,24 @@ docs/producto/PRODUCTO.md si cambio lo que la app hace. Quita tu worktree con .\
 FINAL, con el CI terminado.
 ```
 
-### D · Plataforma y entrega (fase 1, abrir primero; luego 2 y 5)
+### D · Plataforma y entrega (PLA-10, luego PLA-7 y PLA-8)
 
 ```text
 SESION D de SoloKey (Plataforma y entrega). Desarrollas COMPLETO lo aprobado de tu carril y nada de otro.
-Worktree: git worktree add ..\SoloKey-D -b chore/d-renombrar-paquete origin/develop (la carpeta principal es de la general).
+Worktree: git worktree add ..\SoloKey-D -b chore/d-<id> origin/develop (la carpeta principal es de la general).
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/D.md, docs/adr/0011 y 0012, y
 docs/arquitectura/ARQUITECTURA.md. ListAgents y avisa que eres el carril D.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: PLA-5, PLA-4, PLA-6, PLA-3, PLA-1.
-- PLA-5 y PLA-4 van SOLOS: ningun otro carril toca codigo mientras tanto (cambian casi todos los archivos). Una rama por ID.
-- PLA-5: SOLO el paquete Dart. NO toques CompanyName/ProductName de windows/runner/Runner.rc, BINARY_NAME ni el applicationId:
-  de ahi sale la ruta de la boveda real del dueno (la app arrancaria vacia). Detalle en docs/sesiones/D.md §PLA-5.
-- PLA-4: una mayor por commit; flutter_secure_storage 11 debe seguir leyendo el .dat de la v1 (probar con una COPIA).
-- PLA-3 y PLA-6: imagenes y volumenes de Podman con prefijo solokey-, comando de limpieza en docs/proceso/PRUEBAS.md. NADA
-  nuevo en el host: Rust, NDK y emulador solo en contenedor. La VM de Podman tiene /dev/kvm.
-- PLA-1: la llave queda fuera del repo; el dueno guarda el respaldo (avisale cuando la generes).
-Gates: flutter analyze en 0 y las pruebas que existan en verde; build_runner si tocas freezed/riverpod/drift; prueba que tu
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: PLA-10 (resto de mayores), PLA-7, PLA-8.
+- PLA-10: una mayor por commit (window_manager, tray_manager, hotkey_manager, desktop_drop, share_plus, file_picker,
+  flutter_local_notifications); lo de escritorio se prueba en Windows y lo de Android en el emulador (ListAgents antes).
+- PLA-7: solo las alertas del repo, nunca las security updates automaticas (abren PR contra main, que es del dueno).
+- PLA-8: solo lectura salvo -Limpiar; nunca toca main, develop ni ramas con PR abierta; worktrees con tool\quitar-worktree.ps1.
+- Si `flutter --version` dice 0.0.0-unknown: borra C:\Proyectos\Flutter\flutter\bin\cache\flutter.version.json (CHANGELOG PLA-10).
+Gates: flutter analyze en 0 y las pruebas que existan en verde; build_runner si tocas freezed/riverpod; prueba que tu
 prueba falla. Rama corta, commit de una linea sin acentos ni firma, merge --no-ff a develop y push; luego
 git -C C:\Proyectos\Flutter\SoloKey pull --ff-only origin develop (si esta en develop y limpia).
 Al cerrar cada ID: CHANGELOG [Unreleased], lo hecho a docs/archive/sesiones/D_HECHO.md, el ▶ de docs/PENDIENTES_AGENTE.md y el
-doc de docs/ que describa lo que cambiaste. Al terminar PLA-5 y PLA-4 avisa en el ▶ que la fase 2 puede arrancar.
+doc de docs/ que describa lo que cambiaste.
 Quita tu worktree con .\tool\quitar-worktree.ps1 cuando todo este mergeado. Resumen AL FINAL, con el CI terminado.
 ```
 

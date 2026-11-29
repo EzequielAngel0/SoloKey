@@ -26,9 +26,9 @@ integración (Windows y Android, patrones anti-flaky) está en
 
 | Gate | Qué exige | Dónde |
 |---|---|---|
-| `pre-commit` | `flutter analyze` en 0 y `flutter test` verde (solo si el commit toca `.dart`) | `.githooks/` (activar: `git config core.hooksPath .githooks`) |
+| `pre-commit` | `flutter analyze` en 0 y `flutter test` verde (solo si el commit toca `.dart`) | `.githooks/` (activar: `git config core.hooksPath .githooks`; quitan las variables `GIT_*` antes de `flutter`, ver PLA-10 en el CHANGELOG) |
 | `pre-push` | `flutter test --coverage` sobre el piso de `tool/coverage_min.txt` | `.githooks/` + `tool/check_coverage.dart` |
-| CI | analyze + test + cobertura; `cargo test` + clippy del núcleo (`rust`); `integration_test/` en Windows (`e2e-windows`) y en un emulador de Android 14 (`e2e-android`). En `main`, `develop` y PRs | `.github/workflows/tests.yml` (Flutter 3.44.4) |
+| CI | analyze + test + cobertura; `cargo test` + clippy del núcleo (`rust`); `integration_test/` en Windows (`e2e-windows`) y en un emulador de Android 14 (`e2e-android`). En `main`, `develop` y PRs | `.github/workflows/tests.yml` (Flutter 3.50.1) |
 
 El piso de cobertura es un **trinquete**: se sube al cubrir más y nunca se baja para que pase un cambio. Única excepción (dueño, 2026-11-20): la rama que mueve código a Rust y borra sus pruebas Dart (ADR-0011) fija el piso en lo medido, redondeado hacia abajo a un decimal, y lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2). El dueño la amplió el mismo día a las ramas de C que reescriben una
 pantalla y borran sus pruebas de widgets (PAN-1: de 60,4 a 55,6); la red de esas pantallas son las E2E de Windows y Android.
@@ -85,7 +85,7 @@ cobertura y su gate) en Podman, con la misma versión de Flutter, leída de `tes
 | Borrarlo todo | `podman rmi localhost/solokey-ci-linux:<versión>; podman volume rm solokey-pub-cache` |
 
 La imagen `localhost/solokey-ci-linux:<versión>` sale de `tool/ci-linux/Containerfile` (Ubuntu 24.04 y el tarball oficial de
-Flutter): `ghcr.io/cirruslabs/flutter` no publica la 3.44.4. El árbol se copia dentro del contenedor en vez de compilar sobre el
+Flutter): `ghcr.io/cirruslabs/flutter` no publica las versiones que usamos. El árbol se copia dentro del contenedor en vez de compilar sobre el
 montaje, porque `pub get` escribe rutas de Linux en `.dart_tool` y dejaría el árbol de Windows sin poder correr sus tests.
 
 Para el núcleo en Rust ([ADR-0008](../adr/0008-nucleo-en-rust.md)) nada va al host:
