@@ -17,8 +17,8 @@ versión viven en la página de Releases de GitHub.
   "Contraseña") y marca la coincidencia **con peso, no con color** (`matchSpan`); con `filter: false` filtra quien la usa, con
   `onQueryChanged`. Teclado: flechas con `CallbackShortcuts` (la fila activa queda a la vista) y Enter por `onSubmitted`; el
   ratón también resalta. La paleta no se cierra sola: `onRun` decide. Hoja `raised`, borde fino y sombra de lo que flota (fuera
-  del recorte). En la galería, abierta y tal cual. Sin pruebas Dart (ADR-0011): el piso de cobertura baja de 48,1 a 47,4 (lo
-  medido, 47,41; excepción de `PRUEBAS.md`).
+  del recorte). En la galería, abierta y tal cual. Sin pruebas Dart (ADR-0011): el piso de cobertura baja de 47,2 a 46,5 (lo
+  medido, 46,56; excepción de `PRUEBAS.md`).
 - **Respaldo `.skvault` en el núcleo (NUC-7, 2026-11-29)**: `rust/solokey-core/src/backup.rs` y `api/backup.rs`
   (`backup_export`, `backup_open`, `backup_import`; lo descifrado queda en `OpenedBackup`, opaco, hasta `close`). Escribe
   **SKVE3**: magia, KDF `1`, memoria/pasadas/hilos `u32` LE y sal de 32 como AAD del AES-GCM; parámetros acotados al leer (piso
