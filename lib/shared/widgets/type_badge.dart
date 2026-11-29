@@ -1,22 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_palette.dart';
+import '../../theme/app_tokens.dart';
 
-/// A subtle **category tag** for a credential type: a small colored dot plus a
-/// short label in the type color. Deliberately flat and background-less so it
-/// reads differently from the filled [StatusChip] used for health (weak/reused)
-/// — the two can sit on the same row without competing. UX overhaul kit.
+/// Etiqueta discreta del tipo de credencial: un punto y el nombre corto, sin
+/// fondo, para no competir con la pastilla de estado. En Tinta y papel el tipo
+/// no lleva color propio (el `color` que llega de la v1 ya es tinta suave).
 class TypeBadge extends StatelessWidget {
-  const TypeBadge({
-    super.key,
-    required this.label,
-    required this.color,
-  });
+  const TypeBadge({super.key, required this.label, required this.color});
 
-  /// Short, localized type label (e.g. "Password", "TOTP", "SSH key").
+  /// Nombre corto y traducido ("Contraseña", "TOTP", "Llave SSH").
   final String label;
 
-  /// The type accent color (from `context.palette.type*`).
+  /// Color del punto.
   final Color color;
 
   @override
@@ -30,17 +26,14 @@ class TypeBadge extends StatelessWidget {
           height: 6,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpace.xs + 2),
         Flexible(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: p.textMuted,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.1,
+            style: Theme.of(context).textTheme.labelMedium!.copyWith(
+              color: p.inkSoft,
             ),
           ),
         ),

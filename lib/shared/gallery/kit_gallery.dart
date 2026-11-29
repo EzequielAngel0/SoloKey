@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
+import '../../l10n/app_localizations.dart';
+import '../widgets/detail_group.dart';
+import '../widgets/score_ring.dart';
+import '../widgets/secure_keyboard/secure_keyboard.dart';
 import '../widgets/kit/kit.dart';
 
 /// Galería del kit de Tinta y papel (DIS-3). Solo para la build debug: se abre
@@ -36,6 +40,10 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
       themeMode: _mode,
       theme: AppTheme.light(desktop: desktop),
       darkTheme: AppTheme.dark(desktop: desktop),
+      // El teclado seguro y las piezas de la v1 leen sus textos de aquí.
+      locale: const Locale('es'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) {
           final mq = MediaQuery.of(context);
@@ -182,6 +190,8 @@ class _SectionsState extends State<_Sections> {
           _Section('Barras del celular', child: _MobileBars()),
           _Section('Escritorio en tres paneles', child: _Desktop()),
           _Section('Sin nada', child: _Empty()),
+          _Section('Teclado seguro', child: _Keyboard()),
+          _Section('Piezas de la v1 en tokens', child: _V1Pieces()),
           _Section('Logo', child: _Logos()),
         ],
       ),
@@ -1036,6 +1046,81 @@ class _Empty extends StatelessWidget {
           onPressed: () {},
         ),
       ),
+    );
+  }
+}
+
+// ── Teclado seguro (DIS-7) ──────────────────────────────────────────────────
+
+class _Keyboard extends StatelessWidget {
+  const _Keyboard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: ClipRRect(
+          borderRadius: AppRadius.cardAll,
+          child: DecoratedBox(
+            decoration: AppDepth.card(context.palette),
+            child: SecureKeyboard(
+              onComplete: (_) {},
+              onCancel: () {},
+              hintText: 'Contraseña maestra',
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Piezas de la v1 (DIS-7) ─────────────────────────────────────────────────
+// Las que las pantallas de la v1 todavía usan, ya en tokens: así se ven
+// mientras C rehace cada pantalla con el kit.
+
+class _V1Pieces extends StatelessWidget {
+  const _V1Pieces();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(text: 'Detalle'),
+        DetailGroup(
+          children: [
+            KvRow(
+              label: 'Usuario',
+              value: 'angel.ezequiel',
+              icon: Icons.person_outline,
+            ),
+            KvRow(
+              label: 'Sitio',
+              value: 'https://banco-nacional.ejemplo.com.mx/acceso',
+              icon: Icons.link,
+            ),
+            KvRow(
+              label: 'Notas',
+              value: 'Cuenta de nómina. La tarjeta física se renueva en '
+                  'marzo; el token se pide en sucursal.',
+              multiline: true,
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpace.lg),
+        Wrap(
+          spacing: AppSpace.lg,
+          runSpacing: AppSpace.md,
+          children: [
+            ScoreRing(score: 92),
+            ScoreRing(score: 64),
+            ScoreRing(score: 31),
+          ],
+        ),
+      ],
     );
   }
 }

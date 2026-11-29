@@ -52,9 +52,8 @@ class _SecureTextFieldState extends State<SecureTextField> {
       validator: widget.validator,
       keyboardType: widget.keyboardType,
       inputFormatters: widget.inputFormatters,
-      style: TextStyle(
-        color: context.palette.textPrimary,
-        fontSize: 16,
+      style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+        color: context.palette.ink,
         letterSpacing: 1.5,
       ),
       decoration: InputDecoration(
@@ -63,7 +62,7 @@ class _SecureTextFieldState extends State<SecureTextField> {
         suffixIcon: IconButton(
           icon: Icon(
             _obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-            color: context.palette.textMuted,
+            color: context.palette.inkSoft,
             size: 20,
           ),
           tooltip: _obscure

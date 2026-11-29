@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Example.com'), findsWidgets);
     expect(find.text('c-1'), findsOneWidget);
-    expect(find.byIcon(Icons.copy_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.content_copy_outlined), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
