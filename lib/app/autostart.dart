@@ -11,36 +11,25 @@ abstract final class Autostart {
   // El Administrador de tareas guarda aqui si el usuario lo apago: 2 en el primer byte = activado.
   static const _approved = r'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run';
 
-  static bool get _supported => Platform.isWindows;
+  static void enable() => _apply((key, path) => key.setValue(
+      _name,
+      path == _run
+          ? RegistryValue.string('"${Platform.resolvedExecutable}" --minimized')
+          : RegistryValue.binary(Uint8List(12)..[0] = 2)));
 
-  static void enable() {
-    if (!_supported) return;
-    final exe = Platform.resolvedExecutable;
-    _write(_run, RegistryValue.string('"$exe" --minimized'));
-    _write(_approved, RegistryValue.binary(Uint8List(12)..[0] = 2));
-  }
+  static void disable() => _apply((key, _) {
+        if (key.getType(_name) != null) key.removeValue(_name);
+      });
 
-  static void disable() {
-    if (!_supported) return;
-    _remove(_run);
-    _remove(_approved);
-  }
-
-  static void _write(String path, RegistryValue value) {
-    final key = CURRENT_USER.create(path);
-    try {
-      key.setValue(_name, value);
-    } finally {
-      key.close();
-    }
-  }
-
-  static void _remove(String path) {
-    final key = CURRENT_USER.create(path);
-    try {
-      if (key.getType(_name) != null) key.removeValue(_name);
-    } finally {
-      key.close();
+  static void _apply(void Function(RegistryKey key, String path) change) {
+    if (!Platform.isWindows) return;
+    for (final path in const [_run, _approved]) {
+      final key = CURRENT_USER.create(path);
+      try {
+        change(key, path);
+      } finally {
+        key.close();
+      }
     }
   }
 }
