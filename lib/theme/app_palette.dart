@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tokens de color de **Tinta y papel** (ADR-0013, DIS-1).
 ///

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:solokey/shared/widgets/password_requirements_checklist.dart';
 import 'package:solokey/shared/widgets/score_ring.dart';

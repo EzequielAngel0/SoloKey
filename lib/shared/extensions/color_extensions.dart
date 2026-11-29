@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Convierte un color hexadecimal ("#6C63FF" o "6C63FF") en [Color]. Con un
 /// valor inválido devuelve la tinta suave de Tinta y papel.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/services/vault_export_service.dart' show kNoFolderFilterId;
 import '../../../../l10n/app_localizations.dart';

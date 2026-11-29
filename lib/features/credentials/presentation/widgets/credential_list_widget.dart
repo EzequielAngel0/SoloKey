@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../shared/widgets/detail_group.dart';
 import '../../../../theme/app_palette.dart';
 import '../../../../theme/app_theme.dart';

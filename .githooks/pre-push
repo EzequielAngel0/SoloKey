@@ -6,6 +6,10 @@
 min=$(cat tool/coverage_min.txt 2>/dev/null | tr -d '[:space:]')
 if [ -z "$min" ]; then min=0; fi
 
+# Flutter 3.50 calcula su version con git: con el GIT_DIR o GIT_INDEX_FILE del hook mira este repo
+# y guarda "0.0.0-unknown" en su cache, que rompe pub get en todo el equipo (pla-10).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+
 echo "[pre-push] flutter test --coverage (minimo ${min}%)..."
 if ! flutter test --coverage; then
   echo "[pre-push] BLOQUEADO: tests en rojo." >&2

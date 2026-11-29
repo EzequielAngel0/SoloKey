@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:solokey/features/credentials/presentation/widgets/totp_fields_section.dart';
 import 'package:solokey/l10n/app_localizations.dart';

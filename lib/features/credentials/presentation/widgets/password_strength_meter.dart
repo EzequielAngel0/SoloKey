@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../features/password_generator/domain/password_generator.dart';
 import '../../../../shared/widgets/password_strength_indicator.dart';

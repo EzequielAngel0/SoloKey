@@ -12,7 +12,7 @@
 ARG FLUTTER_VERSION
 ARG RUST_VERSION=1.91.1
 ARG FRB_VERSION=2.11.1
-# Los de Flutter 3.44 (flutter.compileSdkVersion y flutter.ndkVersion) y AGP 8.11, mas lo que Gradle
+# Los de Flutter 3.50 (flutter.compileSdkVersion y flutter.ndkVersion) y AGP 8.11, mas lo que Gradle
 # bajaba en cada corrida (la plataforma 35 de algun plugin, CMake y platform-tools).
 ARG ANDROID_NDK=28.2.13676358
 ARG ANDROID_PAQUETES="platforms;android-36 platforms;android-35 build-tools;35.0.0 ndk;28.2.13676358 cmake;3.22.1 platform-tools"

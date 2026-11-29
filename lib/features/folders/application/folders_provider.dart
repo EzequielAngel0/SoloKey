@@ -13,11 +13,15 @@ class FoldersNotifier extends _$FoldersNotifier {
     return ref.read(folderRepositoryProvider).getAll();
   }
 
+  // Riverpod 3.5 lanza si se escribe el estado de un provider ya desechado (la pantalla que lo
+  // escuchaba se cerro durante el await): la escritura ya quedo guardada, solo se omite el refresco.
   Future<void> refresh() async {
+    if (!ref.mounted) return;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
+    final next = await AsyncValue.guard(
       () => ref.read(folderRepositoryProvider).getAll(),
     );
+    if (ref.mounted) state = next;
   }
 
   Future<Folder> createFolder({

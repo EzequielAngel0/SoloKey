@@ -39,7 +39,7 @@ abstract class _$FoldersNotifier extends $AsyncNotifier<List<Folder>> {
   FutureOr<List<Folder>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<List<Folder>>, List<Folder>>;
     final element =
         ref.element
@@ -49,7 +49,7 @@ abstract class _$FoldersNotifier extends $AsyncNotifier<List<Folder>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 

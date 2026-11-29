@@ -47,7 +47,7 @@ abstract class _$VaultNotifier extends $Notifier<VaultState> {
   VaultState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<VaultState, VaultState>;
     final element =
         ref.element
@@ -57,7 +57,7 @@ abstract class _$VaultNotifier extends $Notifier<VaultState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 

@@ -135,6 +135,17 @@ versión viven en la página de Releases de GitHub.
 
 ### Cambiado
 
+- **PLA-10, Flutter 3.50.1 (2026-11-28)**: el Flutter del equipo pasó a 3.50.1 y `pub get` dejaba de resolver (freezed 3 y
+  riverpod_generator 4 contra el `test_api` del SDK). Proyecto y CI (`tests.yml`, y con él las imágenes `solokey-build` y
+  `solokey-ci-linux`) a 3.50.1, con freezed 4.0, injectable 3 e injectable_generator 3.1 y json_annotation 4.12 (código generado
+  rehecho; el JSON de los modelos no cambia). `package:flutter/material.dart` queda obsoleto desde la 3.47: todos los imports pasan
+  a `package:material_ui/material_ui.dart` (paquete `material_ui` 1.11) y `l10n.yaml` silencia el aviso solo en lo que genera
+  `gen-l10n`. Riverpod sube a 3.5, que lanza al escribir el estado de un provider ya desechado: `refresh()` de credenciales,
+  carpetas y archivos seguros mira `ref.mounted` (tres pruebas en rojo sin el arreglo). Los hooks de `.githooks/` quitan las
+  variables `GIT_*` antes de correr `flutter`: con ellas, Flutter 3.50 calculaba su versión sobre este repo y guardaba
+  `0.0.0-unknown` en `bin/cache/flutter.version.json`, que rompía `pub get` en todo el equipo. Android no cambia (compileSdk 36,
+  minSdk 24, NDK 28.2, AGP 8.11 soportado). Las demás mayores de PLA-10 siguen pendientes.
+
 - **Logo plano (DIS-4, 2026-11-20)**: el dueño eligió en la galería la S con cerradura de siempre, sin degradado ni azul: ficha de
   tinta (`#15171A`) con la S en papel. `SoloKeyMark` (la marca en un color, por defecto la tinta del tema; usa
   `solokey_mark.png` como máscara) y `SoloKeyAppIcon` en el kit. `tool/logo/generar_iconos.dart` (`flutter test` como motor de

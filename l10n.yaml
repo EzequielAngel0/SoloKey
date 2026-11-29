@@ -11,3 +11,6 @@ nullable-getter: false
 # y lleva los metadatos (@clave); app_en.arb solo trae los valores. Con un idioma
 # del sistema que la app no tiene, se cae al inglés (primero de la lista).
 preferred-supported-locales: [en]
+# Flutter 3.47+ marca obsoletos los delegados de flutter_localizations (ahora en material_ui y
+# cupertino_ui), pero gen-l10n aun los emite: se silencia solo en lo generado (pla-10).
+header: "// ignore_for_file: deprecated_member_use"
