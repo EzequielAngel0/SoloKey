@@ -13,8 +13,9 @@ integración (Windows y Android, patrones anti-flaky) está en
 
 | Nivel | Dónde | Cómo se corre | Notas |
 |---|---|---|---|
-| E2E en Windows | `integration_test/**` | `.\run_integration_tests.ps1` (local) · job `e2e-windows` (CI, `windows-2022`) | Con datos aislados (`--dart-define=SOLOKEY_DATA_DIR=<carpeta>`, NUC-6): las que borran (`vault_e2e_test`, `migracion_v1_test` con los vectores de CAL-2, `sync_v2_test` contra un par del núcleo en loopback) solo tocan esa carpeta y sin la bandera se omiten. El runner además respalda con hash la bóveda real y la restaura en `finally` (cinturón). Un archivo por invocación (instancia única) |
+| E2E en Windows | `integration_test/**` | `.\run_integration_tests.ps1` (local) · job `e2e-windows` (CI, `windows-2022`) | Con datos aislados (`--dart-define=SOLOKEY_DATA_DIR=<carpeta>`, NUC-6): las que borran (`vault_e2e_test`, `migracion_v1_test` con los vectores de CAL-2, `sync_v2_test` contra un par del núcleo en loopback, `letra_200_test`) solo tocan esa carpeta y sin la bandera se omiten. El runner además respalda con hash la bóveda real y la restaura en `finally` (cinturón). Un archivo por invocación (instancia única) |
 | E2E en Android | `integration_test/**` | `.\tool\build.ps1 -E2e` (emulador en Podman) · job `e2e-android` (CI, Android 14) | Corre todos los `*_test.dart`, uno por vez; el emulador nace vacío y muere con el contenedor |
+| Letra al 200 % y temas (CAL-1) | `integration_test/letra_200_test.dart` + `RevisionLetraYTemas` en `support/e2e_helpers.dart` | Con las E2E de arriba | Cada pantalla de la v2, en claro y oscuro, en español e inglés, con letra x2 y sus errores a la vista; un desborde dice pantalla, tema e idioma. Cada PAN suma su recorrido |
 | Núcleo Rust | `rust/solokey-core/` (`src/**` y `tests/**`) | `.\rust\cargo.ps1 test` · job `rust` | En Podman; las pruebas de la v1 leen `vectores/v1/`. Clippy: `.\rust\cargo.ps1 clippy --all-targets -- -D warnings` |
 | Cobertura del núcleo | `tool/coverage_rust_min.txt` | `.\rust\cobertura.ps1 [-Archivos]` · job `rust` | `cargo-llvm-cov` en Podman (imagen `solokey-cobertura`), sin `frb_generated.rs`; trinquete de líneas |
 | Fuzz del núcleo | `rust/solokey-core/fuzz/` | `.\rust\fuzz.ps1 [-Objetivo <o>] [-Segundos 60]` | En Podman; un fallo deja su entrada en `fuzz/artifacts/<o>/` y se repite con `-Reproducir`. Objetivos: lo que entra de fuera ([`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md)) |
@@ -44,14 +45,14 @@ runners propios**: nada que encender ni apagar; esperar el resultado con `gh run
 ## Reglas
 
 1. **Toca código, toca su prueba**: lo del núcleo, `cargo test` (y un objetivo de fuzz si lee algo de fuera); una pantalla o un
-   flujo, su E2E en Android y Windows, con la regla 7. Nada de pruebas unitarias ni de widgets nuevas en Dart.
+   flujo, su E2E en Android y Windows, revisada con `RevisionLetraYTemas`. Nada de pruebas unitarias ni de widgets nuevas en Dart.
 2. **Prueba que tu prueba falla.** Después de escribirla, revierte el arreglo, mírala en ROJO y restaura. Un test que nunca se vio en rojo no ha demostrado nada.
 3. **El modo de fallo importa.** "Sin red" es una conexión que LANZA, no un par que contesta con un campo vacío; un archivo corrupto no es un archivo ausente. Cada guard vive en uno solo de esos caminos.
 4. **Fixtures con datos reales.** Antes de inventar el formato de un campo, míralo en lo que la app guarda o el par manda de verdad (blob cifrado, payload de sync, fecha).
 5. **Rojo en CI y verde en local casi siempre es el sistema operativo** (CI es Linux, el equipo es Windows): reprodúcelo en un contenedor Linux con el SDK de `tests.yml` antes de subir timeouts o llamarlo "flaky". Busca `Platform.isX`, rutas, fuentes y rasterizado.
 6. **CI verde no prueba que el gate siga vivo.** Si un cambio de dependencias deja un paso sin analizar nada, sigue en verde: lee la salida, no solo el código de salida.
-7. **Letra al 200 % y modo oscuro**: cada pantalla de la v2 se recorre con la letra al 200 % y datos LARGOS (y sus errores a
-   la vista) en los dos temas sin desbordes. La pantalla vacía casi nunca se desborda; la que trae datos sí.
+7. **Letra al 200 % y modo oscuro**: cada pantalla de la v2 pasa por `RevisionLetraYTemas.revisar` con datos LARGOS (y sus
+   errores a la vista) en los dos temas y los dos idiomas. La pantalla vacía casi nunca se desborda; la que trae datos sí.
 
 ## Trampas conocidas
 

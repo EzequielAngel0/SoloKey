@@ -25,7 +25,7 @@
     3) Corre app_boot_test.dart (NO destructivo), migracion_v1_test.dart (migra la
        boveda de prueba de vectores/v1 dentro de la carpeta aislada), sync_v2_test.dart
        (sync v2 contra un par hecho con el nucleo, en loopback) y, salvo
-       -SkipDestructive, vault_e2e_test.dart dos veces (regla anti-flaky: dos
+       -SkipDestructive, letra_200_test.dart (CAL-1) y vault_e2e_test.dart dos veces (regla anti-flaky: dos
        verdes seguidas).
        En Windows se corre UN archivo por invocacion (instancia unica).
     4) En un bloque finally SIEMPRE restaura el snapshot (borra lo vivo, copia de
@@ -106,6 +106,12 @@ try {
   if ($LASTEXITCODE -ne 0) { $failed = $true }
 
   if (-not $SkipDestructive) {
+    Stop-SoloKey
+    Write-Host "[test] letra_200_test.dart (CAL-1: letra al 200%, dos temas, es y en)" -ForegroundColor Cyan
+    & flutter test integration_test/letra_200_test.dart -d windows `
+        --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso"
+    if ($LASTEXITCODE -ne 0) { $failed = $true }
+
     foreach ($run in 1, 2) {
       Stop-SoloKey
       Write-Host "[test] vault_e2e_test.dart (destructivo, corrida $run/2)" -ForegroundColor Cyan

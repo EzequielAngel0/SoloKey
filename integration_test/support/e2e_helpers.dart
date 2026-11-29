@@ -97,6 +97,91 @@ Future<void> resetVault() async {
   }
 }
 
+/// CAL-1: revisa pantallas con la letra al 200 %, en los dos temas y en los dos idiomas, sin desbordes.
+///
+/// Uso, en una E2E que arranca la app (una por archivo):
+/// ```dart
+/// RevisionLetraYTemas.prepararAntesDeArrancar(tester);
+/// final delTest = FlutterError.onError;
+/// app.main(const <String>[]);                      // sin await
+/// final rev = RevisionLetraYTemas.instalar(delTest); // justo despues: antes del primer cuadro
+/// await waitFor(tester, find.byType(MiPantalla));
+/// await rev.revisar(tester, 'Mi pantalla');
+/// ```
+/// La letra, el brillo y el idioma son los del sistema simulados (`TestPlatformDispatcher`): lo mismo que
+/// `font_scale 2.0` en Android o la escala de texto de Windows, y la app los sigue (tema e idioma en "sistema").
+/// Un desborde ("A RenderFlex overflowed...") no hace caer la prueba en el acto: se junta y [revisar] falla
+/// con la pantalla, el tema y el idioma en los que salio. Cualquier otro error va al manejador de la prueba.
+class RevisionLetraYTemas {
+  RevisionLetraYTemas._(this._delTest);
+
+  final void Function(FlutterErrorDetails)? _delTest;
+  final List<String> _desbordes = [];
+
+  static const escala = 2.0;
+  static const idiomas = [Locale('es'), Locale('en')];
+
+  /// Letra al 200 %, tema claro y español, antes de `app.main` (el primer cuadro ya sale asi).
+  static void prepararAntesDeArrancar(WidgetTester tester) {
+    final d = tester.platformDispatcher;
+    d.textScaleFactorTestValue = escala;
+    d.platformBrightnessTestValue = Brightness.light;
+    d.localeTestValue = idiomas.first;
+    d.localesTestValue = [idiomas.first];
+    addTearDown(d.clearAllTestValues);
+  }
+
+  /// Toma `FlutterError.onError` (la app pone el suyo al arrancar). Llamar justo despues de `app.main`.
+  static RevisionLetraYTemas instalar(void Function(FlutterErrorDetails)? delTest) {
+    final r = RevisionLetraYTemas._(delTest);
+    FlutterError.onError = r._manejar;
+    return r;
+  }
+
+  void _manejar(FlutterErrorDetails d) {
+    final texto = d.exceptionAsString();
+    if (texto.contains('overflowed')) {
+      _desbordes.add(texto.split('\n').first);
+      return;
+    }
+    _delTest?.call(d);
+  }
+
+  /// Olvida los desbordes juntados hasta aqui: para pasar por pantallas de la v1 que su PAN aun no rehizo.
+  void descartar() => _desbordes.clear();
+
+  /// Pinta la pantalla actual en claro y oscuro, en español e inglés, con la letra al 200 %, y falla si algo
+  /// se desbordo. Comprueba que el tema, el idioma y la letra de verdad cambiaron. Deja claro y español.
+  Future<void> revisar(WidgetTester tester, String pantalla) async {
+    final d = tester.platformDispatcher;
+    for (final idioma in idiomas) {
+      for (final brillo in Brightness.values) {
+        d.localeTestValue = idioma;
+        d.localesTestValue = [idioma];
+        d.platformBrightnessTestValue = brillo;
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
+        final donde = '$pantalla (${brillo.name}, ${idioma.languageCode}, letra x$escala)';
+        final ctx = tester.element(find.byType(Scaffold).last);
+        expect(Theme.of(ctx).brightness, brillo, reason: '$donde: la app no cambio de tema');
+        expect(Localizations.localeOf(ctx).languageCode, idioma.languageCode,
+            reason: '$donde: la app no cambio de idioma');
+        expect(MediaQuery.textScalerOf(ctx).scale(10), closeTo(10 * escala, 0.01),
+            reason: '$donde: la letra no esta al 200 %');
+        if (_desbordes.isNotEmpty) {
+          final lista = _desbordes.join('\n  ');
+          _desbordes.clear();
+          fail('$donde se desborda:\n  $lista\nVisible: ${_visibleTexts(tester)}');
+        }
+      }
+    }
+    d.localeTestValue = idiomas.first;
+    d.localesTestValue = [idiomas.first];
+    d.platformBrightnessTestValue = Brightness.light;
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+}
+
 List<String> _visibleTexts(WidgetTester tester) => tester
     .widgetList<Text>(find.byType(Text))
     .map((t) => t.data)
