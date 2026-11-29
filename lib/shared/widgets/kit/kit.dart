@@ -14,6 +14,7 @@ export 'clipboard_notice.dart';
 export 'copy_button.dart';
 export 'credential_row.dart';
 export 'desktop_panes.dart';
+export 'health_summary.dart';
 export 'notice.dart';
 export 'paper_button.dart';
 export 'paper_card.dart';

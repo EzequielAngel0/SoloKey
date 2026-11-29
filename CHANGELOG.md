@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Resumen de salud del kit (DIS-12, 2026-11-29)**: `lib/shared/widgets/kit/health_summary.dart`. `HealthSummary`: el puntaje
+  en el `ScoreRing` de siempre (72, con su texto para el lector), el título, una frase de qué hacer y una nota de cuándo se
+  revisó; debajo, un `HealthCount` por estado (comprometidas, débiles, repetidas, sanas) que se toca para filtrar (el vigente con
+  borde de tinta de 2). **El color solo si hay algo que decir**: un conteo en cero va en la hoja con su icono en tinta suave; los
+  números van en tinta y monoespaciados, el icono dice el estado. Liso, sin degradados; con la letra al 150 % o más la frase baja
+  bajo el anillo y los conteos se acomodan en renglones. En la galería, con problemas y todo en orden. Sin pruebas Dart (ADR-0011): el piso de cobertura baja de 48,4 a 48,1
+  (lo medido, 48,15; excepción de `PRUEBAS.md`).
 - **Filas de ajustes del kit (DIS-11, 2026-11-29)**: `lib/shared/widgets/kit/setting_rows.dart`, con **el valor de hoy siempre a
   la vista**. `SettingGroup` (encabezado, hoja con separadores finos y nota al pie), `SettingToggle` (toda la fila cambia el
   interruptor; `MergeSemantics` para el lector), `SettingOptions<T>` (2 a 4 opciones como `FilterPill`), `SettingChoice<T>`
