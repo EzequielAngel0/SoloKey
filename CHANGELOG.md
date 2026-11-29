@@ -9,6 +9,24 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Formulario de crear y editar con el kit (PAN-4, 2026-11-29)**: `credential_form_screen.dart` reescrito (de 1880 a unas
+  1000 líneas) en celular y en el panel derecho del escritorio, con lo que decidió el dueño: el tipo en pastillas
+  (`FilterPill`) arriba, empieza en Contraseña y al editar queda fijo (ya no se ofrece Passkey al crear: guardarla tronaba);
+  el generador bajo la contraseña (`PasswordGeneratorPanel`: "Generar" la llena al instante, el largo y los tipos de letra a la
+  vista, y cambiar una opción vuelve a generar si el campo sigue con lo generado; la fuerza con `PasswordStrengthIndicator`);
+  el autenticador con sus botones a la vista (cámara en el celular, leer de la pantalla en Windows por el canal
+  `solokey/screen_clip` de PLA-10, pegar enlace) y la clave debajo; campos propios, cifrado doble y recordatorio de cambio
+  plegados en "Más opciones" (se abre solo si algo de ahí está en uso o falla al validar). Los campos propios se editan en
+  línea, sin diálogo; carpeta (con su ruta) y favorita como pastillas; guardar fijo abajo; duplicado y descartar con
+  `showPaperConfirm`. Arreglado: editar una clave de API perdía el servicio y la dirección (se leían de campos propios que
+  ya no se escriben), y editar una passkey ignoraba el título, las notas, la carpeta y la favorita. El escáner de QR
+  (`qr_scanner_screen.dart`, también del emparejamiento) usa `PaperTopBar` y sus textos salen de l10n. Se borran
+  `form_section`, `save_button`, `type_selector_premium`, `password_row_widget`, `password_strength_meter`,
+  `favorite_toggle`, `ssh_key_fields_section` y `totp_fields_section`, con sus pruebas Dart (`credential_form_save_test`,
+  `credential_form_screen_test`, `totp_fields_section_test`, `type_selector_premium_test`). E2E: `vault_e2e_test`
+  (crear con "Generar", editar con el tipo fijo, autenticador por enlace pegado y el aviso de descartar). 9 textos nuevos
+  en es y en. Cobertura de Dart: de 55,6 a 49,1 (excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets
+  borradas).
 - **Hoja inferior del kit (DIS-10, 2026-11-29)**: `lib/shared/widgets/kit/paper_sheet.dart`. `showPaperSheet<T>` (contenido
   libre: mover a una carpeta, elegir algo) y `showPaperActions` (lista de `SheetAction`: icono, nombre, una línea de ayuda, la
   destructiva en rojo y una palomita en la vigente; la acción corre **después** de cerrar, con el contexto de quien la abrió).

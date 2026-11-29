@@ -6,6 +6,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
+import 'package:solokey/features/credentials/presentation/credential_form_screen.dart';
 import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
 import 'package:solokey/features/folders/application/folders_provider.dart';
 import 'package:solokey/shared/widgets/kit/kit.dart';
@@ -283,6 +284,123 @@ Future<void> _detailFlow(
   await _tapTarget(tester, inDetail(find.text(l.detailHide)));
   await _backToVault(tester);
   await _waitGone(tester, inList(find.text('Servidor')));
+
+  await _formFlow(tester, l, creds);
+}
+
+/// PAN-4. The form: create a password with "Generate" (fills a strong one at
+/// once, options in view), edit it (the type is fixed), add an authenticator by
+/// pasting its link, and leaving with unsaved changes asks first. Passkeys are
+/// not offered: each site creates them.
+Future<void> _formFlow(
+  WidgetTester tester,
+  AppLocalizations l,
+  CredentialsNotifier creds,
+) async {
+  Finder inForm(Finder f) =>
+      find.descendant(of: find.byType(CredentialFormScreen), matching: f);
+  Finder inList(Finder f) =>
+      find.descendant(of: find.byType(VaultList), matching: f);
+  Credential stored(String title) =>
+      creds.state.value!.firstWhere((c) => c.title == title);
+
+  // Create: starts on Password; "Generate" fills the field right away.
+  await _openNewForm(tester, l);
+  // In English the "Password" pill and field share a word: look for pills.
+  Finder pill(String label) => inForm(find.widgetWithText(FilterPill, label));
+  expect(pill(l.typePassword), findsOneWidget);
+  expect(pill(l.typePasskey), findsNothing);
+  await enterByLabel(tester, l.formTitleLabel, 'Correo');
+  await enterByLabel(tester, l.formUserEmailLabel, 'yo@example.com');
+  await _tapTarget(tester, inForm(find.text(l.formGenerate)));
+  final generated = tester
+      .widget<TextField>(fieldByLabel(l.fieldPassword))
+      .controller!
+      .text;
+  expect(generated.length, 16, reason: 'default length, filled at once');
+  expect(inForm(find.text(l.strengthStrong)), findsOneWidget);
+  expect(
+    tester
+        .widget<EditableText>(
+          find.descendant(
+            of: fieldByLabel(l.fieldPassword),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .obscureText,
+    isTrue,
+    reason: 'generated, but still shown as dots',
+  );
+  await _tapTarget(tester, inForm(find.text(l.formCreateCredential)));
+  await waitFor(tester, inList(find.text('Correo')));
+  expect(stored('Correo').password, generated);
+  expect(stored('Correo').username, 'yo@example.com');
+
+  // Edit: the type is fixed (no pills), the change is saved.
+  await _backToVault(tester);
+  await _tapTarget(tester, inList(find.text('Correo')));
+  await waitFor(tester, find.byType(CredentialDetailScreen));
+  await _tapTarget(
+    tester,
+    find.descendant(
+      of: find.byType(CredentialDetailScreen),
+      matching: find.byTooltip(l.commonEdit),
+    ),
+  );
+  await waitFor(tester, find.byType(CredentialFormScreen));
+  expect(inForm(find.text(l.formTypeLabel)), findsNothing);
+  await enterByLabel(tester, l.formTitleLabel, 'Correo personal');
+  await _tapTarget(tester, inForm(find.text(l.formSaveChanges)));
+  await waitFor(tester, inList(find.text('Correo personal')));
+  expect(stored('Correo personal').password, generated, reason: 'untouched');
+
+  // Authenticator: pasting its link fills the key and the title.
+  await _backToVault(tester);
+  await _openNewForm(tester, l);
+  await _tapTarget(tester, pill(l.typeTotp));
+  await Clipboard.setData(
+    const ClipboardData(
+      text: 'otpauth://totp/Ejemplo:ana?secret=JBSWY3DPEHPK3PXP&issuer=Ejemplo',
+    ),
+  );
+  await _tapTarget(tester, inForm(find.text(l.formPasteTotp)));
+  await waitFor(tester, find.text(l.formPasteApplied));
+  expect(
+    tester.widget<TextField>(fieldByLabel(l.formTitleLabel)).controller!.text,
+    'ana',
+  );
+  await _tapTarget(tester, inForm(find.text(l.formCreateCredential)));
+  await waitFor(tester, inList(find.text('ana')));
+  expect(stored('ana').type, CredentialType.totp);
+  expect(stored('ana').password, 'JBSWY3DPEHPK3PXP');
+
+  // Leaving with unsaved changes asks first; "Discard" leaves.
+  await _backToVault(tester);
+  await _openNewForm(tester, l);
+  await enterByLabel(tester, l.formTitleLabel, 'Borrador');
+  final close = inForm(find.byTooltip(l.commonClose));
+  if (close.evaluate().isNotEmpty) {
+    await _tapTarget(tester, close); // desktop: the pane closes
+  } else {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pageBack(); // mobile: the route's back
+  }
+  await waitFor(tester, find.text(l.formDiscardTitle));
+  await _tapButton(tester, l.formDiscardLeave);
+  await _waitGone(tester, find.byType(CredentialFormScreen));
+  expect(inList(find.text('Borrador')), findsNothing);
+}
+
+/// "New" is the floating button on mobile and the "+" of the list on desktop.
+Future<void> _openNewForm(WidgetTester tester, AppLocalizations l) async {
+  final fab = find.text(l.homeFabNew);
+  await _tapTarget(
+    tester,
+    fab.evaluate().isNotEmpty
+        ? fab
+        : find.byTooltip(l.desktopNewCredentialTooltip),
+  );
+  await waitFor(tester, find.byType(CredentialFormScreen));
 }
 
 /// On mobile the detail is a pushed route: go back to the list. On desktop the
@@ -302,7 +420,11 @@ Future<void> _tapTarget(WidgetTester tester, Finder finder) async {
   for (final m in tester.stateList<ScaffoldMessengerState>(
     find.byType(ScaffoldMessenger),
   )) {
-    m.clearSnackBars();
+    // clearSnackBars lets the current one slide out (it can still cover the
+    // save bar); remove it at once.
+    m
+      ..clearSnackBars()
+      ..removeCurrentSnackBar();
   }
   await tester.pump(const Duration(milliseconds: 300));
   await tapVisible(tester, finder.first);

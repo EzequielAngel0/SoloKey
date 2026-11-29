@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../../shared/widgets/vault_app_bar.dart';
-import '../../../theme/app_palette.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/kit/kit.dart';
 
+/// Cámara para leer un QR (PAN-4): el del autenticador (`otpauth://`) o el de
+/// emparejar la sync (JSON). Devuelve el texto leído con `pop`. Sobre la cámara
+/// va un velo oscuro fijo, igual en los dos temas, para que el recuadro se vea.
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});
 
@@ -14,6 +17,7 @@ class QrScannerScreen extends StatefulWidget {
 class _QrScannerScreenState extends State<QrScannerScreen> {
   final MobileScannerController _controller = MobileScannerController();
   bool _found = false;
+  DateTime? _lastError;
 
   @override
   void dispose() {
@@ -21,76 +25,69 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     super.dispose();
   }
 
-  DateTime? _lastErrorTime;
-
   void _onDetect(BarcodeCapture capture) {
-    if (_found) return;
-
-    final List<Barcode> barcodes = capture.barcodes;
-    if (barcodes.isNotEmpty) {
-      final String? rawValue = barcodes.first.rawValue;
-      if (rawValue != null) {
-        if (rawValue.toLowerCase().startsWith('otpauth') || rawValue.startsWith('{')) {
-          setState(() => _found = true);
-          if (mounted) Navigator.of(context).pop(rawValue);
-        } else {
-          // Evitar spam de Snackbars (debounce de 2 segundos)
-          final now = DateTime.now();
-          if (_lastErrorTime == null ||
-              now.difference(_lastErrorTime!).inSeconds > 2) {
-            _lastErrorTime = now;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text('QR Inválido. Apunta a un código de tipo TOTP.'),
-                backgroundColor: context.palette.danger,
-                behavior: SnackBarBehavior.floating,
-                duration: const Duration(seconds: 2),
-              ),
-            );
-          }
-        }
-      }
+    if (_found || capture.barcodes.isEmpty) return;
+    final raw = capture.barcodes.first.rawValue;
+    if (raw == null) return;
+    if (raw.toLowerCase().startsWith('otpauth') || raw.startsWith('{')) {
+      _found = true;
+      Navigator.of(context).pop(raw);
+      return;
     }
+    // Un QR que no sirve: se avisa, sin repetir el aviso a cada cuadro.
+    final now = DateTime.now();
+    if (_lastError != null && now.difference(_lastError!).inSeconds <= 2) {
+      return;
+    }
+    _lastError = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).qrScanInvalid)),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final p = context.palette;
+    // El velo y el recuadro van fijos en oscuro: la cámara no cambia de tema.
+    const scrim = AppPalette.dark;
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: const VaultAppBar(title: 'Escanear QR TOTP'),
+      appBar: PaperTopBar(
+        title: l.formScanQr,
+        textScale: MediaQuery.textScalerOf(context).scale(1),
+      ),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           MobileScanner(controller: _controller, onDetect: _onDetect),
-          // Sombra semitransparente estilo marco de cámara
-          Container(
+          DecoratedBox(
             decoration: ShapeDecoration(
               shape: QrScannerOverlayShape(
-                borderColor: context.palette.typeTotp,
+                borderColor: scrim.ink,
+                overlayColor: scrim.paper.withValues(alpha: 0.6),
                 borderRadius: 12,
                 borderLength: 30,
-                borderWidth: 8,
-                cutOutSize: MediaQuery.of(context).size.width * 0.7,
+                borderWidth: 6,
+                cutOutSize: MediaQuery.sizeOf(context).shortestSide * 0.7,
               ),
             ),
           ),
           Positioned(
-            bottom: 40,
-            left: 20,
-            right: 20,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              decoration: BoxDecoration(
-                color: context.palette.card.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                'Apunta al código QR generado por tu cuenta',
-                style: TextStyle(
-                  color: context.palette.textPrimary,
-                  fontSize: 13,
-                  height: 1.4,
+            left: AppSpace.lg,
+            right: AppSpace.lg,
+            bottom: AppSpace.xl,
+            child: SafeArea(
+              top: false,
+              child: PaperCard(
+                child: Text(
+                  l.qrScanHint,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge!.copyWith(color: p.ink),
                 ),
-                textAlign: TextAlign.center,
               ),
             ),
           ),
@@ -102,9 +99,9 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
 
 class QrScannerOverlayShape extends ShapeBorder {
   const QrScannerOverlayShape({
-    this.borderColor = Colors.red,
+    required this.borderColor,
     this.borderWidth = 3.0,
-    this.overlayColor = const Color.fromRGBO(0, 0, 0, 80),
+    required this.overlayColor,
     this.borderRadius = 0,
     this.borderLength = 40,
     this.cutOutSize = 250,
@@ -148,7 +145,9 @@ class QrScannerOverlayShape extends ShapeBorder {
     final borderWidthSize = width / 2;
     final height = rect.height;
     final borderOffset = borderWidth / 2;
-    final cutOutSize = this.cutOutSize < width ? this.cutOutSize : width - borderOffset;
+    final cutOutSize = this.cutOutSize < width
+        ? this.cutOutSize
+        : width - borderOffset;
     final borderLength = this.borderLength > cutOutSize / 2 + borderWidth * 2
         ? borderWidthSize / 2
         : this.borderLength;
