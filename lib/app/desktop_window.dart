@@ -12,10 +12,15 @@ abstract final class DesktopWindow {
 
   static bool _quitting = false;
 
+  static Window? _main;
+
+  /// La ventana de Flutter, tomada la primera vez (al arrancar es la unica) y guardada:
+  /// getCurrent() devuelve la ventana ACTIVA del proceso, y tras el menu de la bandeja esa es
+  /// la de nativeapi, no la nuestra.
   static Window? get current {
     if (!isDesktop) return null;
     try {
-      return WindowManager.instance.getCurrent();
+      return _main ??= WindowManager.instance.getCurrent();
     } catch (_) {
       return null;
     }

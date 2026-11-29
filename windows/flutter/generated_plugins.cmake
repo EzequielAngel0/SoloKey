@@ -9,11 +9,8 @@ list(APPEND FLUTTER_PLUGIN_LIST
   local_auth_windows
   local_notifier
   nsd_windows
-  screen_retriever_windows
-  tray_manager
   url_launcher_windows
   share_plus
-  window_manager
   windows_single_instance
 )
 

@@ -33,7 +33,7 @@ class App extends ConsumerStatefulWidget {
   ConsumerState<App> createState() => _AppState();
 }
 
-class _AppState extends ConsumerState<App> with TrayListener {
+class _AppState extends ConsumerState<App> {
   late final AppLifecycleObserver _observer;
   Timer? _trayLockTimer;
   Timer? _saveBoundsTimer;
@@ -80,7 +80,6 @@ class _AppState extends ConsumerState<App> with TrayListener {
       // La X esconde en la bandeja; solo 'Salir' del menu cierra (window_manager 0.7, pla-10).
       DesktopWindow.preventClose(_startTrayLockTimer);
       _windowListener = DesktopWindow.current?.addListener(_onWindowEvent);
-      trayManager.addListener(this);
       _initSystemTray();
     }
   }
@@ -93,7 +92,11 @@ class _AppState extends ConsumerState<App> with TrayListener {
     if (!kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
       final id = _windowListener;
       if (id != null) DesktopWindow.current?.removeListener(id);
-      trayManager.removeListener(this);
+      _trayIcon?.dispose();
+      for (final r in _trayMenuRefs) {
+        if (r is Menu) r.dispose();
+        if (r is MenuItem) r.dispose();
+      }
     }
     _observer.dispose();
     super.dispose();
@@ -103,15 +106,27 @@ class _AppState extends ConsumerState<App> with TrayListener {
   /// when the app language actually changes.
   String? _trayMenuLang;
 
-  Future<void> _initSystemTray() async {
+  // tray_manager 0.9 (pla-10): API nativa. Hay que guardar el icono: si el objeto se recolecta,
+  // el icono desaparece de la bandeja.
+  TrayIcon? _trayIcon;
+  // El menu y sus entradas tambien: su NativeFinalizer libera el objeto nativo al recolectarse.
+  List<Object> _trayMenuRefs = const [];
+
+  void _initSystemTray() {
     try {
+      final icon = TrayIcon.create();
+      if (icon == null) return;
       // Windows tray needs a small multi-res .ico; the large PNG fails to
       // render in the 16×16 notification area. Other platforms use the PNG.
-      await trayManager.setIcon(
-        Platform.isWindows
-            ? 'assets/logo/SoloKey.ico'
-            : 'assets/logo/SoloKey.png',
+      icon.icon = ImageAsset.fromAsset(
+        Platform.isWindows ? 'assets/logo/SoloKey.ico' : 'assets/logo/SoloKey.png',
       );
+      icon.setContextMenuTrigger(ContextMenuTrigger.rightClicked);
+      icon.addListener((event) {
+        if (event is TrayIconClickedEvent) _trayShow();
+      });
+      icon.setVisible(true);
+      _trayIcon = icon;
       // The menu labels are localized, so they're set from [build] (which has
       // the resolved locale) via [_maybeRefreshTrayMenu], not here.
     } catch (_) {
@@ -131,20 +146,31 @@ class _AppState extends ConsumerState<App> with TrayListener {
     _setTrayMenu(l10n);
   }
 
-  Future<void> _setTrayMenu(AppLocalizations l10n) async {
+  void _setTrayMenu(AppLocalizations l10n) {
+    final icon = _trayIcon;
+    if (icon == null) return;
     try {
-      final menu = Menu(
-        items: [
-          MenuItem(key: 'show_window', label: l10n.trayShowVault),
-          MenuItem(key: 'new_credential', label: l10n.desktopNewCredentialTooltip),
-          MenuItem(key: 'sync', label: l10n.navSync),
-          MenuItem.separator(),
-          MenuItem(key: 'lock_vault', label: l10n.homeLockTooltip),
-          MenuItem.separator(),
-          MenuItem(key: 'exit_app', label: l10n.trayExit),
-        ],
-      );
-      await trayManager.setContextMenu(menu);
+      final menu = Menu.create();
+      if (menu == null) return;
+      final refs = <Object>[menu];
+      void add(String label, void Function() onClick) {
+        final item = MenuItem.createWithLabelAndType(label, MenuItemType.normal);
+        item?.addListener((event) {
+          if (event is MenuItemClickedEvent) onClick();
+        });
+        menu.addItem(item);
+        if (item != null) refs.add(item);
+      }
+
+      add(l10n.trayShowVault, _trayShow);
+      add(l10n.desktopNewCredentialTooltip, _trayNewCredential);
+      add(l10n.navSync, _traySync);
+      menu.addSeparator();
+      add(l10n.homeLockTooltip, () => ref.read(vaultNotifierProvider.notifier).lock());
+      menu.addSeparator();
+      add(l10n.trayExit, DesktopWindow.quit);
+      icon.setContextMenu(menu);
+      _trayMenuRefs = refs;
     } catch (_) {
       // Best-effort
     }
@@ -218,42 +244,24 @@ class _AppState extends ConsumerState<App> with TrayListener {
     }
   }
 
-  @override
-  void onTrayIconMouseDown() {
+  void _trayShow() {
     DesktopWindow.bringToFront();
     _cancelTrayLockTimer();
   }
 
-  @override
-  void onTrayIconRightMouseDown() {
-    trayManager.popUpContextMenu();
+  // Trae la ventana al frente y abre el formulario de nueva credencial en la
+  // pestana Boveda. Si esta bloqueada, el guard del router redirige a /unlock y
+  // el modo create queda listo tras desbloquear.
+  void _trayNewCredential() {
+    _trayShow();
+    ref.read(desktopSelectedNavigationProvider.notifier).state = 0;
+    ref.read(desktopSelectedCredentialIdProvider.notifier).state = null;
+    ref.read(desktopRightPaneModeProvider.notifier).state = RightPaneMode.create;
   }
 
-  @override
-  void onTrayMenuItemClick(MenuItem menuItem) {
-    switch (menuItem.key) {
-      case 'show_window':
-        DesktopWindow.bringToFront();
-        _cancelTrayLockTimer();
-      case 'new_credential':
-        // Trae la ventana al frente y abre el formulario de nueva credencial en
-        // la pestana Boveda. Si esta bloqueada, el guard del router redirige a
-        // /unlock y el modo create queda listo tras desbloquear.
-        DesktopWindow.bringToFront();
-        _cancelTrayLockTimer();
-        ref.read(desktopSelectedNavigationProvider.notifier).state = 0;
-        ref.read(desktopSelectedCredentialIdProvider.notifier).state = null;
-        ref.read(desktopRightPaneModeProvider.notifier).state =
-            RightPaneMode.create;
-      case 'sync':
-        DesktopWindow.bringToFront();
-        _cancelTrayLockTimer();
-        ref.read(desktopSelectedNavigationProvider.notifier).state = 5;
-      case 'lock_vault':
-        ref.read(vaultNotifierProvider.notifier).lock();
-      case 'exit_app':
-        DesktopWindow.quit();
-    }
+  void _traySync() {
+    _trayShow();
+    ref.read(desktopSelectedNavigationProvider.notifier).state = 5;
   }
 
   void _onUserActivity() => _observer.onUserActivity();
