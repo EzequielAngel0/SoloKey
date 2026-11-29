@@ -92,9 +92,17 @@ abstract final class AppMotion {
 
   static const Curve curve = Curves.easeOutCubic;
 
+  /// El sistema pide reducir movimiento (en Windows lo pone `ReduceMotion`).
+  static bool reduced(BuildContext context) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
   /// [standard], o cero si el sistema pide reducir movimiento.
   static Duration of(BuildContext context, [Duration d = standard]) =>
-      MediaQuery.maybeDisableAnimationsOf(context) ?? false
-          ? Duration.zero
-          : d;
+      reduced(context) ? Duration.zero : d;
+
+  /// Para `showDialog(animationStyle:)`, `showSnackBar(snackBarAnimationStyle:)`
+  /// y las hojas: sin animación si se pide reducir movimiento; si no, `null`
+  /// (la de siempre).
+  static AnimationStyle? style(BuildContext context) =>
+      reduced(context) ? AnimationStyle.noAnimation : null;
 }

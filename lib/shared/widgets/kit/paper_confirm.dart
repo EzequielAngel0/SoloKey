@@ -18,6 +18,7 @@ Future<bool> showPaperConfirm(
 }) async {
   final ok = await showDialog<bool>(
     context: context,
+    animationStyle: AppMotion.style(context),
     builder: (_) => PaperConfirm(
       title: title,
       message: message,

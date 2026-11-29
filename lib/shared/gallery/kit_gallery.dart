@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../widgets/detail_group.dart';
 import '../widgets/score_ring.dart';
 import '../widgets/secure_keyboard/secure_keyboard.dart';
+import '../../theme/reduce_motion.dart';
 import '../widgets/kit/kit.dart';
 
 /// Galería del kit de Tinta y papel (DIS-3). Solo para la build debug: se abre
@@ -30,6 +31,7 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
   ThemeMode _mode = ThemeMode.dark;
   double _scale = 2;
   _Platform _platform = _Platform.desktop;
+  bool _still = false;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,8 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
       locale: const Locale('es'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) =>
+          ReduceMotion(child: child ?? const SizedBox.shrink()),
       home: Builder(
         builder: (context) {
           final mq = MediaQuery.of(context);
@@ -56,13 +60,18 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
                     mode: _mode,
                     scale: _scale,
                     platform: _platform,
+                    still: _still,
+                    onStill: (v) => setState(() => _still = v),
                     onMode: (m) => setState(() => _mode = m),
                     onScale: (s) => setState(() => _scale = s),
                     onPlatform: (p) => setState(() => _platform = p),
                   ),
                   Expanded(
                     child: MediaQuery(
-                      data: mq.copyWith(textScaler: TextScaler.linear(_scale)),
+                      data: mq.copyWith(
+                        textScaler: TextScaler.linear(_scale),
+                        disableAnimations: _still || mq.disableAnimations,
+                      ),
                       child: const _Sections(),
                     ),
                   ),
@@ -82,6 +91,8 @@ class _Controls extends StatelessWidget {
     required this.mode,
     required this.scale,
     required this.platform,
+    required this.still,
+    required this.onStill,
     required this.onMode,
     required this.onScale,
     required this.onPlatform,
@@ -90,6 +101,10 @@ class _Controls extends StatelessWidget {
   final ThemeMode mode;
   final double scale;
   final _Platform platform;
+
+  /// Como si el sistema pidiera reducir movimiento (DIS-9).
+  final bool still;
+  final ValueChanged<bool> onStill;
   final ValueChanged<ThemeMode> onMode;
   final ValueChanged<double> onScale;
   final ValueChanged<_Platform> onPlatform;
@@ -143,6 +158,15 @@ class _Controls extends StatelessWidget {
             ],
             selected: {platform},
             onSelectionChanged: (s) => onPlatform(s.first),
+          ),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: false, label: Text('Con movimiento')),
+              ButtonSegment(value: true, label: Text('Reducido')),
+            ],
+            selected: {still},
+            onSelectionChanged: (s) => onStill(s.first),
           ),
         ],
       ),
@@ -705,7 +729,10 @@ class _Clipboard extends StatelessWidget {
           onPressed: () {
             ScaffoldMessenger.of(context)
               ..clearSnackBars()
-              ..showSnackBar(clipboardSnackBar(message: _copied, seconds: 30));
+              ..showSnackBar(
+                clipboardSnackBar(message: _copied, seconds: 30),
+                snackBarAnimationStyle: AppMotion.style(context),
+              );
           },
         ),
         const SizedBox(height: AppSpace.lg),
