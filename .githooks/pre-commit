@@ -18,6 +18,12 @@ if ! flutter analyze; then
   exit 1
 fi
 
+echo "[pre-commit] guardia de colores fijos (DIS-8)..."
+if ! dart run tool/guardia_colores.dart; then
+  echo "[pre-commit] BLOQUEADO: color fijo o alias de la v1 nuevo; usa los tokens de context.palette." >&2
+  exit 1
+fi
+
 echo "[pre-commit] flutter test..."
 if ! flutter test; then
   echo "[pre-commit] BLOQUEADO: 'flutter test' en rojo." >&2

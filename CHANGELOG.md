@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Guardia de colores fijos (DIS-8, 2026-11-28)**: `tool/guardia_colores.dart` cuenta por archivo de `lib/` (fuera de
+  `lib/theme/`, `lib/l10n/`, el puente de Rust y lo generado) los `Colors.x` (menos `transparent`), `Color(0x..)`,
+  `Color.fromARGB`/`fromRGBO`, los alias de la v1 de `AppPalette` (leídos de su sección) y `AppTheme.rCard`/`rInput`/`rPill`.
+  La base `tool/guardia_colores_base.txt` (865 en 33 archivos, todo pantallas de la v1) **solo baja**: falla si un archivo
+  supera la suya o uno nuevo trae alguno; `--actualizar` la baja. `// color-fijo: <motivo>` exime una línea (el respaldo de
+  `color_extensions.dart`). Corre en el pre-commit (tras analyze) y en `tests.yml` (paso "Colores fijos").
 - **Widgets compartidos viejos a Tinta y papel (DIS-7, 2026-11-28)**: los de `lib/shared/widgets/` que las pantallas aún usan
   pasan a los tokens o delegan en el kit **sin cambiar su API** (las pantallas no se tocan): `showClipboardCountdownSnackBar`
   usa `clipboardSnackBar`; `CopyFeedbackButton` es `CopyButton`; `EmptyState` es `EmptyNote`; `PasswordStrengthIndicator` es
