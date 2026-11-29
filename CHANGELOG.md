@@ -63,6 +63,13 @@ versión viven en la página de Releases de GitHub.
   se rechaza con un aviso claro (`PeerVersionException`, `kPeerV1Message`, `kPeerV2Message`). E2E nueva
   `integration_test/sync_v2_test.dart` (escritorio real contra un celular hecho con el núcleo y al revés, en loopback) en el
   runner y en `tests.yml`; núcleo: `SyncInbound`, `SyncStep`, `protocol::is_summary` y tres pruebas nuevas.
+- **Fuzz del archivo de bóveda y de la convergencia de la sync (SEG-2, 2026-11-28)**: `rust/solokey-core/fuzz` suma
+  `boveda_archivo` (parches de bytes y truncado sobre una bóveda v2 real; abrir con la clave no entra en pánico y cada registro
+  y archivo que devuelve es el original) y `sync_converge` (dos bóvedas con registros al azar: tras una ronda tienen lo mismo,
+  gana `remote_wins`, los contenidos siguen a su registro, lo de `kind` con `_` no viaja y una segunda ronda no manda nada).
+  Vistos en rojo con la AAD sin el id y con las lápidas ignoradas. El crate de fuzz pasa a `rusqlite` 0.41, como el núcleo
+  desde NUC-2: con 0.32 no compilaba ningún objetivo. Los siete, 30 s cada uno en Podman, verdes.
+
 - **Pantallas de acceso con el kit (PAN-1, 2026-11-20)**: primer uso en tres pasos en una sola pantalla (`setup_screen.dart`):
   crear la maestra con sus reglas como pastillas que se van cumpliendo, ver el código de recuperación una vez y **confirmar un
   grupo al azar** antes de seguir (si no coincide, el campo conserva el teclado para corregir), e importar (opcional, abre Transferir). Desbloqueo: biometría o Windows Hello primero si hay,
