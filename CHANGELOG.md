@@ -22,7 +22,7 @@ versión viven en la página de Releases de GitHub.
   Vectores `vectores/v1/respaldos/` (SKVE1, VGVAULT1, generados en Podman por `tool/vectores_v1/respaldos_viejos.ps1`) y
   `vectores/v2/respaldo.skvault` (SKVE3); `verificar.ps1` los relee en Python. Fuzz `respaldo_cabecera` y `respaldo_contenido`.
   La E2E `migracion_v1_test.dart` abre los tres formatos de la v1 por la app y hace ida y vuelta de un SKVE3. Fuera
-  `test/core/vault_export_service_test.dart` (ADR-0011). `rust/puente.ps1` fija `cargo-expand` 1.0.127 (la última pide rustc
+  `test/core/vault_export_service_test.dart` (ADR-0011); piso de cobertura Dart de 48,1 a 47,2 por eso (excepción de `PRUEBAS.md`). `rust/puente.ps1` fija `cargo-expand` 1.0.127 (la última pide rustc
   1.96).
 - **Resumen de salud del kit (DIS-12, 2026-11-29)**: `lib/shared/widgets/kit/health_summary.dart`. `HealthSummary`: el puntaje
   en el `ScoreRing` de siempre (72, con su texto para el lector), el título, una frase de qué hacer y una nota de cuándo se
