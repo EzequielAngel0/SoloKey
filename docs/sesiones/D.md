@@ -6,9 +6,14 @@ el host).
 
 ## Aprobado, para desarrollar (en orden)
 
-Nada.
+Aprobado por el dueño el 2026-11-30, al cerrar la sesión de PLA-12 a 14 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
 
-Antes: lo aprobado está hecho ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
+| # | ID | Qué | Esf. | Estado | Detalle |
+|---|---|---|---|---|---|
+| 1 | PLA-15 | APK "SoloKey develop" (id `.develop`) que se instala junto a la app publicada sin tocar su bóveda | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
+| 2 | PLA-16 | El CI cancela la corrida vieja cuando llega otro push a la misma rama o PR (`concurrency`) | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
+| 3 | PLA-17 | Avisos de Windows con `flutter_local_notifications` (ya está) y fuera `local_notifier` | M | ☐ | [PLA-15 a 18](#pla-15-a-18) |
+| 4 | PLA-18 | `nsd`, `desktop_drop` y `workmanager` con el plugin de Kotlin que AGP 9 va a quitar: subirlos o reemplazarlos | M | ☐ | [PLA-15 a 18](#pla-15-a-18) |
 
 ## Aprobado, sin desarrollar (el dueño dice cuándo)
 
@@ -38,6 +43,19 @@ Nada.
 | Betas intermedias publicadas | DEC-10: solo la v2.0.0 al final |
 
 ## Detalle
+
+### PLA-15 a 18
+
+- PLA-15: el 2026-11-30 se hizo a mano para el Xiaomi del dueño (`applicationId` `com.angelezequiel.solokey.develop` y
+  `android:label` "SoloKey develop", APK release arm64 de `tooluild.ps1` firmado con `firmar`). Hacerlo un parámetro de
+  `build.ps1` (o un `buildType`) sin tocar el id de release. MIUI pide "Instalar vía USB" encendido para `adb install`.
+  No destraba PLA-9: la migración que hace falta es la de la app publicada, no la de una copia aparte.
+- PLA-16: `concurrency` por rama o PR con `cancel-in-progress`; en `main` no se cancela nada.
+- PLA-17: `local_notifier` 0.1.6 fija el AUMID con su `appName` y creaba el acceso roto de PLA-12. `flutter_local_notifications`
+  ya compila su parte de Windows (`flutter_local_notifications_windows`, ver PLA-10); los avisos de escritorio viven en
+  `lib/core/services/notification_service.dart`. Probar el aviso y su icono con el instalador.
+- PLA-18: el aviso sale en cada build de Android con AGP 9 (PLA-10). Mirar si hay versión nueva de cada uno; si no, issue arriba
+  o reemplazo (sync de C para `nsd`, rotación para `workmanager`).
 
 ### PLA-9 y PLA-10
 
