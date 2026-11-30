@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../constants/app_constants.dart';
 import '../rust/api/error.dart';
+import '../rust/api/totp.dart' as core_totp;
 import '../rust/api/vault.dart' as core;
 import '../security/session_manager.dart';
 import 'data_location.dart';
@@ -191,6 +192,20 @@ class VaultStore {
   core.VaultHandle get handle => _session.handle;
 
   core.VaultHandle get _handle => handle;
+
+  /// El codigo TOTP de la credencial [id] en este momento (NUC-8): el nucleo lee la semilla del registro y solo
+  /// devuelve el codigo. null si no es un TOTP valido, si va con doble cifrado o si la boveda esta cerrada.
+  Future<core_totp.TotpNow?> totpNow(String id) async {
+    try {
+      return await core_totp.totpNow(
+        vault: _handle,
+        id: id,
+        nowMs: DateTime.now().millisecondsSinceEpoch,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Los registros vivos de [kind], como el JSON de cada entidad.
   Future<List<Map<String, dynamic>>> list(String kind) async {

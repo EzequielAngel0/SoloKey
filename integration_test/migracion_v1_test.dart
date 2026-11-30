@@ -86,6 +86,21 @@ void main() {
     expect((await getIt<ICredentialRepository>().getAll()).length,
         migrated.length);
 
+    // TOTP (NUC-8): el codigo lo da el nucleo desde el registro migrado. El de los vectores guarda el enlace
+    // otpauth entero (la v1 lo mostraba como invalido); los que no son TOTP y el de doble cifrado no dan codigo.
+    final vault = getIt<VaultStore>();
+    for (final c in migrated) {
+      final now = await vault.totpNow(c.id);
+      if (c.type == CredentialType.totp && !c.isDoubleEncrypted) {
+        expect(now?.code, matches(RegExp(r'^\d{6}$')), reason: c.title);
+        expect(now!.period, 30);
+        expect(now.secondsLeft, inInclusiveRange(1, 30));
+      } else {
+        expect(now, isNull, reason: c.title);
+      }
+    }
+    expect(migrated.where((c) => c.type == CredentialType.totp), isNotEmpty);
+
     // Respaldos (NUC-7) por el servicio de la app y el nucleo: los de la v1 se abren (SKVE1 y VGVAULT1 con la clave
     // que guardo la migracion) y todo ya esta en la boveda; el SKVE3 nuevo va, vuelve y se importa sin duplicar.
     final export = getIt<VaultExportService>();

@@ -19,7 +19,9 @@ argon2 = { version = "0.5", features = ["zeroize"] }
 rusqlite = { version = "0.41", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
+sha1 = "0.10"
 sha2 = "0.10"
+hmac = "0.12"
 snow = "0.9"
 thiserror = "2"
 zeroize = { version = "1.8", features = ["derive"] }

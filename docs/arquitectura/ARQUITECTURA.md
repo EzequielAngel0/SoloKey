@@ -110,6 +110,11 @@ bytes, la contraseña y una vista previa sin secretos (tipo, carpeta y si ya exi
 | Importar | Una transacción: credenciales y carpetas elegidas, foto en el historial (las 10 últimas); reemplazar deja lápidas. Repetidos por id o por SHA-256 de título y usuario |
 | Vectores | `vectores/v1/respaldos/` (SKVE1, VGVAULT1) y `vectores/v2/` (SKVE3); fuzz `respaldo_cabecera` y `respaldo_contenido` |
 
+**TOTP** (NUC-8, `totp.rs`): `totp_now(vault, id, now_ms)` lee el campo de la credencial y devuelve el código, el periodo y los
+segundos que le quedan; Dart no calcula ni pasa la semilla (`VaultStore.totpNow`). El campo es base32 (SHA-1, 6 dígitos, 30 s)
+o el enlace `otpauth://totp/...` entero con sus parámetros (SHA-1, 256 o 512; 6 a 8; 1 a 300 s). HMAC de RustCrypto; sin
+código para lo que no es TOTP, el doble cifrado y las lápidas; fuzz `totp_campo`.
+
 ## 5. Sincronización P2P
 
 | Paso | Cómo |

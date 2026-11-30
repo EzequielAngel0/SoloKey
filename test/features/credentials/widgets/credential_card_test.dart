@@ -29,9 +29,6 @@ Credential _c({
       updatedAt: DateTime(2020),
     );
 
-Finder _monoCode() => find.byWidgetPredicate(
-    (w) => w is Text && w.data != null && RegExp(r'^\d{3} \d{3}$').hasMatch(w.data!));
-
 Future<void> pumpCard(
   WidgetTester tester,
   Credential credential, {
@@ -119,34 +116,6 @@ void main() {
           health: {'1': {CredentialHealth.weak, CredentialHealth.reused}});
       expect(find.byIcon(Icons.content_copy_rounded), findsOneWidget);
       expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
-    });
-  });
-
-  group('CredentialCard — TOTP inline', () {
-    testWidgets('valid base32 secret renders a 6-digit code', (tester) async {
-      await pumpCard(
-        tester,
-        _c(type: CredentialType.totp, password: 'JBSWY3DPEHPK3PXP'),
-      );
-      // Timer.periodic(1s) is alive — pump a frame, never pumpAndSettle.
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(_monoCode(), findsOneWidget);
-      // No chevron for TOTP rows.
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
-      // TOTP rows have no username → the subtitle falls back to a type badge.
-      expect(find.byType(TypeBadge), findsOneWidget);
-      expect(find.text('Authenticator'), findsOneWidget);
-    });
-
-    testWidgets('invalid secret shows the "Invalid" label, not a code',
-        (tester) async {
-      await pumpCard(
-        tester,
-        _c(type: CredentialType.totp, password: 'not-valid-base32!!!'),
-      );
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(_monoCode(), findsNothing);
-      expect(find.text('Invalid'), findsOneWidget);
     });
   });
 }

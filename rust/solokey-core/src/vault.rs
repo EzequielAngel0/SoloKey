@@ -523,6 +523,14 @@ impl Vault {
             .map(|(id, e)| (id.as_str(), e.data.as_str()))
     }
 
+    /// El `data` del registro vivo `id` si es de `kind`, sin copiarlo.
+    pub(crate) fn live_data(&self, id: &str, kind: &str) -> Option<&str> {
+        self.index
+            .get(id)
+            .filter(|e| e.kind == kind && !e.deleted)
+            .map(|e| e.data.as_str())
+    }
+
     /// Un registro (tambien si es lapida).
     pub fn get(&self, id: &str) -> Option<Record> {
         self.index.get(id).map(|e| e.to_record(id))

@@ -7,6 +7,7 @@ import 'api/backup.dart';
 import 'api/crypto.dart';
 import 'api/error.dart';
 import 'api/sync.dart';
+import 'api/totp.dart';
 import 'api/vault.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -172,6 +173,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KdfConfig dco_decode_box_autoadd_kdf_config(dynamic raw);
 
   @protected
+  TotpNow dco_decode_box_autoadd_totp_now(dynamic raw);
+
+  @protected
   VaultRecord dco_decode_box_autoadd_vault_record(dynamic raw);
 
   @protected
@@ -232,6 +236,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  TotpNow? dco_decode_opt_box_autoadd_totp_now(dynamic raw);
+
+  @protected
   VaultRecord? dco_decode_opt_box_autoadd_vault_record(dynamic raw);
 
   @protected
@@ -260,6 +267,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncStep dco_decode_sync_step(dynamic raw);
+
+  @protected
+  TotpNow dco_decode_totp_now(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -413,6 +423,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KdfConfig sse_decode_box_autoadd_kdf_config(SseDeserializer deserializer);
 
   @protected
+  TotpNow sse_decode_box_autoadd_totp_now(SseDeserializer deserializer);
+
+  @protected
   VaultRecord sse_decode_box_autoadd_vault_record(SseDeserializer deserializer);
 
   @protected
@@ -481,6 +494,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  TotpNow? sse_decode_opt_box_autoadd_totp_now(SseDeserializer deserializer);
+
+  @protected
   VaultRecord? sse_decode_opt_box_autoadd_vault_record(
     SseDeserializer deserializer,
   );
@@ -513,6 +529,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncStep sse_decode_sync_step(SseDeserializer deserializer);
+
+  @protected
+  TotpNow sse_decode_totp_now(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -695,6 +714,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_totp_now(TotpNow self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_vault_record(
     VaultRecord self,
     SseSerializer serializer,
@@ -785,6 +807,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_totp_now(
+    TotpNow? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_vault_record(
     VaultRecord? self,
     SseSerializer serializer,
@@ -828,6 +856,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_sync_step(SyncStep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_totp_now(TotpNow self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);

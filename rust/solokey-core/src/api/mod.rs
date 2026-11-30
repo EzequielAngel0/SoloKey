@@ -8,4 +8,5 @@ pub mod backup;
 pub mod crypto;
 pub mod error;
 pub mod sync;
+pub mod totp;
 pub mod vault;
