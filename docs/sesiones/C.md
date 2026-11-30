@@ -13,7 +13,10 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 
 | # | ID | Qué | Archivos de hoy | Esf. | Estado |
 |---|---|---|---|---|---|
-| | | Nada aprobado: la próxima sesión revisa su área y propone al terminar | | | |
+| 1 | PAN-12 | Letra al 200 % en todas las pantallas: sumar a `letra_200_test` el formulario, Seguridad, Sincronización, carpetas, respaldo e importar y archivos seguros (hoy revisa primer uso, desbloqueo, recuperación, bóveda, detalle, Ajustes y escritorio) | `integration_test/letra_200_test.dart` y lo que desborde | M | ☐ (dueño 2026-11-30) |
+| 2 | PAN-13 | Lector de pantalla (TalkBack y Narrador): etiqueta en cada botón de solo icono, orden de lectura y tamaño de toque, con las guías de accesibilidad de Flutter (`meetsGuideline`) en la E2E; hoy ninguna E2E las revisa | pantallas de la v2 y una E2E nueva | M | ☐ (dueño 2026-11-30) |
+| 3 | PAN-14 | Practicar el código de recuperación: cada 3 meses, tras desbloquear, pedir un grupo sin mostrar el código; si falla, ofrecer generar uno nuevo (`RecoveryCodeConfirm`, `RecoveryService`); hoy no hay recordatorio | `vault_access` y el guardia de rutas | S | ☐ (dueño 2026-11-30) |
+| 4 | PAN-15 | Tableta y plegable: con más de 720 de ancho Android usa el diseño de escritorio (`ResponsiveLayout.isDesktop`) y ninguna E2E lo prueba; sumar un AVD de tableta a la E2E y ajustar lo que falle | `home_screen.dart`, `desktop_main_layout.dart` | M | ☐ (dueño 2026-11-30) |
 
 ## Pedido a C por otros carriles
 
