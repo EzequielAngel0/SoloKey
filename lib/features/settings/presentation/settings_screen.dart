@@ -13,6 +13,7 @@ import '../../../app/autostart.dart';
 import '../../../app/di/injection.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/presentation/shortcuts/app_shortcuts.dart';
+import '../../credentials/presentation/widgets/command_palette.dart';
 import '../../../core/infrastructure/security/app_lifecycle_observer.dart';
 import '../../../core/infrastructure/security/session_manager.dart';
 import '../../../core/services/scheduled_backup_service.dart';
@@ -644,12 +645,8 @@ class _ShortcutsGroup extends StatelessWidget {
   final Map<String, String> overrides;
   final ValueChanged<Map<String, String>> onChanged;
 
-  static String _label(AppLocalizations l, AppShortcut s) => switch (s) {
-    AppShortcut.commandPalette => l.shortcutCommandPalette,
-    AppShortcut.newCredential => l.shortcutNewCredential,
-    AppShortcut.editCredential => l.shortcutEditCredential,
-    AppShortcut.lock => l.shortcutLock,
-  };
+  static String _label(AppLocalizations l, AppShortcut s) =>
+      shortcutLabel(l, s);
 
   Future<void> _edit(BuildContext context, AppShortcut shortcut) async {
     final l = AppLocalizations.of(context);

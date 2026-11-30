@@ -6,12 +6,16 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:solokey/app/di/injection.dart';
 import 'package:solokey/core/infrastructure/rust/api/sync.dart' as core;
+import 'package:solokey/core/presentation/layouts/desktop_layout_state.dart';
 import 'package:solokey/core/services/biometric_auth_service.dart';
 import 'package:solokey/core/services/notification_navigation.dart';
+import 'package:solokey/features/autofill/presentation/quick_fill_screen.dart';
+import 'package:solokey/features/credentials/application/credential_health_provider.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
@@ -34,6 +38,7 @@ import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
 import 'package:solokey/features/vault_access/presentation/unlock_screen.dart';
 import 'package:solokey/features/vault_transfer/presentation/transfer_flow.dart';
 import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/router/app_router.dart';
 
 import 'package:solokey/main.dart' as app;
 
@@ -1129,7 +1134,200 @@ Future<void> _syncFlow(
   } else {
     await waitFor(tester, inView(find.byType(QrImageView)));
     await sync.stopServer();
+    await _desktopFlow(tester, l);
   }
+}
+
+/// PAN-9. The desktop: the sidebar like the phone's (secure files live in
+/// Settings, Security with its count, it folds and remembers it) and the
+/// keyboard: Ctrl+F, the arrows from the search, Esc, Ctrl+B, Ctrl+C left to
+/// the field when it has text selected, Ctrl+/, Ctrl+K (copy without opening,
+/// Enter opens) and Quick-Fill. Ends locking from the sidebar.
+Future<void> _desktopFlow(WidgetTester tester, AppLocalizations l) async {
+  await tester.binding.handlePopRoute(); // the sync route, back to Settings
+  await waitFor(tester, find.byType(SettingsView).hitTestable());
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(SettingsView)),
+  );
+  Finder nav(String label) => find.widgetWithText(NavItem, label);
+  Finder searchField() => find.descendant(
+    of: find.byType(SearchField),
+    matching: find.byType(TextField),
+  );
+  String? selected() => container.read(desktopSelectedCredentialIdProvider);
+  String? userOf(String? id) => container
+      .read(credentialsNotifierProvider)
+      .value!
+      .firstWhere((c) => c.id == id)
+      .username;
+
+  // The sidebar: what the phone has; secure files are a row of Settings.
+  expect(nav(l.navSecureFiles), findsNothing);
+  final issues = container.read(credentialHealthProvider).length;
+  expect(issues, greaterThan(0));
+  expect(
+    find.descendant(of: nav(l.navSecurity), matching: find.text('$issues')),
+    findsOneWidget,
+  );
+  await _tapTarget(tester, nav(l.navVault));
+  await waitFor(tester, find.byType(VaultList).hitTestable());
+  await waitFor(tester, find.text(l.desktopPickCredential));
+
+  // Ctrl+F goes to the search; the arrows walk the list from there.
+  await _press(tester, LogicalKeyboardKey.keyF, ctrl: true);
+  final search = tester.state<EditableTextState>(
+    find.descendant(
+      of: find.byType(SearchField),
+      matching: find.byType(EditableText),
+    ),
+  );
+  expect(search.widget.focusNode.hasPrimaryFocus, isTrue);
+  final shown = container.read(vaultShownProvider);
+  await _press(tester, LogicalKeyboardKey.arrowDown);
+  expect(selected(), shown[0].id);
+  await waitFor(tester, find.byType(CredentialDetailScreen));
+  await _press(tester, LogicalKeyboardKey.arrowDown);
+  expect(selected(), shown[1].id);
+  await _press(tester, LogicalKeyboardKey.arrowUp);
+  expect(selected(), shown[0].id);
+
+  // Esc closes the detail.
+  await _press(tester, LogicalKeyboardKey.escape);
+  await waitFor(tester, find.text(l.desktopPickCredential));
+  expect(selected(), isNull);
+
+  // Ctrl+B copies the username of the one open, even from the search.
+  await tester.enterText(searchField(), 'Banco');
+  await _eventually(
+    tester,
+    () => container.read(vaultShownProvider).length == 1,
+    'search narrowed to Banco',
+  );
+  await _press(tester, LogicalKeyboardKey.arrowDown);
+  final banco = selected();
+  expect(userOf(banco), isNotEmpty);
+  await Clipboard.setData(const ClipboardData(text: '-'));
+  await _press(tester, LogicalKeyboardKey.keyB, ctrl: true);
+  await _expectClipboard(tester, (v) => v == userOf(banco));
+
+  // With text selected in the field, Ctrl+C copies that text, not the secret.
+  await _press(tester, LogicalKeyboardKey.keyF, ctrl: true);
+  final query = search.widget.controller;
+  query.selection = TextSelection(
+    baseOffset: 0,
+    extentOffset: query.text.length,
+  );
+  await tester.pump();
+  await _press(tester, LogicalKeyboardKey.keyC, ctrl: true);
+  await _expectClipboard(tester, (v) => v == 'Banco');
+  await _tapTarget(tester, find.byTooltip(l.commonClear));
+
+  // Ctrl+/: every shortcut with its keys.
+  await _press(tester, LogicalKeyboardKey.slash, ctrl: true);
+  final sheet = find.byType(PaperSheet);
+  await waitFor(tester, find.text(l.shortcutsSheetTitle));
+  expect(
+    find.descendant(of: sheet, matching: find.text(l.shortcutCopyPassword)),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(of: sheet, matching: find.text('Ctrl + C')),
+    findsOneWidget,
+  );
+  await tester.binding.handlePopRoute();
+  await _waitGone(tester, sheet);
+
+  // Ctrl+K: Ctrl+B copies from the highlighted one without opening it...
+  final panel = find.byType(CommandPanel);
+  Finder panelField() =>
+      find.descendant(of: panel, matching: find.byType(TextField));
+  await _press(tester, LogicalKeyboardKey.keyK, ctrl: true);
+  await waitFor(tester, panel);
+  await tester.enterText(panelField(), 'Banco');
+  await waitFor(
+    tester,
+    find.descendant(of: panel, matching: find.text(l.shortcutCopyUsername)),
+  );
+  await Clipboard.setData(const ClipboardData(text: '-'));
+  await _press(tester, LogicalKeyboardKey.keyB, ctrl: true);
+  await _waitGone(tester, panel);
+  await _expectClipboard(tester, (v) => v == userOf(banco));
+  expect(selected(), banco, reason: 'copying does not open another');
+
+  // ... and Enter opens it.
+  await _press(tester, LogicalKeyboardKey.keyK, ctrl: true);
+  await waitFor(tester, panel);
+  await tester.enterText(panelField(), 'GitHub');
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await _waitGone(tester, panel);
+  expect(selected(), 'e2e-github');
+  await waitFor(
+    tester,
+    find.descendant(
+      of: find.byType(CredentialDetailScreen),
+      matching: find.text('GitHub'),
+    ),
+  );
+
+  // Quick-Fill (Ctrl+Shift+L from any app): the same palette, already typing.
+  GoRouter.of(tester.element(find.byType(VaultList))).go(AppRoutes.quickFill);
+  await waitFor(tester, find.byType(QuickFillScreen));
+  await tester.enterText(panelField(), 'Banco');
+  await waitFor(
+    tester,
+    find.descendant(of: panel, matching: find.text(l.shortcutCopyUsername)),
+  );
+  await Clipboard.setData(const ClipboardData(text: '-'));
+  await _press(tester, LogicalKeyboardKey.keyB, ctrl: true);
+  await _expectClipboard(tester, (v) => v == userOf(banco));
+  await _press(tester, LogicalKeyboardKey.escape);
+  await waitFor(tester, find.byType(VaultList).hitTestable());
+  await _waitGone(tester, find.byType(QuickFillScreen));
+
+  // Folded: only icons; it is remembered, and it still takes you places.
+  await _tapTarget(tester, find.byTooltip(l.desktopSidebarFold));
+  await waitFor(tester, find.byTooltip(l.desktopSidebarUnfold));
+  expect(nav(l.navSecurity), findsNothing);
+  await _eventually(
+    tester,
+    () =>
+        container.read(settingsNotifierProvider).value!.desktopSidebarCollapsed,
+    'folded is saved',
+  );
+  await _tapTarget(
+    tester,
+    find.byWidgetPredicate(
+      (w) => w is Tooltip && (w.message ?? '').startsWith(l.navSecurity),
+    ),
+  );
+  await waitFor(tester, find.byType(SecurityView));
+  await _tapTarget(tester, find.byTooltip(l.desktopSidebarUnfold));
+  await waitFor(tester, nav(l.navSecurity));
+  await _eventually(
+    tester,
+    () => !container
+        .read(settingsNotifierProvider)
+        .value!
+        .desktopSidebarCollapsed,
+    'unfolded is saved',
+  );
+
+  // Lock sits at the bottom, plain (nothing is lost).
+  await _tapTarget(tester, nav(l.homeLockTooltip));
+  await waitFor(tester, find.byType(UnlockScreen));
+}
+
+/// A key as a person presses it, with Ctrl when asked.
+Future<void> _press(
+  WidgetTester tester,
+  LogicalKeyboardKey key, {
+  bool ctrl = false,
+}) async {
+  if (ctrl) await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(key);
+  if (ctrl) await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await tester.pump(const Duration(milliseconds: 300));
 }
 
 /// Taps the last round and checks its sheet lists [name]; then closes it.

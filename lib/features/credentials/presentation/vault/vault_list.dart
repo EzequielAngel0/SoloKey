@@ -32,6 +32,8 @@ class VaultList extends ConsumerStatefulWidget {
     this.selectedId,
     this.bottomPadding = AppSpace.lg,
     this.dragToFolders = false,
+    this.searchFocus,
+    this.searchShortcut,
   });
 
   /// Abre el detalle (ruta en el celular, panel derecho en el escritorio).
@@ -53,9 +55,33 @@ class VaultList extends ConsumerStatefulWidget {
   /// (llevan un [VaultDragIds]).
   final bool dragToFolders;
 
+  /// Escritorio: el foco de la búsqueda (Ctrl+F) y su atajo a la vista.
+  final FocusNode? searchFocus;
+  final String? searchShortcut;
+
   @override
   ConsumerState<VaultList> createState() => _VaultListState();
 }
+
+/// Lo que la bóveda muestra, en su orden: búsqueda, filtro, carpeta y orden.
+/// Las flechas del escritorio la recorren (PAN-9).
+final vaultShownProvider = Provider<List<Credential>>((ref) {
+  final found = ref.watch(filteredCredentialsProvider).value;
+  final filter = ref.watch(vaultFilterProvider);
+  final sort = ref.watch(vaultSortProvider);
+  final folders = ref.watch(foldersNotifierProvider).value ?? const <Folder>[];
+  final folderId = ref.watch(vaultFolderProvider);
+  final folder = folderId == null
+      ? null
+      : folders.where((f) => f.id == folderId).firstOrNull;
+  return sortCredentials(
+    (found ?? const <Credential>[])
+        .where((c) => matchesVaultFilter(c, filter))
+        .where((c) => folder == null || c.categoryId == folder.id)
+        .toList(),
+    sort,
+  );
+});
 
 /// Reordenar a mano solo tiene sentido viendo la bóveda entera en su orden
 /// manual: sin búsqueda, sin filtro y sin carpeta.
@@ -73,6 +99,30 @@ class _VaultListState extends ConsumerState<VaultList> {
 
   /// Modo "Elegir" (PAN-5): las marcadas para moverlas juntas; `null` = apagado.
   Set<String>? _picked;
+
+  /// Una llave por fila, para llevar a la vista la que eligen las flechas.
+  final _rowKeys = <String, GlobalKey>{};
+
+  @override
+  void didUpdateWidget(VaultList old) {
+    super.didUpdateWidget(old);
+    final id = widget.selectedId;
+    if (id == null || id == old.selectedId) return;
+    final shown = ref.read(vaultShownProvider);
+    final from = shown.indexWhere((c) => c.id == old.selectedId);
+    final to = shown.indexWhere((c) => c.id == id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _rowKeys[id]?.currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      Scrollable.ensureVisible(
+        ctx,
+        duration: AppMotion.of(context, AppMotion.quick),
+        alignmentPolicy: to >= from
+            ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
+            : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
+  }
 
   @override
   void dispose() {
@@ -200,13 +250,7 @@ class _VaultListState extends ConsumerState<VaultList> {
         ? null
         : folders.where((f) => f.id == folderId).firstOrNull;
 
-    final shown = sortCredentials(
-      (async.value ?? const <Credential>[])
-          .where((c) => matchesVaultFilter(c, filter))
-          .where((c) => folder == null || c.categoryId == folder.id)
-          .toList(),
-      sort,
-    );
+    final shown = ref.watch(vaultShownProvider);
 
     // Los filtros de tipo solo aparecen si hay algo de ese tipo (o si ya está
     // elegido): una bóveda solo de contraseñas no se llena de pastillas vacías.
@@ -289,6 +333,8 @@ class _VaultListState extends ConsumerState<VaultList> {
             hint: l.homeSearchHint,
             clearTooltip: l.commonClear,
             controller: _search,
+            focusNode: widget.searchFocus,
+            shortcutHint: widget.searchShortcut,
             onChanged: _onSearch,
           ),
         ),
@@ -415,7 +461,10 @@ class _VaultListState extends ConsumerState<VaultList> {
                       indent: AppSpace.md + 40 + AppSpace.md,
                       color: p.ruleSoft,
                     ),
-                    itemBuilder: (context, i) => _row(shown[i], l, health),
+                    itemBuilder: (context, i) => KeyedSubtree(
+                      key: _rowKeys.putIfAbsent(shown[i].id, GlobalKey.new),
+                      child: _row(shown[i], l, health),
+                    ),
                   ),
           ),
         ),
@@ -709,6 +758,20 @@ String? vaultSubtitle(Credential c) {
   if (w == null || w.isEmpty) return null;
   final host = Uri.tryParse(w)?.host ?? '';
   return host.isEmpty ? w : host.replaceFirst(RegExp(r'^www\.'), '');
+}
+
+/// Los dos atajos de copiar (PAN-9): el usuario y lo principal del tipo
+/// (contraseña, código, clave), con las reglas de los botones de la fila.
+({QuickCopy? user, QuickCopy? secret}) vaultCopyKeys(
+  BuildContext context,
+  Credential c,
+  AppLocalizations l,
+) {
+  final all = vaultQuickCopies(context, c, l);
+  return (
+    user: all.where((q) => q.tooltip == l.vaultCopyUser).firstOrNull,
+    secret: all.where((q) => q.tooltip != l.vaultCopyUser).firstOrNull,
+  );
 }
 
 /// Lo que cada tipo deja copiar en un toque desde la lista. El usuario, el

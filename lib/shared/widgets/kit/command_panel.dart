@@ -43,6 +43,7 @@ class CommandItem {
     this.detail,
     this.shortcut,
     this.keywords = '',
+    this.actions = const [],
   });
 
   final String label;
@@ -61,6 +62,31 @@ class CommandItem {
 
   /// Palabras que también la encuentran (sin mostrar), en los dos idiomas.
   final String keywords;
+
+  /// Lo que se hace con ella sin abrirla ("Copiar usuario"): a la vista en la
+  /// fila resaltada, cada una con su atajo.
+  final List<CommandAction> actions;
+}
+
+/// Una acción de la fila resaltada, con su atajo: el ratón la toca, el teclado
+/// la dispara con [activator] (salvo con texto marcado en el campo, para que
+/// Ctrl+C siga copiando ese texto).
+class CommandAction {
+  const CommandAction({
+    required this.label,
+    required this.icon,
+    required this.activator,
+    required this.keys,
+    required this.onRun,
+  });
+
+  final String label;
+  final IconData icon;
+  final SingleActivator activator;
+
+  /// El atajo como se lee: "Ctrl B".
+  final String keys;
+  final VoidCallback onRun;
 }
 
 /// Un grupo con nombre ("Acciones", "Credenciales").
@@ -179,6 +205,32 @@ class _CommandPanelState extends State<CommandPanel> {
     }
   }
 
+  KeyEventResult _onKey(KeyEvent event, List<CommandItem> flat) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _move(1, flat.length);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      _move(-1, flat.length);
+      return KeyEventResult.handled;
+    }
+    if (event is KeyDownEvent &&
+        flat.isNotEmpty &&
+        _query.selection.isCollapsed) {
+      for (final a in flat[_active].actions) {
+        if (a.activator.accepts(event, HardwareKeyboard.instance)) {
+          a.onRun();
+          return KeyEventResult.handled;
+        }
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -227,13 +279,10 @@ class _CommandPanelState extends State<CommandPanel> {
           side: BorderSide(color: p.rule, width: AppDepth.hairline),
         ),
         clipBehavior: Clip.antiAlias,
-        child: CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
-                _move(1, flat.length),
-            const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
-                _move(-1, flat.length),
-          },
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: (_, event) => _onKey(event, flat),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -415,6 +464,18 @@ class _CommandRow extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
+                          if (active && item.actions.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSpace.xs),
+                              child: Wrap(
+                                spacing: AppSpace.sm,
+                                runSpacing: AppSpace.xs,
+                                children: [
+                                  for (final a in item.actions)
+                                    _ActionChip(action: a),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -437,6 +498,51 @@ class _CommandRow extends StatelessWidget {
   }
 }
 
+/// Una acción de la fila resaltada: su nombre y su tecla, con borde fino.
+class _ActionChip extends StatelessWidget {
+  const _ActionChip({required this.action});
+
+  final CommandAction action;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
+    return Material(
+      color: p.sheet,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.controlAll,
+        side: BorderSide(color: p.rule, width: AppDepth.hairline),
+      ),
+      child: InkWell(
+        onTap: action.onRun,
+        borderRadius: AppRadius.controlAll,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.sm,
+            vertical: AppSpace.xs,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(action.icon, size: 16, color: p.ink),
+              const SizedBox(width: AppSpace.xs + 2),
+              Flexible(
+                child: Text(
+                  action.label,
+                  style: t.labelMedium!.copyWith(color: p.ink),
+                ),
+              ),
+              const SizedBox(width: AppSpace.sm),
+              KeyHint(action.keys),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _KeyLegend extends StatelessWidget {
   const _KeyLegend({required this.keys, required this.label, required this.t});
 
@@ -450,9 +556,12 @@ class _KeyLegend extends StatelessWidget {
     children: [
       KeyHint(keys),
       const SizedBox(width: AppSpace.xs + 2),
-      Text(
-        label,
-        style: t.labelMedium!.copyWith(color: context.palette.inkSoft),
+      // Con la letra grande el nombre baja de renglón en vez de salirse.
+      Flexible(
+        child: Text(
+          label,
+          style: t.labelMedium!.copyWith(color: context.palette.inkSoft),
+        ),
       ),
     ],
   );

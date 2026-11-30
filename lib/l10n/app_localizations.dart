@@ -885,6 +885,102 @@ abstract class AppLocalizations {
   /// **'Esa combinación ya la usa otro atajo'**
   String get shortcutConflict;
 
+  /// No description provided for @shortcutCopyUsername.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar usuario'**
+  String get shortcutCopyUsername;
+
+  /// No description provided for @shortcutCopyPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar contraseña'**
+  String get shortcutCopyPassword;
+
+  /// No description provided for @shortcutSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en la bóveda'**
+  String get shortcutSearch;
+
+  /// No description provided for @shortcutHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los atajos'**
+  String get shortcutHelp;
+
+  /// No description provided for @shortcutsSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Atajos de teclado'**
+  String get shortcutsSheetTitle;
+
+  /// No description provided for @shortcutsListMove.
+  ///
+  /// In es, this message translates to:
+  /// **'Moverse en la lista'**
+  String get shortcutsListMove;
+
+  /// No description provided for @shortcutsCloseDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar el detalle'**
+  String get shortcutsCloseDetail;
+
+  /// No description provided for @shortcutsQuickFill.
+  ///
+  /// In es, this message translates to:
+  /// **'Quick-Fill desde cualquier app'**
+  String get shortcutsQuickFill;
+
+  /// No description provided for @shortcutsBringFront.
+  ///
+  /// In es, this message translates to:
+  /// **'Traer SoloKey al frente desde cualquier app'**
+  String get shortcutsBringFront;
+
+  /// No description provided for @shortcutsChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar atajos'**
+  String get shortcutsChange;
+
+  /// No description provided for @commandSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca una credencial o una acción'**
+  String get commandSearchHint;
+
+  /// No description provided for @syncNavError.
+  ///
+  /// In es, this message translates to:
+  /// **'Falló'**
+  String get syncNavError;
+
+  /// No description provided for @desktopPickCredential.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una credencial'**
+  String get desktopPickCredential;
+
+  /// No description provided for @desktopPickCredentialHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Con ↑ ↓ te mueves en la lista y con Ctrl + / ves todos los atajos.'**
+  String get desktopPickCredentialHint;
+
+  /// No description provided for @desktopSidebarFold.
+  ///
+  /// In es, this message translates to:
+  /// **'Plegar la barra'**
+  String get desktopSidebarFold;
+
+  /// No description provided for @desktopSidebarUnfold.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir la barra'**
+  String get desktopSidebarUnfold;
+
   /// No description provided for @languageSystem.
   ///
   /// In es, this message translates to:
@@ -1902,44 +1998,14 @@ abstract class AppLocalizations {
   /// No description provided for @quickFillTitle.
   ///
   /// In es, this message translates to:
-  /// **'Autocompletado rápido'**
+  /// **'Quick-Fill'**
   String get quickFillTitle;
-
-  /// No description provided for @quickFillCloseTooltip.
-  ///
-  /// In es, this message translates to:
-  /// **'Cerrar (Esc)'**
-  String get quickFillCloseTooltip;
 
   /// No description provided for @quickFillSearchHint.
   ///
   /// In es, this message translates to:
-  /// **'Buscar credencial…'**
+  /// **'Busca una credencial'**
   String get quickFillSearchHint;
-
-  /// No description provided for @quickFillLoadError.
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudieron cargar las credenciales'**
-  String get quickFillLoadError;
-
-  /// No description provided for @quickFillNoMatches.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin coincidencias'**
-  String get quickFillNoMatches;
-
-  /// No description provided for @quickFillFooter.
-  ///
-  /// In es, this message translates to:
-  /// **'Copia el dato y pégalo (Ctrl+V) en el campo · se limpia solo del portapapeles'**
-  String get quickFillFooter;
-
-  /// No description provided for @quickFillCopyUser.
-  ///
-  /// In es, this message translates to:
-  /// **'Copiar usuario'**
-  String get quickFillCopyUser;
 
   /// No description provided for @quickFillCopyPassword.
   ///
@@ -3675,42 +3741,6 @@ abstract class AppLocalizations {
   /// **'Sincronizar'**
   String get navSync;
 
-  /// No description provided for @desktopEmptyVault.
-  ///
-  /// In es, this message translates to:
-  /// **'Bóveda vacía'**
-  String get desktopEmptyVault;
-
-  /// No description provided for @desktopCreateFolder.
-  ///
-  /// In es, this message translates to:
-  /// **'Crear carpeta'**
-  String get desktopCreateFolder;
-
-  /// No description provided for @desktopSelectFolderTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Selecciona una carpeta'**
-  String get desktopSelectFolderTitle;
-
-  /// No description provided for @desktopSelectFolderSub.
-  ///
-  /// In es, this message translates to:
-  /// **'Haz clic en una carpeta de la lista para ver su contenido aquí.'**
-  String get desktopSelectFolderSub;
-
-  /// No description provided for @desktopSecureVaultTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Bóveda Segura'**
-  String get desktopSecureVaultTitle;
-
-  /// No description provided for @desktopSelectCredentialSub.
-  ///
-  /// In es, this message translates to:
-  /// **'Selecciona una credencial de la lista para ver o editar sus detalles.'**
-  String get desktopSelectCredentialSub;
-
   /// No description provided for @desktopNewFolderTooltip.
   ///
   /// In es, this message translates to:
@@ -3722,48 +3752,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Nueva credencial'**
   String get desktopNewCredentialTooltip;
-
-  /// No description provided for @desktopLockVault.
-  ///
-  /// In es, this message translates to:
-  /// **'Bloquear Bóveda'**
-  String get desktopLockVault;
-
-  /// No description provided for @desktopSectionVault.
-  ///
-  /// In es, this message translates to:
-  /// **'Bóveda'**
-  String get desktopSectionVault;
-
-  /// No description provided for @desktopSectionSecurity.
-  ///
-  /// In es, this message translates to:
-  /// **'Seguridad'**
-  String get desktopSectionSecurity;
-
-  /// No description provided for @desktopSectionDevices.
-  ///
-  /// In es, this message translates to:
-  /// **'Dispositivos'**
-  String get desktopSectionDevices;
-
-  /// No description provided for @desktopCollapseSidebar.
-  ///
-  /// In es, this message translates to:
-  /// **'Colapsar barra lateral'**
-  String get desktopCollapseSidebar;
-
-  /// No description provided for @desktopExpandSidebar.
-  ///
-  /// In es, this message translates to:
-  /// **'Expandir barra lateral'**
-  String get desktopExpandSidebar;
-
-  /// No description provided for @desktopWatchtowerBadge.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, one{{count} elemento requiere atención} other{{count} elementos requieren atención}}'**
-  String desktopWatchtowerBadge(int count);
 
   /// No description provided for @trayShowVault.
   ///

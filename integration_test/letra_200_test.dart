@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:solokey/features/autofill/presentation/quick_fill_screen.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
@@ -13,7 +15,8 @@ import 'package:solokey/features/vault_access/presentation/recovery_screen.dart'
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
 import 'package:solokey/features/vault_access/presentation/unlock_screen.dart';
 import 'package:solokey/l10n/app_localizations.dart';
-import 'package:solokey/shared/widgets/kit/notice.dart';
+import 'package:solokey/router/app_router.dart';
+import 'package:solokey/shared/widgets/kit/kit.dart';
 
 import 'package:solokey/main.dart' as app;
 
@@ -170,6 +173,45 @@ void main() {
           await tester.pump(const Duration(milliseconds: 300));
         }
         await waitFor(tester, find.byType(VaultList).hitTestable());
+      }
+
+      // --- El escritorio (PAN-9): la paleta, la hoja de atajos, la barra plegada y Quick-Fill ---
+      if (find.byType(NavItem).evaluate().isNotEmpty) {
+        final paleta = find.byType(CommandPanel);
+        await _conCtrl(tester, LogicalKeyboardKey.keyK);
+        await waitFor(tester, paleta);
+        await tester.enterText(
+          find.descendant(of: paleta, matching: find.byType(TextField)),
+          'Banco',
+        );
+        await waitFor(
+          tester,
+          find.descendant(
+            of: paleta,
+            matching: find.text(l.shortcutCopyUsername),
+          ),
+        );
+        await rev.revisar(tester, 'Paleta Ctrl+K con una credencial');
+        await tester.binding.handlePopRoute();
+        await _esperarQueSeVaya(tester, paleta);
+
+        await _conCtrl(tester, LogicalKeyboardKey.slash);
+        await waitFor(tester, find.text(l.shortcutsSheetTitle));
+        await rev.revisar(tester, 'Hoja de atajos');
+        await tester.binding.handlePopRoute();
+        await _esperarQueSeVaya(tester, find.byType(PaperSheet));
+
+        await tapVisible(tester, find.byTooltip(l.desktopSidebarFold));
+        await waitFor(tester, find.byTooltip(l.desktopSidebarUnfold));
+        await rev.revisar(tester, 'Barra plegada');
+        await tapVisible(tester, find.byTooltip(l.desktopSidebarUnfold));
+        await waitFor(tester, find.byTooltip(l.desktopSidebarFold));
+
+        GoRouter.of(
+          tester.element(find.byType(VaultList)),
+        ).go(AppRoutes.quickFill);
+        await waitFor(tester, find.byType(QuickFillScreen));
+        await rev.revisar(tester, 'Quick-Fill');
       }
     },
     // Solo con datos aislados y el permiso explicito de borrar.
@@ -351,6 +393,14 @@ Future<void> _escribirYEnviar(
   await _escribir(tester, label, texto);
   await tester.testTextInput.receiveAction(TextInputAction.done);
   await tester.pump(const Duration(milliseconds: 200));
+}
+
+/// Una tecla con Ctrl, como la pulsa una persona.
+Future<void> _conCtrl(WidgetTester tester, LogicalKeyboardKey tecla) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(tecla);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await tester.pump(const Duration(milliseconds: 300));
 }
 
 /// Cierra el teclado (en Android tapa el boton) y toca el boton con ese texto.

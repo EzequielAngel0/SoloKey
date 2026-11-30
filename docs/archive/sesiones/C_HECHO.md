@@ -4,6 +4,7 @@ Lo terminado del carril C (Pantallas y flujos), una o dos líneas por ID. Lo abi
 
 | ID | Qué | Cuándo |
 |---|---|---|
+| PAN-9 | Escritorio: barra lateral como la del celular (carpetas, Seguridad con su cuenta, Sincronización con su estado, Ajustes y Bloquear abajo, se pliega), Ctrl+K con copiar a la vista y Enter que abre, Ctrl+B y Ctrl+C copian, Ctrl+F, flechas, Esc, Ctrl+/ con todos los atajos (cambiables en Ajustes) y Quick-Fill como la paleta. E2E: `vault_e2e_test` y `letra_200_test` | 2026-11-30 |
 | PAN-8 | Ajustes como lista por intención (cada fila con su valor y una hoja de opciones), "Crear respaldo" e "Importar" en tres pasos (dice lo que no se entendió), archivos seguros con Abrir, Guardar y Borrar a la vista, autocompletar sin degradado; sin pantalla de passkeys. E2E: `vault_e2e_test` | 2026-11-30 |
 | PAN-7 | Sincronización con el kit: estado arriba (con quién, la última vez, "Sincronizar ahora"), dispositivos, la última ronda en una fila con el historial en una hoja, y vincular abajo; QR de un uso con "Caduca en" y "QR nuevo"; aviso para volver a vincular tras la v1. E2E: `vault_e2e_test` | 2026-11-29 |
 | PAN-5 | Carpetas como filtro con el kit: hoja "Administrar carpeta" (renombrar, subcarpeta, favorita, borrar sin perder nada), selector con el árbol abierto, "Elegir" para mover varias y en Windows el árbol en la barra lateral (filtra y recibe filas arrastradas). E2E: `vault_e2e_test` | 2026-11-29 |

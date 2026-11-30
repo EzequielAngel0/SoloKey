@@ -145,6 +145,29 @@ enum AppShortcut {
   lock(
     'lock',
     ShortcutBinding(trigger: LogicalKeyboardKey.keyL, control: true),
+  ),
+
+  /// PAN-9: copiar de la seleccionada (o de la resaltada en Ctrl+K). Con texto
+  /// marcado en un campo, Ctrl+C sigue copiando ese texto.
+  copyUsername(
+    'copy_username',
+    ShortcutBinding(trigger: LogicalKeyboardKey.keyB, control: true),
+  ),
+  copyPassword(
+    'copy_password',
+    ShortcutBinding(trigger: LogicalKeyboardKey.keyC, control: true),
+  ),
+
+  /// La búsqueda de la bóveda.
+  search(
+    'search',
+    ShortcutBinding(trigger: LogicalKeyboardKey.keyF, control: true),
+  ),
+
+  /// La hoja con todos los atajos.
+  shortcutsHelp(
+    'shortcuts_help',
+    ShortcutBinding(trigger: LogicalKeyboardKey.slash, control: true),
   );
 
   const AppShortcut(this.id, this.defaultBinding);
