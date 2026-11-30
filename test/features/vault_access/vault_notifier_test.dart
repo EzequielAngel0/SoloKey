@@ -26,6 +26,9 @@ class _FakeUnlockUseCase implements UnlockVaultUseCase {
       throw UnimplementedError('not used');
 
   @override
+  Future<bool> willMigrate() async => false;
+
+  @override
   void lock() {}
 }
 

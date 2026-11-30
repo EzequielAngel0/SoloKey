@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../app/di/injection.dart';
+import '../core/infrastructure/vault/vault_store.dart';
 import '../core/services/notification_navigation.dart';
 import '../features/credentials/presentation/credential_detail_screen.dart';
 import '../features/credentials/presentation/credential_form_screen.dart';
@@ -15,6 +17,7 @@ import '../features/secure_files/presentation/secure_files_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/vault_access/application/vault_state_provider.dart';
 import '../features/vault_access/presentation/recovery_screen.dart';
+import '../features/vault_access/presentation/recovery_update_screen.dart';
 import '../features/vault_access/presentation/setup_screen.dart';
 import '../features/vault_access/presentation/splash_screen.dart';
 import '../features/vault_access/presentation/unlock_screen.dart';
@@ -28,6 +31,7 @@ abstract final class AppRoutes {
   static const setup = '/setup';
   static const unlock = '/unlock';
   static const recovery = '/recovery';
+  static const recoveryUpdate = '/recovery-update';
   static const home = '/home';
   static const credentialDetail = '/credentials/:id';
   static const passwordHistory = '/credentials/:id/history';
@@ -84,10 +88,22 @@ class _RouterNotifier extends ChangeNotifier {
         loc.startsWith('/secure-files') ||
         loc.startsWith('/autofill-onboarding') ||
         loc.startsWith('/quick-fill') ||
-        loc.startsWith('/sync');
+        loc.startsWith('/sync') ||
+        loc == AppRoutes.recoveryUpdate;
 
     // Redirect to unlock if trying to access protected routes while locked
     if (onProtected && !isUnlocked) return AppRoutes.unlock;
+
+    // Tras migrar una v1 con código de recuperación, nada se abre hasta guardar
+    // el nuevo (ni atajos ni notificaciones).
+    if (isUnlocked) {
+      final pending = getIt.isRegistered<VaultStore>() &&
+          getIt<VaultStore>().recoveryUpdatePending;
+      if (pending) {
+        return loc == AppRoutes.recoveryUpdate ? null : AppRoutes.recoveryUpdate;
+      }
+      if (loc == AppRoutes.recoveryUpdate) return AppRoutes.home;
+    }
 
     // If already unlocked and still on unlock/splash, go home
     if (isUnlocked && (loc == AppRoutes.unlock || loc == AppRoutes.splash)) {
@@ -140,6 +156,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.recovery,
         builder: (_, _) => const RecoveryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.recoveryUpdate,
+        builder: (_, _) => const RecoveryUpdateScreen(),
       ),
       GoRoute(
         path: AppRoutes.qrScanner,

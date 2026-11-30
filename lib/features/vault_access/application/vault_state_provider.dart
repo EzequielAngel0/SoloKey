@@ -33,6 +33,9 @@ enum VaultErrorKind {
   /// WiFi/remote unlock failed.
   remoteFailed,
 
+  /// Migrating the v1 vault failed with the right password (v1 left intact).
+  migrationFailed,
+
   /// Any other/unexpected failure ([message] carries the raw detail, if any).
   generic,
 }
@@ -82,6 +85,8 @@ class VaultNotifier extends _$VaultNotifier {
       );
     } on VaultWipedException {
       state = const VaultState.error(kind: VaultErrorKind.wiped);
+    } on VaultMigrationFailedException {
+      state = const VaultState.error(kind: VaultErrorKind.migrationFailed);
     } on ArgumentError {
       state = const VaultState.error(kind: VaultErrorKind.wrongPassword);
     } catch (e) {

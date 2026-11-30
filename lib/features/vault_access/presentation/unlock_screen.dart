@@ -30,6 +30,9 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   final _localAuth = LocalAuthentication();
   bool _biometricAvailable = false;
 
+  /// Solo hay la bóveda v1: la maestra la actualiza (la biometría no puede).
+  bool _migrating = false;
+
   final _passwordCtrl = SecretTextController();
 
   /// Último error, a la vista sobre los botones (no en un aviso que se va).
@@ -49,6 +52,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   void initState() {
     super.initState();
     _checkBiometrics();
+    _checkMigration();
     _listenForRemoteUnlock();
     _refreshLockout();
   }
@@ -216,6 +220,15 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
     }
   }
 
+  Future<void> _checkMigration() async {
+    try {
+      final m = await ref.read(unlockVaultUseCaseProvider).willMigrate();
+      if (mounted && m) setState(() => _migrating = true);
+    } catch (_) {
+      // Sin saberlo, el botón dice "Desbloquear": la migración igual ocurre.
+    }
+  }
+
   /// Desbloquea con la contraseña escrita en el campo (teclado del sistema).
   Future<void> _unlockFromField() async {
     final password = _passwordCtrl.text;
@@ -279,6 +292,8 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
         return l10n.unlockBiometricFailed;
       case VaultErrorKind.remoteFailed:
         return l10n.unlockRemoteError;
+      case VaultErrorKind.migrationFailed:
+        return l10n.unlockMigrationFailed;
       case VaultErrorKind.generic:
         return l10n.unlockGenericError;
     }
@@ -353,6 +368,10 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
     final locked = _lockout > Duration.zero;
     final lockedLabel = l10n.unlockLockedFor(_formatLockout(_lockout));
     final hint = _attemptsHint(l10n);
+    final bio = _biometricAvailable && !_migrating;
+    final unlockLabel = busy && _migrating
+        ? l10n.unlockMigrating
+        : l10n.unlockButton;
 
     Widget gap([double h = AppSpace.lg]) => SizedBox(height: h);
 
@@ -382,7 +401,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
         if (hint != null) ...[hint, gap()],
 
         // Primero la biometría o Windows Hello (ADR-0013).
-        if (_biometricAvailable) ...[
+        if (bio) ...[
           PaperButton(
             label: locked ? lockedLabel : _biometricLabel(l10n),
             icon: _biometricIcon,
@@ -405,7 +424,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
           label: l10n.unlockMasterPasswordHint,
           revealTooltip: l10n.commonShowPassword,
           hideTooltip: l10n.commonHidePassword,
-          autofocus: !_biometricAvailable && _isDesktopPlatform,
+          autofocus: !bio && _isDesktopPlatform,
           enabled: !locked,
           textInputAction: TextInputAction.go,
           autofillHints: const [AutofillHints.password],
@@ -413,12 +432,10 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
         ),
         gap(AppSpace.md),
         PaperButton(
-          kind: _biometricAvailable
-              ? PaperButtonKind.secondary
-              : PaperButtonKind.primary,
-          label: locked ? lockedLabel : l10n.unlockButton,
+          kind: bio ? PaperButtonKind.secondary : PaperButtonKind.primary,
+          label: locked ? lockedLabel : unlockLabel,
           onPressed: locked ? null : _unlockFromField,
-          busy: busy && !_biometricAvailable,
+          busy: busy && !bio,
           expand: true,
         ),
         gap(),

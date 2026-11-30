@@ -201,6 +201,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unlockGenericError => 'No se pudo desbloquear la bóveda.';
 
   @override
+  String get unlockMigrating => 'Actualizando tu bóveda';
+
+  @override
+  String get unlockMigrationFailed =>
+      'No se pudo actualizar; tu bóveda anterior sigue intacta.';
+
+  @override
+  String get recoveryUpdateTitle => 'Tu bóveda se actualizó';
+
+  @override
+  String get recoveryUpdateBody =>
+      'Tu código de recuperación viejo ya no sirve. Guarda este nuevo: es la única forma de entrar si olvidas tu contraseña maestra.';
+
+  @override
   String get unlockWithWindowsHello => 'Desbloquear con Windows Hello';
 
   @override

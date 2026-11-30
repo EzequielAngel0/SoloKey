@@ -2,9 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:solokey/app/di/injection.dart';
 import 'package:solokey/core/infrastructure/rust/api/backup.dart'
@@ -16,18 +19,26 @@ import 'package:solokey/core/services/ssh_key_generator_service.dart';
 import 'package:solokey/core/services/vault_export_service.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/domain/repositories/i_credential_repository.dart';
+import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
 import 'package:solokey/features/secure_files/domain/repositories/i_secure_file_repository.dart';
-import 'package:solokey/features/vault_access/application/unlock_vault_use_case.dart';
-import 'package:solokey/features/vault_access/application/vault_exceptions.dart';
+import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
+import 'package:solokey/features/vault_access/presentation/recovery_update_screen.dart';
+import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
+import 'package:solokey/features/vault_access/presentation/unlock_screen.dart';
+import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/main.dart' as app;
+import 'package:solokey/router/app_router.dart';
 
 import 'support/e2e_helpers.dart';
 
 /// Migracion de la v1 a la v2 en el equipo (NUC-2), con la boveda de prueba de los vectores de CAL-2
 /// (`vectores/v1/`), nunca con una real: copia la BD drift, `secure_files/` y el almacen seguro a la carpeta AISLADA
-/// (NUC-6) y desbloquea por el caso de uso de la app (nucleo Rust, DLL o `.so`, almacen y rutas reales).
+/// (NUC-6) y desbloquea por la pantalla de la app (nucleo Rust, DLL o `.so`, almacen y rutas reales).
 ///
-/// Comprueba: la maestra incorrecta no toca la v1; la correcta (con `ñ` y emoji: la doble codificacion UTF-8 de la
-/// v1) migra todo, deja la copia previa, borra los originales y las claves viejas, y la v2 se reabre sin migrar.
+/// Comprueba: una v1 ilegible avisa que no se actualizo y la deja; la maestra incorrecta no toca la v1; la correcta
+/// (con `ñ` y emoji: la doble codificacion UTF-8 de la v1) dice "Actualizando tu boveda", migra todo, deja la copia
+/// previa, borra los originales y las claves viejas; antes de entrar pide guardar el codigo de recuperacion nuevo
+/// (el de la v1 ya no sirve) y no deja saltarlo; la v2 se reabre sin migrar ni volver a pedirlo.
 ///
 /// Corre solo con las banderas de borrado aislado y la ruta de los vectores (no hay forma de verlos en Android):
 /// `run_integration_tests.ps1` y el job de Windows de la CI le pasan `E2E_ALLOW_WIPE=1`, `SOLOKEY_DATA_DIR` (una
@@ -52,35 +63,117 @@ void main() {
     final fileCount = (v['secureFiles'] as List).length;
 
     await resetVault();
+
+    // La app arranca sin boveda (primer uso); luego aparece la v1 en el equipo y se va a desbloquear.
+    // Con la letra al 200 % (CAL-1): las pantallas nuevas se revisan en los dos temas y los dos idiomas.
+    RevisionLetraYTemas.prepararAntesDeArrancar(tester);
+    final delTest = FlutterError.onError;
+    app.main(const <String>[]); // sin await: en escritorio espera a la ventana
+    final rev = RevisionLetraYTemas.instalar(delTest);
+    await waitFor(tester, find.byType(SetupScreen));
+    final l = AppLocalizations.of(tester.element(find.byType(SetupScreen)));
+    final router = GoRouter.of(tester.element(find.byType(SetupScreen)));
+
     final loc = await resolveDataLocation();
-    File(
-      p.join(_vectorsDir, 'boveda', 'vault_guard_db.sqlite'),
-    ).copySync(loc.v1Db);
     Directory(loc.v1SecureFiles).createSync(recursive: true);
     for (final f in Directory(
       p.join(_vectorsDir, 'boveda', 'secure_files'),
     ).listSync().whereType<File>()) {
       f.copySync(p.join(loc.v1SecureFiles, p.basename(f.path)));
     }
-
-    await configureDependencies();
     final storage = getIt<FlutterSecureStorage>();
     for (final e in (boveda['secureStorage'] as Map<String, dynamic>).entries) {
       await storage.write(key: e.key, value: e.value as String);
     }
-    final unlock = getIt<UnlockVaultUseCase>();
-    expect(await getIt<VaultStore>().exists(), isTrue);
+    final master = boveda['masterPassword'] as String;
 
-    // Maestra incorrecta: falla como siempre y la v1 sigue ahi.
-    await expectLater(
-      unlock.execute(boveda['wrongPassword'] as String),
-      throwsA(isA<WrongMasterPasswordException>()),
+    // Se toca el campo antes de escribir: tras un intento, enterText escribiria a la nada.
+    Future<void> desbloquear(String clave) async {
+      final campo = fieldByLabel(l.unlockMasterPasswordHint);
+      await tapVisible(tester, campo);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.enterText(campo, clave);
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(campo).controller?.text == clave,
+        isTrue,
+        reason: 'la maestra no entro al campo',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tapVisible(tester, find.text(l.unlockButton).last);
+    }
+
+    // Una v1 que no se puede leer: con la maestra correcta avisa que no se actualizo y la v1 sigue ahi.
+    File(loc.v1Db).writeAsBytesSync(List.filled(8192, 7));
+    expect(await getIt<VaultStore>().exists(), isTrue);
+    router.go(AppRoutes.unlock);
+    await waitFor(tester, find.byType(UnlockScreen));
+    await tester.pump(const Duration(milliseconds: 500));
+    await desbloquear(master);
+    await waitFor(
+      tester,
+      find.text(l.unlockMigrationFailed),
+      timeout: const Duration(seconds: 60),
+    );
+    expect(File(loc.v1Db).existsSync(), isTrue);
+    expect(await getIt<VaultStore>().needsMigration(), isTrue);
+    await rev.revisar(tester, 'Desbloqueo: no se pudo actualizar');
+
+    // La v1 de verdad. Maestra incorrecta: falla como siempre y la v1 sigue ahi.
+    File(
+      p.join(_vectorsDir, 'boveda', 'vault_guard_db.sqlite'),
+    ).copySync(loc.v1Db);
+    await desbloquear(boveda['wrongPassword'] as String);
+    await waitFor(
+      tester,
+      find.text(l.unlockWrongPassword),
+      timeout: const Duration(seconds: 60),
     );
     expect(File(loc.v1Db).existsSync(), isTrue);
     expect(await storage.read(key: 'master_key_config'), isNotNull);
 
-    // Maestra correcta: migra.
-    await unlock.execute(boveda['masterPassword'] as String);
+    // Maestra correcta: el boton dice que actualiza y, al entrar, pide el codigo nuevo.
+    await desbloquear(master);
+    expect(find.text(l.unlockMigrating), findsOneWidget);
+    await waitFor(
+      tester,
+      find.byType(RecoveryUpdateScreen),
+      timeout: const Duration(seconds: 60),
+    );
+    expect(await storage.read(key: kRecoveryResetNeeded), '1');
+    await waitFor(tester, find.byType(SelectableText));
+    await rev.revisar(tester, 'Codigo nuevo tras migrar');
+
+    // No se llega a la boveda sin guardarlo.
+    router.go(AppRoutes.home);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(RecoveryUpdateScreen), findsOneWidget);
+    expect(find.byType(VaultList), findsNothing);
+
+    final code = tester
+        .widget<SelectableText>(find.byType(SelectableText))
+        .data!;
+    final groups = code.split('-');
+    final asked = List.generate(groups.length, (i) => i + 1).firstWhere(
+      (n) => fieldByLabel(l.setupCodeConfirmLabel(n)).evaluate().isNotEmpty,
+    );
+    final groupField = fieldByLabel(l.setupCodeConfirmLabel(asked));
+    Future<void> grupo(String texto) async {
+      await tapVisible(tester, groupField);
+      await tester.enterText(groupField, texto);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    await grupo('NOPE');
+    await waitFor(tester, find.text(l.setupCodeConfirmWrong(asked)));
+    await grupo(groups[asked - 1]);
+    await waitFor(tester, find.byType(VaultList).hitTestable());
+    expect(await storage.read(key: kRecoveryResetNeeded), isNull);
+    expect(getIt<VaultStore>().recoveryUpdatePending, isFalse);
+    expect(await getIt<VaultStore>().checkRecovery(code), isTrue);
+
     final migrated = await getIt<ICredentialRepository>().getAll();
     expect(migrated.map((c) => c.title).toSet(), titles);
     expect((await getIt<ISecureFileRepository>().getAll()).length, fileCount);
@@ -93,11 +186,22 @@ void main() {
       isTrue,
     );
     expect(await storage.read(key: 'master_key_config'), isNull);
-    expect(await storage.read(key: kRecoveryResetNeeded), '1');
 
-    // La v2 se reabre con la misma maestra, sin migrar de nuevo.
-    unlock.lock();
-    await unlock.execute(boveda['masterPassword'] as String);
+    // La v2 se reabre con la misma maestra, sin migrar de nuevo ni volver a pedir el codigo.
+    final vaultState = ProviderScope.containerOf(
+      tester.element(find.byType(VaultList)),
+    ).read(vaultNotifierProvider.notifier);
+    vaultState.lock();
+    await waitFor(tester, find.byType(UnlockScreen));
+    await tester.pump(const Duration(milliseconds: 500));
+    await desbloquear(master);
+    expect(find.text(l.unlockMigrating), findsNothing);
+    await waitFor(
+      tester,
+      find.byType(VaultList).hitTestable(),
+      timeout: const Duration(seconds: 60),
+    );
+    expect(find.byType(RecoveryUpdateScreen), findsNothing);
     expect(
       (await getIt<ICredentialRepository>().getAll()).length,
       migrated.length,
@@ -306,6 +410,7 @@ void main() {
       core_totp.otpauthParse(text: 'https://x.mx/?secret=JBSWY3DPEHPK3PXP'),
       isNull,
     );
-    unlock.lock();
+    vaultState.lock();
+    await waitFor(tester, find.byType(UnlockScreen));
   }, skip: !e2eCanWipe || _vectorsDir.isEmpty);
 }

@@ -199,6 +199,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlockGenericError => 'Could not unlock the vault.';
 
   @override
+  String get unlockMigrating => 'Updating your vault';
+
+  @override
+  String get unlockMigrationFailed =>
+      'Couldn\'t update it; your previous vault is still intact.';
+
+  @override
+  String get recoveryUpdateTitle => 'Your vault was updated';
+
+  @override
+  String get recoveryUpdateBody =>
+      'Your old recovery code no longer works. Save this new one: it is the only way back in if you forget your master password.';
+
+  @override
   String get unlockWithWindowsHello => 'Unlock with Windows Hello';
 
   @override

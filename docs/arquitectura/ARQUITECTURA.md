@@ -97,8 +97,10 @@ en la v2: la bóveda migrada nace sin código y la app pide generar uno.
 
 En la app, la migración corre al primer desbloqueo con la maestra (`VaultStore.open`) si hay v1 y no v2. Después borra del almacén
 seguro las claves de la v1 (config, metadatos, recuperación, biometría y la clave envuelta del desbloqueo por WiFi, que hay que
-volver a registrar) y deja `recovery_reset_needed` si la v1 tenía código. La E2E `migracion_v1_test.dart` lo prueba con los
-vectores de CAL-2.
+volver a registrar) y deja `recovery_reset_needed` si la v1 tenía código: al abrir, `VaultStore.recoveryUpdatePending` lo lee
+y el guardia de rutas lleva a `RecoveryUpdateScreen` (código nuevo con confirmación de un grupo) hasta que se confirma. Si la
+migración falla con la maestra correcta, el desbloqueo lo dice y la v1 queda intacta. La E2E `migracion_v1_test.dart` lo
+prueba por la pantalla con los vectores de CAL-2.
 
 **Respaldo `.skvault`** (NUC-7, `backup.rs`): el núcleo arma, cifra, descifra e importa; Dart (`VaultExportService`) solo pasa
 bytes, la contraseña y una vista previa sin secretos (tipo, carpeta y si ya existe).

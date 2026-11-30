@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,11 +6,11 @@ import '../../../app/di/injection.dart';
 import '../../../core/services/recovery_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_router.dart';
-import '../../../shared/widgets/clipboard_countdown.dart';
 import '../../../shared/widgets/kit/kit.dart';
 import '../application/vault_state_provider.dart';
 import 'widgets/access_layout.dart';
 import 'widgets/master_password_rules.dart';
+import 'widgets/recovery_code_confirm.dart';
 
 enum _Step { create, code, import }
 
@@ -38,15 +36,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   // Paso 2
   String? _code;
-  int _group = 0; // índice del grupo que se pide para confirmar
-  final _groupCtrl = TextEditingController();
-  String? _groupError;
 
   @override
   void dispose() {
     _passCtrl.dispose();
     _confirmCtrl.dispose();
-    _groupCtrl.dispose();
     super.dispose();
   }
 
@@ -82,26 +76,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     setState(() {
       _busy = false;
       _code = code;
-      _group = Random.secure().nextInt(code.split('-').length);
       _step = _Step.code;
     });
   }
 
-  void _confirmCode() {
-    final l10n = AppLocalizations.of(context);
-    final want = _code!.split('-')[_group];
-    if (_groupCtrl.text.trim() != want) {
-      setState(() => _groupError = l10n.setupCodeConfirmWrong(_group + 1));
-      return;
-    }
-    FocusScope.of(context).unfocus();
-    _groupCtrl.clear();
-    setState(() {
-      _groupError = null;
-      _code = null; // ya no hace falta en memoria
-      _step = _Step.import;
-    });
-  }
+  void _codeConfirmed() => setState(() {
+        _code = null; // ya no hace falta en memoria
+        _step = _Step.import;
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -173,9 +155,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   List<Widget> _codeStep(AppLocalizations l10n) {
-    final p = context.palette;
-    final t = Theme.of(context).textTheme;
-    final code = _code!;
     return [
       AccessHeader(
         step: _stepLabel(l10n, 2),
@@ -183,53 +162,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         subtitle: l10n.setupCodeIntro,
       ),
       const SizedBox(height: AppSpace.xl),
-      Notice(
-        title: l10n.recoveryCodeWarning,
-        tone: SafetyTone.weak,
-        icon: Icons.priority_high_rounded,
-      ),
-      const SizedBox(height: AppSpace.lg),
-      PaperCard(
-        title: l10n.recoveryCodeTitle,
-        trailing: CopyButton(
-          tooltip: l10n.recoveryCopyCode,
-          onCopy: () => showClipboardCountdownSnackBar(
-            context: context,
-            label: l10n.recoveryCodeTitle,
-            value: code,
-          ),
-        ),
-        child: SelectableText(
-          code,
-          style: AppTheme.mono(t.titleMedium)
-              .copyWith(color: p.ink, height: 1.6),
-        ),
-      ),
-      const SizedBox(height: AppSpace.xl),
-      TextField(
-        controller: _groupCtrl,
-        autocorrect: false,
-        enableSuggestions: false,
-        style: AppTheme.mono(t.bodyLarge),
-        textInputAction: TextInputAction.done,
-        // Si no coincide, el campo se queda con el foco y el teclado para
-        // corregir; _confirmCode lo suelta al acertar.
-        onEditingComplete: () {},
-        onSubmitted: (_) => _confirmCode(),
-        decoration: InputDecoration(
-          labelText: l10n.setupCodeConfirmLabel(_group + 1),
-          helperText: l10n.setupCodeConfirmHelp,
-          helperMaxLines: 3,
-          errorText: _groupError,
-          errorMaxLines: 3,
-        ),
-      ),
-      const SizedBox(height: AppSpace.xl),
-      PaperButton(
-        label: l10n.setupCodeConfirmButton,
-        onPressed: _confirmCode,
-        expand: true,
-      ),
+      RecoveryCodeConfirm(code: _code!, onConfirmed: _codeConfirmed),
     ];
   }
 
