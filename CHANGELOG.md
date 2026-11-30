@@ -447,6 +447,16 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **PLA-12, icono genérico en la barra de tareas de Windows (2026-11-30)**: `localNotifier.setup(appName: 'SoloKey')`
+  (`lib/main.dart`) fijaba `SoloKey` como AppUserModelID del proceso, pisando el `com.angelezequiel.solokey` de
+  `windows/runner/main.cpp`, y creaba `Programs\SoloKey.lnk` con ese id; WinToast solo revisa el id de un acceso que ya
+  existe, nunca su destino, y el del equipo del dueño apuntaba a un exe de junio que ya no está. La barra resolvía el botón
+  y la lista del clic derecho con ese acceso: icono genérico. Ahora `setup` usa el id del runner y del instalador con
+  `ShortcutPolicy.ignore` (los avisos toman nombre e icono del acceso del instalador; sin instalador salen
+  sin ellos, comprobado con un aviso de prueba en el historial) y el instalador borra el acceso huérfano (`[InstallDelete]`). Visto en Windows con datos aislados: sin el arreglo,
+  botón con icono genérico; con él, el botón de la barra queda en `Appid: com.angelezequiel.solokey` (UI Automation) y la
+  lista muestra la S.
+
 - **Importar ya no truena al terminar (2026-11-30, lo vio E en `e2e-android`, run 46449908959)**: `import_flow_screen.dart`
   cerraba el respaldo (`_opened` a null) antes de pasar al paso 3, y un cuadro en medio (el teclado al irse, en Android)
   construía el paso 2 con `_opened!` nulo. Ahora pasa al paso 3 y después cierra. Intermitente: la E2E de importar de
