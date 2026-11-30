@@ -6,9 +6,13 @@
 /// Name fragments of typical virtual adapters (WSL, VMs, Docker, Hyper-V, VPNs).
 /// Their IPs are usually unreachable from the phone, so an address on one of
 /// these is only used as a last resort when picking the pairing-QR IP.
+/// PLA-13: with a phone as host, its mobile-data interfaces too (`rmnet*`, `ccmni*` on MediaTek,
+/// `clat*`/`v4-*` for 464XLAT, `pdp*`): they often carry a carrier `10.x` that looks private but is
+/// not on the Wi-Fi. Also Wi-Fi Direct (`p2p*`) and VPN tunnels (`tun*`).
 const List<String> kVirtualAdapterHints = [
   'vethernet', 'wsl', 'virtualbox', 'vmware', 'hyper-v', 'docker',
   'loopback', 'bluetooth', 'tailscale', 'zerotier', 'tunnel', 'vpn', 'radmin',
+  'rmnet', 'ccmni', 'clat', 'pdp', 'p2p', 'tun',
 ];
 
 /// True when [ip] is in a private IPv4 range (RFC 1918-ish, matching the
