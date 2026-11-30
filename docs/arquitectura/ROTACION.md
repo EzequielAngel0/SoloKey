@@ -127,5 +127,5 @@ Las **notificaciones nativas** ya están implementadas. Mapa de archivos:
 
 **Limitaciones conocidas (best-effort, por diseño del SO):**
 - Android puede retrasar/omitir tareas de `workmanager` por Doze u optimizaciones de batería agresivas (Samsung/Xiaomi/Huawei). La frecuencia mínima real es ~15 min y nunca es exacta.
-- En Windows, `local_notifier` requiere un acceso directo/AppUserModelID (lo crea `setup`) para que el Action Center muestre el toast; en ejecución de depuración el ícono/título puede verse genérico.
+- En Windows, `local_notifier` usa el AppUserModelID del instalador (`com.angelezequiel.solokey`, sin crear acceso propio: PLA-12) y el Action Center toma nombre e icono de su acceso del menú Inicio; sin instalador, Windows lo muestra igual pero sin ese nombre ni icono. Antes de PLA-12 el icono podía verse genérico (un acceso viejo con otro id).
 - El deep-link al tocar la notificación abre el detalle solo si la bóveda está desbloqueada; si está bloqueada, el guard redirige a `/unlock` (no continúa automáticamente tras desbloquear).

@@ -102,7 +102,13 @@ Future<void> main(List<String> args) async {
           (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
       if (isDesktop) {
-        await localNotifier.setup(appName: 'SoloKey');
+        // PLA-12: local_notifier usa appName como AppUserModelID del proceso (pisaba el de main.cpp) y,
+        // salvo con ignore, crea Programs\<appName>.lnk sin corregir nunca su destino. Con el mismo
+        // id del runner y del instalador, los avisos y la barra de tareas toman el acceso del instalador.
+        await localNotifier.setup(
+          appName: 'com.angelezequiel.solokey',
+          shortcutPolicy: ShortcutPolicy.ignore,
+        );
         await hotKeyManager.unregisterAll();
 
         // Restaura el tamano/posicion de la ultima sesion (persistidos en

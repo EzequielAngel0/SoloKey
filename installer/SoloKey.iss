@@ -67,6 +67,11 @@ Name: "firewall"; Description: "Permitir sincronizacion con el celular en la red
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,*.msix"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+; PLA-12: acceso que dejaba local_notifier (AUMID "SoloKey") apuntando al exe con que se abrio la
+; primera vez; si ese exe ya no existe, la barra de tareas muestra un icono generico. La app ya no lo crea.
+[InstallDelete]
+Type: files; Name: "{userprograms}\{#MyAppName}.lnk"
+
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppId}"
 Name: "{userdesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppId}"; Tasks: desktopicon
