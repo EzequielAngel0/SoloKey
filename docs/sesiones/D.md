@@ -10,7 +10,6 @@ el host).
 |---|---|---|---|---|---|
 | 2 | PLA-13 | **Android como anfitrión de la sync** (para PAN-19): que un celular pueda abrir el servidor y anunciarse en la red (bloqueo de multicast de Wi-Fi, permisos, servidor vivo mientras la pantalla está abierta) | M | ☐ (dueño 2026-11-30) | `sync_service.dart` (`startServer`, `startDiscovery`), `android/` |
 | 3 | PLA-14 | **CI más corto**: no correr `tests.yml` ni el pre-push cuando el cambio es solo `docs/` o `.md`, y bajar los ~18 min de las E2E (hoy Android 18 y Windows 16; Dart 3 y Rust 4): caché de Gradle y de cargo, emulador más ligero | M | ☐ (dueño 2026-11-30) | `.github/workflows/tests.yml`, `.githooks/pre-push` |
-| 4 | | Lo de "Necesita de otros carriles": el falso positivo de `escaneo-deps` y los registrantes de plugins con fin de línea | S | ☐ | abajo |
 
 Antes: lo aprobado está hecho ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
 
@@ -31,8 +30,6 @@ Nada.
 | De | Qué | Para |
 |---|---|---|
 | A | Estructura de `rust/` (NUC-1) | PLA-3 y el `Cargo.lock` de PLA-6 |
-| General | `escaneo-deps.ps1` cuenta 1 alerta de Dependabot con la lista vacía (imprime `ALERTA # ():`, 2026-11-30): en PowerShell 5.1 `@($json \| ConvertFrom-Json)` envuelve el `[]` en vez de desenrollarlo | Que la salida 2 sea real y no diaria |
-| General | `flutter test` y `pub get` reescriben con LF los cinco registrantes de plugins (`linux/flutter/generated_*`, `macos/Flutter/GeneratedPluginRegistrant.swift`, `windows/flutter/generated_*`) y con `core.autocrlf=true` salen modificados en cada carpeta; sumarlos a `.gitattributes` con `text eol=lf` | Que `git status` quede limpio tras probar |
 | C | `VaultNotifier` (`vault_state_provider.dart`) escribe el estado tras cada `await` sin mirar `ref.mounted`: con Riverpod 3.5 lanza si la pantalla se cerró antes (en `unlock`, el `catch` vuelve a escribir y lanza otra vez). Hoy ninguna prueba lo toca | Que no falle el desbloqueo al salir de la pantalla a medias |
 
 ## No reabre

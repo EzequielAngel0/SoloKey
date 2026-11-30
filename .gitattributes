@@ -6,3 +6,10 @@ vectores/v1/boveda/** binary
 # Fuzz del nucleo (SEG-2): semillas binarias tal cual.
 rust/solokey-core/fuzz/semillas/** binary
 rust/solokey-core/fuzz/Containerfile text eol=lf
+# Registrantes de plugins: flutter pub get y flutter test los reescriben con LF; con core.autocrlf=true
+# salian modificados en cada carpeta tras probar (nota de la general, 2026-11-30).
+linux/flutter/generated_plugin_registrant.* text eol=lf
+linux/flutter/generated_plugins.cmake text eol=lf
+macos/Flutter/GeneratedPluginRegistrant.swift text eol=lf
+windows/flutter/generated_plugin_registrant.* text eol=lf
+windows/flutter/generated_plugins.cmake text eol=lf

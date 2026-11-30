@@ -447,6 +447,15 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **`escaneo-deps` sin la alerta fantasma de Dependabot (nota de la general, 2026-11-30)**: en PowerShell 5.1
+  `@($json | ConvertFrom-Json)` envuelve el `[]` en vez de desenrollarlo y contaba una alerta vacía (`ALERTA #  ():`, salida
+  2 a diario). Se guarda antes en una variable. Visto con `-Forzar` en el repo real: el script viejo, 1 alerta y salida 2; el
+  nuevo, 0 alertas y `LIMPIO (0)`.
+- **Los registrantes de plugins ya no salen modificados tras probar (nota de la general, 2026-11-30)**: `flutter pub get` y
+  `flutter test` los reescriben con LF y, con `core.autocrlf=true`, el índice guardaba el tamaño de la copia con CRLF.
+  `.gitattributes` les pone `text eol=lf`. Visto: sin la regla, 7 modificados tras `pub get`; con ella, 0. En una carpeta
+  ya clonada se arregla una vez sacándolos de nuevo (`git checkout --` de los siete).
+
 - **PLA-12, icono genérico en la barra de tareas de Windows (2026-11-30)**: `localNotifier.setup(appName: 'SoloKey')`
   (`lib/main.dart`) fijaba `SoloKey` como AppUserModelID del proceso, pisando el `com.angelezequiel.solokey` de
   `windows/runner/main.cpp`, y creaba `Programs\SoloKey.lnk` con ese id; WinToast solo revisa el id de un acceso que ya
