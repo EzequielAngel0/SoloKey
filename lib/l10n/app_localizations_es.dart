@@ -1547,6 +1547,146 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sidebarFoldersEmpty => 'Aún no hay carpetas';
 
   @override
+  String securityScoreLabel(int score) {
+    return 'Puntaje $score de 100';
+  }
+
+  @override
+  String get securityGroupBreached => 'Comprometidas';
+
+  @override
+  String get securityGroupWeak => 'Débiles';
+
+  @override
+  String get securityGroupReused => 'Repetidas';
+
+  @override
+  String get securityGroupRotation => 'Por cambiar';
+
+  @override
+  String get securityGroupSound => 'Sanas';
+
+  @override
+  String get securityGroupEmpty => 'Nada en este grupo';
+
+  @override
+  String get securityShowAll => 'Ver todas';
+
+  @override
+  String securityVerdictBreached(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cambia primero las $count comprometidas',
+      one: 'Cambia primero la comprometida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictWeak(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Refuerza las $count contraseñas débiles',
+      one: 'Refuerza la contraseña débil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictReused(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contraseñas se repiten entre cuentas',
+      one: 'Una contraseña se repite en otra cuenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictRotation(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contraseñas tocan cambiarse',
+      one: 'Una contraseña toca cambiarla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityVerdictAllGood => 'Todo en orden';
+
+  @override
+  String get securityCheckedOffline =>
+      'Revisado en este equipo, sin buscar filtraciones en línea';
+
+  @override
+  String get securityCheckedOnline =>
+      'Revisado en este equipo y contra filtraciones conocidas';
+
+  @override
+  String securityReasonBreached(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'En $count filtraciones',
+      one: 'En una filtración',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityReasonShort => 'Muy corta';
+
+  @override
+  String get securityReasonNoPassword => 'Sin contraseña';
+
+  @override
+  String securityReasonRotation(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Venció hace $days días',
+      one: 'Venció hace 1 día',
+      zero: 'Vence hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityReasonStale(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Sin cambiar en $days días',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityOnlineTitle => 'Filtraciones en línea';
+
+  @override
+  String get securityOnlineToggle => 'Buscar filtraciones en línea';
+
+  @override
+  String get securityOnlineDetail =>
+      'Pregunta a Have I Been Pwned si tus contraseñas aparecieron en una filtración';
+
+  @override
+  String get securityOnlineFootnote =>
+      'Solo sale el inicio de la huella (hash) de cada contraseña, nunca la contraseña. Apagado, nada sale del equipo.';
+
+  @override
+  String get securityToolsTitle => 'Herramientas';
+
+  @override
+  String get securityGeneratorCopy => 'Copiar';
+
+  @override
   String get formDupTitle => 'Posible duplicado';
 
   @override

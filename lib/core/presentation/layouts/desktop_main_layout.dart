@@ -12,7 +12,8 @@ import '../../../../features/credentials/application/credential_health_provider.
 import '../../../../features/credentials/application/vault_view_provider.dart';
 import '../../../../features/credentials/presentation/credential_detail_screen.dart';
 import '../../../../features/credentials/presentation/credential_form_screen.dart';
-import '../../../../features/credentials/presentation/security_audit_screen.dart';
+import '../../../../features/credentials/presentation/security/security_view.dart';
+import '../../../core/services/notification_navigation.dart';
 import '../../../../features/credentials/presentation/widgets/command_palette.dart';
 import '../../../../features/credentials/presentation/vault/vault_list.dart';
 import '../../../../shared/widgets/kit/bars.dart';
@@ -63,6 +64,7 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
       if (tab >= 0 && tab <= 6) {
         ref.read(desktopSelectedNavigationProvider.notifier).state = tab;
       }
+      _rotationAsked();
     });
   }
 
@@ -161,7 +163,7 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
     final palette = context.palette;
     // For tabs that take full width (Security Audit, Settings, Sync/Transfer)
     if (tabIndex == 3) {
-      return const SecurityAuditScreen();
+      return _buildSecurityPane();
     } else if (tabIndex == 4) {
       return const SettingsScreen();
     } else if (tabIndex == 5) {
@@ -209,6 +211,52 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
   }
 
   Widget _buildMiddleListPane(int tabIndex) => _buildVaultPane();
+
+  /// Seguridad (PAN-6) a todo el ancho; una fila abre su credencial en la
+  /// bóveda, con el detalle a la derecha.
+  Widget _buildSecurityPane() {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: PaperTopBar(
+        title: l10n.navSecurity,
+        automaticallyImplyLeading: false,
+        textScale: MediaQuery.textScalerOf(context).scale(1),
+      ),
+      body: SecurityView(
+        onOpen: (c) {
+          ref.read(desktopSelectedNavigationProvider.notifier).state = 0;
+          ref.read(desktopSelectedCredentialIdProvider.notifier).state = c.id;
+          ref.read(desktopRightPaneModeProvider.notifier).state =
+              RightPaneMode.details;
+        },
+      ),
+    );
+  }
+
+  /// El aviso agrupado de rotación: Seguridad, filtrada en "Por cambiar".
+  /// Tras sembrar la última pestaña guardada, para que no la pise.
+  void _rotationAsked() {
+    if (!mounted ||
+        !_seededDesktopPrefs ||
+        !NotificationNavigation.rotationRequested.value) {
+      return;
+    }
+    NotificationNavigation.rotationRequested.value = false;
+    ref.read(securityFilterProvider.notifier).set(AuditGroup.rotation);
+    ref.read(desktopSelectedNavigationProvider.notifier).state = 3;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    NotificationNavigation.rotationRequested.addListener(_rotationAsked);
+  }
+
+  @override
+  void dispose() {
+    NotificationNavigation.rotationRequested.removeListener(_rotationAsked);
+    super.dispose();
+  }
 
   /// La bóveda (PAN-2): la misma lista del celular, más densa en el panel. El
   /// detalle se abre a la derecha; las favoritas son un filtro, ya no pestaña.
@@ -331,7 +379,7 @@ class _DesktopSidebar extends ConsumerWidget {
         items: [
           _SidebarItemData(
             icon: Icons.shield_rounded,
-            label: l10n.navAudit,
+            label: l10n.navSecurity,
             index: 3,
             badge: auditIssues > 0 ? _CountBadge(count: auditIssues) : null,
             badgeSemantics: auditIssues > 0

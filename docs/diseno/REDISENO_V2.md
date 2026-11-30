@@ -60,8 +60,8 @@ compila en Podman, la DLL de Windows de forma cruzada ([ADR-0012](../adr/0012-to
 | Sana | `#2F7D4F` | `#5CBF85` | Auditoría sin problemas, sincronizado |
 
 - **Tipos de credencial por icono, no por color** (hoy hay 6 colores de tipo).
-- **Liso**: sin degradados, vidrio, brillos ni biseles. Hoy quedan degradados en `autofill_onboarding_screen.dart` y
-  `security_audit_screen.dart` (el del teclado seguro salió en DIS-7). Profundidad = borde fino + sombra suave; esquinas de 12.
+- **Liso**: sin degradados, vidrio, brillos ni biseles. Hoy queda un degradado en `autofill_onboarding_screen.dart` (el del teclado
+  seguro salió en DIS-7 y el de la auditoría en PAN-6). Profundidad = borde fino + sombra suave; esquinas de 12.
 - **Tipografía** (decidida): Atkinson Hyperlegible Next (interfaz) y Atkinson Hyperlegible Mono (secretos y códigos),
   empaquetadas sin red. Cuerpo 16 en móvil y 14 en
   escritorio; en una contraseña revelada, números y símbolos con otro peso, no otro color.

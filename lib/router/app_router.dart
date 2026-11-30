@@ -7,7 +7,6 @@ import '../features/credentials/presentation/credential_detail_screen.dart';
 import '../features/credentials/presentation/credential_form_screen.dart';
 import '../features/credentials/presentation/home_screen.dart';
 import '../features/credentials/presentation/password_history_screen.dart';
-import '../features/credentials/presentation/security_audit_screen.dart';
 import '../features/autofill/presentation/autofill_onboarding_screen.dart';
 import '../features/autofill/presentation/quick_fill_screen.dart';
 import '../features/passkeys/presentation/passkeys_screen.dart';
@@ -35,7 +34,6 @@ abstract final class AppRoutes {
   static const credentialEdit = '/credentials/:id/edit';
   static const credentialCreate = '/credentials/create';
   static const settings = '/settings';
-  static const securityAudit = '/security-audit';
   static const qrScanner = '/qr-scanner';
   static const transfer = '/transfer';
   static const secureFiles = '/secure-files';
@@ -80,7 +78,6 @@ class _RouterNotifier extends ChangeNotifier {
         loc.startsWith('/credentials') ||
         loc.startsWith('/password') ||
         loc.startsWith('/settings') ||
-        loc.startsWith('/security-audit') ||
         loc.startsWith('/qr-scanner') ||
         loc.startsWith('/transfer') ||
         loc.startsWith('/secure-files') ||
@@ -138,10 +135,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (_, _) => const SettingsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.securityAudit,
-        builder: (_, _) => const SecurityAuditScreen(),
       ),
       GoRoute(
         path: AppRoutes.recovery,
