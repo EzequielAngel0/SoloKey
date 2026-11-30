@@ -8,7 +8,7 @@ import 'error.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'vault.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `fmt`, `fmt`
 
 /// El codigo de la credencial `id` en `now_ms`. `None` si no es un TOTP, si la semilla no es base32 o si va con
 /// doble cifrado (esa la abre el PIN en Dart).
@@ -21,6 +21,44 @@ Future<TotpNow?> totpNow({
   id: id,
   nowMs: nowMs,
 );
+
+/// Lee un enlace `otpauth://totp/...`. `None` si no es TOTP, no trae semilla valida o no se puede generar.
+OtpauthLink? otpauthParse({required String text}) =>
+    RustLib.instance.api.crateApiTotpOtpauthParse(text: text);
+
+/// Un enlace `otpauth://totp/...` leido para el formulario (escanear un QR o pegar el enlace).
+class OtpauthLink {
+  final String? issuer;
+  final String? account;
+
+  /// Lo que va al campo del TOTP: la semilla si es SHA-1, 6 digitos y 30 s; si no, el enlace entero (el nucleo
+  /// lo lee con sus parametros).
+  final String field;
+
+  /// SHA-1, 6 digitos y 30 s.
+  final bool standard;
+
+  const OtpauthLink({
+    this.issuer,
+    this.account,
+    required this.field,
+    required this.standard,
+  });
+
+  @override
+  int get hashCode =>
+      issuer.hashCode ^ account.hashCode ^ field.hashCode ^ standard.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OtpauthLink &&
+          runtimeType == other.runtimeType &&
+          issuer == other.issuer &&
+          account == other.account &&
+          field == other.field &&
+          standard == other.standard;
+}
 
 /// El codigo de este momento.
 class TotpNow {

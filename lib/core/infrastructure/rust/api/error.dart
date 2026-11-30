@@ -50,6 +50,9 @@ enum FailureCode {
 
   /// Respaldo SKVE1 o VGVAULT1 (de la v1) que esta boveda no puede abrir.
   legacyBackup,
+
+  /// Un formato que no se lee (el paquete `otpauth-migration://` de Google Authenticator).
+  unsupported,
   io,
   other,
 }

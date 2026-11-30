@@ -36,6 +36,8 @@ pub enum CoreError {
     Protocol,
     #[error("mensaje demasiado grande")]
     TooLarge,
+    #[error("formato que SoloKey no lee")]
+    Unsupported,
     #[error("falta la contrasena del respaldo")]
     EmptyPassword,
     #[error("este respaldo es de la v1 y solo se abre en la boveda que salio de ella")]

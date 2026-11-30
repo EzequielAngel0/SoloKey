@@ -92,3 +92,17 @@ path = "fuzz_targets/totp_campo.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "importar_csv"
+path = "fuzz_targets/importar_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "importar_otpauth"
+path = "fuzz_targets/importar_otpauth.rs"
+test = false
+doc = false
+bench = false

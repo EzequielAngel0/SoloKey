@@ -9,6 +9,21 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Importar de otro gestor en el núcleo (NUC-10, 2026-11-29)**: `rust/solokey-core/src/importer.rs` y `api/backup.rs`
+  (`import_open(bytes, ImportSource::{Csv, Otpauth})`) leen el archivo en bytes y lo dejan en el mismo `OpenedBackup` que un
+  `.skvault`: misma vista previa con duplicados (`DecryptedBackup.items`, ya sin la lista de la bóveda) y mismo `backup_import`;
+  las credenciales no vuelven a Dart. CSV de RFC 4180 (comillas, `""`, saltos dentro de comillas, BOM) con los alias de la v1
+  más Bitwarden (`favorite`, `type=note` a nota segura, `fields` a campos secretos) y Firefox (título del host del sitio).
+  `otpauth://`: los enlaces del texto, con `issuer` y etiqueta. Límites: archivo de 16 MiB (`TooLarge`), fila de 256 KiB,
+  64 columnas y campo de 64 KiB (la fila que se pasa cuenta en `skipped`); el enlace, el del campo TOTP. Arregla tres pérdidas
+  de la v1: el TOTP de un login con contraseña (Bitwarden) se tiraba y ahora queda como campo secreto `TOTP`; un enlace con
+  SHA-256, 7 u 8 dígitos o periodo distinto guardaba solo la semilla y ahora guarda el enlace entero (lo lee
+  `totp::parse_field`, NUC-8); los HOTP entraban como TOTP con códigos falsos y ahora no entran. `otpauth-migration://` solo:
+  `FailureCode.unsupported`. El formulario lee el QR o el enlace pegado con `otpauth_parse` (síncrona) y deja de avisar de
+  "configuración poco común" (el código ya coincide). Las carpetas de Bitwarden no se traen (como en la v1). Fuzz:
+  `importar_csv` y `importar_otpauth`. Fuera `csv_import_service.dart`, `otpauth_import_service.dart`, `domain/otpauth.dart`, sus
+  tres pruebas Dart y la prueba de widget que armaba un respaldo en Dart (ADR-0011); el piso de cobertura baja de 45,8 a 44,2
+  (lo medido, 44,24; excepción de `PRUEBAS.md`).
 - **Llaves SSH en el núcleo (NUC-9, 2026-11-29)**: `rust/solokey-core/src/ssh.rs` y `api/ssh.rs` (`ssh_generate_ed25519(comment)`)
   con `ed25519-dalek` 2.2: semilla de 32 bytes del azar del sistema en `Zeroizing`, pública `ssh-ed25519 <base64>` y privada
   OpenSSH sin cifrar (`openssh-key-v1`, `none`, `checkint` repetido, semilla‖pública, comentario de hasta 255 bytes y relleno
@@ -56,7 +71,7 @@ versión viven en la página de Releases de GitHub.
   `FailureCode.legacyBackup`. Convierte el `Credential.toJson` de la v1 (fechas ISO-8601 sin zona con el desfase local) al
   registro de la v2, descarta ids internos y entradas rotas (`skipped`). Importar va en una transacción con foto en el historial
   (10 últimas) y lápidas al reemplazar; repetidos por id o SHA-256 de título y usuario. `VaultExportService` pasa solo bytes y
-  la vista previa (`DecryptedBackup.items`, `folderNames`, `close`); CSV y `otpauth://` siguen en Dart hasta NUC-10.
+  la vista previa (`DecryptedBackup.items`, `folderNames`, `close`); CSV y `otpauth://` siguen en Dart hasta NUC-10 (hecho).
   Vectores `vectores/v1/respaldos/` (SKVE1, VGVAULT1, generados en Podman por `tool/vectores_v1/respaldos_viejos.ps1`) y
   `vectores/v2/respaldo.skvault` (SKVE3); `verificar.ps1` los relee en Python. Fuzz `respaldo_cabecera` y `respaldo_contenido`.
   La E2E `migracion_v1_test.dart` abre los tres formatos de la v1 por la app y hace ida y vuelta de un SKVE3. Fuera

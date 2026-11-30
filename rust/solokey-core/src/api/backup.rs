@@ -49,6 +49,10 @@ pub enum BackupFileFormat {
     Skve1,
     /// VGVAULT1, cifrado con la clave de la v1 (marzo de 2026).
     VgVault1,
+    /// CSV de otro gestor (NUC-10).
+    Csv,
+    /// Texto con enlaces `otpauth://` (NUC-10).
+    Otpauth,
 }
 
 /// Una credencial del respaldo, sin nada secreto: para elegir que importar.
@@ -164,6 +168,37 @@ pub fn backup_open(
         legacy.as_ref().map(|k| k.as_slice()),
         local_offset_minutes,
     )?;
+    preview(vault, contents)
+}
+
+/// De donde viene un archivo de otro gestor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImportSource {
+    /// CSV de Chrome, Bitwarden, Firefox o el generico.
+    Csv,
+    /// Texto con uno o mas enlaces `otpauth://`.
+    Otpauth,
+}
+
+/// Abre un archivo de otro gestor (NUC-10) como un respaldo: misma vista previa y mismo [`backup_import`]; sus
+/// credenciales no salen del nucleo. Archivo de mas de 16 MiB: `Corrupt` (`TooLarge`); CSV que no es UTF-8 o sin
+/// cabecera: `Corrupt`; solo un `otpauth-migration://`: `Unsupported`.
+pub fn import_open(
+    vault: &VaultHandle,
+    bytes: Vec<u8>,
+    source: ImportSource,
+    now_ms: i64,
+) -> Result<BackupOpened, CoreFailure> {
+    let bytes = Zeroizing::new(bytes);
+    let contents = match source {
+        ImportSource::Csv => crate::importer::csv(&bytes, now_ms)?,
+        ImportSource::Otpauth => crate::importer::otpauth(&bytes, now_ms)?,
+    };
+    preview(vault, contents)
+}
+
+/// La vista previa de lo abierto contra la boveda (duplicados por id o por titulo y usuario).
+fn preview(vault: &VaultHandle, contents: Contents) -> Result<BackupOpened, CoreFailure> {
     let (ids, keys) = vault.with_vault(|v| Ok(b::existing_keys(v)))?;
     let entries = contents
         .credentials
@@ -189,6 +224,8 @@ pub fn backup_open(
             b::BackupFormat::Skve2 => BackupFileFormat::Skve2,
             b::BackupFormat::Skve1 => BackupFileFormat::Skve1,
             b::BackupFormat::VgVault1 => BackupFileFormat::VgVault1,
+            b::BackupFormat::Csv => BackupFileFormat::Csv,
+            b::BackupFormat::Otpauth => BackupFileFormat::Otpauth,
         },
         skipped: contents.skipped,
         entries,

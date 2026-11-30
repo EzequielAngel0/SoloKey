@@ -21,6 +21,8 @@ pub enum FailureCode {
     Corrupt,
     /// Respaldo SKVE1 o VGVAULT1 (de la v1) que esta boveda no puede abrir.
     LegacyBackup,
+    /// Un formato que no se lee (el paquete `otpauth-migration://` de Google Authenticator).
+    Unsupported,
     Io,
     Other,
 }
@@ -57,6 +59,7 @@ impl From<CoreError> for CoreFailure {
             | CoreError::Protocol
             | CoreError::TooLarge => FailureCode::Corrupt,
             CoreError::LegacyBackup => FailureCode::LegacyBackup,
+            CoreError::Unsupported => FailureCode::Unsupported,
             CoreError::EmptyPassword => FailureCode::Other,
             CoreError::Io(_) | CoreError::Db(_) => FailureCode::Io,
             CoreError::KdfParams | CoreError::KeyLength | CoreError::Encrypt => FailureCode::Other,

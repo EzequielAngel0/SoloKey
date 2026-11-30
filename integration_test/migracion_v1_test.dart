@@ -1,11 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:solokey/app/di/injection.dart';
+import 'package:solokey/core/infrastructure/rust/api/backup.dart' show ImportSource;
+import 'package:solokey/core/infrastructure/rust/api/error.dart';
+import 'package:solokey/core/infrastructure/rust/api/totp.dart' as core_totp;
 import 'package:solokey/core/infrastructure/vault/data_location.dart';
 import 'package:solokey/core/infrastructure/vault/vault_store.dart';
 import 'package:solokey/core/services/ssh_key_generator_service.dart';
@@ -131,7 +135,7 @@ void main() {
       final b = await export.decryptBackup(
           fileBytes: File(p.join(_vectorsDir, e.key)).readAsBytesSync(),
           exportPassword: e.value);
-      final items = b.items(migrated);
+      final items = b.items;
       expect(items.length, migrated.length, reason: e.key);
       expect(items.every((i) => i.duplicate), isTrue, reason: e.key);
       expect(b.skipped, 0, reason: e.key);
@@ -167,6 +171,73 @@ void main() {
     } finally {
       tmp.deleteSync(recursive: true);
     }
+
+    // Importar de otro gestor (NUC-10): el nucleo lee el CSV y los enlaces otpauth y los deja como un respaldo.
+    final antes = (await getIt<ICredentialRepository>().getAll()).length;
+    const csv = 'folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp\n'
+        ',1,login,Banco e2e,,,0,https://banco.mx,ana,clave ñ,JBSWY3DPEHPK3PXP\n'
+        ',,login,Solo 2FA e2e,,,0,,ana,,otpauth://totp/X:ana?secret=JBSWY3DPEHPK3PXP&digits=8\n'
+        ',,login,,,,0,,,,\n';
+    final deCsv = await export.openImport(
+        fileBytes: utf8.encode(csv), source: ImportSource.csv);
+    expect(deCsv.items.map((i) => i.type),
+        [CredentialType.password, CredentialType.totp]);
+    expect(deCsv.items.any((i) => i.duplicate), isFalse);
+    expect(deCsv.skipped, 1);
+    final rc = await export.performSelectiveImport(
+        backup: deCsv,
+        mode: ImportMode.merge,
+        typeFilter: CredentialType.values.toSet(),
+        folderFilter: {kNoFolderFilterId});
+    await deCsv.close();
+    expect(rc.credentialsImported, 2, reason: rc.message);
+    var todas = await getIt<ICredentialRepository>().getAll();
+    final banco = todas.singleWhere((c) => c.title == 'Banco e2e');
+    expect((banco.password, banco.isFavorite), ('clave ñ', true));
+    // El TOTP del login con 2FA ya no se pierde: queda como campo secreto.
+    expect(banco.customFields.single.isSecret, isTrue);
+    final dosFa = todas.singleWhere((c) => c.title == 'Solo 2FA e2e');
+    expect((await vault.totpNow(dosFa.id))?.code, matches(RegExp(r'^\d{8}$')));
+
+    const enlaces = 'otpauth://totp/GitHubE2E:ana%40e2e.mx?secret=JBSWY3DPEHPK3PXP&issuer=GitHubE2E\n'
+        'otpauth://hotp/Viejo?secret=JBSWY3DPEHPK3PXP&counter=1\n';
+    final deOtp = await export.openImport(
+        fileBytes: utf8.encode(enlaces), source: ImportSource.otpauth);
+    expect((deOtp.items.length, deOtp.skipped), (1, 1));
+    await export.performSelectiveImport(
+        backup: deOtp,
+        mode: ImportMode.merge,
+        typeFilter: {CredentialType.totp},
+        folderFilter: {kNoFolderFilterId});
+    await deOtp.close();
+    todas = await getIt<ICredentialRepository>().getAll();
+    expect(todas.length, antes + 3);
+    final gh = todas.singleWhere((c) => c.title == 'GitHubE2E');
+    expect((gh.username, gh.type), ('ana@e2e.mx', CredentialType.totp));
+    expect((await vault.totpNow(gh.id))?.code, matches(RegExp(r'^\d{6}$')));
+    // El mismo archivo otra vez: ya esta.
+    final otraVez = await export.openImport(
+        fileBytes: utf8.encode(enlaces), source: ImportSource.otpauth);
+    expect(otraVez.items.single.duplicate, isTrue);
+    await otraVez.close();
+    await expectLater(
+        export.openImport(
+            fileBytes: utf8.encode('otpauth-migration://offline?data=CjEK'),
+            source: ImportSource.otpauth),
+        throwsA(isA<CoreFailure>()
+            .having((e) => e.code, 'code', FailureCode.unsupported)));
+    await expectLater(
+        export.openImport(
+            fileBytes: Uint8List.fromList([0xff, 0xfe, 0x00]),
+            source: ImportSource.csv),
+        throwsA(isA<ArgumentError>()));
+
+    // El enlace del formulario (QR): fuera de lo comun, el campo guarda el enlace entero.
+    final link = core_totp.otpauthParse(
+        text: 'otpauth://totp/Banco:ana?secret=JBSWY3DPEHPK3PXP&algorithm=SHA256');
+    expect((link?.issuer, link?.account, link?.standard), ('Banco', 'ana', false));
+    expect(link!.field, startsWith('otpauth://'));
+    expect(core_totp.otpauthParse(text: 'https://x.mx/?secret=JBSWY3DPEHPK3PXP'), isNull);
     unlock.lock();
   }, skip: !e2eCanWipe || _vectorsDir.isEmpty);
 }

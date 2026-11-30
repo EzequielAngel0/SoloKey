@@ -1,5 +1,9 @@
 //! TOTP para Flutter (NUC-8): Dart pide el codigo de una credencial por su id y el nucleo lee la semilla del registro;
-//! la semilla nunca cruza el puente. Sale solo el codigo (que se muestra) y el tiempo que le queda.
+//! la semilla nunca cruza el puente. Sale solo el codigo (que se muestra) y el tiempo que le queda. El formulario lee
+//! aqui el enlace `otpauth://` de un QR (NUC-10).
+
+use flutter_rust_bridge::frb;
+use zeroize::Zeroizing;
 
 use crate::api::error::CoreFailure;
 use crate::api::vault::VaultHandle;
@@ -28,5 +32,30 @@ pub fn totp_now(
             period: c.period,
             seconds_left: c.seconds_left,
         }))
+    })
+}
+
+/// Un enlace `otpauth://totp/...` leido para el formulario (escanear un QR o pegar el enlace).
+#[derive(Debug, Clone)]
+pub struct OtpauthLink {
+    pub issuer: Option<String>,
+    pub account: Option<String>,
+    /// Lo que va al campo del TOTP: la semilla si es SHA-1, 6 digitos y 30 s; si no, el enlace entero (el nucleo
+    /// lo lee con sus parametros).
+    pub field: String,
+    /// SHA-1, 6 digitos y 30 s.
+    pub standard: bool,
+}
+
+/// Lee un enlace `otpauth://totp/...`. `None` si no es TOTP, no trae semilla valida o no se puede generar.
+#[frb(sync)]
+pub fn otpauth_parse(text: String) -> Option<OtpauthLink> {
+    let text = Zeroizing::new(text);
+    crate::importer::parse_link(&text).map(|l| OtpauthLink {
+        issuer: l.issuer,
+        account: l.account,
+        // Para el formulario, que la muestra y la guarda en el registro.
+        field: l.field.as_str().to_owned(),
+        standard: l.standard,
     })
 }

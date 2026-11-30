@@ -7,6 +7,7 @@ pub mod api;
 pub mod backup;
 pub mod crypto;
 pub mod error;
+pub mod importer;
 pub mod migrate_v1;
 pub mod ssh;
 pub mod sync;

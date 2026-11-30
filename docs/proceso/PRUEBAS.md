@@ -36,7 +36,7 @@ Los dos pisos de cobertura son **trinquetes**: se suben al cubrir más y nunca s
 (`coverage_min.txt`) tiene una excepción del dueño (2026-11-20): la rama que mueve código a Rust y borra sus pruebas Dart
 (ADR-0011), la de C que reescribe una pantalla y borra sus pruebas de widgets, o la de B que suma una pieza al kit sin pruebas
 Dart (dueño, 2026-11-29; la cubre la E2E de la galería, CAL-1), fija el piso en lo medido, redondeado hacia abajo a un decimal, y
-lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2; PAN-1: de 60,4 a 55,6; DIS-11 y 12: de 48,9 a 48,1; NUC-7: de 48,1 a 47,2; DIS-13: de 47,2 a 46,5; NUC-8: de 46,5 a 46,1; NUC-9: de 46,1 a 45,8). Se retira cuando no queden pruebas Dart.
+lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2; PAN-1: de 60,4 a 55,6; DIS-11 y 12: de 48,9 a 48,1; NUC-7: de 48,1 a 47,2; DIS-13: de 47,2 a 46,5; NUC-8: de 46,5 a 46,1; NUC-9: de 46,1 a 45,8; NUC-10: de 45,8 a 44,2). Se retira cuando no queden pruebas Dart.
 El de Rust (`coverage_rust_min.txt`, CAL-5) no tiene excepción.
 
 **Runners**: el CI corre en máquinas de GitHub (`ubuntu-latest` y `windows-2022`), gratis por ser un repo público. **No hay
