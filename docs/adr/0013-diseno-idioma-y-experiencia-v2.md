@@ -17,7 +17,7 @@ Propuesta y tokens de partida: [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V
 | Vibración y sonido (DEC-5) | **Ninguno dentro de la app**; fuera también el shimmer y la animación escalonada. Solo notificaciones del sistema |
 | Marca (DEC-6) | Se conserva **SoloKey**; el monograma se redibuja plano en el estilo nuevo |
 | Experiencia (§4) | Celular: barra inferior **Bóveda · Seguridad · Ajustes**, carpetas como filtro, copiar en un toque desde la lista. Windows: tres paneles, Ctrl+K y atajos. Biometría o Windows Hello primero; primer uso en 3 pasos |
-| Forma | Todo liso (sin degradados, vidrio, brillos ni biseles); borde fino y sombra suave; esquinas de 12; transiciones de 200 ms o menos |
+| Forma | Todo liso (sin degradados, vidrio, brillos ni biseles); borde fino y sombra suave; esquinas de 12; transiciones de 200 ms o menos. **Sin tarjetas desde el 2026-11-30** ([ADR-0014](0014-sin-tarjetas.md)) |
 
 ## Consecuencias
 - Las pantallas solo usan tokens del tema; un color fijo en una pantalla es un error de revisión.

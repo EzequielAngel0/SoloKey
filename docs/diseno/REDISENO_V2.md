@@ -51,10 +51,10 @@ compila en Podman, la DLL de Windows de forma cruzada ([ADR-0012](../adr/0012-to
 | Rol | Claro | Oscuro | Uso |
 |---|---|---|---|
 | Fondo (papel) | `#F7F6F2` | `#121316` | Fondo de pantalla |
-| Superficie | `#FFFFFF` | `#1A1C20` | Tarjetas, paneles, hojas |
+| Superficie | `#FFFFFF` | `#1A1C20` | Paneles, hojas y diálogos (sin tarjetas, [ADR-0014](../adr/0014-sin-tarjetas.md)) |
 | Tinta | `#15171A` | `#ECEDEF` | Texto principal **y botón principal** (tinta con letra de papel) |
 | Tinta suave | `#5B6068` | `#A2A6AD` | Texto secundario |
-| Borde | `#E4E2DC` | `#2A2D33` | Separadores y contorno de tarjetas |
+| Borde | `#E4E2DC` | `#2A2D33` | Separadores y contorno de campos |
 | Comprometida / no se deshace | `#B4322A` | `#F0625A` | Brecha, borrar, cerrar sesión en todos lados |
 | Débil / atención | `#A86A12` | `#E8B14A` | Débil, repetida, vieja, por vencer |
 | Sana | `#2F7D4F` | `#5CBF85` | Auditoría sin problemas, sincronizado |

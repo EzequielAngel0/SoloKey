@@ -6,7 +6,12 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 ## Aprobado, para desarrollar (en orden)
 
-Nada pendiente: lo aprobado el 2026-11-29 (DIS-10 a 14) está ✓ en [`B_HECHO`](../archive/sesiones/B_HECHO.md).
+| # | ID | Qué | Esf. | Estado | Detalle |
+|---|---|---|---|---|---|
+| 1 | DIS-15 | **Sin tarjetas** ([ADR-0014](../adr/0014-sin-tarjetas.md)): `PaperCard` sale del kit; pieza de sección (título, espacio, línea fina) y avisos y bloques de secreto sin caja. Proponer 3 o 4 formas en la galería antes de construir | M | ☐ (dueño 2026-11-30) | primer uso y formulario en las capturas del dueño |
+| 2 | DIS-16 | Campo de contraseña con **Generar dentro** (junto al ojo, no un botón aparte) y longitud de **8 a 256**: deslizador para lo común y el número exacto escribible al lado | S | ☐ (dueño 2026-11-30) | hoy `password_generator_panel.dart` (botón suelto, tope 64 solo en el deslizador) |
+
+Antes: lo aprobado el 2026-11-29 (DIS-10 a 14) está ✓ en [`B_HECHO`](../archive/sesiones/B_HECHO.md).
 
 ## Necesita de otros carriles
 
