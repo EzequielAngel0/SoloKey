@@ -459,6 +459,66 @@ abstract class AppLocalizations {
   /// **'Tu código de recuperación viejo ya no sirve. Guarda este nuevo: es la única forma de entrar si olvidas tu contraseña maestra.'**
   String get recoveryUpdateBody;
 
+  /// No description provided for @recoveryPracticeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Sigues teniendo tu código de recuperación?'**
+  String get recoveryPracticeTitle;
+
+  /// No description provided for @recoveryPracticeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada tres meses te pedimos escribirlo, sin mostrártelo, para comprobar que lo tienes a mano. Es la única forma de entrar si olvidas tu contraseña maestra.'**
+  String get recoveryPracticeBody;
+
+  /// No description provided for @recoveryPracticeCheck.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobar'**
+  String get recoveryPracticeCheck;
+
+  /// No description provided for @recoveryPracticeLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get recoveryPracticeLater;
+
+  /// No description provided for @recoveryPracticeWrong.
+  ///
+  /// In es, this message translates to:
+  /// **'No coincide'**
+  String get recoveryPracticeWrong;
+
+  /// No description provided for @recoveryPracticeWrongBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa dónde lo guardaste e inténtalo de nuevo. Si ya no lo tienes, genera uno nuevo: el anterior dejará de servir.'**
+  String get recoveryPracticeWrongBody;
+
+  /// No description provided for @recoveryPracticeNewCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar uno nuevo'**
+  String get recoveryPracticeNewCode;
+
+  /// No description provided for @recoveryPracticeNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu código nuevo'**
+  String get recoveryPracticeNewTitle;
+
+  /// No description provided for @recoveryPracticeNewBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El anterior ya no sirve. Guarda este: es la única forma de entrar si olvidas tu contraseña maestra.'**
+  String get recoveryPracticeNewBody;
+
+  /// No description provided for @recoveryPracticeOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu código sirve. Te lo volveremos a pedir en tres meses.'**
+  String get recoveryPracticeOk;
+
   /// No description provided for @unlockWithWindowsHello.
   ///
   /// In es, this message translates to:

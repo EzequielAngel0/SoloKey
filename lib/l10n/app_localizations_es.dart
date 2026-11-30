@@ -215,6 +215,41 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu código de recuperación viejo ya no sirve. Guarda este nuevo: es la única forma de entrar si olvidas tu contraseña maestra.';
 
   @override
+  String get recoveryPracticeTitle =>
+      '¿Sigues teniendo tu código de recuperación?';
+
+  @override
+  String get recoveryPracticeBody =>
+      'Cada tres meses te pedimos escribirlo, sin mostrártelo, para comprobar que lo tienes a mano. Es la única forma de entrar si olvidas tu contraseña maestra.';
+
+  @override
+  String get recoveryPracticeCheck => 'Comprobar';
+
+  @override
+  String get recoveryPracticeLater => 'Ahora no';
+
+  @override
+  String get recoveryPracticeWrong => 'No coincide';
+
+  @override
+  String get recoveryPracticeWrongBody =>
+      'Revisa dónde lo guardaste e inténtalo de nuevo. Si ya no lo tienes, genera uno nuevo: el anterior dejará de servir.';
+
+  @override
+  String get recoveryPracticeNewCode => 'Generar uno nuevo';
+
+  @override
+  String get recoveryPracticeNewTitle => 'Tu código nuevo';
+
+  @override
+  String get recoveryPracticeNewBody =>
+      'El anterior ya no sirve. Guarda este: es la única forma de entrar si olvidas tu contraseña maestra.';
+
+  @override
+  String get recoveryPracticeOk =>
+      'Tu código sirve. Te lo volveremos a pedir en tres meses.';
+
+  @override
   String get unlockWithWindowsHello => 'Desbloquear con Windows Hello';
 
   @override

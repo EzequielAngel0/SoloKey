@@ -6,6 +6,7 @@ import '../../../core/infrastructure/vault/vault_store.dart';
 import '../../../core/services/recovery_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_router.dart';
+import '../application/recovery_practice.dart';
 import '../../../shared/widgets/kit/kit.dart';
 import 'widgets/access_layout.dart';
 import 'widgets/recovery_code_confirm.dart';
@@ -43,6 +44,7 @@ class _RecoveryUpdateScreenState extends State<RecoveryUpdateScreen> {
 
   Future<void> _confirmed() async {
     await getIt<VaultStore>().recoveryUpdated();
+    await getIt<RecoveryPractice>().done(); // recien guardado: practicar en tres meses
     if (!mounted) return;
     setState(() => _code = null); // ya no hace falta en memoria
     context.go(AppRoutes.home);

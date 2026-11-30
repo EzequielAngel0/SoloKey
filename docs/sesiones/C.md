@@ -6,14 +6,13 @@ Reglas y plantilla: [`README.md`](README.md). Experiencia aprobada: [`../diseno/
 
 ## Aprobado, para desarrollar (en orden)
 
-PAN-10 y PAN-1 a PAN-9 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
+PAN-10, PAN-1 a PAN-9, PAN-11 y PAN-14 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
 (2026-11-20) hacerlas todas conforme B vaya terminando. **Cada PAN** rehace el flujo en móvil Y escritorio, con sus textos en español (fuente) e
 inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra las pruebas Dart viejas** de lo que reemplaza
 ([ADR-0011](../adr/0011-pruebas-e2e-principal.md)).
 
 | # | ID | Qué | Archivos de hoy | Esf. | Estado |
 |---|---|---|---|---|---|
-| 1 | PAN-14 | Practicar el código de recuperación: cada 3 meses, tras desbloquear, pedir un grupo sin mostrar el código; si falla, ofrecer generar uno nuevo (`RecoveryCodeConfirm`, `RecoveryService`); hoy no hay recordatorio | `vault_access` y el guardia de rutas | S | ☐ (dueño 2026-11-30) |
 | 2 | PAN-15 | Tableta y plegable: con más de 720 de ancho Android usa el diseño de escritorio (`ResponsiveLayout.isDesktop`) y ninguna E2E lo prueba; sumar un AVD de tableta a la E2E y ajustar lo que falle | `home_screen.dart`, `desktop_main_layout.dart` | M | ☐ (dueño 2026-11-30) |
 | 3 | PAN-16 | **Primer uso sin tarjetas** ([ADR-0014](../adr/0014-sin-tarjetas.md)): los tres pasos directo sobre el papel, con las piezas de DIS-15 (hoy una tarjeta centrada en Windows) | `features/vault_access/presentation/` (primer uso) | M | ☐ (dueño 2026-11-30), espera a DIS-15 |
 | 4 | PAN-17 | **Formulario de credencial rediseñado**: sin tarjetas, Generar dentro del campo y longitud 8 a 256 (DIS-16); lo que no es de todos los días, plegado abajo | `features/credentials/presentation/` (formulario) | M | ☐ (dueño 2026-11-30), espera a DIS-15 y 16 |

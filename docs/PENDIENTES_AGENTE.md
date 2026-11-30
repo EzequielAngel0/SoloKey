@@ -28,7 +28,7 @@ Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice
 | Quién | Qué | Estado |
 |---|---|---|
 | B | DIS-15 sin tarjetas en el kit, DIS-16 campo de contraseña con Generar dentro (8 a 256) | ✓ (2026-11-30) |
-| C | PAN-14 practicar el código, PAN-15 tableta, PAN-16 primer uso, PAN-17 formulario, PAN-18 sin tarjetas en el resto, PAN-19 sync entre celulares, PAN-12 letra al 200 % en todo, PAN-13 lector de pantalla | ☐ (PAN-11 ✓) |
+| C | PAN-14 ✓ practicar el código, PAN-15 tableta, PAN-16 primer uso, PAN-17 formulario, PAN-18 sin tarjetas en el resto, PAN-19 sync entre celulares, PAN-12 letra al 200 % en todo, PAN-13 lector de pantalla | ◐ (PAN-11 y PAN-14 ✓) |
 | D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto; siguen PLA-15 APK develop aparte, PLA-16 a 18 | ☐ |
 | E | CAL-1 completo (cada pantalla al 200 % y en dos temas) | ◐ |
 | Dueño | Revisar la app en la PC y en el emulador con [`proceso/PRUEBAS_EN_DISPOSITIVOS.md`](proceso/PRUEBAS_EN_DISPOSITIVOS.md); DUE-3 (llave de firma) y DUE-7 (`.skvault`) | ☐ |
@@ -194,6 +194,6 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada aprobado (DIS-15, DIS-16 y los alias de la v1 ✓ 2026-11-30): proponer al terminar |
-| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-14, 15; PAN-16 a 19 (primer uso, formulario, sin tarjetas en el resto, sync entre celulares; esperan a B); PAN-12 y 13 al final (PAN-10, PAN-1 a 9 y PAN-11 ✓) |
+| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-15; PAN-16 a 19 (primer uso, formulario, sin tarjetas en el resto, sync entre celulares; esperan a B); PAN-12 y 13 al final (PAN-10, PAN-1 a 9, PAN-11 y PAN-14 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-15 APK develop aparte, PLA-16 el CI cancela lo viejo, PLA-17 avisos sin `local_notifier`, PLA-18 plugins que AGP 9 va a romper (dueño 2026-11-30); PLA-9 y 11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |

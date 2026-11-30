@@ -1,9 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:solokey/app/di/injection.dart';
 import 'package:solokey/features/autofill/presentation/quick_fill_screen.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
@@ -11,7 +13,9 @@ import 'package:solokey/features/credentials/presentation/credential_detail_scre
 import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
 import 'package:solokey/features/folders/application/folders_provider.dart';
 import 'package:solokey/features/settings/presentation/settings_screen.dart';
+import 'package:solokey/features/vault_access/application/recovery_practice.dart';
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
+import 'package:solokey/features/vault_access/presentation/recovery_practice_screen.dart';
 import 'package:solokey/features/vault_access/presentation/recovery_screen.dart';
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
 import 'package:solokey/features/vault_access/presentation/unlock_screen.dart';
@@ -26,7 +30,8 @@ import 'support/e2e_helpers.dart';
 /// CAL-1: las pantallas de la v2 con la letra del sistema al 200 %, en claro y oscuro y en español e inglés,
 /// con lo largo que pueden mostrar (errores, avisos, el codigo de recuperacion), sin desbordes.
 ///
-/// Hoy cubre el acceso (PAN-1: primer uso en sus tres pasos, desbloqueo y recuperacion en sus dos pasos), la
+/// Hoy cubre el acceso (PAN-1: primer uso en sus tres pasos, desbloqueo y recuperacion en sus dos pasos; PAN-14
+/// practicar el codigo), la
 /// boveda vacia y con datos largos (PAN-2) y el detalle de cada tipo (PAN-3). Cada PAN nueva suma aqui su
 /// recorrido con [RevisionLetraYTemas.revisar] (o en su propia E2E con el mismo ayudante).
 ///
@@ -144,11 +149,34 @@ void main() {
       await waitFor(tester, find.text(l.setupPasswordsMismatch));
       await rev.revisar(tester, 'Recuperacion, paso 2 con error');
 
-      // Sin cambiar la maestra: de vuelta al desbloqueo, y se entra con la de siempre.
+      // Sin cambiar la maestra: de vuelta al desbloqueo, y se entra con la de siempre. Toca practicar el codigo
+      // (PAN-14): la fecha se adelanta en vez de esperar tres meses.
       GoRouter.of(tester.element(find.byType(RecoveryScreen))).pop();
       await waitFor(tester, find.byType(UnlockScreen));
+      await getIt<FlutterSecureStorage>().write(
+        key: RecoveryPractice.kDueAt,
+        value: '0',
+      );
       await _escribir(tester, l.unlockMasterPasswordHint, maestra);
       await _tocar(tester, l.unlockButton);
+
+      // --- Practicar el codigo (PAN-14), con el codigo mal escrito ---
+      await waitFor(
+        tester,
+        find.byType(RecoveryPracticeScreen),
+        timeout: const Duration(seconds: 60),
+      );
+      await _esperarQueSeVaya(tester, find.byType(UnlockScreen));
+      await rev.revisar(tester, 'Practicar el codigo');
+      await _escribir(tester, l.recoveryCodeTitle, 'AAAA-BBBB-CCCC');
+      await _tocar(tester, l.recoveryPracticeCheck);
+      await waitFor(
+        tester,
+        find.text(l.recoveryPracticeNewCode),
+        timeout: const Duration(seconds: 60),
+      );
+      await rev.revisar(tester, 'Practicar el codigo con error');
+      await _tocar(tester, l.recoveryPracticeLater);
       await waitFor(
         tester,
         find.byType(VaultList).hitTestable(),
