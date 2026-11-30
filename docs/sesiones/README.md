@@ -23,8 +23,10 @@ Los prompts para abrir cada sesión están en [`../PENDIENTES_AGENTE.md`](../PEN
    carriles" de su doc (qué espera y de quién), para que el dueño sepa qué sesión abrir.
 2. **Al empezar, la sesión le pregunta al dueño qué se desarrolla** (`AskUserQuestion` con lo aprobado y lo propuesto de su doc). Lo
    que elija y no estuviera aprobado queda aprobado en ese momento y se mueve a *Aprobado*.
-3. **Sin nada aprobado, la sesión propone**: revisa su área en el código y escribe de 3 a 5 mejoras en *Propuestas* (qué, para qué,
-   esfuerzo y la comprobación de que no existe ya). No las construye hasta que el dueño las apruebe.
+3. **Las propuestas van al TERMINAR la sesión, no al empezar** (dueño 2026-11-30): con lo hecho mergeado y su CI, antes del
+   resumen, la sesión escribe de 3 a 5 mejoras de su área en *Propuestas* (qué, para qué, esfuerzo y la comprobación de que no
+   existe ya) y se las pregunta al dueño (`AskUserQuestion`); lo que elija pasa a *Aprobado* para la próxima sesión. Sin nada
+   aprobado al empezar, la sesión no construye: revisa su área y cierra proponiendo.
 4. **Lo terminado sale del doc en la misma rama que lo cierra**, a `../archive/sesiones/<carril>_HECHO.md`, en una o dos líneas.
    El doc del carril solo tiene lo abierto y lo propuesto.
 5. **Un ID no se repite entre carriles** (`grep` en esta carpeta antes de poner uno). Prefijos: A `NUC-`, B `DIS-`, C `PAN-`,

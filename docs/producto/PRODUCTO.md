@@ -39,7 +39,8 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
 ## 4. Hacia dónde va
 
 - **v2**: rediseño completo con núcleo en Rust, decidido el 2026-11-15: [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md).
-  Las passkeys reales (WebAuthn) están aprobadas para después de la v2.0.0 (NUC-5, carril A).
+  Las passkeys propias (WebAuthn, con exportar/importar CXF) están aprobadas para después de la v2.0.0 (NUC-5, carril A);
+  decisiones y lo que la bóveda no hará: [`PASSKEYS_Y_BOVEDA.md`](PASSKEYS_Y_BOVEDA.md).
 - **Ya en `develop` hacia la v2** (pantallas, carril C): textos en español como fuente y sin jerga técnica (PAN-10); primer
   uso en tres pasos donde hay que confirmar un grupo del código de recuperación antes de seguir, y desbloqueo con el teclado
   del sistema (el teclado seguro queda como opción) (PAN-1); bóveda con búsqueda fija, filtros a la vista (tipo, carpeta con
