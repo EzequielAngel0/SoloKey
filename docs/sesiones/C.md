@@ -13,13 +13,12 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 
 | # | ID | Qué | Archivos de hoy | Esf. | Estado |
 |---|---|---|---|---|---|
-| | | Nada aprobado: la próxima sesión atiende lo pedido por B (abajo) o propone | | | |
+| | | Nada aprobado: la próxima sesión propone | | | |
 
 ## Pedido a C por otros carriles
 
 | De | Qué |
 |---|---|
-| B | Revisar que ninguna pantalla use los alias de la v1 ni `Colors.white` (PAN-9 ya quitó los del escritorio) |
 
 ## Necesita de otros carriles
 

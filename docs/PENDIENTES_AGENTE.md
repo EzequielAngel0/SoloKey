@@ -167,7 +167,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer; NUC-5 después de la v2.0.0 |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 9 ✓); la próxima sesión propone |
-| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | Nada (PAN-10 y PAN-1 a 9 ✓, y la migración visible que pidió A); lo pedido por B en C.md, o proponer |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 9 ✓); borrar los alias de la v1 del tema (C ya no los usa, B.md) y proponer |
+| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | Nada (PAN-10 y PAN-1 a 9 ✓, la migración visible que pidió A y sin alias de la v1 como pidió B); proponer |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-7 y 8 ✓ 2026-11-30, PLA-10 ✓ 2026-11-29); la próxima sesión propone; PLA-9 y 11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |

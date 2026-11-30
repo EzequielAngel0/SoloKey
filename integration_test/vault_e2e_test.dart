@@ -17,6 +17,7 @@ import 'package:solokey/core/services/notification_navigation.dart';
 import 'package:solokey/features/autofill/presentation/quick_fill_screen.dart';
 import 'package:solokey/features/credentials/application/credential_health_provider.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
+import 'package:solokey/features/credentials/application/vault_view_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
 import 'package:solokey/features/credentials/presentation/credential_form_screen.dart';
@@ -235,6 +236,17 @@ Future<void> _vaultFlow(WidgetTester tester, AppLocalizations l) async {
   await _tapTarget(tester, find.text(l.vaultFilterHidden));
   await waitFor(tester, find.text('Banco'));
 
+  // Sort: the pill opens the kit's sheet; picking A-Z closes it and sorts.
+  final sortBefore = container.read(vaultSortProvider);
+  await _tapTarget(tester, find.byIcon(Icons.swap_vert));
+  await waitFor(tester, find.text(l.vaultSortSheetTitle));
+  expect(find.byType(PaperSheet), findsOneWidget);
+  await _tapTarget(tester, find.text(l.sortTitleAsc));
+  await _waitGone(tester, find.byType(PaperSheet));
+  expect(container.read(vaultSortProvider), VaultSort.titleAsc);
+  container.read(vaultSortProvider.notifier).set(sortBefore);
+  await tester.pump(const Duration(milliseconds: 300));
+
   // Copy in one tap, without opening anything.
   await _tapTarget(tester, find.byTooltip(l.vaultCopyUser));
   await _expectClipboard(tester, (v) => v == 'ana@example.com');
@@ -283,6 +295,25 @@ Future<void> _detailFlow(
   await waitFor(tester, inDetail(find.byType(TotpCode)));
   await _tapTarget(tester, inDetail(find.text(l.detailCopyCode)));
   await _expectClipboard(tester, (v) => RegExp(r'^\d{6}$').hasMatch(v));
+
+  // Its QR to move it to another app: asks first, then the kit's sheet.
+  final qrAuth = _CountingAuth();
+  getIt.unregister<BiometricAuthService>();
+  getIt.registerSingleton<BiometricAuthService>(qrAuth);
+  await _tapTarget(tester, inDetail(find.text(l.detailTotpExportQr)));
+  await waitFor(tester, find.text(l.detailTotpExportQrTitle));
+  expect(
+    find.descendant(
+      of: find.byType(PaperSheet),
+      matching: find.byType(QrImageView),
+    ),
+    findsOneWidget,
+  );
+  expect(qrAuth.calls, 1);
+  await tester.binding.handlePopRoute();
+  await _waitGone(tester, find.byType(PaperSheet));
+  getIt.unregister<BiometricAuthService>();
+  getIt.registerLazySingleton<BiometricAuthService>(BiometricAuthService.new);
 
   // SSH: the public key copies directly; the private one stays hidden.
   await creds.save(
@@ -1324,6 +1355,13 @@ Future<void> _press(
   LogicalKeyboardKey key, {
   bool ctrl = false,
 }) async {
+  // If the test window lost the OS focus (another window on top), Flutter
+  // parks the focus on the root scope and the keys reach nobody; a person
+  // cannot type into an unfocused window, so give it back first.
+  if (tester.binding.lifecycleState != AppLifecycleState.resumed) {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   if (ctrl) await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
   await tester.sendKeyEvent(key);
   if (ctrl) await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
