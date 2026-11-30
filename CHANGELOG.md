@@ -10,7 +10,7 @@ versión viven en la página de Releases de GitHub.
 ### Añadido
 
 - **Fuera los alias de la v1 de `AppPalette` (2026-11-30, B)**: `primary`, `accent`, `textMuted`, `danger`, `typePassword` y
-  los demás (32 nombres) ya no existen; C los había dejado en 0 usos (guardia de colores en 0). `tool/guardia_colores.dart`
+  los demás (26 nombres) ya no existen; C los había dejado en 0 usos (guardia de colores en 0). `tool/guardia_colores.dart`
   deja de leer esa sección (usar uno ya no compila) y sigue contando colores fijos y radios viejos: roja con un `Colors.red`
   de prueba, verde sin él.
 
