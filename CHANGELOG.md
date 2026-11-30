@@ -9,6 +9,26 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Escritorio con la barra del celular, el teclado entero y Quick-Fill en la paleta (PAN-9, 2026-11-30)**:
+  `desktop_main_layout.dart` reescrito con el kit: barra lateral con `NavItem` (Bóveda con el árbol de carpetas, Seguridad con
+  su cuenta, Sincronización con su estado en un segundo renglón; Ajustes y Bloquear abajo, Bloquear sin rojo), `SoloKeyMark`,
+  se pliega a solo iconos y lo recuerda; se ensancha con la letra grande. Archivos seguros sale de la barra (pestaña 6; vive en
+  Ajustes, como en el celular; una última pestaña 2 o 6 guardada vuelve a la bóveda). El teclado pasa de `CallbackShortcuts` a
+  un `Focus.onKeyEvent` con todos los `AppShortcut` y nuevos `copyUsername` (Ctrl+B), `copyPassword` (Ctrl+C), `search`
+  (Ctrl+F) y `shortcutsHelp` (Ctrl+/, también con Mayús por el teclado español y la "/" numérica), todos cambiables en
+  Ajustes. Copiar no le roba Ctrl+C a un campo: solo actúa sin campo con foco o en la búsqueda sin texto marcado. ↑ ↓ recorren
+  `vaultShownProvider` (lo que la lista muestra, en su orden; la fila se lleva a la vista) y Esc cierra el detalle. Si un
+  campo suelta el foco, vuelve al nodo del teclado (`_refocus`), para que los atajos sigan oyéndose. Ctrl+K
+  (`command_palette.dart`): `credentialCommands` con "Copiar usuario" y "Copiar contraseña" (o código, o clave) a la vista
+  en la fila resaltada, Enter abre; acciones a cada pestaña, Archivos seguros, la hoja de atajos (`showShortcutsSheet`) y
+  Bloquear. Quick-Fill (`quick_fill_screen.dart`) es la misma paleta ya escribiendo: Enter copia la contraseña (pide Windows
+  Hello, como en la lista; antes copiaba directo) y Ctrl+B el usuario; Esc vuelve. Kit (de B, sin sesión abierta):
+  `NavItem.status` y `NavItem.compact`, `CommandItem.actions` con `CommandAction`, y la leyenda de teclas de `CommandPanel` baja de renglón al 200 % en vez de salirse. Quick-Fill cierra con Esc por `CallbackShortcuts` (el `DismissIntent` de la app lo toma antes el campo). Se borran `desktop_main_layout_test`,
+  `quick_fill_screen_test` y las dos `command_palette_test`; fuera de los ARB 18 textos `desktop*` y `quickFill*` sin uso. Cobertura de Dart: a 11,9 (lo medido; la prueba del
+  escritorio pintaba la bóveda entera).
+  E2E: `vault_e2e_test` (barra, Ctrl+F, flechas, Esc, Ctrl+B, Ctrl+C con texto marcado, Ctrl+/, Ctrl+K copiar y abrir,
+  Quick-Fill, plegar y Bloquear) y `letra_200_test` (paleta, hoja de atajos, barra plegada y Quick-Fill al 200 %, claro y
+  oscuro, es y en).
 - **Fuzz de los parsers de A y el CI compila los objetivos (SEG-2, cierre, 2026-11-30)**: los doce objetivos de
   `rust/solokey-core/fuzz`, 180 s cada uno, verdes, con los nuevos de A (`importar_csv`, `importar_otpauth`, `totp_campo`,
   `respaldo_cabecera` y `respaldo_contenido`). `respaldo_cabecera` no compilaba desde NUC-10 (`BackupFormat` sumó `Csv` y

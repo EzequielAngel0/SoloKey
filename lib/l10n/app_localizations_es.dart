@@ -467,6 +467,56 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shortcutConflict => 'Esa combinación ya la usa otro atajo';
 
   @override
+  String get shortcutCopyUsername => 'Copiar usuario';
+
+  @override
+  String get shortcutCopyPassword => 'Copiar contraseña';
+
+  @override
+  String get shortcutSearch => 'Buscar en la bóveda';
+
+  @override
+  String get shortcutHelp => 'Ver los atajos';
+
+  @override
+  String get shortcutsSheetTitle => 'Atajos de teclado';
+
+  @override
+  String get shortcutsListMove => 'Moverse en la lista';
+
+  @override
+  String get shortcutsCloseDetail => 'Cerrar el detalle';
+
+  @override
+  String get shortcutsQuickFill => 'Quick-Fill desde cualquier app';
+
+  @override
+  String get shortcutsBringFront =>
+      'Traer SoloKey al frente desde cualquier app';
+
+  @override
+  String get shortcutsChange => 'Cambiar atajos';
+
+  @override
+  String get commandSearchHint => 'Busca una credencial o una acción';
+
+  @override
+  String get syncNavError => 'Falló';
+
+  @override
+  String get desktopPickCredential => 'Elige una credencial';
+
+  @override
+  String get desktopPickCredentialHint =>
+      'Con ↑ ↓ te mueves en la lista y con Ctrl + / ves todos los atajos.';
+
+  @override
+  String get desktopSidebarFold => 'Plegar la barra';
+
+  @override
+  String get desktopSidebarUnfold => 'Abrir la barra';
+
+  @override
   String get languageSystem => 'Seguir el sistema';
 
   @override
@@ -1022,26 +1072,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get autofillStep3Sub => 'El autocompletado quedará activado';
 
   @override
-  String get quickFillTitle => 'Autocompletado rápido';
+  String get quickFillTitle => 'Quick-Fill';
 
   @override
-  String get quickFillCloseTooltip => 'Cerrar (Esc)';
-
-  @override
-  String get quickFillSearchHint => 'Buscar credencial…';
-
-  @override
-  String get quickFillLoadError => 'No se pudieron cargar las credenciales';
-
-  @override
-  String get quickFillNoMatches => 'Sin coincidencias';
-
-  @override
-  String get quickFillFooter =>
-      'Copia el dato y pégalo (Ctrl+V) en el campo · se limpia solo del portapapeles';
-
-  @override
-  String get quickFillCopyUser => 'Copiar usuario';
+  String get quickFillSearchHint => 'Busca una credencial';
 
   @override
   String get quickFillCopyPassword => 'Copiar contraseña';
@@ -2085,59 +2119,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navSync => 'Sincronizar';
 
   @override
-  String get desktopEmptyVault => 'Bóveda vacía';
-
-  @override
-  String get desktopCreateFolder => 'Crear carpeta';
-
-  @override
-  String get desktopSelectFolderTitle => 'Selecciona una carpeta';
-
-  @override
-  String get desktopSelectFolderSub =>
-      'Haz clic en una carpeta de la lista para ver su contenido aquí.';
-
-  @override
-  String get desktopSecureVaultTitle => 'Bóveda Segura';
-
-  @override
-  String get desktopSelectCredentialSub =>
-      'Selecciona una credencial de la lista para ver o editar sus detalles.';
-
-  @override
   String get desktopNewFolderTooltip => 'Nueva carpeta';
 
   @override
   String get desktopNewCredentialTooltip => 'Nueva credencial';
-
-  @override
-  String get desktopLockVault => 'Bloquear Bóveda';
-
-  @override
-  String get desktopSectionVault => 'Bóveda';
-
-  @override
-  String get desktopSectionSecurity => 'Seguridad';
-
-  @override
-  String get desktopSectionDevices => 'Dispositivos';
-
-  @override
-  String get desktopCollapseSidebar => 'Colapsar barra lateral';
-
-  @override
-  String get desktopExpandSidebar => 'Expandir barra lateral';
-
-  @override
-  String desktopWatchtowerBadge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count elementos requieren atención',
-      one: '$count elemento requiere atención',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trayShowVault => 'Mostrar bóveda';

@@ -6,21 +6,27 @@ Reglas y plantilla: [`README.md`](README.md). Experiencia aprobada: [`../diseno/
 
 ## Aprobado, para desarrollar (en orden)
 
-PAN-10 y PAN-1 a PAN-8 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
+PAN-10 y PAN-1 a PAN-9 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
 (2026-11-20) hacerlas todas conforme B vaya terminando. **Cada PAN** rehace el flujo en móvil Y escritorio, con sus textos en español (fuente) e
 inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra las pruebas Dart viejas** de lo que reemplaza
 ([ADR-0011](../adr/0011-pruebas-e2e-principal.md)).
 
 | # | ID | Qué | Archivos de hoy | Esf. | Estado |
 |---|---|---|---|---|---|
-| 10 | PAN-9 | Escritorio: tres paneles, Ctrl+K, atajos, Quick-Fill | `desktop_main_layout`, `command_palette`, `quick_fill_screen` | L | ☐ |
+| | | Nada aprobado: la próxima sesión atiende lo pedido por A, B y E (abajo) o propone | | | |
+
+## Pedido a C por otros carriles
+
+| De | Qué |
+|---|---|
+| A | Textos y pantalla de la migración; el flujo de `kRecoveryResetNeeded` (código nuevo con confirmación de un grupo) |
+| B | Revisar que ninguna pantalla use los alias de la v1 ni `Colors.white` (PAN-9 ya quitó los del escritorio) |
 
 ## Necesita de otros carriles
 
 | De | Qué | Para |
 |---|---|---|
-| B | DIS-1 y DIS-2 (tokens, fuentes y kit) | Todas |
-| E | Harness E2E de Android en Podman y de Windows con bóveda aislada (CAL-5) | La E2E de cada PAN |
+| B | Revisar lo que PAN-9 sumó al kit sin sesión de B: `NavItem.status` (segundo renglón) y `NavItem.compact`, `CommandItem.actions` con `CommandAction` | Que el kit siga siendo de B |
 
 ## No reabre
 

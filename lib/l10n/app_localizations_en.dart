@@ -464,6 +464,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'That combination is already used by another shortcut';
 
   @override
+  String get shortcutCopyUsername => 'Copy username';
+
+  @override
+  String get shortcutCopyPassword => 'Copy password';
+
+  @override
+  String get shortcutSearch => 'Search the vault';
+
+  @override
+  String get shortcutHelp => 'Show the shortcuts';
+
+  @override
+  String get shortcutsSheetTitle => 'Keyboard shortcuts';
+
+  @override
+  String get shortcutsListMove => 'Move through the list';
+
+  @override
+  String get shortcutsCloseDetail => 'Close the detail';
+
+  @override
+  String get shortcutsQuickFill => 'Quick-Fill from any app';
+
+  @override
+  String get shortcutsBringFront => 'Bring SoloKey to the front from any app';
+
+  @override
+  String get shortcutsChange => 'Change shortcuts';
+
+  @override
+  String get commandSearchHint => 'Search a credential or an action';
+
+  @override
+  String get syncNavError => 'Failed';
+
+  @override
+  String get desktopPickCredential => 'Pick a credential';
+
+  @override
+  String get desktopPickCredentialHint =>
+      'Use ↑ ↓ to move through the list and Ctrl + / to see every shortcut.';
+
+  @override
+  String get desktopSidebarFold => 'Fold the sidebar';
+
+  @override
+  String get desktopSidebarUnfold => 'Open the sidebar';
+
+  @override
   String get languageSystem => 'Follow system';
 
   @override
@@ -1016,23 +1065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickFillTitle => 'Quick-Fill';
 
   @override
-  String get quickFillCloseTooltip => 'Close (Esc)';
-
-  @override
-  String get quickFillSearchHint => 'Search credential…';
-
-  @override
-  String get quickFillLoadError => 'Could not load credentials';
-
-  @override
-  String get quickFillNoMatches => 'No matches';
-
-  @override
-  String get quickFillFooter =>
-      'Copy the value and paste it (Ctrl+V) into the field · it clears itself from the clipboard';
-
-  @override
-  String get quickFillCopyUser => 'Copy username';
+  String get quickFillSearchHint => 'Search a credential';
 
   @override
   String get quickFillCopyPassword => 'Copy password';
@@ -2071,59 +2104,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSync => 'Sync';
 
   @override
-  String get desktopEmptyVault => 'Empty vault';
-
-  @override
-  String get desktopCreateFolder => 'Create folder';
-
-  @override
-  String get desktopSelectFolderTitle => 'Select a folder';
-
-  @override
-  String get desktopSelectFolderSub =>
-      'Click a folder in the list to see its contents here.';
-
-  @override
-  String get desktopSecureVaultTitle => 'Secure Vault';
-
-  @override
-  String get desktopSelectCredentialSub =>
-      'Select a credential from the list to view or edit its details.';
-
-  @override
   String get desktopNewFolderTooltip => 'New folder';
 
   @override
   String get desktopNewCredentialTooltip => 'New credential';
-
-  @override
-  String get desktopLockVault => 'Lock vault';
-
-  @override
-  String get desktopSectionVault => 'Vault';
-
-  @override
-  String get desktopSectionSecurity => 'Security';
-
-  @override
-  String get desktopSectionDevices => 'Devices';
-
-  @override
-  String get desktopCollapseSidebar => 'Collapse sidebar';
-
-  @override
-  String get desktopExpandSidebar => 'Expand sidebar';
-
-  @override
-  String desktopWatchtowerBadge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items need attention',
-      one: '$count item needs attention',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trayShowVault => 'Show vault';
