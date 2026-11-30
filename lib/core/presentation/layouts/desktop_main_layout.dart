@@ -165,11 +165,11 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
     if (tabIndex == 3) {
       return _buildSecurityPane();
     } else if (tabIndex == 4) {
-      return const SettingsScreen();
+      return const SettingsScreen(embedded: true);
     } else if (tabIndex == 5) {
       return const SyncScreen(embedded: true);
     } else if (tabIndex == 6) {
-      return const SecureFilesScreen();
+      return const SecureFilesScreen(embedded: true);
     }
 
     // Tabs with lists (Credentials, Folders, Favorites): master-detail that

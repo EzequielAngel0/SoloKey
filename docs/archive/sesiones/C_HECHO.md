@@ -4,6 +4,7 @@ Lo terminado del carril C (Pantallas y flujos), una o dos líneas por ID. Lo abi
 
 | ID | Qué | Cuándo |
 |---|---|---|
+| PAN-8 | Ajustes como lista por intención (cada fila con su valor y una hoja de opciones), "Crear respaldo" e "Importar" en tres pasos (dice lo que no se entendió), archivos seguros con Abrir, Guardar y Borrar a la vista, autocompletar sin degradado; sin pantalla de passkeys. E2E: `vault_e2e_test` | 2026-11-30 |
 | PAN-7 | Sincronización con el kit: estado arriba (con quién, la última vez, "Sincronizar ahora"), dispositivos, la última ronda en una fila con el historial en una hoja, y vincular abajo; QR de un uso con "Caduca en" y "QR nuevo"; aviso para volver a vincular tras la v1. E2E: `vault_e2e_test` | 2026-11-29 |
 | PAN-5 | Carpetas como filtro con el kit: hoja "Administrar carpeta" (renombrar, subcarpeta, favorita, borrar sin perder nada), selector con el árbol abierto, "Elegir" para mover varias y en Windows el árbol en la barra lateral (filtra y recibe filas arrastradas). E2E: `vault_e2e_test` | 2026-11-29 |
 | PAN-6 | Seguridad con el kit: abre en el resumen de salud (DIS-12) y la lista por estado (comprometidas, débiles, repetidas, por cambiar), cada conteo filtra y cada fila dice por qué; HIBP opcional abajo; "Herramientas" con generador, archivos seguros y recuperación; el aviso agrupado de rotación abre Seguridad filtrada en "Por cambiar". E2E: `vault_e2e_test` | 2026-11-29 |

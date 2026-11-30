@@ -244,9 +244,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       PaperButton.secondary(
         label: l10n.setupImportButton,
         icon: Icons.file_download_outlined,
-        // La bóveda ya está abierta: Transferir se apila sobre este paso y al
+        // La bóveda ya está abierta: Importar se apila sobre este paso y al
         // volver se entra con el botón principal.
-        onPressed: () => context.push(AppRoutes.transfer),
+        onPressed: () => context.push(AppRoutes.importData),
         expand: true,
       ),
       const SizedBox(height: AppSpace.md),

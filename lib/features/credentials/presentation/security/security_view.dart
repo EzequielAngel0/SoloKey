@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../core/services/security_audit_service.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../router/app_router.dart';
 import '../../../../shared/widgets/clipboard_countdown.dart';
 import '../../../../shared/widgets/kit/kit.dart';
 import '../../../settings/domain/entities/app_security_settings.dart';
@@ -144,19 +142,6 @@ class SecurityView extends ConsumerWidget {
             label: l.securityHubGenerator,
             detail: l.securityHubGeneratorDesc,
             onTap: () => _openGenerator(context),
-          ),
-          // Hasta PAN-8, que los pasa a Ajustes.
-          SettingLink(
-            icon: Icons.folder_zip_outlined,
-            label: l.navSecureFiles,
-            detail: l.securityHubSecureFilesDesc,
-            onTap: () => context.push(AppRoutes.secureFiles),
-          ),
-          SettingLink(
-            icon: Icons.restore,
-            label: l.recoveryTitle,
-            detail: l.securityHubRecoveryDesc,
-            onTap: () => context.push(AppRoutes.recovery),
           ),
         ],
       ),

@@ -9,8 +9,8 @@ import '../features/credentials/presentation/home_screen.dart';
 import '../features/credentials/presentation/password_history_screen.dart';
 import '../features/autofill/presentation/autofill_onboarding_screen.dart';
 import '../features/autofill/presentation/quick_fill_screen.dart';
-import '../features/passkeys/presentation/passkeys_screen.dart';
-import '../features/vault_transfer/presentation/transfer_screen.dart';
+import '../features/vault_transfer/presentation/backup_flow_screen.dart';
+import '../features/vault_transfer/presentation/import_flow_screen.dart';
 import '../features/secure_files/presentation/secure_files_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/vault_access/application/vault_state_provider.dart';
@@ -35,11 +35,11 @@ abstract final class AppRoutes {
   static const credentialCreate = '/credentials/create';
   static const settings = '/settings';
   static const qrScanner = '/qr-scanner';
-  static const transfer = '/transfer';
+  static const backup = '/backup';
+  static const importData = '/import';
   static const secureFiles = '/secure-files';
   static const autofillOnboarding = '/autofill-onboarding';
   static const quickFill = '/quick-fill';
-  static const passkeys = '/passkeys';
   static const sync = '/sync';
 }
 
@@ -79,7 +79,8 @@ class _RouterNotifier extends ChangeNotifier {
         loc.startsWith('/password') ||
         loc.startsWith('/settings') ||
         loc.startsWith('/qr-scanner') ||
-        loc.startsWith('/transfer') ||
+        loc.startsWith('/backup') ||
+        loc.startsWith('/import') ||
         loc.startsWith('/secure-files') ||
         loc.startsWith('/autofill-onboarding') ||
         loc.startsWith('/quick-fill') ||
@@ -145,8 +146,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const QrScannerScreen(),
       ),
       GoRoute(
-        path: AppRoutes.transfer,
-        builder: (_, _) => const TransferScreen(),
+        path: AppRoutes.backup,
+        builder: (_, _) => const BackupFlowScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.importData,
+        builder: (_, _) => const ImportFlowScreen(),
       ),
       GoRoute(
         path: AppRoutes.secureFiles,
@@ -159,10 +164,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.quickFill,
         builder: (_, _) => const QuickFillScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.passkeys,
-        builder: (_, _) => const PasskeysScreen(),
       ),
       GoRoute(path: AppRoutes.sync, builder: (_, _) => const SyncScreen()),
     ],

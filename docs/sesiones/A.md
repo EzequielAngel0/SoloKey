@@ -16,9 +16,7 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 | De | Qué | Para |
 |---|---|---|
 | C | La llave SSH privada generada pasa por el formulario (campo editable) y se guarda como el resto de la credencial. Si se quiere que no toque Dart: el formulario pide al núcleo "generar y guardar" y solo muestra la pública | Cerrar del todo el "privada ya cifrada" de NUC-9 |
-| C | `formTotpNonStandard` ya no se usa (NUC-10: el formulario guarda el enlace entero y el código coincide): quitarlo de los ARB. Mostrar en la hoja de importar las filas que no entraron (`skipped`) también para CSV y `otpauth://` | Textos de importar |
 | D | `cargo install --locked cargo-expand --version 1.0.127` en la etapa Rust de `solokey-build`: `rust/puente.ps1` lo instala en cada corrida (la última pide rustc 1.96) | Regenerar el puente rápido |
-| C | Textos del respaldo a l10n (`VaultExportService._message`, hoy en español fijo) y mostrar `DecryptedBackup.skipped` (entradas que no se entendieron) en la hoja de importar | Respaldo en el núcleo (NUC-7) |
 | C | Tras migrar, si el almacén tiene `recovery_reset_needed` (`kRecoveryResetNeeded`), pedir generar un código nuevo (`RecoveryService.generateRecoveryCode`) y borrar la marca; textos de la migración (avance, éxito, error con la v1 intacta) | Que la bóveda migrada vuelva a tener código |
 | C | El aviso agrupado de rotación abre la app (`NotificationTapKind.openApp`): mostrar dentro, tras desbloquear, cuáles toca cambiar | Decisión del dueño 2026-11-20: el aviso de fondo no lleva nombres |
 | E | Las E2E necesitan `--dart-define=SOLOKEY_DATA_DIR` (ya en el runner, `tests.yml` y `tool/build.ps1 -E2e`); sin ella, las que borran se omiten. CAL-5 puede quitar el respaldo de la bóveda real del runner | Ya no tocan la bóveda real |

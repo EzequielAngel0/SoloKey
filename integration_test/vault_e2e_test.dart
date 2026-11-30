@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -6,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:solokey/app/di/injection.dart';
 import 'package:solokey/core/infrastructure/rust/api/sync.dart' as core;
+import 'package:solokey/core/services/biometric_auth_service.dart';
 import 'package:solokey/core/services/notification_navigation.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
@@ -25,16 +26,19 @@ import 'package:solokey/features/sync/domain/i_sync_service.dart';
 import 'package:solokey/features/sync/domain/pairing_payload.dart';
 import 'package:solokey/features/sync/infrastructure/sync_service.dart';
 import 'package:solokey/features/sync/presentation/sync_screen.dart';
-import 'package:solokey/router/app_router.dart';
+import 'package:solokey/features/settings/domain/entities/app_security_settings.dart';
+import 'package:solokey/features/settings/presentation/settings_screen.dart';
 import 'package:solokey/shared/widgets/kit/kit.dart';
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
 import 'package:solokey/features/vault_access/presentation/unlock_screen.dart';
+import 'package:solokey/features/vault_transfer/presentation/transfer_flow.dart';
 import 'package:solokey/l10n/app_localizations.dart';
 
 import 'package:solokey/main.dart' as app;
 
 import 'support/e2e_helpers.dart';
+import 'support/fake_file_picker.dart';
 import 'support/sync_peers.dart';
 
 /// Happy-path E2E against the REAL stack (encrypted DB + Keystore/DPAPI).
@@ -675,7 +679,341 @@ Future<void> _securityFlow(
   await _scrollInView(tester, row('Antigua'));
   expect(row('Banco'), findsNothing);
 
+  await _settingsFlow(tester, l, mobile: mobile);
+}
+
+/// PAN-8. Settings, one list by intent: each row says its value and a sheet
+/// picks it (the current one marked); erasing after failed attempts asks
+/// first. Passkeys live in the vault (one line here). Ends in sync, opened
+/// from its row.
+Future<void> _settingsFlow(
+  WidgetTester tester,
+  AppLocalizations l, {
+  required bool mobile,
+}) async {
+  Finder inView(Finder f) =>
+      find.descendant(of: find.byType(SettingsView), matching: f);
+  Finder inSheet(String text) =>
+      find.descendant(of: find.byType(PaperSheet), matching: find.text(text));
+
+  if (mobile) {
+    await _tapTarget(
+      tester,
+      find.descendant(
+        of: find.byType(PaperBottomBar),
+        matching: find.text(l.navSettings),
+      ),
+    );
+  } else {
+    await _tapTarget(tester, find.text(l.navSettings));
+  }
+  await waitFor(tester, inView(find.text(l.settingsGroupAccess)));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(SettingsView)),
+  );
+  AppSecuritySettings now() => container.read(settingsNotifierProvider).value!;
+  final lockBefore = now().autoLockMinutes;
+  expect(
+    inView(find.text(l.settingsAutoLockValue(lockBefore))),
+    findsOneWidget,
+  );
+
+  // A value from its sheet: the row says the new one.
+  await _tapTarget(tester, inView(find.text(l.settingsAutoLockLabel)));
+  await waitFor(tester, inSheet(l.settingsAutoLockValue(lockBefore)));
+  final other = lockBefore == 10 ? 15 : 10;
+  await _tapTarget(tester, inSheet(l.settingsAutoLockValue(other)));
+  await _waitGone(tester, find.byType(PaperSheet));
+  await waitFor(tester, inView(find.text(l.settingsAutoLockValue(other))));
+  expect(now().autoLockMinutes, other);
+
+  // Erase after failed attempts: off, and turning it on asks first.
+  final wipe = inView(find.text(l.settingsWipeTitle));
+  await _scrollSettings(tester, wipe);
+  expect(inView(find.text(l.commonDisabled)), findsWidgets);
+  await _tapTarget(tester, wipe);
+  await waitFor(tester, inSheet(l.settingsWipeValue(5)));
+  await _tapTarget(tester, inSheet(l.settingsWipeValue(5)));
+  await waitFor(tester, find.text(l.settingsWipeConfirmTitle(5)));
+  await _tapTarget(tester, find.text(l.commonCancel));
+  await _waitGone(tester, find.text(l.settingsWipeConfirmTitle(5)));
+  expect(now().wipeAfterFailedAttempts, 0);
+  await _tapTarget(tester, wipe);
+  await waitFor(tester, inSheet(l.settingsWipeValue(5)));
+  await _tapTarget(tester, inSheet(l.settingsWipeValue(5)));
+  await waitFor(tester, find.text(l.settingsWipeConfirmTitle(5)));
+  await _tapTarget(tester, find.text(l.settingsWipeConfirm));
+  await waitFor(tester, inView(find.text(l.settingsWipeValue(5))));
+  expect(now().wipeAfterFailedAttempts, 5);
+  // Back to off: no question for that.
+  await _tapTarget(tester, wipe);
+  await waitFor(tester, inSheet(l.commonDisabled));
+  await _tapTarget(tester, inSheet(l.commonDisabled));
+  await _waitGone(tester, find.byType(PaperSheet));
+  expect(now().wipeAfterFailedAttempts, 0);
+
+  // The lock time as it was, then sync from its row.
+  await _scrollSettings(
+    tester,
+    inView(find.text(l.settingsAutoLockLabel)),
+    up: true,
+  );
+  await _tapTarget(tester, inView(find.text(l.settingsAutoLockLabel)));
+  await waitFor(tester, inSheet(l.settingsAutoLockValue(lockBefore)));
+  await _tapTarget(tester, inSheet(l.settingsAutoLockValue(lockBefore)));
+  await _waitGone(tester, find.byType(PaperSheet));
+  expect(now().autoLockMinutes, lockBefore);
+
+  await _dataFlow(tester, l, mobile: mobile);
+
+  final syncRow = inView(find.text(l.settingsSyncComputerTitle));
+  await _scrollSettings(tester, syncRow);
+  await _tapTarget(tester, syncRow);
   await _syncFlow(tester, l, mobile: mobile);
+}
+
+/// PAN-8, "Tus datos": create a backup by steps and import it back, import a
+/// CSV with a row it can't read (it says so), and secure files with Open, Save
+/// and Delete in view. The OS dialogs are fakes: the open and save pickers, the
+/// phone's share sheet and the identity check (counted).
+Future<void> _dataFlow(
+  WidgetTester tester,
+  AppLocalizations l, {
+  required bool mobile,
+}) async {
+  Finder inSettings(Finder f) =>
+      find.descendant(of: find.byType(SettingsView), matching: f);
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(SettingsView)),
+  );
+  List<Credential> creds() =>
+      container.read(credentialsNotifierProvider).value ?? const [];
+  final total = creds().length;
+  // Settings doesn't watch the folders: keep them alive while this runs.
+  final foldersSub = container.listen(foldersNotifierProvider, (_, _) {});
+  addTearDown(foldersSub.close);
+  final folders = (await container.read(foldersNotifierProvider.future)).length;
+
+  final tmp = Directory.systemTemp.createTempSync('solokey-e2e-datos-');
+  addTearDown(() {
+    if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+  });
+  String inTmp(String name) => '${tmp.path}${Platform.pathSeparator}$name';
+  final backupPath = inTmp('e2e.skvault');
+  final picker = FakeFilePicker(savePath: backupPath);
+  FilePickerPlatform.instance = picker;
+  // The phone shares the backup: the fake keeps a copy (the app deletes its own).
+  const share = MethodChannel('dev.fluttercommunity.plus/share');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(share, (call) async {
+    final paths = (call.arguments as Map)['paths'] as List;
+    File(paths.first as String).copySync(backupPath);
+    return 'e2e';
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(share, null));
+
+  // ── Create a backup ─────────────────────────────────────────────────────
+  final create = inSettings(find.text(l.settingsBackupCreateTitle));
+  await _scrollSettings(tester, create);
+  await _tapTarget(tester, create);
+  await waitFor(tester, find.text(l.backupWhatTitle));
+  expect(find.text(l.transferSummary(total, folders)), findsOneWidget);
+  // Some folders, none picked: it says so and stays.
+  await _tapTarget(tester, find.text(l.backupSomeFolders));
+  await _tapFlowButton(tester, l.flowNext);
+  await waitFor(tester, find.text(l.backupNothingPicked));
+  await _tapTarget(tester, find.text(l.backupAll));
+  await _tapFlowButton(tester, l.flowNext);
+  await waitFor(tester, find.text(l.backupPasswordTitle));
+  // The password twice: a typo would leave a backup nobody opens.
+  await _type(tester, l.settingsBackupPassword, 'respaldo e2e');
+  await _type(tester, l.backupPasswordRepeat, 'respaldo e3e');
+  await _tapFlowButton(tester, l.backupCreate);
+  await waitFor(tester, find.text(l.backupPasswordMismatch));
+  await _type(tester, l.backupPasswordRepeat, 'respaldo e2e');
+  await _tapFlowButton(tester, l.backupCreate);
+  await waitFor(tester, find.text(l.backupDoneTitle));
+  expect(find.text(l.transferSummary(total, folders)), findsOneWidget);
+  expect(
+    utf8.decode(File(backupPath).readAsBytesSync().sublist(0, 5)),
+    'SKVE3',
+  );
+  if (mobile) {
+    expect(find.text(l.backupDoneShared), findsOneWidget);
+  } else {
+    expect(picker.saveCalls, 1);
+    expect(find.text(l.transferSavedTo(backupPath)), findsOneWidget);
+  }
+  await _tapFlowButton(tester, l.flowDone);
+  await waitFor(tester, create);
+
+  // ── Import it back: a wrong password says so; nothing doubles ───────────
+  picker.pickResult = pickedFile(
+    'e2e.skvault',
+    File(backupPath).readAsBytesSync(),
+  );
+  final import = inSettings(find.text(l.settingsImportTitle));
+  await _tapTarget(tester, import);
+  await waitFor(tester, find.text(l.importFromTitle));
+  await _tapTarget(tester, find.text(l.importFromBackup));
+  await _type(tester, l.transferBackupPasswordLabel, 'no es');
+  await _tapFlowButton(tester, l.importChooseFile);
+  await waitFor(tester, find.text(l.transferErrWrongPassword));
+  await _type(tester, l.transferBackupPasswordLabel, 'respaldo e2e');
+  await _tapFlowButton(tester, l.importChooseFile);
+  await waitFor(tester, find.text(l.importWhatTitle));
+  expect(find.text(l.importWhatSubtitle(total)), findsOneWidget);
+  expect(find.text(l.transferDuplicatesWarning(total)), findsOneWidget);
+  await _tapFlowButton(tester, l.transferImportConfirm);
+  await waitFor(tester, find.text(l.importDoneTitle));
+  await _tapFlowButton(tester, l.flowDone);
+  await waitFor(tester, import);
+  expect(creds().length, total);
+
+  // ── A CSV from another app, with a row it can't read ────────────────────
+  const csv =
+      'folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp\n'
+      ',,login,De otra app,,,0,https://otra.mx,ana,clave e2e,\n'
+      ',,login,,,,0,,,,\n';
+  picker.pickResult = pickedFile('otra.csv', utf8.encode(csv));
+  await _tapTarget(tester, import);
+  await waitFor(tester, find.text(l.importFromTitle));
+  await _tapTarget(tester, find.text(l.importFromCsv));
+  await waitFor(tester, find.text(l.importWhatTitle));
+  expect(find.text(l.importSkipped(1)), findsOneWidget);
+  await _tapFlowButton(tester, l.transferImportConfirm);
+  await waitFor(tester, find.text(l.importDoneTitle));
+  expect(find.text(l.transferSummary(1, 0)), findsOneWidget);
+  await _tapFlowButton(tester, l.flowDone);
+  await waitFor(tester, import);
+  await _eventually(
+    tester,
+    () => creds().any((c) => c.title == 'De otra app'),
+    'csv imported',
+  );
+
+  // ── Secure files: Open, Save copy and Delete in view, each verified ─────
+  final auth = _CountingAuth();
+  getIt.unregister<BiometricAuthService>();
+  getIt.registerSingleton<BiometricAuthService>(auth);
+  addTearDown(() {
+    if (getIt<BiometricAuthService>() == auth) {
+      getIt.unregister<BiometricAuthService>();
+      getIt.registerLazySingleton<BiometricAuthService>(
+        BiometricAuthService.new,
+      );
+    }
+  });
+  final filesRow = inSettings(find.text(l.navSecureFiles));
+  await _scrollSettings(tester, filesRow);
+  await _tapTarget(tester, filesRow);
+  await waitFor(tester, find.text(l.secureFilesEmptyTitle));
+  final png = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  );
+  picker.pickResult = pickedFile('foto.png', png);
+  await _tapTarget(tester, _paperButton(l.secureFilesAdd));
+  await waitFor(tester, find.text('foto.png'));
+
+  await _tapTarget(tester, _paperButton(l.secureFilesOpen));
+  await waitFor(tester, find.byType(InteractiveViewer));
+  expect(auth.calls, 1);
+  await _tapTarget(tester, find.byTooltip(l.commonClose));
+  await _waitGone(tester, find.byType(InteractiveViewer));
+
+  picker.savePath = inTmp('copia.png');
+  await _tapTarget(tester, _paperButton(l.secureFilesExport));
+  await waitFor(tester, find.text(l.secureFilesSaved));
+  expect(auth.calls, 2);
+  expect(File(inTmp('copia.png')).readAsBytesSync(), png);
+
+  await _tapTarget(tester, _paperButton(l.commonEdit));
+  await waitFor(tester, find.text(l.secureFilesRename));
+  await _tapTarget(tester, find.text(l.secureFilesRename));
+  await waitFor(tester, fieldByLabel(l.folderNewNameLabel));
+  await _type(tester, l.folderNewNameLabel, 'recibo.png');
+  await _tapTarget(tester, _paperButton(l.commonSave));
+  await waitFor(tester, find.text('recibo.png'));
+
+  await _tapTarget(tester, _paperButton(l.secureFilesDelete));
+  await waitFor(tester, find.text(l.secureFilesDeleteConfirmTitle));
+  await _tapTarget(
+    tester,
+    find.descendant(
+      of: find.byType(PaperConfirm),
+      matching: find.text(l.secureFilesDelete),
+    ),
+  );
+  await waitFor(tester, find.text(l.secureFilesEmptyTitle));
+  expect(auth.calls, 3);
+  getIt.unregister<BiometricAuthService>();
+  getIt.registerLazySingleton<BiometricAuthService>(BiometricAuthService.new);
+  await tester.pageBack();
+  await waitFor(tester, filesRow);
+  // Passkeys have no screen of their own: one line under "Your data" says where.
+  await _scrollSettings(tester, inSettings(find.text(l.settingsPasskeysNote)));
+  expect(inSettings(find.text(l.settingsPasskeysNote)), findsOneWidget);
+}
+
+/// Taps the kit button [label] of a step-by-step screen, scrolling to it
+/// first (on a phone the main action can sit below the fold).
+Future<void> _tapFlowButton(WidgetTester tester, String label) async {
+  final button = _paperButtons(label);
+  if (button.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      button,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(TransferFlowScaffold),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+  }
+  await _tapTarget(tester, button.first);
+}
+
+/// The kit button whose label is [label] (a screen title can repeat it).
+Finder _paperButton(String label) => _paperButtons(label).first;
+
+Finder _paperButtons(String label) => find.ancestor(
+  of: find.text(label),
+  matching: find.byWidgetPredicate((w) => w is PaperButton),
+);
+
+/// Stands in for fingerprint or Windows Hello: says yes and counts the asks.
+class _CountingAuth extends BiometricAuthService {
+  int calls = 0;
+
+  @override
+  Future<bool> authenticate({required String reason}) async {
+    calls++;
+    return true;
+  }
+}
+
+/// Scrolls Settings until [finder] is built (a phone shows its top).
+Future<void> _scrollSettings(
+  WidgetTester tester,
+  Finder finder, {
+  bool up = false,
+}) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      up ? -200 : 200,
+      scrollable: find
+          .descendant(
+            of: find.byType(SettingsView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+  }
+  await tester.ensureVisible(finder.first);
+  await tester.pump(const Duration(milliseconds: 100));
 }
 
 /// PAN-7. Sync with a real peer over loopback (the core's raw API): the
@@ -692,14 +1030,7 @@ Future<void> _syncFlow(
       find.descendant(of: find.byType(SyncScreen), matching: f);
   final sync = getIt<ISyncService>();
 
-  if (mobile) {
-    // Settings gets its sync link in PAN-8; the route is the same.
-    GoRouter.of(
-      tester.element(find.byType(PaperBottomBar)),
-    ).push(AppRoutes.sync);
-  } else {
-    await _tapTarget(tester, find.text(l.navSync));
-  }
+  // Opened from its row in Settings (the route, on both).
   await waitFor(tester, inView(find.text(l.syncTitle)));
   final container = ProviderScope.containerOf(
     tester.element(find.byType(SyncScreen)),

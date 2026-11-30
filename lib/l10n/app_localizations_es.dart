@@ -238,19 +238,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSectionLanguage => 'Idioma';
 
   @override
-  String get settingsSectionAutoLock => 'Bloqueo automático';
-
-  @override
-  String get settingsSectionClipboard => 'Portapapeles';
-
-  @override
-  String get settingsSectionPrivacy => 'Privacidad';
-
-  @override
   String get settingsSectionQuickFill => 'Autocompletado rápido';
 
   @override
-  String get settingsAutoLockLabel => 'Bloqueo por inactividad';
+  String get settingsAutoLockLabel => 'Bloqueo automático';
 
   @override
   String settingsAutoLockValue(int minutes) {
@@ -258,48 +249,39 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsClearClipboardLabel => 'Limpiar portapapeles';
+  String get settingsClearClipboardLabel => 'Limpiar lo copiado';
 
   @override
   String settingsClearClipboardValue(int seconds) {
-    return '${seconds}s';
+    return '$seconds s';
   }
 
   @override
-  String get settingsBiometricLabel => 'Desbloqueo biométrico';
+  String get settingsBiometricLabel => 'Desbloquear con huella o rostro';
 
   @override
-  String get settingsBiometricSubtitle => 'Usa huella dactilar o rostro';
+  String get settingsBiometricSubtitle =>
+      'La contraseña maestra sigue sirviendo';
 
   @override
-  String get settingsObscureLabel => 'Ocultar en segundo plano';
+  String get settingsObscureLabel => 'Ocultar al cambiar de app';
 
   @override
   String get settingsObscureSubtitle =>
-      'Aplica pantalla de privacidad al cambiar de app';
+      'Las apps recientes y las capturas no muestran tus datos';
 
   @override
-  String get settingsAutostartLabel => 'Iniciar con el sistema';
+  String get settingsAutostartLabel => 'Iniciar con Windows';
 
   @override
-  String get settingsAutostartSubtitle =>
-      'Arranca minimizado en la bandeja al encender el equipo';
+  String get settingsAutostartSubtitle => 'Arranca minimizado en la bandeja';
 
   @override
   String get settingsQuickFillDescription =>
-      'Pulsa el atajo desde cualquier app para abrir SoloKey y copiar usuario/contraseña al portapapeles (se limpia solo).';
-
-  @override
-  String get settingsQuickFillTryNow => 'Probar ahora';
+      'Con el atajo, desde cualquier app: busca y copia usuario o contraseña';
 
   @override
   String get commonDisabled => 'Desactivado';
-
-  @override
-  String get settingsSectionSecurity => 'Seguridad';
-
-  @override
-  String get settingsSectionData => 'Datos';
 
   @override
   String get settingsSectionAbout => 'Acerca de';
@@ -308,7 +290,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSectionDanger => 'Zona peligrosa';
 
   @override
-  String get settingsThemeTitle => 'Tema de la aplicación';
+  String get settingsThemeTitle => 'Tema';
 
   @override
   String get settingsDensityTitle => 'Densidad';
@@ -329,37 +311,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeDark => 'Oscuro';
 
   @override
-  String get settingsWipeTitle => 'Borrar bóveda tras intentos fallidos';
+  String get settingsWipeTitle => 'Borrar la bóveda tras intentos fallidos';
 
   @override
   String get settingsWipeSubtitle =>
-      'Si alguien prueba muchas contraseñas, se borra todo (no se deshace)';
+      'Si alguien prueba muchas contraseñas, se borra todo. No se deshace.';
 
   @override
-  String get settingsSyncComputerTitle => 'Sincronizar computadora';
+  String get settingsSyncComputerTitle => 'Sincronización';
 
   @override
   String get settingsSyncComputerSubtitle =>
-      'Vincula con SoloKey de escritorio';
+      'Tu celular y tu computadora, en la misma red';
 
   @override
-  String get settingsExportImportTitle => 'Exportar / Importar';
+  String get settingsAutofillTitle => 'Autocompletar en otras apps';
 
   @override
-  String get settingsExportImportSubtitle =>
-      'Haz copias de respaldo cifradas de tu bóveda';
-
-  @override
-  String get settingsAutofillTitle => 'Autocompletado del sistema';
-
-  @override
-  String get settingsAutofillSubtitle => 'Completa contraseñas en otras apps';
-
-  @override
-  String get settingsPasskeysTitle => 'Respaldo de Passkeys';
-
-  @override
-  String get settingsPasskeysSubtitle => 'Guarda tus respaldos de passkey';
+  String get settingsAutofillSubtitle =>
+      'SoloKey llena usuario y contraseña en apps y en el navegador';
 
   @override
   String get settingsBackupTitle => 'Respaldo automático';
@@ -379,13 +349,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsBackupNoFolder => 'sin carpeta';
+  String get settingsBackupFrequency => 'Cada cuánto';
 
   @override
-  String get settingsBackupFrequency => 'Frecuencia';
-
-  @override
-  String get settingsBackupChooseFolder => 'Elegir carpeta destino';
+  String get settingsBackupChooseFolder => 'Elegir carpeta';
 
   @override
   String get settingsBackupPassword => 'Contraseña del respaldo';
@@ -398,16 +365,78 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsLockNowTitle => 'Bloquear ahora';
 
   @override
-  String get settingsLockNowSubtitle => 'Cierra la sesión inmediatamente';
+  String get settingsLockNowSubtitle => 'Cierra la bóveda en este momento';
 
   @override
   String get settingsVersionLabel => 'Versión';
 
   @override
-  String get settingsAboutTagline => 'Gestor de contraseñas local-first';
+  String get settingsAboutTagline => 'Tus contraseñas, solo en tus equipos';
 
   @override
   String get settingsSectionShortcuts => 'Atajos de teclado';
+
+  @override
+  String get settingsGroupAccess => 'Acceso y bloqueo';
+
+  @override
+  String get settingsGroupData => 'Tus datos';
+
+  @override
+  String get settingsGroupDevices => 'Entre equipos';
+
+  @override
+  String get settingsGroupAndroid => 'En Android';
+
+  @override
+  String get settingsGroupWindows => 'En Windows';
+
+  @override
+  String get settingsHelloLabel => 'Desbloquear con Windows Hello';
+
+  @override
+  String get settingsAutoLockDetail => 'Tras ese tiempo sin usar la app';
+
+  @override
+  String get settingsClearClipboardDetail =>
+      'Lo que copias se borra solo después de ese tiempo';
+
+  @override
+  String settingsBackupFolder(String name) {
+    return 'En la carpeta $name';
+  }
+
+  @override
+  String get settingsBackupNoFolderYet => 'Falta elegir la carpeta';
+
+  @override
+  String get settingsBackupChangeFolder => 'Cambiar carpeta';
+
+  @override
+  String get settingsBackupNeedsAll =>
+      'Para activarlo, elige la carpeta y una contraseña.';
+
+  @override
+  String get settingsPasskeysNote =>
+      'Las passkeys se guardan como respaldo: están en la bóveda, con el filtro de tipo.';
+
+  @override
+  String settingsWipeValue(int count) {
+    return 'Tras $count intentos';
+  }
+
+  @override
+  String settingsWipeConfirmTitle(int count) {
+    return '¿Borrar tras $count intentos?';
+  }
+
+  @override
+  String settingsWipeConfirmMessage(int count) {
+    return 'Si la contraseña maestra se escribe mal $count veces seguidas, la bóveda de este equipo se borra y no se puede recuperar. Ten tu respaldo al día.';
+  }
+
+  @override
+  String get settingsWipeConfirm => 'Activar';
 
   @override
   String get shortcutCommandPalette => 'Paleta de comandos';
@@ -530,14 +559,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get securityHubGeneratorDesc => 'Crea contraseñas fuertes y únicas';
 
   @override
-  String get securityHubTransferDesc => 'Exporta o importa tu bóveda';
-
-  @override
   String get securityHubSecureFilesDesc => 'Documentos e imágenes cifradas';
-
-  @override
-  String get securityHubPasskeysDesc =>
-      'Gestiona tus respaldos de passkey cifrados';
 
   @override
   String get securityHubSyncDesc => 'Vincula este dispositivo en tu red';
@@ -1063,37 +1085,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get auditSeverityInfo => 'Info';
 
   @override
-  String get passkeysTitle => 'Respaldos de Passkey';
-
-  @override
-  String get passkeysAdd => 'Añadir Passkey';
-
-  @override
-  String get passkeysHowToTitle => '¿Cómo registrar una Passkey?';
-
-  @override
-  String get passkeysHowToBody =>
-      'Las Passkeys se registran directamente en cada servicio web (ej. Google, GitHub, Apple).\n\n1. Ve al sitio web del servicio\n2. Busca \"Passkeys\" o \"Llaves de acceso\" en Seguridad\n3. El sistema registrará y sincronizará la passkey automáticamente\n\nSoloKey almacenará la información de la passkey en tu bóveda de forma cifrada para que puedas gestionarla.';
-
-  @override
-  String get passkeysEmptyTitle => 'Sin respaldos de passkey';
-
-  @override
-  String get passkeysEmptyDesc =>
-      'Las Passkeys son el futuro de la autenticación: sin contraseñas, más seguras y más rápidas. Regístralas en tus servicios favoritos y SoloKey guardará aquí un respaldo cifrado.';
-
-  @override
-  String get passkeysEncryptedBadge => 'Respaldo cifrado en tu bóveda';
-
-  @override
-  String passkeysUpdated(String date) {
-    return 'Actualizado: $date';
-  }
-
-  @override
-  String get passkeysViewDetails => 'Ver detalles';
-
-  @override
   String get passkeyDomain => 'Dominio (RP ID)';
 
   @override
@@ -1123,20 +1114,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get passkeyPrivateKeyNote =>
       'La clave privada nunca sale del dispositivo. Solo la información de identificación está almacenada.';
-
-  @override
-  String get passkeysDeleteTitle => 'Eliminar Passkey';
-
-  @override
-  String passkeysDeleteBody(String title, String service) {
-    return '¿Eliminar la passkey \"$title\"?\n\nNota: también deberás eliminarla del servicio web correspondiente ($service).';
-  }
-
-  @override
-  String get passkeysSiteFallback => 'el sitio';
-
-  @override
-  String get passkeysDeleteAuthReason => 'Verifica para eliminar esta passkey';
 
   @override
   String get formNewTitle => 'Nueva credencial';
@@ -1339,10 +1316,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get formQrScreenError => 'No se pudo capturar la pantalla.';
 
   @override
-  String get formTotpNonStandard =>
-      'Este autenticador usa una configuración poco común; el código que muestre SoloKey podría no coincidir.';
-
-  @override
   String get formOrManually => 'o ingresa manualmente';
 
   @override
@@ -1363,7 +1336,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get formPasskeyHint =>
-      'Usa la pantalla de Passkeys en Ajustes para registrar o gestionar tus passkeys.';
+      'SoloKey guarda aquí un respaldo cifrado de sus datos.';
 
   @override
   String get formSectionSsh => 'Llave SSH';
@@ -1850,16 +1823,173 @@ class AppLocalizationsEs extends AppLocalizations {
   String get keyboardSpace => 'Espacio';
 
   @override
-  String get transferTitle => 'Transferir datos';
+  String get settingsBackupCreateTitle => 'Crear respaldo';
 
   @override
-  String get transferTabExport => 'Exportar';
+  String get settingsBackupCreateSubtitle =>
+      'Una copia cifrada de tu bóveda en un archivo';
 
   @override
-  String get transferTabImport => 'Importar';
+  String get settingsImportTitle => 'Importar';
 
   @override
-  String get transferErrorTitle => 'Error';
+  String get settingsImportSubtitle =>
+      'De un respaldo de SoloKey o de otra app';
+
+  @override
+  String get backupWhatTitle => '¿Qué va en el respaldo?';
+
+  @override
+  String get backupWhatSubtitle => 'Lo normal es toda la bóveda.';
+
+  @override
+  String get backupAll => 'Toda la bóveda';
+
+  @override
+  String get backupSomeFolders => 'Solo algunas carpetas';
+
+  @override
+  String get backupPickFolders => 'Toca las carpetas que van.';
+
+  @override
+  String backupFolderCount(String name, int count) {
+    return '$name · $count';
+  }
+
+  @override
+  String get backupNothingPicked => 'Elige al menos una carpeta.';
+
+  @override
+  String get backupStale => 'Hace tiempo que no creas un respaldo.';
+
+  @override
+  String get backupPasswordTitle => 'Ponle una contraseña';
+
+  @override
+  String get backupPasswordSubtitle =>
+      'La pedirá al abrirlo en cualquier equipo. Si la olvidas, el respaldo no se abre.';
+
+  @override
+  String get backupPasswordRepeat => 'Repite la contraseña';
+
+  @override
+  String get backupPasswordMismatch => 'Las dos contraseñas no coinciden.';
+
+  @override
+  String get backupCreate => 'Crear respaldo';
+
+  @override
+  String get backupDoneTitle => 'Respaldo listo';
+
+  @override
+  String get backupDoneShared =>
+      'Guárdalo en un lugar seguro, fuera de este equipo.';
+
+  @override
+  String get flowNext => 'Siguiente';
+
+  @override
+  String get flowDone => 'Listo';
+
+  @override
+  String get importFromTitle => '¿De dónde vienen?';
+
+  @override
+  String get importFromSubtitle => 'Nada se guarda hasta que elijas qué entra.';
+
+  @override
+  String get importFromBackup => 'Un respaldo de SoloKey';
+
+  @override
+  String get importFromBackupDetail => 'Un archivo .skvault, con su contraseña';
+
+  @override
+  String get importFromCsv => 'Contraseñas de otra app';
+
+  @override
+  String get importFromCsvDetail =>
+      'Un CSV de Chrome, Firefox, Bitwarden o 1Password';
+
+  @override
+  String get importFromOtp => 'Autenticadores';
+
+  @override
+  String get importFromOtpDetail => 'Un archivo con enlaces otpauth://';
+
+  @override
+  String get importChooseFile => 'Elegir el archivo';
+
+  @override
+  String get importWhatTitle => '¿Qué entra?';
+
+  @override
+  String importWhatSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'El archivo trae $count elementos.',
+      one: 'El archivo trae 1 elemento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entradas no se entendieron y no entran.',
+      one: '1 entrada no se entendió y no entra.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importModeMerge => 'Sumar a lo que tengo';
+
+  @override
+  String get importModeReplace => 'Reemplazar todo';
+
+  @override
+  String get importModeReplaceDetail =>
+      'Borra lo que hay en la bóveda y deja solo lo del archivo.';
+
+  @override
+  String get importNothing => 'El archivo no trae nada que SoloKey entienda.';
+
+  @override
+  String get importDoneTitle => 'Importación lista';
+
+  @override
+  String get transferErrNoPassword => 'Falta la contraseña.';
+
+  @override
+  String get transferErrWrongPassword =>
+      'La contraseña no es la del respaldo, o el archivo está dañado.';
+
+  @override
+  String get transferErrLegacy =>
+      'Este respaldo es de la v1 y solo se abre en la bóveda de la que salió.';
+
+  @override
+  String get transferErrNewer =>
+      'El respaldo es de una versión más nueva de SoloKey. Actualiza la app.';
+
+  @override
+  String get transferErrCorrupt =>
+      'El archivo no es un respaldo de SoloKey o está dañado.';
+
+  @override
+  String get transferErrUnreadable =>
+      'El archivo no se puede leer: debe ser texto UTF-8 de hasta 16 MiB.';
+
+  @override
+  String get transferErrLocked => 'La bóveda está bloqueada.';
+
+  @override
+  String transferErrOther(String detail) {
+    return 'No se pudo: $detail';
+  }
 
   @override
   String get transferTypePasswords => 'Contraseñas';
@@ -1880,34 +2010,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get transferTypeSshKeys => 'Llaves SSH';
 
   @override
-  String get transferExportPasswordRequired =>
-      'Ingresa una contraseña de exportación';
-
-  @override
-  String get transferSelectAtLeastOneType =>
-      'Selecciona al menos un tipo de credencial';
-
-  @override
-  String transferExportedSummary(int creds, int folders) {
-    return 'Exportadas $creds credenciales · $folders carpetas';
-  }
-
-  @override
-  String transferExportError(String msg) {
-    return 'Error al exportar: $msg';
-  }
-
-  @override
-  String transferImportError(String msg) {
-    return 'Error al importar: $msg';
-  }
-
-  @override
-  String transferImportCsvError(String msg) {
-    return 'Error al importar CSV: $msg';
-  }
-
-  @override
   String get transferOverwriteTitle => '¿Sobrescribir bóveda?';
 
   @override
@@ -1918,31 +2020,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get transferOverwriteConfirm => 'Sobrescribir';
 
   @override
-  String get transferExportPasswordLabel => 'Contraseña de exportación';
-
-  @override
-  String get transferExportPasswordInfo =>
-      'Crea una contraseña para proteger este respaldo. La necesitarás al importarlo en cualquier equipo.';
-
-  @override
-  String get transferExportPasswordHint => 'Ej: \"mi-clave-de-respaldo\"';
-
-  @override
-  String get transferSelectWhatToExport => 'Selecciona qué exportar';
-
-  @override
   String get transferEncryptionInfo =>
       'El archivo va cifrado: solo quien conozca la contraseña de exportación puede abrirlo.';
-
-  @override
-  String get transferExportButton => 'Exportar bóveda';
-
-  @override
-  String get transferExportDone => 'Exportación completada';
-
-  @override
-  String get transferBackupReminder =>
-      'Hace tiempo que no haces un respaldo. Exporta una copia cifrada y guárdala en un lugar seguro.';
 
   @override
   String transferSavedTo(String path) {
@@ -1962,35 +2041,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe la contraseña que usaste al exportar. Si el respaldo es de este mismo equipo, puedes dejarla vacía.';
 
   @override
-  String get transferImportPasswordHint =>
-      'Vacía si el respaldo es de este equipo';
-
-  @override
   String get transferImportModeLabel => 'Modo de importación';
-
-  @override
-  String get transferModeMerge => 'Combinar';
-
-  @override
-  String get transferModeMergeSub =>
-      'Añadir sin borrar tus credenciales actuales';
-
-  @override
-  String get transferModeOverwrite => 'Sobrescribir';
-
-  @override
-  String get transferModeOverwriteSub =>
-      'Borrará todo y reemplazará con el archivo';
-
-  @override
-  String get transferSelectFile => 'Seleccionar archivo (.skvault)';
-
-  @override
-  String get transferImportCsv =>
-      'Importar desde CSV (Bitwarden, Chrome, 1Password)';
-
-  @override
-  String get transferImportOtpauth => 'Importar autenticadores';
 
   @override
   String get transferOtpauthNone =>
@@ -2012,16 +2063,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get transferImportDone => 'Importación completada';
-
-  @override
-  String get transferExportSelectFolders => 'Carpetas a exportar';
-
-  @override
   String get transferNoFolder => 'Sin carpeta';
-
-  @override
-  String get transferImportSelectTitle => 'Selecciona qué importar';
 
   @override
   String get transferSectionTypes => 'Tipos de credencial';
@@ -2035,16 +2077,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get transferNothingSelected =>
       'Selecciona al menos un elemento para importar';
-
-  @override
-  String get transferSelectAll => 'Seleccionar todo';
-
-  @override
-  String get transferSelectCredentials => 'Selecciona qué exportar';
-
-  @override
-  String get transferSelectAtLeastOneCredential =>
-      'Selecciona al menos una credencial';
 
   @override
   String get commonSearch => 'Buscar…';
@@ -2120,6 +2152,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get secureFilesTitle => 'Archivos seguros';
 
   @override
+  String get secureFilesOpen => 'Abrir';
+
+  @override
+  String get secureFilesDropLine =>
+      'También puedes arrastrarlos a esta ventana.';
+
+  @override
   String get secureFilesEmptyTitle => 'Sin archivos';
 
   @override
@@ -2130,10 +2169,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get secureFilesAdd => 'Añadir archivo';
 
   @override
-  String get secureFilesExport => 'Exportar / Guardar';
+  String get secureFilesExport => 'Guardar copia';
 
   @override
-  String get secureFilesDelete => 'Eliminar';
+  String get secureFilesDelete => 'Borrar';
 
   @override
   String get secureFilesAuthReason =>
@@ -2206,7 +2245,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get secureFilesFavorite => 'Favorito';
 
   @override
-  String get secureFilesDropHint => 'Suelta archivos aqui para agregarlos';
+  String get secureFilesDropHint =>
+      'Suelta los archivos aquí para guardarlos cifrados';
 
   @override
   String secureFilesAddedCount(int count) {
@@ -2233,12 +2273,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String secureFilesProcessing(int done, int total) {
     return 'Cifrando $done de $total…';
   }
-
-  @override
-  String get secureFilesOptions => 'Opciones';
-
-  @override
-  String get secureFilesPreview => 'Previsualizar';
 
   @override
   String secureFilesPreviewError(String msg) {
