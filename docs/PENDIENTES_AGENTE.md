@@ -17,7 +17,7 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 | 3 | Núcleo cripto en Rust (NUC-1), con la imagen de PLA-3 | A | ✓ 2026-11-20: la app usa la cripto del núcleo; antes de `flutter test`, `run` o `build`, `.\tool\build.ps1 -Nucleo -Salida rust\dist` |
 | 4 | Pantallas (PAN-10, luego PAN-1 a 9) + formato v2 y migración (NUC-2, NUC-6) + harness E2E (CAL-5 ✓ 2026-11-29; CAL-3 ✓) | C, A y E | ◐ PAN-10 y PAN-1 ✓ (2026-11-20), PAN-2 ✓ (2026-11-28), PAN-3 a PAN-7 ✓ (2026-11-29), PAN-8 y PAN-9 ✓ (2026-11-30): **todas las pantallas hechas**; PAN-11 (aviso de única copia) ✓ 2026-11-30; NUC-2 y NUC-6 ✓ (2026-11-20: la app usa la bóveda v2 y migra la v1 al desbloquear; **no abrir un build de develop con una bóveda real**; las E2E van con `SOLOKEY_DATA_DIR`) |
 | 5 | Sync v2 (NUC-3 ✓ 2026-11-20), logo (DIS-4 ✓ 2026-11-20), firma (PLA-1 ✓ 2026-11-20), 200% y fuzz (CAL-1 ◐, SEG-2 ✓ 2026-11-30; amenazas SEG-1 ✓) | A, B, D y E | ◐ NUC-3 ✓ (2026-11-20: canal Noise del núcleo; v1 y v2 no sincronizan, hay que volver a emparejar); CAL-1 ◐ (2026-11-29 y 11-30): letra al 200 % en acceso, bóveda y detalle, Windows y Android (C sumó la paleta, la hoja de atajos, la barra plegada y Quick-Fill, 2026-11-30); SEG-2 ✓ (2026-11-19 a 11-30): fuzz de sync (con convergencia), recuperación, cabecera y archivo de bóveda; encontró SEC-012 (✓ arreglado por A, 2026-11-20); `.skvault` ✓ (NUC-7, 2026-11-29: `respaldo_cabecera` y `respaldo_contenido`); campo TOTP ✓ (NUC-8, 2026-11-29: `totp_campo`; CSV y `otpauth://`, `importar_csv` e `importar_otpauth`, NUC-10 2026-11-29); los doce objetivos verdes, y el CI los compila |
-| 6 | Rediseño sin tarjetas, formulario, sync entre celulares e icono (dueño 2026-11-30, [ADR-0014](adr/0014-sin-tarjetas.md)) | B, luego C; D en paralelo | ☐ DIS-15 y 16 → PAN-16 a 19; PLA-12 y 13 |
+| 6 | Rediseño sin tarjetas, formulario, sync entre celulares e icono (dueño 2026-11-30, [ADR-0014](adr/0014-sin-tarjetas.md)) | B, luego C; D en paralelo | ◐ DIS-16 ✓ (2026-11-30); DIS-15 ☐ → PAN-16 a 19; PLA-12 y 13 |
 | 7 | v2.0.0 a `main`, con el permiso del dueño | General | ⊘ espera al **corte de la v2.0.0** (abajo) |
 
 ### Corte de la v2.0.0 (dueño 2026-11-30)
@@ -27,7 +27,7 @@ Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice
 
 | Quién | Qué | Estado |
 |---|---|---|
-| B | DIS-15 sin tarjetas en el kit, DIS-16 campo de contraseña con Generar dentro (8 a 256) | ☐ |
+| B | DIS-15 sin tarjetas en el kit, DIS-16 campo de contraseña con Generar dentro (8 a 256) | ◐ (DIS-16 ✓) |
 | C | PAN-14 practicar el código, PAN-15 tableta, PAN-16 primer uso, PAN-17 formulario, PAN-18 sin tarjetas en el resto, PAN-19 sync entre celulares, PAN-12 letra al 200 % en todo, PAN-13 lector de pantalla | ☐ (PAN-11 ✓) |
 | D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto | ✓ |
 | E | CAL-1 completo (cada pantalla al 200 % y en dos temas) | ◐ |
@@ -192,7 +192,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-15 sin tarjetas y DIS-16 campo con Generar dentro (dueño 2026-11-30); borrar los alias de la v1 del tema (B.md) |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-15 sin tarjetas (DIS-16 ✓ 2026-11-30); borrar los alias de la v1 del tema (B.md) |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-14, 15; PAN-16 a 19 (primer uso, formulario, sin tarjetas en el resto, sync entre celulares; esperan a B); PAN-12 y 13 al final (PAN-10, PAN-1 a 9 y PAN-11 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-12 icono de la barra de tareas, PLA-13 Android como anfitrión de la sync, PLA-14 CI más corto y las notas de la general (dueño 2026-11-30); PLA-9 y 11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |
