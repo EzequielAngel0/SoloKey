@@ -121,16 +121,14 @@ docs/producto/PRODUCTO.md si cambio lo que la app hace. Quita tu worktree con .\
 FINAL, con el CI terminado.
 ```
 
-### D · Plataforma y entrega (PLA-10, luego PLA-7 y PLA-8)
+### D · Plataforma y entrega (PLA-7 y PLA-8)
 
 ```text
 SESION D de SoloKey (Plataforma y entrega). Desarrollas COMPLETO lo aprobado de tu carril y nada de otro.
 Worktree: git worktree add ..\SoloKey-D -b chore/d-<id> origin/develop (la carpeta principal es de la general).
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/D.md, docs/adr/0011 y 0012, y
 docs/arquitectura/ARQUITECTURA.md. ListAgents y avisa que eres el carril D.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: PLA-10 (resto de mayores), PLA-7, PLA-8.
-- PLA-10: una mayor por commit (window_manager, tray_manager, hotkey_manager, desktop_drop, share_plus, file_picker,
-  flutter_local_notifications); lo de escritorio se prueba en Windows y lo de Android en el emulador (ListAgents antes).
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: PLA-7, PLA-8.
 - PLA-7: solo las alertas del repo, nunca las security updates automaticas (abren PR contra main, que es del dueno).
 - PLA-8: solo lectura salvo -Limpiar; nunca toca main, develop ni ramas con PR abierta; worktrees con tool\quitar-worktree.ps1.
 - Si `flutter --version` dice 0.0.0-unknown: borra C:\Proyectos\Flutter\flutter\bin\cache\flutter.version.json (CHANGELOG PLA-10).

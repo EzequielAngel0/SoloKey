@@ -58,25 +58,25 @@ dependencies:
   url_launcher: ^6.3.2   # "Abrir sitio" desde el detalle de credencial
 
   # ── Desktop & Sync & P2P ──────────────────────────────────────
-  window_manager: ^0.5.1
-  tray_manager: ^0.5.0
+  window_manager: 0.7.0
+  tray_manager: 0.9.0
   nsd: ^5.0.0
   shelf: ^1.4.1
   shelf_web_socket: ^2.0.0
   shelf_router: ^1.1.4
   qr_flutter: ^4.1.0
   web_socket_channel: ^3.0.3
-  # 0.8.x cambia como aplica Kotlin en Android y con AGP 8 el build release no encuentra su plugin (pla-4).
-  desktop_drop: ">=0.7.1 <0.8.0"
+  # 0.9 pide cross_file 0.4 y file_picker 13 fija 0.3: se sube cuando file_picker lo suelte (pla-10).
+  desktop_drop: 0.8.4
 
   # ── Native Notifications & Background Services ─────────────────
-  # 23 pide compileSdk 37 y AGP 9.1 (androidx.core 1.19): pla-4.
-  flutter_local_notifications: ^22.3.3
+  # 23 pide compileSdk 37 (android/app/build.gradle.kts) y AGP 9.1 (pla-10).
+  flutter_local_notifications: 23.0.2
   local_notifier: ^0.1.6
   workmanager: ^0.10.0
   # Arranque con Windows (lib/app/autostart.dart, pla-10: launch_at_startup fijaba win32 5).
   win32_registry: ^3.0.3
-  hotkey_manager: ^0.2.3
+  hotkey_manager: 0.4.0
   windows_single_instance: ^1.1.0
 
   # ── Captura de QR de pantalla en escritorio (TOTP) ────────────

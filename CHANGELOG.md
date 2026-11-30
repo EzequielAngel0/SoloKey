@@ -399,6 +399,18 @@ versión viven en la página de Releases de GitHub.
   (`windows/runner/screen_clip.cpp`), lee la imagen del portapapeles como BMP y lo vacía (la captura puede llevar el QR de un
   TOTP). Leer un QR de la pantalla queda solo en Windows, como ya se usaba. El selector falso de las pruebas pasa a la interfaz
   de `file_picker` 13.
+- **PLA-10, escritorio sobre nativeapi (2026-11-29)**: `window_manager` 0.7, `tray_manager` 0.9 y `hotkey_manager` 0.4 dejan
+  los canales de plugin por la API nativa y síncrona de `nativeapi` 0.6 (FFI; salen de los registrantes generados junto con
+  `screen_retriever`). `lib/app/desktop_window.dart` es el único punto para traer al frente, esconder, minimizar y salir, y guarda
+  la ventana de Flutter al arrancar: `getCurrent()` devuelve la ventana ACTIVA del proceso y, tras el menú de la bandeja, esa es
+  la de nativeapi (el "Salir" no cerraba nada). La X esconde en la bandeja cancelando `WindowCloseRequestedEvent`; solo "Salir"
+  cierra. Con `--minimized` (autoarranque) el runner ya no muestra la ventana en el primer frame (`flutter_window.cpp`), en vez de
+  mostrarla y esconderla. El menú de la bandeja guarda sus objetos: su `NativeFinalizer` libera el nativo al recolectarse.
+  `desktop_drop` sube a 0.8.4 (fuera el tope `<0.8.0` de AGP 8); la 0.9 pide `cross_file` 0.4 y `file_picker` 13 fija la 0.3.
+  `flutter_local_notifications` 23.0.2: `compileSdk` pasa a 37 (`maxOf` con el de Flutter, que trae 36) y la imagen
+  `solokey-build` instala `platforms;android-37.0`. Con ella el lint vital del release revienta dentro de lint
+  (`NoSuchMethodError` en `JavaDocParser`, analizando `url_launcher_android`; el plugin trae su AGP 9.1.1 en el classpath): la
+  app pone `lint { checkReleaseBuilds = false }` y `lint` a mano sigue disponible.
 - **Logo plano (DIS-4, 2026-11-20)**: el dueño eligió en la galería la S con cerradura de siempre, sin degradado ni azul: ficha de
   tinta (`#15171A`) con la S en papel. `SoloKeyMark` (la marca en un color, por defecto la tinta del tema; usa
   `solokey_mark.png` como máscara) y `SoloKeyAppIcon` en el kit. `tool/logo/generar_iconos.dart` (`flutter test` como motor de

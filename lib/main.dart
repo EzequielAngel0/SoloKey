@@ -9,11 +9,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:local_notifier/local_notifier.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/window_manager.dart' show OffsetToNative, SizeToNative;
 import 'package:windows_single_instance/windows_single_instance.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app/app.dart';
+import 'app/desktop_window.dart';
 import 'app/di/injection.dart';
 import 'app/di/provider_overrides.dart';
 import 'app/di/provider_retry.dart';
@@ -65,9 +66,6 @@ void autofillEntrypoint() {
 }
 
 Future<void> main(List<String> args) async {
-  // Autostart pasa '--minimized' para arrancar oculto en la bandeja.
-  final startMinimized = args.contains('--minimized');
-
   // Capture Flutter framework errors (widget build failures, layout, etc.)
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
@@ -93,10 +91,7 @@ Future<void> main(List<String> args) async {
         await WindowsSingleInstance.ensureSingleInstance(
           args,
           'solokey_single_instance',
-          onSecondWindow: (_) async {
-            await windowManager.show();
-            await windowManager.focus();
-          },
+          onSecondWindow: (_) async => DesktopWindow.bringToFront(),
         );
       }
 
@@ -110,9 +105,6 @@ Future<void> main(List<String> args) async {
         await localNotifier.setup(appName: 'SoloKey');
         await hotKeyManager.unregisterAll();
 
-        await windowManager.ensureInitialized();
-        await windowManager.setPreventClose(true);
-
         // Restaura el tamano/posicion de la ultima sesion (persistidos en
         // AppSecuritySettings). Sin valor previo -> tamano por defecto centrado.
         AppSecuritySettings? savedWin;
@@ -121,52 +113,29 @@ Future<void> main(List<String> args) async {
         } catch (_) {
           savedWin = null;
         }
-        final hasSavedSize =
-            savedWin?.windowWidth != null && savedWin?.windowHeight != null;
-        final hasSavedPos =
-            savedWin?.windowX != null && savedWin?.windowY != null;
-        final windowOptions = WindowOptions(
-          size: hasSavedSize
-              ? Size(savedWin!.windowWidth!, savedWin.windowHeight!)
-              : const Size(1080, 780),
-          minimumSize: const Size(850, 650),
-          center: !hasSavedPos,
-          title: "SoloKey Secure Vault",
-          titleBarStyle: TitleBarStyle.normal,
-        );
-        windowManager.waitUntilReadyToShow(windowOptions, () async {
-          // Reaplica la posicion guardada (WindowOptions solo fija tamano/centro).
-          if (hasSavedPos) {
-            try {
-              await windowManager
-                  .setPosition(Offset(savedWin!.windowX!, savedWin.windowY!));
-            } catch (_) {
-              // best-effort; no debe impedir el arranque.
-            }
-          }
-          // Plan B del icono: ademas del WM_SETICON nativo del runner, fijamos el
-          // icono de la ventana/taskbar desde Dart con el .ico bundleado junto al
-          // .exe, por si window_manager recrea la ventana tras el set nativo.
+        final w = savedWin;
+        final window = DesktopWindow.current;
+        if (window != null) {
+          // window_manager 0.7 (pla-10): API nativa y sincrona. El runner muestra la ventana con el
+          // primer frame, salvo con --minimized (autoarranque: queda en la bandeja).
           try {
-            final sep = Platform.pathSeparator;
-            final exeDir = File(Platform.resolvedExecutable).parent.path;
-            final iconPath =
-                '$exeDir${sep}data${sep}flutter_assets${sep}assets${sep}logo${sep}SoloKey.ico';
-            if (File(iconPath).existsSync()) {
-              await windowManager.setIcon(iconPath);
+            window.title = 'SoloKey Secure Vault';
+            window.minimumSize = const Size(850, 650).toNative();
+            final ww = w?.windowWidth, wh = w?.windowHeight;
+            window.setSize(
+                (ww != null && wh != null ? Size(ww, wh) : const Size(1080, 780))
+                    .toNative(),
+                false);
+            final wx = w?.windowX, wy = w?.windowY;
+            if (wx != null && wy != null) {
+              window.position = Offset(wx, wy).toNative();
+            } else {
+              window.center();
             }
           } catch (_) {
             // best-effort; no debe impedir el arranque.
           }
-
-          if (startMinimized) {
-            // Arranque automatico: queda en la bandeja (icono del tray).
-            await windowManager.hide();
-          } else {
-            await windowManager.show();
-            await windowManager.focus();
-          }
-        });
+        }
 
         // Hotkey global tipo spotlight (Ctrl+Shift+K): trae SoloKey al frente
         // desde cualquier app, sin abrir la ventana manualmente.
@@ -177,10 +146,7 @@ Future<void> main(List<String> args) async {
               modifiers: [HotKeyModifier.control, HotKeyModifier.shift],
               scope: HotKeyScope.system,
             ),
-            keyDownHandler: (_) async {
-              await windowManager.show();
-              await windowManager.focus();
-            },
+            keyDownHandler: (_) async => DesktopWindow.bringToFront(),
           );
         } catch (_) {
           // El hotkey es best-effort; no debe impedir el arranque.
@@ -199,8 +165,7 @@ Future<void> main(List<String> args) async {
               scope: HotKeyScope.system,
             ),
             keyDownHandler: (_) async {
-              await windowManager.show();
-              await windowManager.focus();
+              DesktopWindow.bringToFront();
               rootNavigatorKey.currentContext?.go(AppRoutes.quickFill);
             },
           );

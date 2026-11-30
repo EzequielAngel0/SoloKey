@@ -11,25 +11,16 @@ abstract final class Autostart {
   // El Administrador de tareas guarda aqui si el usuario lo apago: 2 en el primer byte = activado.
   static const _approved = r'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run';
 
-  static void enable() => _apply((key, path) => key.setValue(
-      _name,
-      path == _run
-          ? RegistryValue.string('"${Platform.resolvedExecutable}" --minimized')
-          : RegistryValue.binary(Uint8List(12)..[0] = 2)));
+  static void enable() => _apply((key, path) => key.setValue(_name, path == _run
+      ? RegistryValue.string('"${Platform.resolvedExecutable}" --minimized') : RegistryValue.binary(Uint8List(12)..[0] = 2)));
 
-  static void disable() => _apply((key, _) {
-        if (key.getType(_name) != null) key.removeValue(_name);
-      });
+  static void disable() => _apply((key, _) { if (key.getType(_name) != null) key.removeValue(_name); });
 
   static void _apply(void Function(RegistryKey key, String path) change) {
     if (!Platform.isWindows) return;
     for (final path in const [_run, _approved]) {
       final key = CURRENT_USER.create(path);
-      try {
-        change(key, path);
-      } finally {
-        key.close();
-      }
+      try { change(key, path); } finally { key.close(); }
     }
   }
 }

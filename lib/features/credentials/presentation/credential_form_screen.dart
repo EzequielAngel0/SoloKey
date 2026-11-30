@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
-import 'package:window_manager/window_manager.dart';
 
+import '../../../app/desktop_window.dart';
 import '../../../app/di/injection.dart';
 import '../../../core/infrastructure/security/double_envelope_service.dart';
 import '../../../core/presentation/layouts/desktop_layout_state.dart';
@@ -512,9 +512,7 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
   /// lee el código. La captura vive solo en memoria.
   Future<void> _scanScreen() async {
     final l = AppLocalizations.of(context);
-    try {
-      await windowManager.minimize();
-    } catch (_) {}
+    DesktopWindow.minimize();
     await Future<void>.delayed(const Duration(milliseconds: 350));
     ScreenQrResult result;
     try {
@@ -522,10 +520,7 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
     } catch (_) {
       result = const ScreenQrResult(ScreenQrStatus.error);
     } finally {
-      try {
-        await windowManager.restore();
-        await windowManager.focus();
-      } catch (_) {}
+      DesktopWindow.bringToFront();
     }
     if (!mounted) return;
     switch (result.status) {
