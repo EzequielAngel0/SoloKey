@@ -7,12 +7,13 @@ el host).
 ## Aprobado, para desarrollar (en orden)
 
 Aprobado por el dueño el 2026-11-30, al cerrar la sesión de PLA-12 a 14 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
+**PLA-15 y PLA-17 entran al corte de la v2.0.0**; PLA-16 y 18 van después (dueño 2026-11-30).
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | PLA-15 | APK "SoloKey develop" (id `.develop`) que se instala junto a la app publicada sin tocar su bóveda | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
-| 2 | PLA-16 | El CI cancela la corrida vieja cuando llega otro push a la misma rama o PR (`concurrency`) | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
-| 3 | PLA-17 | Avisos de Windows con `flutter_local_notifications` (ya está) y fuera `local_notifier` | M | ☐ | [PLA-15 a 18](#pla-15-a-18) |
+| 1 | PLA-15 | APK "SoloKey develop" (id `.develop`) que se instala junto a la app publicada sin tocar su bóveda (corte v2.0.0) | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
+| 2 | PLA-17 | Avisos de Windows con `flutter_local_notifications` (ya está) y fuera `local_notifier` (corte v2.0.0) | M | ☐ | [PLA-15 a 18](#pla-15-a-18) |
+| 3 | PLA-16 | El CI cancela la corrida vieja cuando llega otro push a la misma rama o PR (`concurrency`) | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
 | 4 | PLA-18 | `nsd`, `desktop_drop` y `workmanager` con el plugin de Kotlin que AGP 9 va a quitar: subirlos o reemplazarlos | M | ☐ | [PLA-15 a 18](#pla-15-a-18) |
 
 ## Aprobado, sin desarrollar (el dueño dice cuándo)
