@@ -40,7 +40,10 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $yml = Get-Content -LiteralPath (Join-Path $repo '.github\workflows\tests.yml') -Raw
 $ver = ([regex]::Match($yml, "flutter-version:\s*'([^']+)'")).Groups[1].Value
 if (-not $ver) { throw 'No se pudo leer flutter-version de .github/workflows/tests.yml' }
-$image = "localhost/solokey-ci-linux:$ver"
+# El hash del Containerfile en la etiqueta: si cambia (paquetes nuevos), la imagen se reconstruye sola.
+$cf = Join-Path $repo 'tool\ci-linux\Containerfile'
+$hash = (Get-FileHash -LiteralPath $cf -Algorithm SHA256).Hash.Substring(0, 8).ToLower()
+$image = "localhost/solokey-ci-linux:$ver-$hash"
 
 & podman image exists $image
 if ($Reconstruir -or $LASTEXITCODE -ne 0) {

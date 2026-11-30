@@ -363,6 +363,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **CI de Linux tras PLA-10 (2026-11-30)**: el build hook de `cnativeapi` (nativeapi, de `window_manager` 0.7) corre en cada
+  `dart run` y `flutter test` de Linux y compila contra GTK 3, X11 y Xi con `pkg-config`; el job `analyze-test-coverage`
+  caía en la guardia de colores. `tests.yml` instala `pkg-config libgtk-3-dev libx11-dev libxi-dev`, la imagen de
+  `tool/ci-linux.ps1` también (con clang), y su etiqueta lleva el hash del `Containerfile` para reconstruirse sola.
 - **Firma del APK hecho en Podman (PLA-3, 2026-11-20)**: cada contenedor firmaba con una llave debug nueva y el APK no se
   podía instalar encima del del celular. `tool/build.ps1` monta la llave debug del host en solo lectura; comprobado que el
   certificado del APK es el de esa llave.
