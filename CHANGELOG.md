@@ -422,6 +422,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **Importar ya no truena al terminar (2026-11-30, lo vio E en `e2e-android`, run 46449908959)**: `import_flow_screen.dart`
+  cerraba el respaldo (`_opened` a null) antes de pasar al paso 3, y un cuadro en medio (el teclado al irse, en Android)
+  construía el paso 2 con `_opened!` nulo. Ahora pasa al paso 3 y después cierra. Intermitente: la E2E de importar de
+  `vault_e2e_test` es la red; no hay forma fija de forzar ese cuadro para verla en rojo.
 - **CI de Linux tras PLA-10 (2026-11-30)**: el build hook de `cnativeapi` (nativeapi, de `window_manager` 0.7) corre en cada
   `dart run` y `flutter test` de Linux y compila contra GTK 3, X11 y Xi con `pkg-config`; el job `analyze-test-coverage`
   caía en la guardia de colores. `tests.yml` instala `pkg-config libgtk-3-dev libx11-dev libxi-dev`, la imagen de
