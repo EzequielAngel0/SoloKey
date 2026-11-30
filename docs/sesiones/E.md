@@ -12,13 +12,24 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 |---|---|---|---|---|---|
 | 1 | CAL-1 | E2E con la letra al 200% (Android `font_scale` 2.0; Windows escala de texto) y los dos temas, con datos largos, por pantalla | M | ◐ falta lo de PAN-12 de C (formulario, Seguridad, Sync, carpetas, respaldo e importar, archivos seguros); E revisa al cerrarlo | [ver](#cal-1) |
 | 2 | CAL-6 | Quitar el flake de escribir en `vault_e2e` (`_type` deja el texto viejo) | S | ☐ (dueño 2026-11-30) | [ver](#cal-6) |
-| 3 | SEG-3 | Repaso de [`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md) contra la v2 construida, antes del corte | M | ☐ (dueño 2026-11-30) | [ver](#seg-3) |
-| 4 | CAL-8 | E2E de lo de seguridad que no se ve: portapapeles que se borra, bloqueo por inactividad | M | ☐ (dueño 2026-11-30) | [ver](#cal-8) |
-| 5 | CAL-9 | Canario de secretos en los logs de las E2E | S | ☐ (dueño 2026-11-30) | [ver](#cal-9) |
+| 3 | CAL-8 | E2E de lo de seguridad que no se ve: portapapeles que se borra, bloqueo por inactividad | M | ☐ (dueño 2026-11-30) | [ver](#cal-8) |
+| 4 | CAL-9 | Canario de secretos en los logs de las E2E | S | ☐ (dueño 2026-11-30) | [ver](#cal-9) |
 
 ## Necesita de otros carriles
 
-Nada: SEC-012 y los parsers de A (NUC-7, 8 y 10) ya están en el núcleo.
+Del repaso de amenazas (SEG-3, 2026-11-30); el detalle y el arreglo de cada uno, en
+[`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 y la fila de [`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md). Aún no están
+aprobados en el doc de cada carril: los decide el dueño.
+
+| De | Qué | Para |
+|---|---|---|
+| A + C | SEC-016: sacar el código de recuperación de la v1 de la copia previa (A) y avisar dónde queda con un botón para borrarla (C) | Que el código viejo no abra los secretos del día de la migración |
+| A + C | SEC-013: envolver y abrir con el DUK y la biometría dentro del núcleo, sin devolver la clave | Que la clave no pase por Dart |
+| A + C | SEC-007: el núcleo da el secreto al revelar o copiar y la lista solo lleva lo que se ve | Sin contraseñas en el estado de Riverpod |
+| A | SEC-014: `Debug` que oculte los secretos, con prueba, y `mlock` donde se pueda | Que un error o un volcado no los muestre |
+| A + C | SEC-015: contador de intentos en el núcleo, sin la hora del sistema | Que atrasar el reloj no acorte la espera |
+| D | SEC-017: `dataExtractionRules` en el manifiesto | Que Android no copie la bóveda a otro equipo |
+| D + C | SEC-018 (captura en Windows), SEC-011 (portapapeles sensible) y SEC-010 (biometría de verdad, con A) | Lo que el sistema ve o guarda |
 
 ## Propuestas de la sesión (◇)
 
@@ -58,15 +69,6 @@ Nada: SEC-012 y los parsers de A (NUC-7, 8 y 10) ya están en el núcleo.
   del campo, o esperar a que el `TextInput` esté conectado) en `support/e2e_helpers.dart` para todas las E2E.
 - Ya hecho por C (rama de PAN-19): `_tapButton` espera a que `viewInsets.bottom` llegue a 0 antes de tocar; no repetirlo.
 - Listo cuando: 5 corridas seguidas de `vault_e2e` verdes en Android y en Windows.
-
-### SEG-3
-
-- Qué: cada fila de `AMENAZAS_V2.md` se mira contra el código de la v2 y queda ✓ con su prueba enlazada (§3: sin prueba no
-  cuenta) o como hallazgo `SEC-0xx` en `SEGURIDAD.md` con el carril que lo arregla. Con la skill `security-audit` (modo guía).
-- Ya visto (2026-11-30): el contador de intentos fallidos sigue en Dart (`lib/core/services/brute_force_guard.dart`) y el
-  requisito lo pide en el núcleo; varias filas siguen con el estado de la v1 (portapapeles al bloquear, secreto revelado fuera
-  de Riverpod, tipos de secreto de Rust sin `Debug`).
-- Listo cuando: ninguna fila sin estado de la v2; lo que falte, con ID y carril en su doc de "Necesita".
 
 ### CAL-8
 
