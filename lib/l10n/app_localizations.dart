@@ -2805,6 +2805,66 @@ abstract class AppLocalizations {
   /// **'Este código QR no sirve aquí'**
   String get qrScanInvalid;
 
+  /// No description provided for @folderDeleteKeepsItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo de adentro no se borra'**
+  String get folderDeleteKeepsItems;
+
+  /// No description provided for @folderDeleteMoveTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasar lo de adentro a \"{name}\"'**
+  String folderDeleteMoveTo(String name);
+
+  /// No description provided for @vaultPickFolderTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver una carpeta'**
+  String get vaultPickFolderTitle;
+
+  /// No description provided for @vaultPickFolderAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Toda la bóveda'**
+  String get vaultPickFolderAll;
+
+  /// No description provided for @vaultMoveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Mover a una carpeta} other{Mover {count} a una carpeta}}'**
+  String vaultMoveTitle(int count);
+
+  /// No description provided for @vaultMovedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Se movió a la carpeta} other{Se movieron {count} a la carpeta}}'**
+  String vaultMovedCount(int count);
+
+  /// No description provided for @vaultSelect.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir'**
+  String get vaultSelect;
+
+  /// No description provided for @vaultSelectedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ninguna elegida} =1{1 elegida} other{{count} elegidas}}'**
+  String vaultSelectedCount(int count);
+
+  /// No description provided for @vaultSelectAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir todas'**
+  String get vaultSelectAll;
+
+  /// No description provided for @sidebarFoldersEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay carpetas'**
+  String get sidebarFoldersEmpty;
+
   /// No description provided for @formDupTitle.
   ///
   /// In es, this message translates to:
@@ -2850,7 +2910,7 @@ abstract class AppLocalizations {
   /// No description provided for @folderDeleteKeepBody.
   ///
   /// In es, this message translates to:
-  /// **'¿Quitar \"{name}\"? Sus subcarpetas y credenciales se conservan: elige a dónde moverlas. No se elimina nada.'**
+  /// **'Se quita \"{name}\". Sus subcarpetas y credenciales no se borran: elige a dónde pasan.'**
   String folderDeleteKeepBody(String name);
 
   /// No description provided for @folderDeleteMoveToParent.
@@ -2862,13 +2922,13 @@ abstract class AppLocalizations {
   /// No description provided for @folderDeleteMoveToVault.
   ///
   /// In es, this message translates to:
-  /// **'Mover contenido a la raíz'**
+  /// **'Pasar lo de adentro a la bóveda'**
   String get folderDeleteMoveToVault;
 
   /// No description provided for @folderDeleted.
   ///
   /// In es, this message translates to:
-  /// **'Carpeta eliminada'**
+  /// **'Se quitó la carpeta'**
   String get folderDeleted;
 
   /// No description provided for @folderRename.

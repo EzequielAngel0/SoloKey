@@ -1490,6 +1490,63 @@ class AppLocalizationsEs extends AppLocalizations {
   String get qrScanInvalid => 'Este código QR no sirve aquí';
 
   @override
+  String get folderDeleteKeepsItems => 'Lo de adentro no se borra';
+
+  @override
+  String folderDeleteMoveTo(String name) {
+    return 'Pasar lo de adentro a \"$name\"';
+  }
+
+  @override
+  String get vaultPickFolderTitle => 'Ver una carpeta';
+
+  @override
+  String get vaultPickFolderAll => 'Toda la bóveda';
+
+  @override
+  String vaultMoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mover $count a una carpeta',
+      one: 'Mover a una carpeta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vaultMovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se movieron $count a la carpeta',
+      one: 'Se movió a la carpeta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelect => 'Elegir';
+
+  @override
+  String vaultSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elegidas',
+      one: '1 elegida',
+      zero: 'Ninguna elegida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelectAll => 'Elegir todas';
+
+  @override
+  String get sidebarFoldersEmpty => 'Aún no hay carpetas';
+
+  @override
   String get formDupTitle => 'Posible duplicado';
 
   @override
@@ -1514,17 +1571,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String folderDeleteKeepBody(String name) {
-    return '¿Quitar \"$name\"? Sus subcarpetas y credenciales se conservan: elige a dónde moverlas. No se elimina nada.';
+    return 'Se quita \"$name\". Sus subcarpetas y credenciales no se borran: elige a dónde pasan.';
   }
 
   @override
   String get folderDeleteMoveToParent => 'Mover contenido a la carpeta padre';
 
   @override
-  String get folderDeleteMoveToVault => 'Mover contenido a la raíz';
+  String get folderDeleteMoveToVault => 'Pasar lo de adentro a la bóveda';
 
   @override
-  String get folderDeleted => 'Carpeta eliminada';
+  String get folderDeleted => 'Se quitó la carpeta';
 
   @override
   String get folderRename => 'Renombrar';

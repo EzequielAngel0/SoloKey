@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:otp/otp.dart';
 
 import '../../../../core/utils/auth_helper.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../router/app_router.dart';
 import '../../../../shared/widgets/clipboard_countdown.dart';
 import '../../../../shared/widgets/kit/kit.dart';
 import '../../../folders/application/folders_provider.dart';
 import '../../../folders/domain/entities/folder.dart';
+import '../../../folders/presentation/folder_actions.dart';
+import '../../../folders/presentation/folder_picker.dart';
 import '../../application/credential_health_provider.dart';
 import '../../application/credentials_provider.dart';
 import '../../application/vault_view_provider.dart';
 import '../../domain/entities/credential.dart';
-import '../widgets/folder_picker_sheet.dart';
+import '../widgets/move_to_folder.dart';
 
 /// La bóveda (PAN-2, REDISENO_V2 §4): búsqueda fija arriba, filtros a la vista
 /// (todo, favoritas, tipo, carpeta, ocultas y el orden), la ruta de la carpeta
@@ -30,6 +30,7 @@ class VaultList extends ConsumerStatefulWidget {
     required this.onOpenSecurity,
     this.selectedId,
     this.bottomPadding = AppSpace.lg,
+    this.dragToFolders = false,
   });
 
   /// Abre el detalle (ruta en el celular, panel derecho en el escritorio).
@@ -46,6 +47,10 @@ class VaultList extends ConsumerStatefulWidget {
 
   /// Aire al final de la lista (el botón flotante del celular la tapa).
   final double bottomPadding;
+
+  /// Escritorio: las filas se arrastran a una carpeta de la barra lateral
+  /// (llevan un [VaultDragIds]).
+  final bool dragToFolders;
 
   @override
   ConsumerState<VaultList> createState() => _VaultListState();
@@ -64,6 +69,9 @@ class _VaultListState extends ConsumerState<VaultList> {
     text: ref.read(credentialSearchNotifierProvider),
   );
   Timer? _debounce;
+
+  /// Modo "Elegir" (PAN-5): las marcadas para moverlas juntas; `null` = apagado.
+  Set<String>? _picked;
 
   @override
   void dispose() {
@@ -102,14 +110,31 @@ class _VaultListState extends ConsumerState<VaultList> {
   }
 
   Future<void> _pickFolder() async {
-    final picked = await showModalBottomSheet<List<String?>>(
-      context: context,
-      backgroundColor: context.palette.sheet,
-      isScrollControlled: true,
-      builder: (_) =>
-          FolderPickerSheet(selectedFolderId: ref.read(vaultFolderProvider)),
+    final picked = await showFolderPicker(
+      context,
+      title: AppLocalizations.of(context).vaultPickFolderTitle,
+      noneLabel: AppLocalizations.of(context).vaultPickFolderAll,
+      selectedId: ref.read(vaultFolderProvider),
     );
-    if (picked != null) _setFolder(picked.first);
+    if (picked != null) _setFolder(picked.id);
+  }
+
+  void _startPicking() {
+    ref.read(vaultReorderModeProvider.notifier).set(false);
+    setState(() => _picked = <String>{});
+  }
+
+  void _stopPicking() => setState(() => _picked = null);
+
+  void _togglePicked(String id) => setState(() {
+    final set = _picked!;
+    if (!set.remove(id)) set.add(id);
+  });
+
+  Future<void> _movePicked() async {
+    final ids = _picked!.toList();
+    final moved = await moveCredentialsToFolder(context, ref, ids);
+    if (moved && mounted) _stopPicking();
   }
 
   Future<void> _pickSort(AppLocalizations l) async {
@@ -237,7 +262,17 @@ class _VaultListState extends ConsumerState<VaultList> {
         selected: false,
         onTap: () => _pickSort(l),
       ),
+      if (everything.isNotEmpty)
+        FilterPill(
+          label: l.vaultSelect,
+          icon: Icons.checklist,
+          selected: false,
+          onTap: _startPicking,
+        ),
     ];
+    final picking = _picked;
+    // Lo marcado que ya no existe (se borró aquí o por sync) no se mueve.
+    picking?.retainWhere((id) => everything.any((c) => c.id == id));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -256,27 +291,36 @@ class _VaultListState extends ConsumerState<VaultList> {
             onChanged: _onSearch,
           ),
         ),
-        Semantics(
-          container: true,
-          label: l.vaultFiltersLabel,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
-            child: Row(
-              children: [
-                for (final pill in pills) ...[
-                  pill,
-                  const SizedBox(width: AppSpace.sm),
+        if (picking != null)
+          _PickBar(
+            count: picking.length,
+            onAll: () => setState(() => picking.addAll(shown.map((c) => c.id))),
+            onCancel: _stopPicking,
+            onMove: picking.isEmpty ? null : _movePicked,
+          )
+        else
+          Semantics(
+            container: true,
+            label: l.vaultFiltersLabel,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+              child: Row(
+                children: [
+                  for (final pill in pills) ...[
+                    pill,
+                    const SizedBox(width: AppSpace.sm),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
         if (folder != null)
           _FolderPath(
             folder: folder,
             folders: folders,
             onSelect: _setFolder,
+            onManage: () => showFolderManageSheet(context, ref, folder),
           ),
         if (health.isNotEmpty && filter != VaultFilter.hidden)
           Padding(
@@ -355,7 +399,7 @@ class _VaultListState extends ConsumerState<VaultList> {
                   )
                 : shown.isEmpty
                 ? _scrollable(_empty(l, filter, folder, everything.isEmpty))
-                : reorder
+                : reorder && picking == null
                 ? _reorderList(shown)
                 : ListView.separated(
                     padding: EdgeInsets.fromLTRB(
@@ -433,8 +477,33 @@ class _VaultListState extends ConsumerState<VaultList> {
     AppLocalizations l,
     Map<String, Set<CredentialHealth>> health,
   ) {
+    final picking = _picked;
+    if (picking != null) {
+      final on = picking.contains(c.id);
+      return Row(
+        key: ValueKey('pick-${c.id}'),
+        children: [
+          Checkbox(
+            value: on,
+            semanticLabel: c.title,
+            onChanged: (_) => _togglePicked(c.id),
+          ),
+          Expanded(
+            child: CredentialRow(
+              icon: credentialTypeIcon(c.type),
+              title: c.title,
+              subtitle: vaultSubtitle(c),
+              favorite: c.isFavorite,
+              favoriteLabel: l.a11yFavorite,
+              selected: on,
+              onTap: () => _togglePicked(c.id),
+            ),
+          ),
+        ],
+      );
+    }
     final h = health[c.id];
-    return CredentialRow(
+    final row = CredentialRow(
       key: ValueKey(c.id),
       icon: credentialTypeIcon(c.type),
       title: c.title,
@@ -452,6 +521,15 @@ class _VaultListState extends ConsumerState<VaultList> {
       favoriteLabel: l.a11yFavorite,
       selected: c.id == widget.selectedId,
       onTap: () => widget.onOpen(c),
+    );
+    if (!widget.dragToFolders) return row;
+    return Draggable<VaultDragIds>(
+      key: ValueKey(c.id),
+      data: VaultDragIds([c.id]),
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      feedback: _DragChip(title: c.title),
+      childWhenDragging: Opacity(opacity: 0.4, child: row),
+      child: row,
     );
   }
 
@@ -505,17 +583,20 @@ class _VaultListState extends ConsumerState<VaultList> {
 
 /// La ruta de la carpeta elegida, a la vista: "Bóveda › Trabajo › Bancos".
 /// Cada tramo se toca para subir; las subcarpetas salen como pastillas para
-/// bajar, y "Administrar carpeta" abre la pantalla de la carpeta.
+/// bajar, y "Administrar carpeta" abre su hoja (renombrar, subcarpeta,
+/// favorita, borrar).
 class _FolderPath extends StatelessWidget {
   const _FolderPath({
     required this.folder,
     required this.folders,
     required this.onSelect,
+    required this.onManage,
   });
 
   final Folder folder;
   final List<Folder> folders;
   final ValueChanged<String?> onSelect;
+  final VoidCallback onManage;
 
   @override
   Widget build(BuildContext context) {
@@ -580,9 +661,7 @@ class _FolderPath extends StatelessWidget {
                 PaperButton.quiet(
                   label: l.vaultManageFolder,
                   icon: Icons.edit_outlined,
-                  onPressed: () => context.push(
-                    AppRoutes.folderDetail.replaceFirst(':id', folder.id),
-                  ),
+                  onPressed: onManage,
                 ),
               ],
             ),
@@ -723,5 +802,92 @@ String? totpNow(String secret) {
     );
   } catch (_) {
     return null;
+  }
+}
+
+/// Lo que lleva una fila arrastrada en el escritorio: las credenciales que se
+/// mueven al soltarla sobre una carpeta de la barra lateral.
+class VaultDragIds {
+  const VaultDragIds(this.ids);
+  final List<String> ids;
+}
+
+/// Lo que se ve bajo el puntero al arrastrar una fila.
+class _DragChip extends StatelessWidget {
+  const _DragChip({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Material(
+      color: p.paper,
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.controlAll,
+        side: BorderSide(color: p.rule),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.md,
+          vertical: AppSpace.sm,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.drive_file_move_outline, size: 18, color: p.ink),
+            const SizedBox(width: AppSpace.sm),
+            Text(title, style: Theme.of(context).textTheme.labelLarge),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// En modo "Elegir", en lugar de los filtros: cuántas van, elegir todas las
+/// que se ven, cancelar y mover. Con la letra grande, los botones bajan.
+class _PickBar extends StatelessWidget {
+  const _PickBar({
+    required this.count,
+    required this.onAll,
+    required this.onCancel,
+    required this.onMove,
+  });
+
+  final int count;
+  final VoidCallback onAll;
+  final VoidCallback onCancel;
+  final VoidCallback? onMove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpace.sm,
+        runSpacing: AppSpace.sm,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l.vaultSelectedCount(count),
+              style: t.labelLarge!.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+          PaperButton.quiet(label: l.vaultSelectAll, onPressed: onAll),
+          PaperButton.quiet(label: l.commonCancel, onPressed: onCancel),
+          PaperButton(
+            label: l.cardMoveToFolder,
+            icon: Icons.drive_file_move_outline,
+            onPressed: onMove,
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -20,31 +20,29 @@ import '../features/vault_access/presentation/setup_screen.dart';
 import '../features/vault_access/presentation/splash_screen.dart';
 import '../features/vault_access/presentation/unlock_screen.dart';
 import '../features/credentials/presentation/qr_scanner_screen.dart';
-import '../features/folders/presentation/folder_screen.dart';
 import '../features/sync/presentation/pairing_screen.dart';
 
 // ── Route constants ───────────────────────────────────────────────────────────
 
 abstract final class AppRoutes {
-  static const splash           = '/';
-  static const setup            = '/setup';
-  static const unlock           = '/unlock';
-  static const recovery         = '/recovery';
-  static const home             = '/home';
+  static const splash = '/';
+  static const setup = '/setup';
+  static const unlock = '/unlock';
+  static const recovery = '/recovery';
+  static const home = '/home';
   static const credentialDetail = '/credentials/:id';
-  static const passwordHistory  = '/credentials/:id/history';
-  static const credentialEdit   = '/credentials/:id/edit';
+  static const passwordHistory = '/credentials/:id/history';
+  static const credentialEdit = '/credentials/:id/edit';
   static const credentialCreate = '/credentials/create';
-  static const folderDetail     = '/folders/:id';
-  static const settings         = '/settings';
-  static const securityAudit      = '/security-audit';
-  static const qrScanner           = '/qr-scanner';
-  static const transfer            = '/transfer';
-  static const secureFiles         = '/secure-files';
-  static const autofillOnboarding  = '/autofill-onboarding';
-  static const quickFill           = '/quick-fill';
-  static const passkeys            = '/passkeys';
-  static const sync                = '/sync';
+  static const settings = '/settings';
+  static const securityAudit = '/security-audit';
+  static const qrScanner = '/qr-scanner';
+  static const transfer = '/transfer';
+  static const secureFiles = '/secure-files';
+  static const autofillOnboarding = '/autofill-onboarding';
+  static const quickFill = '/quick-fill';
+  static const passkeys = '/passkeys';
+  static const sync = '/sync';
 }
 
 // ── RouterNotifier ────────────────────────────────────────────────────────────
@@ -53,10 +51,7 @@ abstract final class AppRoutes {
 
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(this._ref) {
-    _ref.listen<VaultState>(
-      vaultNotifierProvider,
-      (_, _) => notifyListeners(),
-    );
+    _ref.listen<VaultState>(vaultNotifierProvider, (_, _) => notifyListeners());
   }
 
   final Ref _ref;
@@ -80,7 +75,8 @@ class _RouterNotifier extends ChangeNotifier {
 
     final loc = routerState.matchedLocation;
 
-    final onProtected = loc.startsWith('/home') ||
+    final onProtected =
+        loc.startsWith('/home') ||
         loc.startsWith('/credentials') ||
         loc.startsWith('/password') ||
         loc.startsWith('/settings') ||
@@ -96,8 +92,7 @@ class _RouterNotifier extends ChangeNotifier {
     if (onProtected && !isUnlocked) return AppRoutes.unlock;
 
     // If already unlocked and still on unlock/splash, go home
-    if (isUnlocked &&
-        (loc == AppRoutes.unlock || loc == AppRoutes.splash)) {
+    if (isUnlocked && (loc == AppRoutes.unlock || loc == AppRoutes.splash)) {
       return AppRoutes.home;
     }
 
@@ -117,49 +112,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: notifier,
     redirect: notifier.redirect,
     routes: [
-      GoRoute(
-        path: AppRoutes.splash,
-        builder: (_, _) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.setup,
-        builder: (_, _) => const SetupScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.unlock,
-        builder: (_, _) => const UnlockScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (_, _) => const HomeScreen(),
-      ),
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: AppRoutes.setup, builder: (_, _) => const SetupScreen()),
+      GoRoute(path: AppRoutes.unlock, builder: (_, _) => const UnlockScreen()),
+      GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
       GoRoute(
         path: AppRoutes.credentialCreate,
         builder: (_, _) => const CredentialFormScreen(),
       ),
       GoRoute(
         path: AppRoutes.credentialDetail,
-        builder: (context, state) => CredentialDetailScreen(
-          credentialId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            CredentialDetailScreen(credentialId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.passwordHistory,
-        builder: (context, state) => PasswordHistoryScreen(
-          credentialId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            PasswordHistoryScreen(credentialId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.credentialEdit,
-        builder: (_, state) => CredentialFormScreen(
-          existingId: state.pathParameters['id'],
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.folderDetail,
-        builder: (context, state) => FolderScreen(
-          folderId: state.pathParameters['id']!,
-        ),
+        builder: (_, state) =>
+            CredentialFormScreen(existingId: state.pathParameters['id']),
       ),
       GoRoute(
         path: AppRoutes.settings,
@@ -197,10 +171,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.passkeys,
         builder: (_, _) => const PasskeysScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.sync,
-        builder: (_, _) => const PairingScreen(),
-      ),
+      GoRoute(path: AppRoutes.sync, builder: (_, _) => const PairingScreen()),
     ],
   );
 

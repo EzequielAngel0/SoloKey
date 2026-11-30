@@ -562,6 +562,28 @@
   "formPinDigitsOnly": "Solo números",
   "qrScanHint": "Apunta la cámara al código QR",
   "qrScanInvalid": "Este código QR no sirve aquí",
+  "folderDeleteKeepsItems": "Lo de adentro no se borra",
+  "folderDeleteMoveTo": "Pasar lo de adentro a \"{name}\"",
+  "@folderDeleteMoveTo": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "vaultPickFolderTitle": "Ver una carpeta",
+  "vaultPickFolderAll": "Toda la bóveda",
+  "vaultMoveTitle": "{count, plural, =1{Mover a una carpeta} other{Mover {count} a una carpeta}}",
+  "@vaultMoveTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "vaultMovedCount": "{count, plural, =1{Se movió a la carpeta} other{Se movieron {count} a la carpeta}}",
+  "@vaultMovedCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "vaultSelect": "Elegir",
+  "vaultSelectedCount": "{count, plural, =0{Ninguna elegida} =1{1 elegida} other{{count} elegidas}}",
+  "@vaultSelectedCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "vaultSelectAll": "Elegir todas",
+  "sidebarFoldersEmpty": "Aún no hay carpetas",
   "formDupTitle": "Posible duplicado",
   "formDupMessage": "\"{title}\" ya usa este usuario. ¿Guardar de todos modos?",
   "@formDupMessage": {
@@ -573,13 +595,13 @@
   "commonLoading": "Cargando…",
   "folderNewSubfolder": "Nueva subcarpeta",
   "folderDeleteTitle": "Eliminar carpeta",
-  "folderDeleteKeepBody": "¿Quitar \"{name}\"? Sus subcarpetas y credenciales se conservan: elige a dónde moverlas. No se elimina nada.",
+  "folderDeleteKeepBody": "Se quita \"{name}\". Sus subcarpetas y credenciales no se borran: elige a dónde pasan.",
   "@folderDeleteKeepBody": {
     "placeholders": { "name": { "type": "String" } }
   },
   "folderDeleteMoveToParent": "Mover contenido a la carpeta padre",
-  "folderDeleteMoveToVault": "Mover contenido a la raíz",
-  "folderDeleted": "Carpeta eliminada",
+  "folderDeleteMoveToVault": "Pasar lo de adentro a la bóveda",
+  "folderDeleted": "Se quitó la carpeta",
   "folderRename": "Renombrar",
   "folderRenameTitle": "Renombrar carpeta",
   "folderNewNameLabel": "Nuevo nombre",

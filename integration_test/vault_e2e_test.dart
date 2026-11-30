@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,8 @@ import 'package:solokey/features/credentials/presentation/credential_detail_scre
 import 'package:solokey/features/credentials/presentation/credential_form_screen.dart';
 import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
 import 'package:solokey/features/folders/application/folders_provider.dart';
+import 'package:solokey/features/folders/domain/entities/folder.dart';
+import 'package:solokey/features/folders/presentation/widgets/sidebar_folders.dart';
 import 'package:solokey/shared/widgets/kit/kit.dart';
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
@@ -24,7 +27,8 @@ import 'support/e2e_helpers.dart';
 /// recovery code → import, skipped), land in the vault, lock it, and unlock it
 /// again with the master password field. PAN-2: the vault with real data
 /// (search, type filter, folder path, hidden, the review notice, copy in one
-/// tap and open the detail), on mobile and desktop alike.
+/// tap and open the detail), on mobile and desktop alike. PAN-3 the detail,
+/// PAN-4 the form and PAN-5 the folders (see each flow).
 ///
 /// ⚠️ DESTRUCTIVE: it needs a CLEAN vault, so it wipes local storage via
 /// [resetVault]. Both this test and `resetVault` are hard-gated behind
@@ -349,19 +353,20 @@ Future<void> _formFlow(
   );
   await waitFor(tester, find.byType(CredentialFormScreen));
   expect(inForm(find.text(l.formTypeLabel)), findsNothing);
-  await enterByLabel(tester, l.formTitleLabel, 'Correo personal');
+  await _typeAndSubmit(tester, l.formTitleLabel, 'Correo personal');
   await _tapTarget(tester, inForm(find.text(l.formSaveChanges)));
   // Saving an edit returns to the detail (a pushed route on the phone, the
   // right pane on desktop), then the list has the new name.
-  await waitFor(
+  // On a small phone the detail keeps its scroll, so its title can be off
+  // screen: wait for the screen and the saved data, not for the title.
+  await waitFor(tester, find.byType(CredentialDetailScreen));
+  await _eventually(
     tester,
-    find.descendant(
-      of: find.byType(CredentialDetailScreen),
-      matching: find.text('Correo personal'),
-    ),
+    () => creds.state.value?.any((c) => c.title == 'Correo personal') ?? false,
+    'edit saved',
   );
   await _backToVault(tester);
-  await waitFor(tester, inList(find.text('Correo personal')));
+  await _waitInList(tester, 'Correo personal');
   expect(stored('Correo personal').password, generated, reason: 'untouched');
 
   // Authenticator: pasting its link fills the key and the title.
@@ -380,7 +385,7 @@ Future<void> _formFlow(
     'ana',
   );
   await _tapTarget(tester, inForm(find.text(l.formCreateCredential)));
-  await waitFor(tester, inList(find.text('ana')));
+  await _waitInList(tester, 'ana');
   expect(stored('ana').type, CredentialType.totp);
   expect(stored('ana').password, 'JBSWY3DPEHPK3PXP');
 
@@ -399,6 +404,191 @@ Future<void> _formFlow(
   await _tapButton(tester, l.formDiscardLeave);
   await _waitGone(tester, find.byType(CredentialFormScreen));
   expect(inList(find.text('Borrador')), findsNothing);
+
+  await _folderFlow(tester, l, creds);
+}
+
+/// PAN-5. Folders are a filter of the vault: create one from the folder
+/// picker (it comes back selected), manage it from its sheet (rename, a
+/// subfolder, favourite), pick several rows and move them together, on desktop
+/// filter and drag from the sidebar tree, and delete the folder without losing
+/// what was inside.
+Future<void> _folderFlow(
+  WidgetTester tester,
+  AppLocalizations l,
+  CredentialsNotifier creds,
+) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(VaultList)),
+  );
+  Finder inList(Finder f) =>
+      find.descendant(of: find.byType(VaultList), matching: f);
+  Finder inSheet(Finder f) =>
+      find.descendant(of: find.byType(PaperSheet), matching: f);
+  Credential stored(String title) =>
+      creds.state.value!.firstWhere((c) => c.title == title);
+  List<Folder> folders() =>
+      container.read(foldersNotifierProvider).value ?? const [];
+  Folder folder(String name) => folders().firstWhere((f) => f.name == name);
+
+  await _backToVault(tester);
+
+  // Create from the picker: the new folder is the filter at once.
+  await _tapTarget(tester, inList(find.text(l.vaultFilterFolder)));
+  await waitFor(tester, inSheet(find.text(l.vaultPickFolderAll)));
+  await _tapTarget(tester, inSheet(find.text(l.folderNew)));
+  // Done in the field saves the dialog.
+  await _typeAndSubmit(tester, l.folderNameLabel, 'Viajes');
+  await waitFor(tester, inList(find.text(l.vaultFolderEmpty)));
+  expect(inList(find.text(l.vaultManageFolder)), findsOneWidget);
+
+  // Manage: rename, a subfolder (a pill under the path), favourite.
+  await _tapTarget(tester, inList(find.text(l.vaultManageFolder)));
+  await _tapTarget(tester, inSheet(find.text(l.folderRename)));
+  await _typeAndSubmit(tester, l.folderNameLabel, 'Viajes 2026');
+  await waitFor(tester, inList(find.text('Viajes 2026')));
+
+  await _tapTarget(tester, inList(find.text(l.vaultManageFolder)));
+  await _tapTarget(tester, inSheet(find.text(l.folderNewSubfolder)));
+  await _typeAndSubmit(tester, l.folderNameLabel, 'Vuelos');
+  await waitFor(tester, inList(find.widgetWithText(FilterPill, 'Vuelos')));
+  expect(folder('Vuelos').parentId, folder('Viajes 2026').id);
+
+  await _tapTarget(tester, inList(find.text(l.vaultManageFolder)));
+  await _tapTarget(tester, inSheet(find.text(l.detailAddFavorite)));
+  await _eventually(
+    tester,
+    () => folder('Viajes 2026').isFavorite,
+    'favourite',
+  );
+
+  // Back to the whole vault; pick two rows and move them together.
+  await _tapTarget(tester, inList(find.widgetWithText(TextButton, l.navVault)));
+  await _waitInList(tester, 'GitHub');
+  await _tapTarget(tester, inList(find.text(l.vaultSelect)));
+  await waitFor(tester, inList(find.text(l.vaultSelectedCount(0))));
+  await _waitInList(tester, 'GitHub');
+  await _tapTarget(tester, inList(find.text('GitHub')));
+  await _waitInList(tester, 'ana');
+  await _tapTarget(tester, inList(find.text('ana')));
+  await waitFor(tester, inList(find.text(l.vaultSelectedCount(2))));
+  await _tapTarget(tester, inList(find.text(l.cardMoveToFolder)));
+  await waitFor(tester, inSheet(find.text(l.cardNoFolder)));
+  await _tapTarget(tester, inSheet(find.text('Viajes 2026')));
+  await waitFor(tester, inList(find.text(l.vaultSelect)));
+  final trips = folder('Viajes 2026').id;
+  await _eventually(
+    tester,
+    () =>
+        stored('GitHub').categoryId == trips &&
+        stored('ana').categoryId == trips,
+    'both moved',
+  );
+  expect(stored('Correo personal').categoryId, isNull, reason: 'not picked');
+
+  // Desktop: the tree is in the sidebar; a click filters, a row dropped on a
+  // folder moves there.
+  final sidebar = find.byType(SidebarFolders);
+  if (sidebar.evaluate().isNotEmpty) {
+    Finder inSidebar(Finder f) => find.descendant(of: sidebar, matching: f);
+    await _tapTarget(tester, inSidebar(find.text('Viajes 2026')));
+    await waitFor(tester, inList(find.text(l.vaultManageFolder)));
+    expect(inList(find.text('GitHub')), findsOneWidget);
+    expect(inList(find.text('Correo personal')), findsNothing);
+
+    await _tapTarget(
+      tester,
+      inList(find.widgetWithText(TextButton, l.navVault)),
+    );
+    await waitFor(tester, inList(find.text('Correo personal')));
+    final drag = await tester.startGesture(
+      tester.getCenter(inList(find.text('Correo personal'))),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await drag.moveBy(const Offset(-20, 0));
+    await tester.pump(const Duration(milliseconds: 100));
+    await drag.moveTo(tester.getCenter(inSidebar(find.text('Vuelos'))));
+    await tester.pump(const Duration(milliseconds: 100));
+    await drag.up();
+    await tester.pump(const Duration(milliseconds: 300));
+    await _eventually(
+      tester,
+      () => stored('Correo personal').categoryId == folder('Vuelos').id,
+      'dropped on Vuelos',
+    );
+  }
+
+  // Delete it keeping what was inside: everything goes to the vault and the
+  // subfolder moves up to the root.
+  await _tapTarget(tester, inList(find.text(l.vaultFilterFolder)));
+  await _tapTarget(tester, inSheet(find.text('Viajes 2026')));
+  await waitFor(tester, inList(find.text(l.vaultManageFolder)));
+  await _tapTarget(tester, inList(find.text(l.vaultManageFolder)));
+  await _tapTarget(tester, inSheet(find.text(l.folderDeleteTitle)));
+  await waitFor(tester, inSheet(find.text(l.folderDeleteMoveToVault)));
+  await _tapTarget(tester, inSheet(find.text(l.folderDeleteMoveToVault)));
+  await _eventually(
+    tester,
+    () => folders().every((f) => f.name != 'Viajes 2026'),
+    'folder deleted',
+  );
+  await _waitInList(tester, 'Correo personal');
+  expect(inList(find.text(l.vaultManageFolder)), findsNothing);
+  expect(stored('GitHub').categoryId, isNull);
+  expect(stored('ana').categoryId, isNull);
+  expect(folder('Vuelos').parentId, isNull, reason: 'kept, now at the root');
+}
+
+/// Waits for the row [title] in the vault list, scrolling it down when it is
+/// not built yet: the manual order puts a new row last, and on a small phone
+/// screen it is below the fold, so the lazy list has not built it.
+Future<void> _waitInList(WidgetTester tester, String title) async {
+  final row = find.descendant(
+    of: find.byType(VaultList),
+    matching: find.text(title),
+  );
+  final list = find.descendant(
+    of: find.byType(VaultList),
+    matching: find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    ),
+  );
+  final end = DateTime.now().add(const Duration(seconds: 25));
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (row.evaluate().isNotEmpty) {
+      await tester.ensureVisible(row.first);
+      await tester.pump(const Duration(milliseconds: 100));
+      return;
+    }
+    if (list.evaluate().isEmpty) continue;
+    final position = tester.state<ScrollableState>(list.first).position;
+    // Down a step; from the bottom, back to the top (the row may be loading).
+    position.jumpTo(
+      position.pixels >= position.maxScrollExtent
+          ? position.minScrollExtent
+          : (position.pixels + 300).clamp(
+              position.minScrollExtent,
+              position.maxScrollExtent,
+            ),
+    );
+  }
+  await waitFor(tester, row, timeout: const Duration(seconds: 1));
+}
+
+/// Pumps until [ok] holds (a save lands asynchronously).
+Future<void> _eventually(
+  WidgetTester tester,
+  bool Function() ok,
+  String what,
+) async {
+  final end = DateTime.now().add(const Duration(seconds: 10));
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (ok()) return;
+  }
+  fail('Never happened: $what');
 }
 
 /// "New" is the floating button on mobile and the "+" of the list on desktop.
@@ -475,14 +665,26 @@ Future<void> _typeAndSubmit(
   String label,
   String text,
 ) async {
+  await _type(tester, label, text);
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await tester.pump(const Duration(milliseconds: 200));
+}
+
+/// Types [text] into the field [label] and checks it landed. enterText only
+/// opens the keyboard connection when the tester thinks the field is not
+/// focused; after "done", an unfocus or an autofocus, it would type into
+/// nothing. Tap it first, as a person does.
+Future<void> _type(WidgetTester tester, String label, String text) async {
+  final field = fieldByLabel(label);
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pump(const Duration(milliseconds: 100));
   await enterByLabel(tester, label, text);
   expect(
     tester.widget<TextField>(fieldByLabel(label)).controller?.text,
     text,
     reason: 'the field "$label" does not hold what was typed',
   );
-  await tester.testTextInput.receiveAction(TextInputAction.done);
-  await tester.pump(const Duration(milliseconds: 200));
 }
 
 /// Closes the soft keyboard (it can cover the button on Android) and taps the
