@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Escaneo de ramas (PLA-8, 2026-11-30)**: `tool\escaneo-ramas.ps1`, solo lectura salvo `-Limpiar`. Cuenta los worktrees y
+  las ramas locales y de `origin` cuya punta entró a `develop` con un merge `--no-ff` (ancestro de `origin/develop` y fuera de
+  su línea de primeros padres: una rama recién creada no cuenta), las carpetas `..\SoloKey-*` que ya no son worktree y las
+  ramas de `origin` sin merge ni PR de más de `-Dias` (7). Nunca toca `main`, `develop`, `HEAD` ni ramas con PR abierta; si
+  `gh pr list` falla, sale con 1. `-Limpiar` borra solo lo mergeado (worktrees con `tool\quitar-worktree.ps1`, ramas de
+  `origin` en un solo push). El `pre-push` ya no corre las pruebas en un push que solo borra ramas. Salida 0/2/1.
 - **Dependabot (PLA-7, 2026-11-30)**: alertas de vulnerabilidades encendidas en el repo (`vulnerability-alerts`); las *security
   updates* automáticas siguen apagadas (abren PR contra `main`). `.github/dependabot.yml`: `pub` y `github-actions` en `/`,
   contra `develop`, los lunes, minor y patch agrupados, `cooldown` de 7 días (14 los mayores), prefijo `chore`. Dependabot

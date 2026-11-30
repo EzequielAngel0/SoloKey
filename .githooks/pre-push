@@ -3,6 +3,13 @@
 # Activar una vez con:  git config core.hooksPath .githooks
 # El umbral minimo vive en tool/coverage_min.txt (subelo al agregar tests).
 
+# Un push que solo borra ramas no comparte codigo: nada que probar (pla-8, escaneo-ramas -Limpiar).
+solo_borra=1
+while read -r _ sha _ _; do
+  case "$sha" in *[!0]*) solo_borra=0 ;; esac
+done
+if [ "$solo_borra" = 1 ]; then exit 0; fi
+
 min=$(cat tool/coverage_min.txt 2>/dev/null | tr -d '[:space:]')
 if [ -z "$min" ]; then min=0; fi
 

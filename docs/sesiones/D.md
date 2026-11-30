@@ -6,13 +6,11 @@ el host).
 
 ## Aprobado, para desarrollar (en orden)
 
-| # | ID | Qué | Esf. | Estado | Detalle |
-|---|---|---|---|---|---|
-| 1 | PLA-8 | `tool\escaneo-ramas.ps1` (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
+Nada: lo aprobado está hecho ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)); la próxima sesión propone.
 
 ## Aprobado, sin desarrollar (el dueño dice cuándo)
 
-Nada: PLA-8 pasó a *Aprobado, para desarrollar* el 2026-11-28 (PLA-7 ✓ 2026-11-30).
+Nada.
 
 ## En espera
 
@@ -98,7 +96,8 @@ Los corre **solo la sesión general**, a diario, al empezar (pasos 1 y 2 de su p
 - Las PR de Dependabot corren el CI en las máquinas de GitHub (repo público, gratis). La general las revisa: lo que mueva
   autofill, notificaciones, bandeja o cripto se prueba en el dispositivo antes de mergear.
 
-**PLA-8, `tool\escaneo-ramas.ps1`**
+**PLA-8, `tool\escaneo-ramas.ps1`** (hecho el 2026-11-30; el `pre-push` salta los push que solo borran ramas, y `-Limpiar`
+borra todas las de `origin` en un solo push)
 - Worktrees y ramas locales y remotas cuya punta ya entró a `develop` con un merge `--no-ff` (una rama recién creada desde
   `develop` NO cuenta); carpetas `..\SoloKey-*` que ya no son worktree; ramas remotas sin merge ni PR de más de 7 días.
 - `-Limpiar` borra solo lo terminado y quita los worktrees con `tool\quitar-worktree.ps1` (nunca `git worktree remove` a

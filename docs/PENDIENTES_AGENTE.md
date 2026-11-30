@@ -42,11 +42,12 @@ terminado.
 SESION GENERAL de SoloKey (C:\Proyectos\Flutter\SoloKey; la carpeta principal es SOLO tuya). NO desarrollas: decides con el
 dueno, verificas y publicas con su permiso.
 Carga la skill solokey. ListAgents (el emulador y el celular los comparten otras sesiones).
-1. RAMAS: git fetch; git worktree list y git log origin/develop.. en cada worktree: mergear lo terminado y verificado o
-   preguntarle. Quitar worktrees solo con .\tool\quitar-worktree.ps1. Las PR de Dependabot (PLA-7) van contra develop: lo que
+1. RAMAS: .\tool\escaneo-ramas.ps1 (PLA-8, solo lectura; 0 limpio, 2 hay algo, 1 error): lo ya mergeado se borra con
+   -Limpiar tras ListAgents; lo viejo sin merge y las carpetas sueltas, preguntarle. En cada worktree abierto, git log
+   origin/develop..: mergear lo terminado y verificado o preguntarle. Quitar worktrees solo con .\tool\quitar-worktree.ps1. Las PR de Dependabot (PLA-7) van contra develop: lo que
    mueva autofill, notificaciones, bandeja o cripto, al dispositivo antes de mergear.
 2. DEPENDENCIAS: .\tool\escaneo-deps.ps1 (OSV en Podman, pub outdated y Dependabot; 0 limpio, 2 contarselo al dueno, 1 error)
-   y, cuando exista, .\tool\escaneo-ramas.ps1 (PLA-8). Lo de seguridad, contarselo.
+   Lo de seguridad, contarselo.
 3. DECISIONES: docs/PENDIENTES_DUENO.md y lo marcado ◇ en docs/sesiones/*.md, con AskUserQuestion y la recomendada primero. Lo
    aprobado pasa a "Aprobado, para desarrollar" de su carril, con orden; una decision de fondo, ademas, a docs/adr/ (siguiente
    libre en docs/adr/README.md).
@@ -122,15 +123,16 @@ docs/producto/PRODUCTO.md si cambio lo que la app hace. Quita tu worktree con .\
 FINAL, con el CI terminado.
 ```
 
-### D · Plataforma y entrega (PLA-8)
+### D · Plataforma y entrega (proponer)
 
 ```text
 SESION D de SoloKey (Plataforma y entrega). Desarrollas COMPLETO lo aprobado de tu carril y nada de otro.
 Worktree: git worktree add ..\SoloKey-D -b chore/d-<id> origin/develop (la carpeta principal es de la general).
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/D.md, docs/adr/0011 y 0012, y
 docs/arquitectura/ARQUITECTURA.md. ListAgents y avisa que eres el carril D.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: PLA-8.
-- PLA-8: solo lectura salvo -Limpiar; nunca toca main, develop ni ramas con PR abierta; worktrees con tool\quitar-worktree.ps1.
+Lo aprobado esta hecho (docs/archive/sesiones/D_HECHO.md). AL EMPEZAR, mira si se destrabo algo de "En espera" en D.md
+(PLA-9, PLA-11) y ofreceselo; luego pregunta al dueno (AskUserQuestion) si quieres que propongas mejoras nuevas de plataforma
+y entrega: 3 a 5, cada una comprobando que no existe; lo que elija queda aprobado en D.md.
 - Si `flutter --version` dice 0.0.0-unknown: borra C:\Proyectos\Flutter\flutter\bin\cache\flutter.version.json (CHANGELOG PLA-10).
 Gates: flutter analyze en 0 y las pruebas que existan en verde; build_runner si tocas freezed/riverpod; prueba que tu
 prueba falla. Rama corta, commit de una linea sin acentos ni firma, merge --no-ff a develop y push; luego
@@ -167,5 +169,5 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer; NUC-5 después de la v2.0.0 |
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 9 ✓); la próxima sesión propone |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-8 y PAN-9 (PAN-10 y PAN-1 a 7 ✓) |
-| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-8 (PLA-7 ✓ 2026-11-30, PLA-10 ✓ 2026-11-29); PLA-9 y 11 en espera |
+| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-7 y 8 ✓ 2026-11-30, PLA-10 ✓ 2026-11-29); la próxima sesión propone; PLA-9 y 11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1, SEG-2 ◐ (CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |
