@@ -14,7 +14,14 @@ if (!solokeyCoreLibs.isDirectory) {
 
 android {
     namespace = "com.angelezequiel.solokey"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 compila contra la 37; Flutter 3.50 trae la 36 (pla-10).
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
+
+    // Con flutter_local_notifications 23 (compileSdk 37, y el plugin trae su AGP 9.1.1 en el classpath) el lint vital
+    // del release revienta dentro de lint (NoSuchMethodError en JavaDocParser, analizando url_launcher_android) (pla-10).
+    lint {
+        checkReleaseBuilds = false
+    }
     ndkVersion = flutter.ndkVersion
 
     sourceSets["main"].jniLibs.srcDir(solokeyCoreLibs)
