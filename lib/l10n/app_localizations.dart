@@ -4275,12 +4275,6 @@ abstract class AppLocalizations {
   /// **'Sin conexión'**
   String get syncDeviceOffline;
 
-  /// No description provided for @syncMyComputer.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu computadora'**
-  String get syncMyComputer;
-
   /// No description provided for @syncLastRoundTitle.
   ///
   /// In es, this message translates to:
@@ -4461,23 +4455,41 @@ abstract class AppLocalizations {
   /// **'Al pedir un QR nuevo, los celulares conectados se reconectan solos.'**
   String get syncQrReconnectNote;
 
-  /// No description provided for @syncLinkComputerTitle.
+  /// No description provided for @syncLinkDeviceTitle.
   ///
   /// In es, this message translates to:
-  /// **'Vincular con tu computadora'**
-  String get syncLinkComputerTitle;
+  /// **'Vincular con otro equipo'**
+  String get syncLinkDeviceTitle;
 
-  /// No description provided for @syncLinkComputerAgain.
+  /// No description provided for @syncLinkAnotherDevice.
   ///
   /// In es, this message translates to:
-  /// **'Volver a vincular'**
-  String get syncLinkComputerAgain;
+  /// **'Vincular otro equipo'**
+  String get syncLinkAnotherDevice;
 
-  /// No description provided for @syncLinkComputerHelp.
+  /// No description provided for @syncLinkDeviceHelp.
   ///
   /// In es, this message translates to:
-  /// **'En la computadora abre SoloKey, ve a Sincronización y escanea el QR que aparece.'**
-  String get syncLinkComputerHelp;
+  /// **'Escanea el QR que muestra tu computadora en Sincronización. Entre dos celulares, uno toca Mostrar mi QR y el otro lo escanea.'**
+  String get syncLinkDeviceHelp;
+
+  /// No description provided for @syncShowMyQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar mi QR'**
+  String get syncShowMyQr;
+
+  /// No description provided for @syncQrHelpPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'En el otro celular abre SoloKey, ve a Sincronización y toca Escanear QR. Deja esta pantalla abierta mientras sincronizan.'**
+  String get syncQrHelpPhone;
+
+  /// No description provided for @syncNoDevicesPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún celular conectado ahora. Abre Sincronización en los dos, en la misma red Wi-Fi.'**
+  String get syncNoDevicesPhone;
 
   /// No description provided for @syncScanQr.
   ///

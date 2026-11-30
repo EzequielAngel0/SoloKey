@@ -279,13 +279,14 @@ class SyncService implements ISyncService {
       id = _nonEmpty(hello['id'], 'device-${peers.length + 1}');
       peers[id] = {
         'name': _nonEmpty(hello['name'], 'Dispositivo móvil'),
+        'kind': _nonEmpty(hello['kind'], _kPhone),
         'pub': remote,
       };
       await _storage.write(key: _kPeers, value: jsonEncode(peers));
     }
     final done = await responder.respond(
         payload: utf8.encode(jsonEncode(
-            {'id': await _localDeviceId(), 'name': _localDeviceName()})));
+            {'id': await _localDeviceId(), 'name': _localDeviceName(), 'kind': _localKind()})));
     link
       ..session = done.session
       ..id = id
@@ -294,7 +295,8 @@ class SyncService implements ISyncService {
     link.send([done.frame]);
     _serverEventController.add(isNew ? 'paired' : 'client_resumed');
     _serverEventController.add('devices_changed');
-    if (isNew) {
+    // Desbloquear por WiFi es solo de la computadora: un celular anfitrion (PAN-19) no deja su clave envuelta.
+    if (isNew && _localKind() == _kComputer) {
       final duk = await _registerRemoteUnlock();
       if (duk != null) {
         await _sendControl(link, {'op': 'remote_unlock_token', 'duk': duk});
@@ -473,6 +475,7 @@ class SyncService implements ISyncService {
           payload: utf8.encode(jsonEncode({
             'id': await _localDeviceId(),
             'name': _localDeviceName(),
+            'kind': _localKind(),
             'token': ?token,
           })),
         );
@@ -534,8 +537,14 @@ class SyncService implements ISyncService {
         ..name = _nonEmpty(hello['name'], 'PC');
       await _storage.write(
         key: _kDesktop,
-        value: jsonEncode(
-            {'ip': host, 'port': port, 'pub': desktopPublic, 'name': link.name}),
+        value: jsonEncode({
+          'ip': host,
+          'port': port,
+          'pub': desktopPublic,
+          'name': link.name,
+          // Sin `kind` (un anfitrion anterior a PAN-19) era una computadora.
+          'kind': _nonEmpty(hello['kind'], _kComputer),
+        }),
       );
       done.complete(true);
     } catch (_) {
@@ -801,6 +810,19 @@ class SyncService implements ISyncService {
       (await _loadPeers()).isNotEmpty;
 
   @override
+  Future<({String name, bool computer})?> joinedHost() async {
+    final desk = await _loadDesktop();
+    if (desk == null) return null;
+    return (
+      name: _nonEmpty(desk['name'], 'PC'),
+      computer: (desk['kind'] ?? _kComputer) == _kComputer,
+    );
+  }
+
+  @override
+  Future<bool> hasHostedPeers() async => (await _loadPeers()).isNotEmpty;
+
+  @override
   Future<bool> hasV1Pairing() async {
     if (await hasPairingKey()) return false;
     for (final k in _kV1Keys) {
@@ -913,6 +935,15 @@ class SyncService implements ISyncService {
     }
     return id;
   }
+
+  static const String _kComputer = 'computer';
+  static const String _kPhone = 'phone';
+
+  /// Que es este equipo para el otro: la computadora puede desbloquearse desde el celular (PAN-19).
+  String _localKind() =>
+      !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)
+          ? _kComputer
+          : _kPhone;
 
   String _localDeviceName() {
     if (Platform.isAndroid) return 'Celular Android';

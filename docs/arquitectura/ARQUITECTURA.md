@@ -123,12 +123,12 @@ código para lo que no es TOTP, el doble cifrado y las lápidas; fuzz `totp_camp
 
 | Paso | Cómo |
 |---|---|
-| Emparejar | El escritorio levanta un servidor WebSocket (Shelf) desde el puerto 8283 y muestra el QR v2 `{v:2, ip, port, token, pub}`: su llave estática Noise y un token de **un uso que caduca a los 10 min** (otro celular, QR nuevo) |
-| Canal | Noise IK del núcleo (§5.1): el celular manda `{id, name, token}` cifrado en el primer mensaje; el escritorio fija la llave del celular (`solokey_sync2_peers`) y el celular la del escritorio (`solokey_sync2_desktop`). La identidad de cada equipo vive en `solokey_sync2_identity` |
+| Emparejar | El escritorio levanta un servidor WebSocket (Shelf) desde el puerto 8283 y muestra el QR v2 `{v:2, ip, port, token, pub}`: su llave estática Noise y un token de **un uso que caduca a los 10 min** (otro celular, QR nuevo). Un celular también puede ser anfitrión de otro celular (PAN-19), solo mientras tiene Sincronización abierta |
+| Canal | Noise IK del núcleo (§5.1): el celular manda `{id, name, kind, token}` cifrado (`kind`: `computer` o `phone`, PAN-19) en el primer mensaje; el escritorio fija la llave del celular (`solokey_sync2_peers`) y el celular la del escritorio (`solokey_sync2_desktop`). La identidad de cada equipo vive en `solokey_sync2_identity` |
 | Transporte | `ws://` binario en la LAN con **todo el canal cifrado**; en claro solo el saludo `SKS2` y el descubrimiento. Por conexión, una cola (`_Link.serial`) mantiene el orden de las tramas |
 | Reconectar | Sin QR: el mismo IK con la llave ya fijada; latido de 20 s y reconexión automática |
 | Mensajes | Byte 0 = delta del núcleo, 1 = control JSON (`remote_unlock_token`, `approval_request`, `sync_request`, `wifi_unlock`, `ping`...). Cualquiera arranca una ronda (`SyncSession.start`); el otro contesta solo (`onFrame` + `process`). Un par v1 recibe el aviso y no se mezcla nada |
-| Desbloqueo remoto | El escritorio guarda su clave envuelta con un token (DUK) que tiene el celular; el celular lo manda por el canal (`wifi_unlock`) y el escritorio abre con `vaultOpenWithKey`. La contraseña nunca viaja |
+| Desbloqueo remoto | El escritorio guarda su clave envuelta con un token (DUK) que tiene el celular; el celular lo manda por el canal (`wifi_unlock`) y el escritorio abre con `vaultOpenWithKey`. La contraseña nunca viaja. Solo un anfitrión computadora registra el DUK (PAN-19) |
 
 Diseño original con diagramas: [`SYNC_P2P.md`](SYNC_P2P.md) (plan de junio de la v1; donde difiera, manda esta tabla).
 Una v1 y una v2 no sincronizan: hay que actualizar los dos y volver a emparejar. Por qué así: [ADR-0006](../adr/0006-sync-p2p-en-la-lan.md).

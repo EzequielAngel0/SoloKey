@@ -21,7 +21,8 @@ import '../domain/sync_summary.dart';
 /// Sincronizacion (PAN-7), con lo que decidio el dueno: el estado arriba (con quien, la ultima vez y "Sincronizar
 /// ahora"), los dispositivos y lo ultimo que se sincronizo (el historial en una hoja), y al final vincular. Sin
 /// vinculo, la pantalla es vincular. La computadora muestra el QR (un uso, con cuenta atras y "QR nuevo"); el
-/// celular lo escanea. El papel lo decide el sistema, no el ancho: un celular nunca hace de servidor.
+/// celular lo escanea o, para otro celular, muestra el suyo (PAN-19): hace de anfitrion solo mientras esta
+/// pantalla esta abierta. El papel lo decide el sistema, no el ancho.
 class SyncScreen extends ConsumerStatefulWidget {
   const SyncScreen({super.key, this.embedded = false});
 
@@ -32,13 +33,17 @@ class SyncScreen extends ConsumerStatefulWidget {
   ConsumerState<SyncScreen> createState() => _SyncScreenState();
 }
 
-/// La computadora hace de servidor; el celular, de cliente.
-bool get _isServer =>
+/// La computadora siempre hace de anfitrion; el celular escanea o, si lo pide, muestra su QR (PAN-19).
+bool get _isComputer =>
     !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
 class _SyncScreenState extends ConsumerState<SyncScreen> {
   final _sync = getIt<ISyncService>();
-  StreamSubscription<String>? _events;
+  final List<StreamSubscription<String>> _events = [];
+  late final PairingNotifier _pairing;
+
+  /// El equipo al que este se unio con su QR (la computadora u otro celular).
+  ({String name, bool computer})? _host;
 
   bool _paired = false;
   bool _hadV1 = false;
@@ -53,36 +58,51 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   @override
   void initState() {
     super.initState();
-    _events = (_isServer ? _sync.serverEvents : _sync.clientEvents)
-        .listen(_onEvent);
+    _pairing = ref.read(pairingNotifierProvider.notifier);
+    // Un celular puede ser las dos cosas: cliente de su anfitrion y anfitrion de otro celular.
+    _events
+      ..add(_sync.serverEvents.listen(_onEvent))
+      ..add(_sync.clientEvents.listen(_onEvent));
     _refreshLink();
     Future.microtask(() async {
-      if (_isServer) {
+      if (_isComputer) {
         // Sin servidor, los celulares no se conectan: se abre al entrar.
-        if (!_sync.isServerRunning) {
-          await ref.read(pairingNotifierProvider.notifier).startDesktopServer();
-        }
-      } else if (!_sync.isClientConnected && await _sync.canResume()) {
-        // Celular ya vinculado: se reconecta solo, sin QR.
-        await _sync.resumeWithDesktop();
-        if (mounted) setState(() {});
+        if (!_sync.isServerRunning) await _pairing.startDesktopServer();
+        return;
       }
+      // Celular que ya vinculo otro celular: lo espera mientras esta pantalla siga abierta.
+      if (!_sync.isServerRunning && await _sync.hasHostedPeers()) {
+        await _pairing.startDesktopServer();
+      }
+      if (!_sync.isClientConnected && await _sync.canResume()) {
+        // Ya vinculado: se reconecta solo, sin QR.
+        await _sync.resumeWithDesktop();
+      }
+      if (mounted) setState(() {});
     });
   }
 
   @override
   void dispose() {
-    _events?.cancel();
+    for (final e in _events) {
+      e.cancel();
+    }
+    // El celular deja de ser anfitrion al salir (sin puerto abierto ni la CPU despierta).
+    if (!_isComputer && _sync.isServerRunning) {
+      unawaited(_pairing.stopDesktopServer());
+    }
     super.dispose();
   }
 
   Future<void> _refreshLink() async {
     final paired = await _sync.hasPairingKey();
     final v1 = await _sync.hasV1Pairing();
+    final host = await _sync.joinedHost();
     if (mounted) {
       setState(() {
         _paired = paired;
         _hadV1 = v1;
+        _host = host;
       });
     }
   }
@@ -126,7 +146,8 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 
   Future<void> _syncNow() async {
     final l = AppLocalizations.of(context);
-    if (_isServer) {
+    if (_isComputer || _host == null) {
+      // Anfitrion: pide la ronda a los equipos conectados.
       final sent = await _sync.requestSyncFromDevices();
       if (!mounted) return;
       _say(sent > 0 ? l.syncNowRequested(sent) : l.syncNowNoDevices,
@@ -152,14 +173,17 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     }
     final ok = await _sync.requestSync();
     if (!ok && mounted) setState(() => _syncing = false);
+    // Si ademas hace de anfitrion, tambien los celulares que se unieron a el.
+    if (_sync.connectedDevices.isNotEmpty) await _sync.requestSyncFromDevices();
   }
 
   Future<void> _scan() async {
+    setState(() => _qrOpen = false);
     final result = await Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => const QrScannerScreen()),
     );
     if (result == null || result.isEmpty) return;
-    await ref.read(pairingNotifierProvider.notifier).pairWithPc(result);
+    await _pairing.pairWithPc(result);
     await _refreshLink();
   }
 
@@ -200,11 +224,12 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     );
     if (!ok) return;
     await _sync.removePairingKey();
-    final pairing = ref.read(pairingNotifierProvider.notifier);
-    if (_isServer) {
-      await pairing.startDesktopServer(); // QR nuevo para volver a vincular
+    if (_isComputer) {
+      await _pairing.startDesktopServer(); // QR nuevo para volver a vincular
+    } else if (_sync.isServerRunning) {
+      await _pairing.stopDesktopServer();
     } else {
-      pairing.reset();
+      _pairing.reset();
     }
     if (!mounted) return;
     setState(() {
@@ -245,7 +270,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
           Notice(title: _note!.text, tone: _note!.tone),
         ],
         SectionLabel(l.syncDevicesTitle),
-        _Devices(server: _isServer, sync: _sync),
+        _Devices(computer: _isComputer, host: _host, sync: _sync),
         if (last != null) ...[
           SectionLabel(l.syncLastRoundTitle),
           _LastRoundRow(
@@ -255,7 +280,8 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                 : status.history),
           ),
         ],
-        if (!_isServer) ...[
+        // Desbloquear por WiFi: solo una computadora a la que este celular se unio.
+        if (!_isComputer && (_host?.computer ?? false)) ...[
           SectionLabel(l.syncUnlockTitle),
           SettingGroup(children: [
             SettingLink(
@@ -305,42 +331,39 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 
   List<Widget> _linkSection(
       AppLocalizations l, PairingState pairing, bool paired) {
-    if (_isServer) {
+    final qrPanel = _QrPanel(
+      state: pairing,
+      help: _isComputer ? l.syncQrHelp : l.syncQrHelpPhone,
+      // Ya vinculado, el QR espera a que lo pidan (nada se renueva solo). El celular solo lo muestra si lo pide.
+      collapsed: _isComputer
+          ? paired && !_qrOpen && pairing.status != PairingStatus.paired
+          : !_qrOpen,
+      onShow: _showQr,
+      onNew: () {
+        setState(() => _qrOpen = true);
+        _pairing.startDesktopServer();
+      },
+    );
+    if (_isComputer) {
       return [
         SectionLabel(paired ? l.syncLinkAnotherPhone : l.syncLinkPhoneTitle),
-        _QrPanel(
-          state: pairing,
-          // Ya vinculado, el QR espera a que lo pidan (nada se renueva solo).
-          collapsed: paired && !_qrOpen &&
-              pairing.status != PairingStatus.paired,
-          onShow: () {
-            setState(() => _qrOpen = true);
-            final s = ref.read(pairingNotifierProvider);
-            final valid = s.status == PairingStatus.serverReady &&
-                (s.expiresAt?.isAfter(DateTime.now()) ?? false);
-            if (!valid) {
-              ref.read(pairingNotifierProvider.notifier).startDesktopServer();
-            }
-          },
-          onNew: () {
-            setState(() => _qrOpen = true);
-            ref.read(pairingNotifierProvider.notifier).startDesktopServer();
-          },
-        ),
+        qrPanel,
       ];
     }
     final connecting = pairing.status == PairingStatus.connecting;
+    final scanLabel = connecting ? l.syncConnecting : l.syncScanQr;
+    final scan = connecting ? null : _scan;
     return [
-      SectionLabel(l.syncLinkComputerTitle),
+      SectionLabel(paired ? l.syncLinkAnotherDevice : l.syncLinkDeviceTitle),
       if (!paired) ...[
-        Text(l.syncLinkComputerHelp,
+        Text(l.syncLinkDeviceHelp,
             style: Theme.of(context)
                 .textTheme
                 .bodyMedium!
                 .copyWith(color: context.palette.inkSoft)),
         const SizedBox(height: AppSpace.md),
       ],
-      if (pairing.status == PairingStatus.failed) ...[
+      if (pairing.status == PairingStatus.failed && !_qrOpen) ...[
         Notice(
           title: l.syncPairFailed,
           message: _pairingErrorText(l, pairing.error),
@@ -348,23 +371,46 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         ),
         const SizedBox(height: AppSpace.md),
       ],
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: paired
-            ? PaperButton.secondary(
-                label: connecting ? l.syncConnecting : l.syncLinkComputerAgain,
-                icon: Icons.qr_code_scanner,
-                busy: connecting,
-                onPressed: connecting ? null : _scan,
-              )
-            : PaperButton(
-                label: connecting ? l.syncConnecting : l.syncScanQr,
-                icon: Icons.qr_code_scanner,
-                busy: connecting,
-                onPressed: connecting ? null : _scan,
-              ),
+      Wrap(
+        spacing: AppSpace.md,
+        runSpacing: AppSpace.md,
+        children: [
+          if (paired)
+            PaperButton.secondary(
+              label: scanLabel,
+              icon: Icons.qr_code_scanner,
+              busy: connecting,
+              onPressed: scan,
+            )
+          else
+            PaperButton(
+              label: scanLabel,
+              icon: Icons.qr_code_scanner,
+              busy: connecting,
+              onPressed: scan,
+            ),
+          if (!_qrOpen)
+            PaperButton.secondary(
+              label: l.syncShowMyQr,
+              icon: Icons.qr_code,
+              onPressed: connecting ? null : _showQr,
+            ),
+        ],
       ),
+      if (_qrOpen) ...[
+        const SizedBox(height: AppSpace.lg),
+        qrPanel,
+      ],
     ];
+  }
+
+  /// Muestra el QR de este equipo (abre el anfitrion si no hay uno vigente).
+  void _showQr() {
+    setState(() => _qrOpen = true);
+    final s = ref.read(pairingNotifierProvider);
+    final valid = s.status == PairingStatus.serverReady &&
+        (s.expiresAt?.isAfter(DateTime.now()) ?? false);
+    if (!valid) _pairing.startDesktopServer();
   }
 
   Future<void> _openHistory(List<SyncSummary> history) {
@@ -476,31 +522,41 @@ class _StatusCard extends StatelessWidget {
 }
 
 class _Devices extends StatelessWidget {
-  const _Devices({required this.server, required this.sync});
+  const _Devices({
+    required this.computer,
+    required this.host,
+    required this.sync,
+  });
 
-  final bool server;
+  /// Este equipo es una computadora (siempre anfitrion).
+  final bool computer;
+
+  /// El anfitrion al que este celular se unio, si hay.
+  final ({String name, bool computer})? host;
   final ISyncService sync;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    if (!server) {
-      final on = sync.isClientConnected;
-      return CredentialRow(
-        icon: Icons.computer,
-        title: l.syncMyComputer,
-        status: StatePill(
-          label: on ? l.syncDeviceConnected : l.syncDeviceOffline,
-          tone: on ? SafetyTone.sound : SafetyTone.neutral,
-        ),
-      );
-    }
     final devices = sync.connectedDevices;
+    final h = host;
+    final on = sync.isClientConnected;
+    final hostRow = h == null
+        ? null
+        : CredentialRow(
+            icon: h.computer ? Icons.computer : Icons.smartphone,
+            title: h.name,
+            status: StatePill(
+              label: on ? l.syncDeviceConnected : l.syncDeviceOffline,
+              tone: on ? SafetyTone.sound : SafetyTone.neutral,
+            ),
+          );
+    if (devices.isEmpty && hostRow != null) return hostRow;
     if (devices.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
         child: Text(
-          l.syncNoDevices,
+          computer ? l.syncNoDevices : l.syncNoDevicesPhone,
           style: Theme.of(context)
               .textTheme
               .bodyMedium!
@@ -510,6 +566,7 @@ class _Devices extends StatelessWidget {
     }
     return Column(
       children: [
+        ?hostRow,
         for (final d in devices)
           CredentialRow(
             icon: Icons.smartphone,
@@ -599,12 +656,16 @@ class _HistoryList extends StatelessWidget {
 class _QrPanel extends StatefulWidget {
   const _QrPanel({
     required this.state,
+    required this.help,
     required this.collapsed,
     required this.onShow,
     required this.onNew,
   });
 
   final PairingState state;
+
+  /// Que hacer en el otro equipo.
+  final String help;
   final bool collapsed;
   final VoidCallback onShow;
   final VoidCallback onNew;
@@ -705,7 +766,7 @@ class _QrPanelState extends State<_QrPanel> {
           child: Column(
             children: [
               Text(
-                l.syncQrHelp,
+                widget.help,
                 textAlign: TextAlign.center,
                 style: t.bodyMedium!.copyWith(color: p.inkSoft),
               ),
