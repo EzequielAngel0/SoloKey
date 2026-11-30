@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.11.1";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -599317822;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 683520245;
 
 // Section: executor
 
@@ -1985,6 +1985,40 @@ fn wire__crate__api__crypto__sha256_impl(
         },
     )
 }
+fn wire__crate__api__ssh__ssh_generate_ed25519_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_generate_ed25519",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_comment = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok =
+                        Result::<_, ()>::Ok(crate::api::ssh::ssh_generate_ed25519(api_comment))?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__sync__sync_generate_identity_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -3079,6 +3113,18 @@ impl SseDecode for crate::api::sync::ResponderDone {
     }
 }
 
+impl SseDecode for crate::api::ssh::SshKeyPair {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_publicKey = <String>::sse_decode(deserializer);
+        let mut var_privateKey = <String>::sse_decode(deserializer);
+        return crate::api::ssh::SshKeyPair {
+            public_key: var_publicKey,
+            private_key: var_privateKey,
+        };
+    }
+}
+
 impl SseDecode for crate::api::sync::SyncIdentity {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3297,21 +3343,22 @@ fn pde_ffi_dispatcher_primary_impl(
         37 => wire__crate__api__crypto__generate_salt_impl(port, ptr, rust_vec_len, data_len),
         38 => wire__crate__api__vault__migrate_from_v1_impl(port, ptr, rust_vec_len, data_len),
         39 => wire__crate__api__crypto__sha256_impl(port, ptr, rust_vec_len, data_len),
-        40 => {
+        40 => wire__crate__api__ssh__ssh_generate_ed25519_impl(port, ptr, rust_vec_len, data_len),
+        41 => {
             wire__crate__api__sync__sync_generate_identity_impl(port, ptr, rust_vec_len, data_len)
         }
-        41 => wire__crate__api__sync__sync_initiator_start_impl(port, ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__sync__sync_public_key_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__sync__sync_responder_accept_impl(port, ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__totp__totp_now_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__vault__vault_check_recovery_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__vault__vault_open_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__vault__vault_open_with_key_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__vault__vault_recover_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__vault__vault_state_impl(port, ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__vault__vault_wipe_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__crypto__verify_key_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__sync__sync_initiator_start_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__sync__sync_public_key_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__sync__sync_responder_accept_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__totp__totp_now_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__vault__vault_check_recovery_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__vault__vault_open_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__vault__vault_open_with_key_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__vault__vault_recover_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__vault__vault_state_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__vault__vault_wipe_impl(port, ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__crypto__verify_key_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3324,8 +3371,8 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        42 => wire__crate__api__sync__sync_peer_version_impl(ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__sync__sync_protocol_version_impl(ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__sync__sync_peer_version_impl(ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__sync__sync_protocol_version_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3786,6 +3833,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::sync::ResponderDone>
     for crate::api::sync::ResponderDone
 {
     fn into_into_dart(self) -> crate::api::sync::ResponderDone {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::ssh::SshKeyPair {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.public_key.into_into_dart().into_dart(),
+            self.private_key.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ssh::SshKeyPair {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ssh::SshKeyPair>
+    for crate::api::ssh::SshKeyPair
+{
+    fn into_into_dart(self) -> crate::api::ssh::SshKeyPair {
         self
     }
 }
@@ -4389,6 +4454,14 @@ impl SseEncode for crate::api::sync::ResponderDone {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <SyncSession>::sse_encode(self.session, serializer);
         <Vec<u8>>::sse_encode(self.frame, serializer);
+    }
+}
+
+impl SseEncode for crate::api::ssh::SshKeyPair {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.public_key, serializer);
+        <String>::sse_encode(self.private_key, serializer);
     }
 }
 

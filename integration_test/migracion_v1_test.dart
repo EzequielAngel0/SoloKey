@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:solokey/app/di/injection.dart';
 import 'package:solokey/core/infrastructure/vault/data_location.dart';
 import 'package:solokey/core/infrastructure/vault/vault_store.dart';
+import 'package:solokey/core/services/ssh_key_generator_service.dart';
 import 'package:solokey/core/services/vault_export_service.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/domain/repositories/i_credential_repository.dart';
@@ -100,6 +101,23 @@ void main() {
       }
     }
     expect(migrated.where((c) => c.type == CredentialType.totp), isNotEmpty);
+
+    // SSH (NUC-9): el par Ed25519 sale del nucleo en OpenSSH; la privada lleva la misma publica y cada par es nuevo.
+    final ssh = getIt<SshKeyGeneratorService>();
+    final par = await ssh.generateEd25519KeyPair(comment: 'e2e-ñ');
+    expect(par.publicKey, startsWith('ssh-ed25519 '));
+    final pubBlob = base64Decode(par.publicKey.substring('ssh-ed25519 '.length));
+    expect(pubBlob.length, 51);
+    final pem = par.privateKey.split('\n');
+    expect(pem.first, '-----BEGIN OPENSSH PRIVATE KEY-----');
+    expect(pem.last, '-----END OPENSSH PRIVATE KEY-----');
+    final privFile = base64Decode(pem.sublist(1, pem.length - 1).join());
+    expect(utf8.decode(privFile.sublist(0, 14)), 'openssh-key-v1');
+    final pub = pubBlob.sublist(pubBlob.length - 32);
+    bool hasPub(int at) => List.generate(32, (i) => privFile[at + i] == pub[i]).every((x) => x);
+    // La publica va en el bloque publico y dos veces en el privado (sola y tras la semilla).
+    expect(Iterable<int>.generate(privFile.length - 31).where(hasPub).length, 3);
+    expect((await ssh.generateEd25519KeyPair()).publicKey, isNot(par.publicKey));
 
     // Respaldos (NUC-7) por el servicio de la app y el nucleo: los de la v1 se abren (SKVE1 y VGVAULT1 con la clave
     // que guardo la migracion) y todo ya esta en la boveda; el SKVE3 nuevo va, vuelve y se importa sin duplicar.

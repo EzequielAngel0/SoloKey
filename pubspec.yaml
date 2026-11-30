@@ -39,7 +39,6 @@ dependencies:
   flutter_rust_bridge: 2.11.1
 
   # ── Cryptography (solo SSH y la sync de la v1; la boveda va por el nucleo) ──
-  cryptography: ^2.7.0
 
   # ── Biometrics ────────────────────────────────────────────────
   local_auth: ^3.0.2
