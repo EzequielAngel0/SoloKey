@@ -1,9 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:solokey/app/di/injection.dart';
+import 'package:solokey/core/infrastructure/rust/api/sync.dart' as core;
 import 'package:solokey/core/services/notification_navigation.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
@@ -14,6 +20,12 @@ import 'package:solokey/features/credentials/presentation/vault/vault_list.dart'
 import 'package:solokey/features/folders/application/folders_provider.dart';
 import 'package:solokey/features/folders/domain/entities/folder.dart';
 import 'package:solokey/features/folders/presentation/widgets/sidebar_folders.dart';
+import 'package:solokey/features/sync/application/pairing_notifier.dart';
+import 'package:solokey/features/sync/domain/i_sync_service.dart';
+import 'package:solokey/features/sync/domain/pairing_payload.dart';
+import 'package:solokey/features/sync/infrastructure/sync_service.dart';
+import 'package:solokey/features/sync/presentation/sync_screen.dart';
+import 'package:solokey/router/app_router.dart';
 import 'package:solokey/shared/widgets/kit/kit.dart';
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
@@ -23,6 +35,7 @@ import 'package:solokey/l10n/app_localizations.dart';
 import 'package:solokey/main.dart' as app;
 
 import 'support/e2e_helpers.dart';
+import 'support/sync_peers.dart';
 
 /// Happy-path E2E against the REAL stack (encrypted DB + Keystore/DPAPI).
 /// PAN-1: first use in three steps (master password → confirm one group of the
@@ -661,6 +674,172 @@ Future<void> _securityFlow(
   expect(container.read(securityFilterProvider), AuditGroup.rotation);
   await _scrollInView(tester, row('Antigua'));
   expect(row('Banco'), findsNothing);
+
+  await _syncFlow(tester, l, mobile: mobile);
+}
+
+/// PAN-7. Sync with a real peer over loopback (the core's raw API): the
+/// computer shows a one-use QR that a phone uses, the phone links with a
+/// computer (the scan is skipped: no camera), one round each way, the last
+/// round and its history sheet, and "remove link". The status sits on top and
+/// linking at the bottom; with no link, the screen is the linking.
+Future<void> _syncFlow(
+  WidgetTester tester,
+  AppLocalizations l, {
+  required bool mobile,
+}) async {
+  Finder inView(Finder f) =>
+      find.descendant(of: find.byType(SyncScreen), matching: f);
+  final sync = getIt<ISyncService>();
+
+  if (mobile) {
+    // Settings gets its sync link in PAN-8; the route is the same.
+    GoRouter.of(
+      tester.element(find.byType(PaperBottomBar)),
+    ).push(AppRoutes.sync);
+  } else {
+    await _tapTarget(tester, find.text(l.navSync));
+  }
+  await waitFor(tester, inView(find.text(l.syncTitle)));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(SyncScreen)),
+  );
+  expect(inView(find.text(l.syncLinkedTitle)), findsNothing);
+
+  if (!mobile) {
+    // The computer: QR with its countdown, a phone uses it, the QR goes out.
+    await waitFor(tester, inView(find.byType(QrImageView)));
+    expect(inView(find.text(l.syncLinkPhoneTitle)), findsOneWidget);
+    final qr = container.read(pairingNotifierProvider).payload!;
+    final left = container
+        .read(pairingNotifierProvider)
+        .expiresAt!
+        .difference(DateTime.now());
+    expect(left, greaterThan(const Duration(minutes: 9)));
+    expect(inView(find.textContaining(l.syncQrExpiresIn(''))), findsOneWidget);
+
+    final phoneVault = await peerVault('e2e-cel', 'Del celular');
+    final phoneId = await core.syncGenerateIdentity();
+    final phone = await SyncPeer.connect(qr.port);
+    addTearDown(phone.close);
+    final session = await phone.handshake(
+      phoneId,
+      qr.desktopPublicKey,
+      token: qr.pairingToken,
+    );
+    expect(session, isNotNull);
+    await waitFor(tester, inView(find.text(l.syncQrUsed)));
+    expect(inView(find.byType(QrImageView)), findsNothing);
+    await waitFor(tester, inView(find.text(l.syncLinkedTitle)));
+    await waitFor(tester, inView(find.text('Celular E2E')));
+    expect(inView(find.text(l.syncNeverSynced)), findsOneWidget);
+    expect((await phone.control(session!))['op'], 'remote_unlock_token');
+
+    // A round started by the phone: the last round, then its sheet.
+    await phone.round(session, phoneVault);
+    await waitFor(tester, inView(find.text(l.syncCountAdded(1))));
+    await _openHistory(tester, l, 'Del celular');
+
+    // "Sync now" asks the phone.
+    await _tapTarget(tester, inView(find.text(l.syncNow)));
+    await waitFor(tester, inView(find.text(l.syncNowRequested(1))));
+    expect((await phone.control(session))['op'], 'sync_request');
+
+    // A new QR on request (nothing renews on its own).
+    await _tapTarget(tester, inView(find.text(l.syncQrNew)));
+    await waitFor(tester, inView(find.byType(QrImageView)));
+    phone.close();
+  } else {
+    // The phone: a QR that is not SoloKey's says so.
+    final pairing = container.read(pairingNotifierProvider.notifier);
+    await pairing.pairWithPc('no-es-un-qr');
+    await waitFor(tester, inView(find.text(l.syncBadQr)));
+    expect(inView(find.text(l.syncScanQr)), findsOneWidget);
+
+    // The scanned QR of a computer (the core's raw API on loopback).
+    final deskVault = await peerVault('e2e-pc', 'Del escritorio');
+    final desk = await RawDesktop.start(deskVault, token: 'token-e2e');
+    addTearDown(desk.close);
+    await pairing.pairWithPc(
+      PairingPayload(
+        ip: '127.0.0.1',
+        port: desk.port,
+        pairingToken: 'token-e2e',
+        desktopPublicKey: base64Encode(desk.identity.publicKey),
+      ).toQrString(),
+    );
+    await waitFor(tester, inView(find.text(l.syncLinkedTitle)));
+    expect(inView(find.text(l.syncBadQr)), findsNothing);
+    expect(inView(find.text(l.syncMyComputer)), findsOneWidget);
+    expect(inView(find.text(l.syncDeviceConnected)), findsOneWidget);
+
+    // "Sync now": one round, the last round, then its sheet.
+    await _tapTarget(tester, inView(find.text(l.syncNow)));
+    await desk.roundDone.future.timeout(const Duration(seconds: 30));
+    await waitFor(tester, inView(find.text(l.syncDone)));
+    await waitFor(tester, inView(find.text(l.syncCountAdded(1))));
+    await _openHistory(tester, l, 'Del escritorio');
+    await _scrollSync(tester, inView(find.text(l.syncLinkComputerAgain)));
+  }
+
+  // Remove the link: confirmed, and back to linking.
+  await _scrollSync(tester, inView(find.text(l.syncRemoveLink)));
+  await _tapTarget(tester, inView(find.text(l.syncRemoveLink)));
+  await waitFor(tester, find.text(l.syncRemoveConfirmTitle));
+  await _tapTarget(tester, find.text(l.syncRemove));
+  await _waitGone(tester, inView(find.text(l.syncLinkedTitle)));
+  expect(await sync.hasPairingKey(), isFalse);
+  await waitFor(
+    tester,
+    inView(find.text(mobile ? l.syncScanQr : l.syncLinkPhoneTitle)),
+  );
+  if (mobile) {
+    (sync as SyncService).stopAutoReconnect();
+  } else {
+    await waitFor(tester, inView(find.byType(QrImageView)));
+    await sync.stopServer();
+  }
+}
+
+/// Taps the last round and checks its sheet lists [name]; then closes it.
+Future<void> _openHistory(
+  WidgetTester tester,
+  AppLocalizations l,
+  String name,
+) async {
+  final row = find.descendant(
+    of: find.byType(SyncScreen),
+    matching: find.widgetWithText(CredentialRow, l.syncCountAdded(1)),
+  );
+  await _scrollSync(tester, row);
+  await _tapTarget(tester, row);
+  await waitFor(tester, find.text(l.syncHistoryTitle));
+  final sheet = find.byType(PaperSheet);
+  expect(find.descendant(of: sheet, matching: find.text(name)), findsOneWidget);
+  expect(
+    find.descendant(of: sheet, matching: find.text(l.syncActionAdded)),
+    findsOneWidget,
+  );
+  Navigator.of(tester.element(sheet)).pop();
+  await _waitGone(tester, sheet);
+}
+
+/// Scrolls the sync screen until [finder] is built (a phone shows its top).
+Future<void> _scrollSync(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(SyncScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+  }
+  await tester.ensureVisible(finder.first);
+  await tester.pump(const Duration(milliseconds: 100));
 }
 
 /// Scrolls the Security list until [finder] is built (the list is lazy and a

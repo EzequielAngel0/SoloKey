@@ -19,7 +19,7 @@ import '../features/vault_access/presentation/setup_screen.dart';
 import '../features/vault_access/presentation/splash_screen.dart';
 import '../features/vault_access/presentation/unlock_screen.dart';
 import '../features/credentials/presentation/qr_scanner_screen.dart';
-import '../features/sync/presentation/pairing_screen.dart';
+import '../features/sync/presentation/sync_screen.dart';
 
 // ── Route constants ───────────────────────────────────────────────────────────
 
@@ -164,7 +164,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.passkeys,
         builder: (_, _) => const PasskeysScreen(),
       ),
-      GoRoute(path: AppRoutes.sync, builder: (_, _) => const PairingScreen()),
+      GoRoute(path: AppRoutes.sync, builder: (_, _) => const SyncScreen()),
     ],
   );
 

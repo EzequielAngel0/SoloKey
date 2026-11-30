@@ -23,7 +23,7 @@ import '../../../../features/sync/application/sync_status_provider.dart';
 import '../../../../features/secure_files/presentation/secure_files_screen.dart';
 import '../../../../features/settings/presentation/settings_screen.dart';
 import '../../../../features/vault_access/application/vault_state_provider.dart';
-import '../../../../features/sync/presentation/pairing_screen.dart';
+import '../../../../features/sync/presentation/sync_screen.dart';
 import 'package:solokey/l10n/app_localizations.dart';
 import 'desktop_layout_state.dart';
 import 'auto_lock_manager.dart';
@@ -167,7 +167,7 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
     } else if (tabIndex == 4) {
       return const SettingsScreen();
     } else if (tabIndex == 5) {
-      return const PairingScreen();
+      return const SyncScreen(embedded: true);
     } else if (tabIndex == 6) {
       return const SecureFilesScreen();
     }

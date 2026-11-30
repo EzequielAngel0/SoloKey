@@ -2317,210 +2317,326 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay un celular conectado. Abre SoloKey en tu celular en la misma red Wi-Fi.';
 
   @override
-  String get syncTitle => 'Sincronizar Dispositivo';
+  String get syncTitle => 'Sincronización';
 
   @override
-  String get syncServerActive =>
-      'Servidor activo. Esperando conexión del celular...';
+  String get syncV1Title => 'Vuelve a vincular tus equipos';
 
   @override
-  String get syncServerOff => 'Servidor apagado.';
+  String get syncV1Message =>
+      'Este equipo estaba vinculado con SoloKey 1. SoloKey 2 usa una conexión nueva: vincúlalos otra vez con el QR.';
 
   @override
-  String get syncClientConnecting => 'Celular conectándose...';
+  String get syncPeerV1 =>
+      'El otro equipo tiene SoloKey 1. Actualiza los dos a SoloKey 2 para sincronizar.';
 
   @override
-  String get syncClientDisconnected =>
-      'Celular desconectado. Servidor en espera...';
+  String get syncPeerOther =>
+      'El otro equipo tiene otra versión de SoloKey. Actualiza los dos a la misma para sincronizar.';
 
   @override
-  String get syncPairedOk => '¡Vinculación completada con éxito!';
+  String get syncPeerV2Reply =>
+      'La computadora tiene SoloKey 2. Actualiza este equipo a SoloKey 2 para sincronizar.';
 
   @override
-  String get syncComparing => 'Comparando datos locales con celular...';
+  String get syncLinkedTitle => 'Vinculado';
 
   @override
-  String get syncBidirOk => '¡Listo! Los dos equipos quedaron sincronizados';
+  String syncLastSync(String when) {
+    return 'Última sincronización: $when';
+  }
 
   @override
-  String get syncErrorGeneric => 'Error durante la sincronización.';
+  String get syncNeverSynced => 'Todavía no se sincroniza';
 
   @override
-  String get syncRemoteUnlockReceived =>
-      'Recibida solicitud de desbloqueo remoto.';
+  String get syncNow => 'Sincronizar ahora';
 
   @override
-  String get syncPairTitle => 'Vincular con App Móvil';
-
-  @override
-  String get syncPairSubtitle =>
-      'Sincroniza tus contraseñas en tiempo real de forma segura y desbloquea esta bóveda usando la biometría de tu celular.';
-
-  @override
-  String get syncGenerateQr => 'Generar Código QR';
-
-  @override
-  String get syncStartingServer => 'Iniciando servidor local...';
-
-  @override
-  String get syncScanThisQr => 'Escanea este código QR';
-
-  @override
-  String get syncScanThisQrSub =>
-      'Abre SoloKey en tu móvil, ve a Sincronizar y escanea este código.';
-
-  @override
-  String get syncConnectingDevice => 'Conectando con el dispositivo móvil...';
-
-  @override
-  String get syncLinkedTitle => '¡Vinculado Exitosamente!';
-
-  @override
-  String get syncLinkedSub =>
-      'Los dispositivos ahora están enlazados de forma segura.';
-
-  @override
-  String get syncUnderstood => 'Entendido';
-
-  @override
-  String get syncErrorTitle => 'Error de Vinculación';
-
-  @override
-  String get syncUnexpectedError => 'Ocurrió un error inesperado.';
-
-  @override
-  String get syncRetry => 'Reintentar';
-
-  @override
-  String get syncComputerLinked => 'Computadora Vinculada';
-
-  @override
-  String get syncComputerLinkedSub =>
-      'Esta computadora está emparejada de forma segura. Puedes conectar varios dispositivos a la vez escaneando el mismo QR.';
-
-  @override
-  String get syncServerE2eeActive => 'Conexión cifrada activa';
-
-  @override
-  String get syncRemoveLink => 'Eliminar Vínculo';
-
-  @override
-  String get syncShowQr => 'Mostrar QR';
-
-  @override
-  String get syncNowButton => 'Sincronizar ahora';
+  String get syncSyncing => 'Sincronizando…';
 
   @override
   String syncNowRequested(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Sincronización pedida a $count dispositivos',
-      one: 'Sincronización pedida a 1 dispositivo',
+      other: 'Se pidió la sincronización a $count celulares',
+      one: 'Se pidió la sincronización a 1 celular',
     );
     return '$_temp0';
   }
 
   @override
-  String get syncNowNoDevices => 'No hay dispositivos conectados';
+  String get syncNowNoDevices =>
+      'No hay celulares conectados. Abre SoloKey en el celular, en la misma red Wi-Fi.';
 
   @override
-  String get syncWaitingDevices => 'Esperando dispositivos…';
+  String get syncDone => 'Listo: los dos equipos quedaron iguales.';
 
   @override
-  String get syncStatusSyncing => 'Sincronizando…';
+  String get syncDevicesTitle => 'Dispositivos';
 
   @override
-  String get syncStatusSynced => 'Sincronizado';
+  String get syncNoDevices =>
+      'Ningún celular conectado ahora. Se conecta solo al abrir SoloKey en la misma red Wi-Fi.';
 
   @override
-  String get syncStatusConnected => 'Conectado';
+  String get syncDeviceConnected => 'Conectado';
 
   @override
-  String get syncStarting => 'Iniciando sincronización...';
+  String get syncDeviceSyncing => 'Sincronizando';
 
   @override
-  String get syncSendingLocal => 'Enviando cambios locales...';
+  String get syncDeviceSynced => 'Al día';
 
   @override
-  String syncSuccessStats(String stats) {
-    return '¡Sincronización exitosa! ($stats)';
+  String get syncDeviceOffline => 'Sin conexión';
+
+  @override
+  String get syncMyComputer => 'Tu computadora';
+
+  @override
+  String get syncLastRoundTitle => 'Lo último que se sincronizó';
+
+  @override
+  String get syncRelativeNow => 'hace un momento';
+
+  @override
+  String syncRelativeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count min',
+      one: 'hace 1 min',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get syncBiometricReason =>
-      'Autentícate para desbloquear tu computadora';
+  String syncRelativeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count h',
+      one: 'hace 1 h',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncLinkComputer => 'Vincular Computadora';
+  String syncRelativeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count días',
+      one: 'hace 1 día',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncLinkComputerSub =>
-      'Escanea el código QR generado por la aplicación SoloKey en tu computadora para sincronizar los datos locales.';
+  String syncFrom(String when, String device) {
+    return '$when, desde $device';
+  }
 
   @override
-  String get syncScanQrButton => 'Escanear Código QR';
+  String syncCountAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuevas',
+      one: '1 nueva',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncNegotiating => 'Conectando de forma segura…';
+  String syncCountUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambiadas',
+      one: '1 cambiada',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncComputerLinkedExcl => '¡Computadora Vinculada!';
+  String syncCountRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count borradas',
+      one: '1 borrada',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncComputerLinkedExclSub =>
-      'Los datos ahora se sincronizarán de forma segura entre dispositivos.';
+  String get syncNoChanges => 'Sin cambios: ya estaban iguales';
 
   @override
-  String get syncBack => 'Volver';
+  String get syncHistoryTitle => 'Sincronizaciones recientes';
 
   @override
-  String get syncCouldNotConnect => 'No se pudo conectar con la computadora.';
+  String get syncActionAdded => 'Nueva';
 
   @override
-  String get syncRetryButton => 'Volver a intentar';
+  String get syncActionUpdated => 'Cambiada';
 
   @override
-  String get syncRemoteUnlockTitle => 'Desbloqueo Remoto';
+  String get syncActionRemoved => 'Borrada';
 
   @override
-  String get syncRemoteUnlockSub =>
-      'Desbloquea la bóveda de tu computadora usando la biometría de este dispositivo.';
+  String get syncKindCredential => 'Credencial';
 
   @override
-  String get syncSending => 'Enviando...';
+  String get syncKindFolder => 'Carpeta';
 
   @override
-  String get syncUnlockComputer => 'Desbloquear Computadora';
+  String get syncKindFile => 'Archivo';
 
   @override
-  String get syncUnlockSentBanner =>
-      '¡Solicitud enviada! La bóveda debería desbloquearse.';
+  String get syncLinkPhoneTitle => 'Vincular un celular';
 
   @override
-  String get syncAuthCancelled => 'Autenticación biométrica cancelada.';
+  String get syncLinkAnotherPhone => 'Vincular otro celular';
 
   @override
-  String get syncNoToken =>
-      'Vincula de nuevo con el escritorio DESBLOQUEADO para habilitar el desbloqueo remoto.';
+  String get syncQrHelp =>
+      'En el celular abre SoloKey, ve a Ajustes, Sincronización y toca Escanear QR.';
 
   @override
-  String get syncVaultTitle => 'Sincronizar Bóveda';
+  String syncQrExpiresIn(String time) {
+    return 'Caduca en $time';
+  }
 
   @override
-  String get syncVaultSub =>
-      'Intercambia y actualiza tus credenciales bidireccionalmente en red local.';
+  String syncQrAddress(String ip, int port) {
+    return '$ip · puerto $port';
+  }
+
+  @override
+  String get syncQrPreparing => 'Preparando el código…';
+
+  @override
+  String get syncQrExpired => 'El código caducó';
+
+  @override
+  String get syncQrExpiredDetail =>
+      'Cada código sirve 10 minutos. Pide uno nuevo para vincular.';
+
+  @override
+  String get syncQrUsed => 'Listo, el celular quedó vinculado';
+
+  @override
+  String get syncQrUsedDetail =>
+      'Cada código sirve una vez. Para otro celular, pide uno nuevo.';
+
+  @override
+  String get syncQrNew => 'QR nuevo';
+
+  @override
+  String get syncQrShow => 'Mostrar QR';
+
+  @override
+  String get syncQrReconnectNote =>
+      'Al pedir un QR nuevo, los celulares conectados se reconectan solos.';
+
+  @override
+  String get syncLinkComputerTitle => 'Vincular con tu computadora';
+
+  @override
+  String get syncLinkComputerAgain => 'Volver a vincular';
+
+  @override
+  String get syncLinkComputerHelp =>
+      'En la computadora abre SoloKey, ve a Sincronización y escanea el QR que aparece.';
+
+  @override
+  String get syncScanQr => 'Escanear QR';
+
+  @override
+  String get syncConnecting => 'Conectando de forma segura…';
+
+  @override
+  String get syncPairFailed => 'No se pudo vincular';
+
+  @override
+  String get syncPairFailedToken =>
+      'El código ya se usó o caducó. Pide un QR nuevo en la computadora.';
+
+  @override
+  String get syncBadQr => 'Ese QR no es de SoloKey.';
+
+  @override
+  String get syncServerFailed =>
+      'No se pudo preparar el código. Revisa que estés conectado a una red.';
+
+  @override
+  String get syncCouldNotConnect =>
+      'No se pudo conectar con la computadora. Revisa que esté encendida y en la misma red Wi-Fi.';
 
   @override
   String get syncNotPairedYet =>
-      'Aún no has vinculado. Escanea el QR de la computadora.';
+      'Todavía no está vinculado. Escanea el QR de la computadora.';
 
   @override
-  String get syncConnectingComputer => 'Conectando con la computadora...';
+  String get syncLocked => 'Desbloquea SoloKey para sincronizar.';
 
   @override
-  String get syncConnectFailCheck =>
-      'No se pudo conectar. Verifica que el PC este encendido y en la misma red Wi-Fi.';
+  String get syncErrorGeneric => 'No se pudo sincronizar. Vuelve a intentarlo.';
+
+  @override
+  String get syncRetry => 'Volver a intentar';
+
+  @override
+  String get syncUnlockTitle => 'Desbloquear la computadora';
+
+  @override
+  String get syncUnlockDetail =>
+      'Con tu huella, sin escribir la contraseña en la computadora';
+
+  @override
+  String get syncBiometricReason => 'Confirma para desbloquear tu computadora';
+
+  @override
+  String get syncUnlockSent =>
+      'Listo, se envió. La computadora debería desbloquearse.';
+
+  @override
+  String get syncAuthCancelled => 'Se canceló la huella.';
+
+  @override
+  String get syncNoToken =>
+      'Vuelve a vincular con la computadora desbloqueada para usar esto.';
+
+  @override
+  String get syncRemoteUnlockReceived =>
+      'Un celular desbloqueó esta computadora.';
+
+  @override
+  String get syncClientConnecting => 'Un celular se está conectando…';
+
+  @override
+  String get syncLinkSection => 'Vínculo';
+
+  @override
+  String get syncRemoveLink => 'Quitar vínculo';
+
+  @override
+  String get syncRemoveLinkDetail =>
+      'Los equipos dejan de sincronizarse. Tus datos se quedan.';
+
+  @override
+  String get syncRemoveConfirmTitle => '¿Quitar el vínculo?';
+
+  @override
+  String get syncRemoveConfirmMessage =>
+      'Para volver a sincronizar habrá que vincular otra vez con el QR.';
+
+  @override
+  String get syncRemove => 'Quitar';
 
   @override
   String get auditIssueTooShortTitle => 'Contraseña demasiado corta';
@@ -2620,145 +2736,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String notifApprovalBodyNamed(String name) {
     return '¿Desbloquear \"$name\"? Toca para aprobar.';
   }
-
-  @override
-  String get syncSummaryTitle => 'Última sincronización';
-
-  @override
-  String get syncSummaryNoChanges => 'Sin cambios — ya estaba todo al día';
-
-  @override
-  String syncSummaryFrom(String device) {
-    return 'desde $device';
-  }
-
-  @override
-  String get syncOtherDevice => 'el otro dispositivo';
-
-  @override
-  String get syncCredentialsLabel => 'Credenciales';
-
-  @override
-  String get syncFoldersLabel => 'Carpetas';
-
-  @override
-  String get syncFilesLabel => 'Archivos';
-
-  @override
-  String syncCountAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count nuevas',
-      one: '1 nueva',
-      zero: '0 nuevas',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncCountUpdated(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count actualizadas',
-      one: '1 actualizada',
-      zero: '0 actualizadas',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncCountRemoved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count eliminadas',
-      one: '1 eliminada',
-      zero: '0 eliminadas',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get syncItemsShow => 'Ver elementos';
-
-  @override
-  String get syncItemsHide => 'Ocultar elementos';
-
-  @override
-  String get syncActionAdded => 'Añadida';
-
-  @override
-  String get syncActionUpdated => 'Actualizada';
-
-  @override
-  String get syncActionRemoved => 'Eliminada';
-
-  @override
-  String get syncHistoryTitle => 'Sincronizaciones recientes';
-
-  @override
-  String get syncHistoryEmpty => 'Aún no hay sincronizaciones';
-
-  @override
-  String get syncRelativeNow => 'hace un momento';
-
-  @override
-  String syncRelativeMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'hace $count min',
-      one: 'hace 1 min',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncRelativeHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'hace $count h',
-      one: 'hace 1 h',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncRelativeDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'hace $count d',
-      one: 'hace 1 d',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get syncBadgeSyncing => 'Sincronizando…';
-
-  @override
-  String get syncBadgeSynced => 'Al día';
-
-  @override
-  String get syncBadgeError => 'Error de sync';
-
-  @override
-  String get syncPairedDevicesTitle => 'Dispositivos vinculados';
-
-  @override
-  String get syncNeverSynced => 'Nunca sincronizado';
-
-  @override
-  String syncLastSyncLabel(String when) {
-    return 'Última sync: $when';
-  }
-
-  @override
-  String get syncUnlinkDevice => 'Desvincular';
 
   @override
   String get notifSyncTitle => 'Bóveda sincronizada';

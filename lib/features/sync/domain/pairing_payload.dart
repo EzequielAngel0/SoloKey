@@ -57,11 +57,12 @@ class PeerVersionException implements Exception {
   final bool isV1;
 
   @override
-  String toString() => isV1 ? kPeerV1Message : kPeerOtherVersionMessage;
+  String toString() => isV1 ? kPeerV1Error : kPeerOtherError;
 }
 
-/// Aviso para el usuario cuando el otro equipo tiene la v1 (o una version que esta no entiende).
-const String kPeerV1Message =
-    'El otro equipo tiene SoloKey 1. Actualiza los dos a SoloKey 2 para sincronizar.';
-const String kPeerOtherVersionMessage =
-    'El otro equipo tiene otra version de SoloKey. Actualiza los dos a la misma para sincronizar.';
+/// Codigos de error de version en los eventos (`error: <codigo>`); la pantalla los pone en palabras (l10n, PAN-7).
+const String kPeerV1Error = 'peer_v1';
+const String kPeerOtherError = 'peer_other';
+
+/// Cuanto sirve el QR del escritorio (un solo uso; AMENAZAS_V2).
+const Duration kPairingTokenLife = Duration(minutes: 10);
