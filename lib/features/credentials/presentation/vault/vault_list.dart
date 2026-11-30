@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:otp/otp.dart';
 
+import '../../../../app/di/injection.dart';
+import '../../../../core/infrastructure/vault/vault_store.dart';
 import '../../../../core/utils/auth_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/clipboard_countdown.dart';
@@ -764,8 +765,10 @@ List<QuickCopy> vaultQuickCopies(
           tooltip: l.detailCopyCode,
           icon: Icons.pin_outlined,
           onCopy: () async {
-            final code = totpNow(pass);
-            if (code != null) await plain(l.totpClipboardLabel, code);
+            final now = await getIt<VaultStore>().totpNow(c.id);
+            if (now != null && context.mounted) {
+              await plain(l.totpClipboardLabel, now.code);
+            }
           },
         ),
     ],
@@ -787,22 +790,6 @@ List<QuickCopy> vaultQuickCopies(
     CredentialType.passkey => [?userCopy],
     CredentialType.secureNote => const [],
   };
-}
-
-/// Código TOTP de este momento (SHA-1, 6 dígitos, 30 s), o `null` si la semilla
-/// no es válida.
-String? totpNow(String secret) {
-  try {
-    final clean = secret.replaceAll(RegExp(r'\s|-'), '').toUpperCase();
-    return OTP.generateTOTPCodeString(
-      clean,
-      DateTime.now().millisecondsSinceEpoch,
-      algorithm: Algorithm.SHA1,
-      isGoogle: true,
-    );
-  } catch (_) {
-    return null;
-  }
 }
 
 /// Lo que lleva una fila arrastrada en el escritorio: las credenciales que se

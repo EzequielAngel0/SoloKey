@@ -1,0 +1,1 @@
+otpauth://totp/a?algorithm=sha256&digits=8&period=60&secret=GEZDGNBVGY3TQOJQ%3D

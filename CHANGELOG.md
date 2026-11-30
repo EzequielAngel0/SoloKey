@@ -28,6 +28,18 @@ versión viven en la página de Releases de GitHub.
   lista hasta verla. La edición y los nombres de carpeta se escriben con `_typeAndSubmit` (toca el campo y envía desde él: el
   teclado de Android devuelve el texto viejo si el campo pierde el foco). Verde en un AVD nuevo de Android 14 como el del CI.
   Cobertura de Dart: de 46,5 a 45,1 (lo medido, 45,17; excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets borradas).
+- **TOTP en el núcleo (NUC-8, 2026-11-29)**: `rust/solokey-core/src/totp.rs` y `api/totp.rs` (`totp_now(vault, id,
+  now_ms)`): el núcleo lee el campo del registro y devuelve solo el código, su periodo y los segundos que le quedan; la semilla
+  no cruza el puente. HOTP y TOTP (RFC 4226 y 6238) con `hmac` 0.12, `sha1` 0.10 y `sha2` de RustCrypto: SHA-1, SHA-256 y
+  SHA-512, 6 a 8 dígitos, periodo de 1 a 300 s; base32 de RFC 4648 como lo aceptaba la v1 (sin `=`, minúsculas, espacios y
+  guiones). Lee también el enlace `otpauth://totp/...` guardado entero en el campo (así lo dejaba la importación CSV de la v1
+  cuando el archivo lo traía) con su algoritmo, dígitos y periodo: en la v1 salía "inválido"; el QR de exportar lo da tal
+  cual. Sin código: lo que no es TOTP, el de doble cifrado, las lápidas y una semilla que no es base32. `VaultStore.totpNow(id)`;
+  la lista, la tarjeta y el detalle lo piden cada segundo. Pruebas: apéndice D de RFC 4226, apéndice B de RFC 6238, lo que daba
+  el paquete `otp` 3.2.0 de la v1 y los casos del registro; fuzz `totp_campo`; la E2E de la migración pide el código del TOTP
+  de los vectores. Fuera el paquete `otp` (y `base32`) y las pruebas de widget del TOTP de `credential_card_test.dart`
+  (ADR-0011): el piso de cobertura baja de 46,5 a 46,1 (lo medido, 46,16; excepción de `PRUEBAS.md`). `Credential.password`
+  sigue llegando a Dart con el resto de la credencial (SEC-007 ◐).
 - **Guardia de contraste (DIS-14, 2026-11-29)**: `tool/guardia_contraste.dart` lee los tonos de `lib/theme/app_palette.dart`
   (claro y oscuro) y calcula el contraste WCAG de 82 pares: los tres niveles de tinta sobre las cuatro superficies, cada estado
   sobre las superficies y su fondo, tinta sobre los fondos de aviso, la letra de cada color lleno y el foco (3:1). Sale en rojo

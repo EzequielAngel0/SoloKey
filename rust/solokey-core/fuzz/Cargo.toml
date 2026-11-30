@@ -85,3 +85,10 @@ path = "fuzz_targets/respaldo_contenido.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "totp_campo"
+path = "fuzz_targets/totp_campo.rs"
+test = false
+doc = false
+bench = false
