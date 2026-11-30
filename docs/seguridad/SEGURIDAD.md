@@ -53,5 +53,5 @@ SEC-008 salió al revisar la arquitectura ese mismo día. SEC-009 a 011 salieron
 |---|---|
 | Cumplir los requisitos del modelo de amenazas | Cada carril, fila por fila: [`AMENAZAS_V2.md`](AMENAZAS_V2.md) |
 | La llave SSH privada que genera el núcleo (NUC-9) pasa por el formulario de Dart para mostrarse y guardarse; la cripto ya no está en Dart (sin `cryptography` ni `otp`) | C, si se quiere: [`../sesiones/A.md`](../sesiones/A.md) §Necesita |
-| Escaneo diario de dependencias (OSV, `pub outdated`, Dependabot) | La sesión general: `tool/escaneo-deps.ps1` (PLA-6) |
+| Escaneo diario de dependencias (OSV, `pub outdated`, Dependabot) | La sesión general: `tool/escaneo-deps.ps1` (PLA-6); alertas de Dependabot encendidas, sin *security updates* automáticas, y PR de versiones contra `develop` (`.github/dependabot.yml`, PLA-7) |
 | Passkeys reales (WebAuthn) | Plan y riesgos en [`WEBAUTHN.md`](WEBAUTHN.md); sin carril todavía |
