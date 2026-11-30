@@ -52,6 +52,12 @@ abstract interface class ISyncService implements SyncEventsSource {
   /// Whether this device has paired before (mobile K_sync or desktop devices).
   Future<bool> hasPairingKey();
 
+  /// El equipo al que este se unio escaneando su QR (computadora o, con PAN-19, otro celular), o null.
+  Future<({String name, bool computer})?> joinedHost();
+
+  /// Este equipo tiene equipos vinculados que escanearon SU QR (hace de anfitrion).
+  Future<bool> hasHostedPeers();
+
   /// True si quedo un emparejamiento de la v1 y ninguno de la v2: hay que volver a vincular (PAN-7).
   Future<bool> hasV1Pairing();
 

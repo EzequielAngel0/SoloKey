@@ -1243,7 +1243,9 @@ Future<void> _syncFlow(
     );
     await waitFor(tester, inView(find.text(l.syncLinkedTitle)));
     expect(inView(find.text(l.syncBadQr)), findsNothing);
-    expect(inView(find.text(l.syncMyComputer)), findsOneWidget);
+    // The host by its name, and unlocking it (it is a computer: no `kind` = before PAN-19).
+    expect(inView(find.text('PC cruda')), findsOneWidget);
+    expect(inView(find.text(l.syncUnlockDetail)), findsOneWidget);
     expect(inView(find.text(l.syncDeviceConnected)), findsOneWidget);
 
     // "Sync now": one round, the last round, then its sheet.
@@ -1252,7 +1254,7 @@ Future<void> _syncFlow(
     await waitFor(tester, inView(find.text(l.syncDone)));
     await waitFor(tester, inView(find.text(l.syncCountAdded(1))));
     await _openHistory(tester, l, 'Del escritorio');
-    await _scrollSync(tester, inView(find.text(l.syncLinkComputerAgain)));
+    await _scrollSync(tester, inView(find.text(l.syncShowMyQr)));
   }
 
   // Remove the link: confirmed, and back to linking.
@@ -1268,11 +1270,80 @@ Future<void> _syncFlow(
   );
   if (mobile) {
     (sync as SyncService).stopAutoReconnect();
+    await _phoneHostFlow(tester, l, container);
   } else {
     await waitFor(tester, inView(find.byType(QrImageView)));
     await sync.stopServer();
     await _desktopFlow(tester, l);
   }
+}
+
+/// PAN-19. A phone hosts another phone (no computer): "Show my QR" opens the
+/// host and its one-use QR, another phone (the core's raw API on loopback) joins
+/// with it and syncs a round; no WiFi unlock between phones; leaving the screen
+/// closes the host.
+Future<void> _phoneHostFlow(
+  WidgetTester tester,
+  AppLocalizations l,
+  ProviderContainer container,
+) async {
+  Finder inView(Finder f) =>
+      find.descendant(of: find.byType(SyncScreen), matching: f);
+  final sync = getIt<ISyncService>();
+  expect(sync.isServerRunning, isFalse, reason: 'a phone only hosts on request');
+
+  final show = inView(find.text(l.syncShowMyQr));
+  await _scrollSync(tester, show);
+  await _tapTarget(tester, show);
+  await waitFor(tester, inView(find.byType(QrImageView)));
+  expect(sync.isServerRunning, isTrue);
+  expect(inView(find.text(l.syncQrHelpPhone)), findsOneWidget);
+  final qr = container.read(pairingNotifierProvider).payload!;
+
+  final otherVault = await peerVault('e2e-cel2', 'Del otro celular');
+  final other = await SyncPeer.connect(qr.port);
+  addTearDown(other.close);
+  final session = await other.handshake(
+    await core.syncGenerateIdentity(),
+    qr.desktopPublicKey,
+    token: qr.pairingToken,
+  );
+  expect(session, isNotNull);
+  await waitFor(tester, inView(find.text(l.syncQrUsed)));
+  await waitFor(tester, inView(find.text(l.syncLinkedTitle)));
+  await waitFor(tester, inView(find.text('Celular E2E')));
+  expect(inView(find.text(l.syncUnlockDetail)), findsNothing,
+      reason: 'unlocking by WiFi is only for a computer');
+  expect(await sync.joinedHost(), isNull);
+  expect(await sync.hasHostedPeers(), isTrue);
+
+  // A round started by the other phone lands here.
+  await other.round(session!, otherVault);
+  // The last round, from that phone (not the computer's round from before).
+  final row = inView(find.byWidgetPredicate((w) =>
+      w is CredentialRow &&
+      w.subtitle == l.syncCountAdded(1) &&
+      w.title.contains('Celular E2E')));
+  await waitFor(tester, row);
+  await _scrollSync(tester, row);
+  await _tapTarget(tester, row);
+  final sheet = find.byType(PaperSheet);
+  await waitFor(
+    tester,
+    find.descendant(of: sheet, matching: find.text('Del otro celular')),
+  );
+  Navigator.of(tester.element(sheet)).pop();
+  await _waitGone(tester, sheet);
+  other.close();
+
+  // Leaving Sync closes the host (no open port, the CPU can sleep).
+  await tester.binding.handlePopRoute();
+  await _waitGone(tester, find.byType(SyncScreen));
+  for (var i = 0; i < 50 && sync.isServerRunning; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(sync.isServerRunning, isFalse);
+  await sync.removePairingKey();
 }
 
 /// PAN-9. The desktop: the sidebar like the phone's (secure files live in
@@ -1706,6 +1777,11 @@ Future<void> _type(WidgetTester tester, String label, String text) async {
 /// button that shows [label].
 Future<void> _tapButton(WidgetTester tester, String label) async {
   FocusManager.instance.primaryFocus?.unfocus();
-  await tester.pump(const Duration(milliseconds: 400));
+  // The keyboard closing moves the layout: tap once it is gone (a slow emulator takes more than 400 ms).
+  final end = DateTime.now().add(const Duration(seconds: 3));
+  do {
+    await tester.pump(const Duration(milliseconds: 100));
+  } while (tester.view.viewInsets.bottom > 0 && DateTime.now().isBefore(end));
+  await tester.pump(const Duration(milliseconds: 300));
   await tapVisible(tester, find.text(label).last);
 }

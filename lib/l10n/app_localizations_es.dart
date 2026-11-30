@@ -2468,9 +2468,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncDeviceOffline => 'Sin conexión';
 
   @override
-  String get syncMyComputer => 'Tu computadora';
-
-  @override
   String get syncLastRoundTitle => 'Lo último que se sincronizó';
 
   @override
@@ -2619,14 +2616,25 @@ class AppLocalizationsEs extends AppLocalizations {
       'Al pedir un QR nuevo, los celulares conectados se reconectan solos.';
 
   @override
-  String get syncLinkComputerTitle => 'Vincular con tu computadora';
+  String get syncLinkDeviceTitle => 'Vincular con otro equipo';
 
   @override
-  String get syncLinkComputerAgain => 'Volver a vincular';
+  String get syncLinkAnotherDevice => 'Vincular otro equipo';
 
   @override
-  String get syncLinkComputerHelp =>
-      'En la computadora abre SoloKey, ve a Sincronización y escanea el QR que aparece.';
+  String get syncLinkDeviceHelp =>
+      'Escanea el QR que muestra tu computadora en Sincronización. Entre dos celulares, uno toca Mostrar mi QR y el otro lo escanea.';
+
+  @override
+  String get syncShowMyQr => 'Mostrar mi QR';
+
+  @override
+  String get syncQrHelpPhone =>
+      'En el otro celular abre SoloKey, ve a Sincronización y toca Escanear QR. Deja esta pantalla abierta mientras sincronizan.';
+
+  @override
+  String get syncNoDevicesPhone =>
+      'Ningún celular conectado ahora. Abre Sincronización en los dos, en la misma red Wi-Fi.';
 
   @override
   String get syncScanQr => 'Escanear QR';

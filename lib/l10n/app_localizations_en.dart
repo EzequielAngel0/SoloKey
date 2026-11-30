@@ -2450,9 +2450,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncDeviceOffline => 'Offline';
 
   @override
-  String get syncMyComputer => 'Your computer';
-
-  @override
   String get syncLastRoundTitle => 'Last synced';
 
   @override
@@ -2601,14 +2598,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'When you ask for a new QR, connected phones reconnect on their own.';
 
   @override
-  String get syncLinkComputerTitle => 'Link with your computer';
+  String get syncLinkDeviceTitle => 'Link with another device';
 
   @override
-  String get syncLinkComputerAgain => 'Link again';
+  String get syncLinkAnotherDevice => 'Link another device';
 
   @override
-  String get syncLinkComputerHelp =>
-      'On the computer open SoloKey, go to Sync and scan the QR code shown.';
+  String get syncLinkDeviceHelp =>
+      'Scan the QR code your computer shows in Sync. Between two phones, one taps Show my QR and the other scans it.';
+
+  @override
+  String get syncShowMyQr => 'Show my QR';
+
+  @override
+  String get syncQrHelpPhone =>
+      'On the other phone open SoloKey, go to Sync and tap Scan QR. Keep this screen open while they sync.';
+
+  @override
+  String get syncNoDevicesPhone =>
+      'No phone connected right now. Open Sync on both, on the same Wi-Fi network.';
 
   @override
   String get syncScanQr => 'Scan QR';

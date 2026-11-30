@@ -9,6 +9,16 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PAN-19, sincronizar entre celulares sin la PC (2026-11-30)**: en el celular, Sincronización ofrece "Escanear QR" y
+  "Mostrar mi QR"; con el segundo hace de anfitrión (el servidor de PLA-13) solo mientras la pantalla está abierta y lo
+  cierra al salir (`stopServer`). La pantalla escucha `serverEvents` y `clientEvents` a la vez (un celular puede ser cliente de
+  la PC y anfitrión de otro celular) y "Sincronizar ahora" pide la ronda a quien toque. El saludo del canal suma `kind`
+  (`computer` o `phone`; sin él, computadora) y se guarda con el anfitrión: la fila muestra su nombre (no "Tu computadora") y
+  "Desbloquear la computadora" sale solo si es una. Un celular anfitrión **no** deja su clave envuelta (DUK): el desbloqueo
+  por WiFi sigue siendo solo de la computadora. `ISyncService.joinedHost()` y `hasHostedPeers()`. 6 textos nuevos en es y en
+  (fuera `syncMyComputer` y los tres `syncLinkComputer*`; el de ayuda decía al revés quién escanea). E2E: `vault_e2e_test`
+  (`_phoneHostFlow`: muestra su QR, otro celular del núcleo se une y sincroniza, sin desbloqueo, y al salir se cierra).
+
 - **PAN-15, tableta y plegable (2026-11-30)**: `integration_test/tableta_test.dart` (solo Android) pone en el mismo emulador el
   tamaño de una tableta (1280 × 800 y girada) y de un plegable (cerrado, 701 de ancho; abierto, 841) con `tester.view`, con la
   letra al 200 % en claro y oscuro, es y en (`RevisionLetraYTemas`): primer uso, bóveda, detalle junto a la lista, formulario,
