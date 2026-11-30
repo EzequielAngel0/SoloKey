@@ -1,9 +1,12 @@
 name: tests
 
+# PLA-14: un cambio que solo toca docs/ o archivos .md no corre el CI (tampoco el pre-push).
 on:
   push:
     branches: [ main, develop ]
+    paths-ignore: [ 'docs/**', '**.md' ]
   pull_request:
+    paths-ignore: [ 'docs/**', '**.md' ]
 
 jobs:
   analyze-test-coverage:
@@ -15,6 +18,7 @@ jobs:
         with:
           flutter-version: '3.50.1'
           channel: stable
+          cache: true
 
       # nativeapi (window_manager 0.7, pla-10): en Linux su build hook compila contra GTK 3, X11 y Xi con
       # pkg-config, y corre en cada dart run y flutter test.
@@ -77,6 +81,7 @@ jobs:
         with:
           flutter-version: '3.50.1'
           channel: stable
+          cache: true
 
       - name: Dependencies
         run: flutter pub get
@@ -177,6 +182,21 @@ jobs:
         with:
           flutter-version: '3.50.1'
           channel: stable
+          cache: true
+
+      # PLA-14: Gradle (dependencias y wrapper), el NDK que fija Flutter (flutter.ndkVersion) y el CMake que
+      # pide el hook nativo de cnativeapi se bajaban en cada corrida.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Cache del NDK y CMake
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/28.2.13676358
+            /usr/local/lib/android/sdk/cmake/3.22.1
+          key: android-ndk-28.2.13676358-cmake-3.22.1
 
       - name: Dependencies
         run: flutter pub get
@@ -207,6 +227,7 @@ jobs:
           # La app pide el permiso de notificaciones antes de runApp y flutter test la desinstala al
           # acabar cada archivo: uno por uno, instalando antes con -g (permisos concedidos).
           # El runner corre cada linea por separado, por eso el bucle va en una sola.
+          # Solo x86_64 (PLA-14): sin --target-platform el hook de cnativeapi compila su C++ para tres ABI.
           script: |
-            flutter build apk --debug
+            flutter build apk --debug --target-platform android-x64
             set -e; for f in integration_test/*_test.dart; do adb install -g build/app/outputs/flutter-apk/app-debug.apk; timeout 900 flutter test "$f" -d emulator-5554 --dart-define=E2E_ALLOW_WIPE=1 --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=SOLOKEY_DATA_DIR=e2e; done
