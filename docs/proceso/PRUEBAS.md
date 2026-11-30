@@ -70,6 +70,7 @@ runners propios**: nada que encender ni apagar; esperar el resultado con `gh run
 |---|---|
 | Ver qué hay conectado | `flutter devices` (Windows, el emulador y el celular por USB o `adb pair`) |
 | Emulador de Android | AVD `Pixel_9`: `C:\Android\Sdk\emulator\emulator.exe -avd Pixel_9` (Android Studio no hace falta) |
+| Emulador de las E2E | AVD `SoloKey_E2E`: API 34 `google_apis` x86_64 como el CI, 1.5 GB de RAM, 2 núcleos, sin audio ni cámara, datos de 3 GB y arranque en frío sin instantáneas (2026-11-30: ocupa ~20 MB apagado y vacío) |
 | Correr en debug | `flutter run -d <id>`; en Windows, `flutter run -d windows` **abre la bóveda REAL** del dueño (comparte el almacenamiento): leer sí, nada destructivo |
 | APK para el emulador | `flutter build apk --debug --dart-define=SECURE_KEYBOARD_ORDERED=1` (o el mismo `--dart-define` en `flutter run`): teclado seguro en orden para manejarlo por `adb`. Un build release lo ignora y siempre baraja (dueño, 2026-11-19) |
 | Solo el emulador | El celular W555 **no** se usa en este proyecto (dueño, 2026-11-19): siempre `adb -s emulator-5554` |

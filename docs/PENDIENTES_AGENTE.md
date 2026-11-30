@@ -113,7 +113,7 @@ Worktree: git worktree add ..\SoloKey-C -b feat/c-<pan> origin/develop.
 Carga la skill solokey (§3) y las skills interface-design, mobile-android-design y flutter-build-responsive-layout. Lee
 docs/sesiones/README.md, docs/sesiones/C.md, docs/adr/0011 y 0013 y docs/diseno/REDISENO_V2.md §4. ListAgents y avisa que eres C.
 Antes de empezar comprueba en el ▶ que B termino DIS-1 y DIS-2; si no, no toques pantallas.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) que PAN se hace hoy, en el orden de docs/sesiones/C.md (hoy no hay ninguno).
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) que PAN se hace hoy, en el orden de docs/sesiones/C.md: PAN-12 a PAN-15.
 AL TERMINAR, propon 3 a 5 mejoras de pantallas (comprobando que no existen) como ◇ en C.md y con AskUserQuestion.
 - Solo piezas del kit de B; si falta una, pidela a B en su doc. Solo tokens del tema, ningun color fijo.
 - Cada PAN: movil Y escritorio, textos en espanol (fuente) e ingles, su E2E en Android y Windows con el harness de E (CAL-5), y
@@ -172,6 +172,6 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 14 ✓); borrar los alias de la v1 del tema (C ya no los usa, B.md); propone al terminar |
-| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | Nada (PAN-10, PAN-1 a 9 y PAN-11 ✓, la migración visible que pidió A y sin alias de la v1 como pidió B); propone al terminar |
+| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-12 a 15 (letra al 200 % en todo, lector de pantalla, practicar el código, tableta), aprobadas 2026-11-30 (PAN-10, PAN-1 a 9 y PAN-11 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-7 y 8 ✓ 2026-11-30, PLA-10 ✓ 2026-11-29); el falso positivo de `escaneo-deps` (D.md §Necesita); propone al terminar; PLA-9 y 11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |
