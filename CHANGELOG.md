@@ -567,6 +567,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Cambiado
 
+- **PLA-17, avisos de Windows sin `local_notifier` (2026-11-30)**: `NotificationService` muestra los avisos de sync y de
+  rotación en Windows con `flutter_local_notifications` (su parte de Windows ya compilaba desde PLA-10): AUMID
+  `com.angelezequiel.solokey` (el del runner y del instalador), nombre "SoloKey", icono `solokey_icon.png` de los assets junto
+  al `.exe` y un GUID fijo para el activador COM del toque, que trae la ventana y navega con `decideNotificationTap`, como en
+  el celular. Fuera `local_notifier` (fijaba el AUMID con su `appName` y creaba el acceso roto de PLA-12) y su `setup` en
+  `main.dart`. El instalador borra al desinstalar `HKCU\Software\Classes\AppUserModelId\com.angelezequiel.solokey` y su
+  `PushNotifications\Backup` (`dontcreatekey`: los escribe la app). macOS y Linux se quedan sin aviso de escritorio (PLA-2).
 - **Fuera la sync de Dart (NUC-3, 2026-11-20)**: se borran `DeltaSyncManager` y el canal X25519 + AES-GCM de `SyncService`
   (claves `solokey_sync_key`, `solokey_sync_devices`, `solokey_server_device_keys` y `solokey_desktop_endpoint`, que
   `removePairingKey` también borra). Pruebas Dart borradas (ADR-0011): `delta_sync_manager_test` y `pairing_payload_test`. Una

@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
-import 'package:local_notifier/local_notifier.dart';
 import 'package:window_manager/window_manager.dart' show OffsetToNative, SizeToNative;
 import 'package:windows_single_instance/windows_single_instance.dart';
 import 'package:workmanager/workmanager.dart';
@@ -102,13 +101,6 @@ Future<void> main(List<String> args) async {
           (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
       if (isDesktop) {
-        // PLA-12: local_notifier usa appName como AppUserModelID del proceso (pisaba el de main.cpp) y,
-        // salvo con ignore, crea Programs\<appName>.lnk sin corregir nunca su destino. Con el mismo
-        // id del runner y del instalador, los avisos y la barra de tareas toman el acceso del instalador.
-        await localNotifier.setup(
-          appName: 'com.angelezequiel.solokey',
-          shortcutPolicy: ShortcutPolicy.ignore,
-        );
         await hotKeyManager.unregisterAll();
 
         // Restaura el tamano/posicion de la ultima sesion (persistidos en

@@ -72,6 +72,12 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,*.msix"; Flags: ign
 [InstallDelete]
 Type: files; Name: "{userprograms}\{#MyAppName}.lnk"
 
+; PLA-17: flutter_local_notifications registra el AUMID para los avisos (nombre, icono y su activador COM) y
+; los ajustes de aviso de Windows. No se crean aqui (los escribe la app); al desinstalar se borran.
+[Registry]
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#MyAppId}"; Flags: uninsdeletekey dontcreatekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\{#MyAppId}"; Flags: uninsdeletekey dontcreatekey
+
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppId}"
 Name: "{userdesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppId}"; Tasks: desktopicon

@@ -56,7 +56,7 @@ Dado que SoloKey es un administrador de contraseñas Local-First con sincronizac
 
 2. **Notificación Local Dirigida:**
    * **En Móvil (Android/iOS):** Lanza una notificación nativa. Al presionarla, abre la app y te lleva a los detalles del elemento.
-   * **En Escritorio (Windows/macOS/Linux):** Muestra un banner nativo del sistema operativo (Action Center en Windows, Notification Center en macOS) a través de `local_notifier`.
+   * **En Escritorio (Windows/macOS/Linux):** Muestra un banner nativo del sistema operativo (Action Center en Windows) a través de `flutter_local_notifications` (PLA-17).
      * **Título:** `Rotación de Contraseña Requerida`
      * **Mensaje:** `Tu contraseña para "[Título de Cuenta]" ha expirado. Cámbiala ahora por seguridad.`
      * **Acciones rápidas:** 
@@ -98,7 +98,7 @@ Utilizaremos `workmanager` en conjunto con `flutter_local_notifications` para pr
 ### B. En el Escritorio (Windows/macOS/Linux)
 Aprovecharemos que la aplicación de escritorio cuenta con un Daemon en bandeja (`tray_manager` + `window_manager` oculto). 
 * Crearemos un temporizador repetitivo en Dart (`Timer.periodic` cada 6 horas) que se ejecuta en segundo plano mientras la aplicación está minimizada en la bandeja del sistema.
-* Este temporizador consultará las credenciales locales de SQLite y despachará banners locales usando `local_notifier`.
+* Este temporizador consultará las credenciales locales de SQLite y despachará banners locales usando `flutter_local_notifications` (PLA-17).
 
 ---
 
@@ -123,9 +123,9 @@ Las **notificaciones nativas** ya están implementadas. Mapa de archivos:
 - `findDueRotations()` lee **solo columnas planas** (`updatedAt`, `rotationInterval`, `customRotationDays`, `lastRotationPromptedAt`); nunca descifra el payload, por lo que corre seguro en el isolate de fondo de Android **sin la clave maestra en RAM**.
 - **Cooldown de 24h** por credencial (`lastRotationPromptedAt`) para evitar fatiga de notificaciones.
 - **Android:** `workmanager` periódico cada 24h; el `callbackDispatcher` llama `DartPluginRegistrant.ensureInitialized()` antes de abrir la DB (los plugins no se auto-registran en isolates de fondo).
-- **Escritorio:** `local_notifier` + `Timer.periodic` cada 6h mientras la app reside en el tray (`startDesktopDaemon()`), con un chequeo inmediato al arrancar.
+- **Escritorio:** `flutter_local_notifications` (PLA-17) + `Timer.periodic` cada 6h mientras la app reside en el tray (`startDesktopDaemon()`), con un chequeo inmediato al arrancar.
 
 **Limitaciones conocidas (best-effort, por diseño del SO):**
 - Android puede retrasar/omitir tareas de `workmanager` por Doze u optimizaciones de batería agresivas (Samsung/Xiaomi/Huawei). La frecuencia mínima real es ~15 min y nunca es exacta.
-- En Windows, `local_notifier` usa el AppUserModelID del instalador (`com.angelezequiel.solokey`, sin crear acceso propio: PLA-12) y el Action Center toma nombre e icono de su acceso del menú Inicio; sin instalador, Windows lo muestra igual pero sin ese nombre ni icono. Antes de PLA-12 el icono podía verse genérico (un acceso viejo con otro id).
+- En Windows (PLA-17), `flutter_local_notifications` registra el AppUserModelID del runner y del instalador (`com.angelezequiel.solokey`) en `HKCU\Software\Classes\AppUserModelId`, con el nombre "SoloKey", el icono `data\flutter_assets\assets\logo\solokey_icon.png` junto al `.exe` y su activador COM (GUID fijo en `notification_service.dart`); el desinstalador borra esa clave y la de `PushNotifications\Backup`. El toque trae la ventana y navega como en el celular, solo con la app abierta (o en la bandeja): con la app cerrada, el aviso no la arranca.
 - El deep-link al tocar la notificación abre el detalle solo si la bóveda está desbloqueada; si está bloqueada, el guard redirige a `/unlock` (no continúa automáticamente tras desbloquear).
