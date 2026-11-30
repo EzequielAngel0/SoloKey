@@ -9,7 +9,6 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
 | 1 | DIS-15 | **Sin tarjetas** ([ADR-0014](../adr/0014-sin-tarjetas.md)): `PaperCard` sale del kit; pieza de sección (título, espacio, línea fina) y avisos y bloques de secreto sin caja. Proponer 3 o 4 formas en la galería antes de construir | M | ☐ (dueño 2026-11-30) | primer uso y formulario en las capturas del dueño |
-| 2 | DIS-16 | Campo de contraseña con **Generar dentro** (junto al ojo, no un botón aparte) y longitud de **8 a 256**: deslizador para lo común y el número exacto escribible al lado | S | ☐ (dueño 2026-11-30) | hoy `password_generator_panel.dart` (botón suelto, tope 64 solo en el deslizador) |
 
 Antes: lo aprobado el 2026-11-29 (DIS-10 a 14) está ✓ en [`B_HECHO`](../archive/sesiones/B_HECHO.md).
 
@@ -17,6 +16,7 @@ Antes: lo aprobado el 2026-11-29 (DIS-10 a 14) está ✓ en [`B_HECHO`](../archi
 
 | De | Qué | Para |
 |---|---|---|
+| C | PAN-17: el campo de contraseña con `SecretField(onGenerate:, generateTooltip:)` y el largo con `LengthField` (8 a 256); fuera el botón Generar suelto y el deslizador de `password_generator_panel.dart` (DIS-16) | Formulario |
 | E | E2E de la galería con letra al 200% y los dos temas (CAL-1): montar `KitGalleryApp` | DIS-2 y DIS-3 |
 | C | Listo el 2026-11-30: ninguna pantalla usa los alias de la v1 ni `Colors.white` (guardia de colores en 0) y las hojas van con `showPaperSheet` (solo el teclado seguro usa `showModalBottomSheet`: no es una hoja). Falta que B borre los alias del tema | Quitar los alias |
 | C | Animar solo con `AppMotion.of(context, ...)` y pasar `AppMotion.style(context)` a `showDialog`, `showModalBottomSheet` y `showSnackBar`: así respetan "reducir movimiento" (DIS-9) | Pantallas sin movimiento |

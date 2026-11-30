@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
+import '../../features/password_generator/domain/password_generator.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/app_delegates.dart';
 import '../widgets/detail_group.dart';
@@ -200,6 +201,8 @@ class _SectionsState extends State<_Sections> {
         controller: _scroll,
         padding: const EdgeInsets.all(AppSpace.xl),
         children: const [
+          // Lo que el dueño revisa en esta ronda, arriba.
+          _Section('Generar dentro del campo (DIS-16)', child: _Generate()),
           _Section('Color', child: _Swatches()),
           _Section('Letra', child: _TypeSpecimen()),
           _Section('Botones', child: _Buttons()),
@@ -453,6 +456,105 @@ class _SecretsState extends State<_Secrets> {
             onPressed: () => setState(() => _shown = !_shown),
           ),
           child: SecretText(value: _c.text, revealed: _shown),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Generar dentro del campo (DIS-16) ──────────────────────────────────────
+
+/// Cómo queda el campo de contraseña del formulario: Generar junto al ojo, la
+/// fuerza debajo, y el largo (8 a 256) y los tipos de letra a la vista.
+class _Generate extends StatefulWidget {
+  const _Generate();
+
+  @override
+  State<_Generate> createState() => _GenerateState();
+}
+
+class _GenerateState extends State<_Generate> {
+  final _c = SecretTextController();
+  var _config = const PasswordConfig();
+  String? _last;
+
+  @override
+  void initState() {
+    super.initState();
+    _c.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _generate() {
+    _last = PasswordGenerator.generate(_config);
+    _c.text = _last!;
+  }
+
+  /// Si el campo sigue con lo generado, una opción nueva vuelve a generar.
+  void _option(PasswordConfig next) {
+    _config = next;
+    if (_last != null && _c.text == _last) {
+      _generate();
+    } else {
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const words = ['', 'Débil', 'Regular', 'Buena', 'Fuerte'];
+    final level = PasswordGenerator.evaluate(_c.text).index;
+    final sets = <(String, bool, PasswordConfig Function(bool))>[
+      ('A-Z', _config.useUppercase, (v) => _config.copyWith(useUppercase: v)),
+      ('a-z', _config.useLowercase, (v) => _config.copyWith(useLowercase: v)),
+      ('0-9', _config.useNumbers, (v) => _config.copyWith(useNumbers: v)),
+      ('!@#', _config.useSymbols, (v) => _config.copyWith(useSymbols: v)),
+    ];
+    final onCount = sets.where((s) => s.$2).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SecretField(
+          controller: _c,
+          label: 'Contraseña',
+          revealTooltip: 'Mostrar contraseña',
+          hideTooltip: 'Ocultar contraseña',
+          generateTooltip: 'Generar una contraseña',
+          onGenerate: _generate,
+          copyTooltip: 'Copiar contraseña',
+          onCopy: () => Clipboard.setData(ClipboardData(text: _c.text)),
+        ),
+        if (_c.text.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.sm),
+          StrengthMeter(level: level, label: words[level]),
+        ],
+        const SizedBox(height: AppSpace.lg),
+        LengthField(
+          label: 'Largo',
+          value: _config.length,
+          hint: 'Desliza de 8 a 64 o escribe hasta 256',
+          onChanged: (n) => _option(_config.copyWith(length: n)),
+        ),
+        const SizedBox(height: AppSpace.md),
+        Wrap(
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.sm,
+          children: [
+            for (final s in sets)
+              FilterPill(
+                label: s.$1,
+                selected: s.$2,
+                // Siempre queda al menos un tipo de letra encendido.
+                onTap: s.$2 && onCount == 1
+                    ? () {}
+                    : () => _option(s.$3(!s.$2)),
+              ),
+          ],
         ),
       ],
     );

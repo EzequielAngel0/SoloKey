@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-16, Generar dentro del campo de contraseña (2026-11-30, para PAN-17)**: `SecretField` suma `onGenerate` y
+  `generateTooltip`: el botón Generar va dentro del campo, junto al ojo y antes de copiar; generar no revela (el ojo sigue
+  mandando). `LengthField` (kit, nuevo): deslizador de 8 a 64 para lo común y al lado el número exacto escribible hasta 256;
+  si el número pasa del deslizador, este se queda al final; lo que esté fuera de rango no cambia nada y vuelve al valor
+  vigente al salir del campo. El dominio ya aceptaba cualquier largo de 4 o más. Galería: sección "Generar dentro del campo".
+  Comprobado en local (prueba desechable, ADR-0011): generar llena el campo, 200 escrito deja el deslizador al final, 300 y 3
+  se ignoran y Enter vuelve a 200, sin desbordes a 360 y 1280 de ancho con letra al 200 % en claro y oscuro.
+
 - **PLA-14, CI más corto (2026-11-30)**: `tests.yml` no corre si el push o la PR solo tocan `docs/` o `.md` (`paths-ignore`) y
   el `pre-push` tampoco (mira lo que traen los commits; una base que no conoce corre las pruebas). `e2e-android`: caché de
   Gradle (`gradle/actions/setup-gradle`), del NDK de Flutter y del CMake del hook de `cnativeapi`, SDK de Flutter en caché y

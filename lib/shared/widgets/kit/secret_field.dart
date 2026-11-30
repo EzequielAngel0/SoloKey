@@ -93,8 +93,12 @@ class SecretText extends StatelessWidget {
   }
 }
 
-/// Campo para escribir un secreto: monoespaciado, con **mostrar** y (opcional)
-/// **copiar** a la vista. Los textos llegan del llamador ya traducidos.
+/// Campo para escribir un secreto: monoespaciado, con **mostrar**, (opcional)
+/// **generar** y (opcional) **copiar** a la vista, dentro del campo. Los textos
+/// llegan del llamador ya traducidos.
+///
+/// Generar va junto al ojo (DIS-16), no como botón aparte: quien llena la
+/// contraseña la genera ahí mismo. Generar no la revela; el ojo sigue mandando.
 class SecretField extends StatefulWidget {
   const SecretField({
     super.key,
@@ -109,11 +113,14 @@ class SecretField extends StatefulWidget {
     this.onSubmitted,
     this.onCopy,
     this.copyTooltip,
+    this.onGenerate,
+    this.generateTooltip,
     this.autofocus = false,
     this.enabled = true,
     this.textInputAction,
     this.autofillHints,
-  }) : assert(onCopy == null || copyTooltip != null);
+  }) : assert(onCopy == null || copyTooltip != null),
+       assert(onGenerate == null || generateTooltip != null);
 
   final String label;
   final String revealTooltip;
@@ -129,6 +136,10 @@ class SecretField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final CopyAction? onCopy;
   final String? copyTooltip;
+
+  /// Llena el campo con una contraseña nueva. Si es `null`, no hay botón.
+  final VoidCallback? onGenerate;
+  final String? generateTooltip;
   final bool autofocus;
   final bool enabled;
   final TextInputAction? textInputAction;
@@ -188,6 +199,12 @@ class _SecretFieldState extends State<SecretField> {
                   color: p.ink,
                 ),
               ),
+              if (widget.onGenerate != null)
+                IconButton(
+                  tooltip: widget.generateTooltip,
+                  onPressed: widget.enabled ? widget.onGenerate : null,
+                  icon: Icon(Icons.autorenew, color: p.ink),
+                ),
               if (widget.onCopy != null)
                 CopyButton(
                   tooltip: widget.copyTooltip!,
