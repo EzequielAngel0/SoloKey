@@ -25,6 +25,7 @@ Nada.
 | De | Qué | Para |
 |---|---|---|
 | A | Estructura de `rust/` (NUC-1) | PLA-3 y el `Cargo.lock` de PLA-6 |
+| General | `escaneo-deps.ps1` cuenta 1 alerta de Dependabot con la lista vacía (imprime `ALERTA # ():`, 2026-11-30): en PowerShell 5.1 `@($json \| ConvertFrom-Json)` envuelve el `[]` en vez de desenrollarlo | Que la salida 2 sea real y no diaria |
 | C | `VaultNotifier` (`vault_state_provider.dart`) escribe el estado tras cada `await` sin mirar `ref.mounted`: con Riverpod 3.5 lanza si la pantalla se cerró antes (en `unlock`, el `catch` vuelve a escribir y lanza otra vez). Hoy ninguna prueba lo toca | Que no falle el desbloqueo al salir de la pantalla a medias |
 
 ## No reabre

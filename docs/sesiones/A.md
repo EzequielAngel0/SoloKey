@@ -9,7 +9,7 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | NUC-5 | Passkeys reales (WebAuthn, proveedor de Credential Manager en Android) | XL | ⊘ después de la v2.0.0 | [`../seguridad/WEBAUTHN.md`](../seguridad/WEBAUTHN.md) |
+| 1 | NUC-5 | Passkeys propias (WebAuthn dirección B: proveedor en Android 14+, luego Windows 11) y exportar/importar con CXF cuando salga de borrador (aprobado 2026-11-30) | XL | ⊘ después de la v2.0.0 | [`WEBAUTHN`](../seguridad/WEBAUTHN.md) y [decisiones](../producto/PASSKEYS_Y_BOVEDA.md) |
 
 ## Necesita de otros carriles
 

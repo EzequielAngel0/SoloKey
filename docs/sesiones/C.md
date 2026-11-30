@@ -13,7 +13,7 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 
 | # | ID | Qué | Archivos de hoy | Esf. | Estado |
 |---|---|---|---|---|---|
-| | | Nada aprobado: la próxima sesión atiende lo pedido por A, B y E (abajo) o propone | | | |
+| 1 | PAN-11 | Aviso "que SoloKey no sea tu única copia" de los secretos críticos (código de recuperación, semillas) mientras no haya auditoría externa: al crear la bóveda y en Ajustes, Respaldo | primer uso (PAN-1) y ajustes (PAN-8) | S | ☐ para la v2.0.0 (dueño 2026-11-30, [fila 6](../producto/PASSKEYS_Y_BOVEDA.md)) |
 
 ## Pedido a C por otros carriles
 

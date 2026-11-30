@@ -2,7 +2,7 @@
 
 **Lo abierto que hacen las sesiones, en tablas.** Lo del dueño está en [`PENDIENTES_DUENO.md`](PENDIENTES_DUENO.md); lo cerrado
 sale al archivo ([`archive/`](archive/README.md)); lo que cambió en el código, en [`../CHANGELOG.md`](../CHANGELOG.md).
-Regla: [`README.md`](README.md) §"Regla de documentación". **Actualizado: 2026-11-28.**
+Regla: [`README.md`](README.md) §"Regla de documentación". **Actualizado: 2026-11-30.**
 
 Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con todo decidido el 2026-11-15
 ([`diseno/REDISENO_V2.md`](diseno/REDISENO_V2.md) §1, ADR [0008 a 0013](adr/README.md)). Solo se publica la **v2.0.0 al final**.
@@ -15,9 +15,9 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 | 1 | Cimientos: renombrar el paquete (PLA-5) y subir dependencias (PLA-4), **sin otro carril tocando código**. En paralelo, ligera: CAL-4 ✓ y CAL-2 ✓ | D, y E | ✓ PLA-5 (2026-11-15) y PLA-4 (2026-11-19): **la fase 2 puede arrancar** |
 | 2 | Sistema de diseño (DIS-1, 2, 3, 5) + imagen de build en Podman y escaneo (PLA-3, PLA-6) | B y D | ✓ PLA-6 y PLA-3 (2026-11-19); DIS-1, 2, 3 y 5 (2026-11-20; galería: `flutter run -d windows -t lib/main_galeria.dart`); guardia de contraste DIS-14 ✓ (2026-11-29, pre-commit y CI) |
 | 3 | Núcleo cripto en Rust (NUC-1), con la imagen de PLA-3 | A | ✓ 2026-11-20: la app usa la cripto del núcleo; antes de `flutter test`, `run` o `build`, `.\tool\build.ps1 -Nucleo -Salida rust\dist` |
-| 4 | Pantallas (PAN-10, luego PAN-1 a 9) + formato v2 y migración (NUC-2, NUC-6) + harness E2E (CAL-5 ✓ 2026-11-29; CAL-3 ✓) | C, A y E | ◐ PAN-10 y PAN-1 ✓ (2026-11-20), PAN-2 ✓ (2026-11-28), PAN-3 a PAN-7 ✓ (2026-11-29), PAN-8 y PAN-9 ✓ (2026-11-30): **todas las pantallas hechas**; NUC-2 y NUC-6 ✓ (2026-11-20: la app usa la bóveda v2 y migra la v1 al desbloquear; **no abrir un build de develop con una bóveda real**; las E2E van con `SOLOKEY_DATA_DIR`) |
+| 4 | Pantallas (PAN-10, luego PAN-1 a 9) + formato v2 y migración (NUC-2, NUC-6) + harness E2E (CAL-5 ✓ 2026-11-29; CAL-3 ✓) | C, A y E | ◐ PAN-10 y PAN-1 ✓ (2026-11-20), PAN-2 ✓ (2026-11-28), PAN-3 a PAN-7 ✓ (2026-11-29), PAN-8 y PAN-9 ✓ (2026-11-30): **todas las pantallas hechas**; PAN-11 (aviso de única copia) aprobado 2026-11-30 para la v2.0.0; NUC-2 y NUC-6 ✓ (2026-11-20: la app usa la bóveda v2 y migra la v1 al desbloquear; **no abrir un build de develop con una bóveda real**; las E2E van con `SOLOKEY_DATA_DIR`) |
 | 5 | Sync v2 (NUC-3 ✓ 2026-11-20), logo (DIS-4 ✓ 2026-11-20), firma (PLA-1 ✓ 2026-11-20), 200% y fuzz (CAL-1 ◐, SEG-2 ✓ 2026-11-30; amenazas SEG-1 ✓) | A, B, D y E | ◐ NUC-3 ✓ (2026-11-20: canal Noise del núcleo; v1 y v2 no sincronizan, hay que volver a emparejar); CAL-1 ◐ (2026-11-29 y 11-30): letra al 200 % en acceso, bóveda y detalle, Windows y Android (C sumó la paleta, la hoja de atajos, la barra plegada y Quick-Fill, 2026-11-30); SEG-2 ✓ (2026-11-19 a 11-30): fuzz de sync (con convergencia), recuperación, cabecera y archivo de bóveda; encontró SEC-012 (✓ arreglado por A, 2026-11-20); `.skvault` ✓ (NUC-7, 2026-11-29: `respaldo_cabecera` y `respaldo_contenido`); campo TOTP ✓ (NUC-8, 2026-11-29: `totp_campo`; CSV y `otpauth://`, `importar_csv` e `importar_otpauth`, NUC-10 2026-11-29); los doce objetivos verdes, y el CI los compila |
-| 6 | v2.0.0 a `main`, con el permiso del dueño | General | ⊘ espera a 5 |
+| 6 | v2.0.0 a `main`, con el permiso del dueño | General | ⊘ espera a 5, a PAN-11 y a que el dueño revise PAN-1 a 9 en la app (no el 2026-11-30) |
 
 **Flutter 3.50.1 desde el 2026-11-28 (PLA-10)**: el equipo y `develop` usan 3.50.1, con `material_ui` en vez de
 `package:flutter/material.dart`. Cada carril trae `develop` a su rama **antes de su próximo commit de `.dart`**: el
@@ -33,7 +33,8 @@ En orden de carril (General, A a E); **el orden en que se abren es el del ▶**:
 Reglas comunes a todos los carriles (van dentro de cada prompt): skill `solokey`; worktree propio; **todo lo que se pueda, en
 Podman, nada nuevo en el host** ([ADR-0012](adr/0012-todo-en-podman.md)); **sin pruebas unitarias ni de widgets nuevas en Dart**,
 y al reescribir algo se borran sus pruebas viejas y entra su E2E ([ADR-0011](adr/0011-pruebas-e2e-principal.md)); commit de una
-línea sin acentos ni firma; merge `--no-ff` a develop y `pull --ff-only` en la carpeta principal; resumen al final con el CI
+línea sin acentos ni firma; merge `--no-ff` a develop y `pull --ff-only` en la carpeta principal; **las propuestas nuevas (3 a
+5) AL TERMINAR, no al empezar** ([`sesiones/README.md`](sesiones/README.md) regla 3, dueño 2026-11-30); resumen al final con el CI
 terminado.
 
 ### General
@@ -67,7 +68,8 @@ Worktree: git worktree add ..\SoloKey-A -b feat/a-nucleo-cripto origin/develop.
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/A.md, docs/adr/0003, 0008, 0009, 0010, 0011 y 0012,
 docs/arquitectura/ARQUITECTURA.md y docs/seguridad/SEGURIDAD.md. ListAgents y avisa que eres el carril A.
 AL EMPEZAR, confirma con el dueno (AskUserQuestion) docs/sesiones/A.md: nada aprobado antes de la
-v2.0.0 (NUC-1 a 10 ✓; NUC-5 despues): propon 3 a 5 mejoras del nucleo, comprobando que no existen.
+v2.0.0 (NUC-1 a 10 ✓; NUC-5 despues): no construyas; revisa el nucleo y AL TERMINAR propon 3 a 5 mejoras
+(comprobando que no existen) como ◇ en A.md y con AskUserQuestion.
 - Rust NO se instala en el host: cargo test, fuzz y builds en Podman (rust\cargo.ps1 para cargo test; clippy, .so y DLL
   con tool\build.ps1 y la imagen solokey-build de PLA-3). La DLL de Windows sale cruzada con cargo-xwin (tool\build.ps1 -Nucleo).
 - Solo crates auditados (RustCrypto, zeroize, snow); nada de cripto propia. Las pruebas unitarias viven SOLO en Rust; al
@@ -89,8 +91,8 @@ SESION B de SoloKey (Diseno, sistema visual). Desarrollas COMPLETO lo aprobado d
 Worktree: git worktree add ..\SoloKey-B -b feat/b-<algo> origin/develop.
 Carga la skill solokey (§3 gustos del dueno) y las skills interface-design, mobile-android-design y flutter-theming-apps. Lee
 docs/sesiones/README.md, docs/sesiones/B.md, docs/adr/0013 y docs/diseno/REDISENO_V2.md §3 y §4. ListAgents y avisa que eres B.
-DIS-1 a 14 estan hechos (docs/archive/sesiones/B_HECHO.md). AL EMPEZAR, pregunta al dueno (AskUserQuestion) si quieres que
-propongas mejoras nuevas del sistema visual: 3 a 5, cada una comprobando que no existe; lo que elija queda aprobado en B.md.
+DIS-1 a 14 estan hechos (docs/archive/sesiones/B_HECHO.md). Sin nada aprobado no construyas: revisa el sistema visual y AL
+TERMINAR propon 3 a 5 mejoras (cada una comprobando que no existe) con AskUserQuestion; lo que elija queda aprobado en B.md.
 - Decidido, no re-preguntar: Tinta y papel, Atkinson Hyperlegible Next y Mono, claro + oscuro + sistema, sin vibraciones,
   todo liso, esquinas de 12, borde fino y sombra suave.
 - El dueno revisa en la app: deja la galeria corriendo en Windows (copia del build fuera del worktree) y dile donde abrirla.
@@ -111,7 +113,8 @@ Worktree: git worktree add ..\SoloKey-C -b feat/c-<pan> origin/develop.
 Carga la skill solokey (§3) y las skills interface-design, mobile-android-design y flutter-build-responsive-layout. Lee
 docs/sesiones/README.md, docs/sesiones/C.md, docs/adr/0011 y 0013 y docs/diseno/REDISENO_V2.md §4. ListAgents y avisa que eres C.
 Antes de empezar comprueba en el ▶ que B termino DIS-1 y DIS-2; si no, no toques pantallas.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) que PAN se hace hoy, en el orden de docs/sesiones/C.md (PAN-10 ya esta).
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) que PAN se hace hoy, en el orden de docs/sesiones/C.md: PAN-11.
+AL TERMINAR, propon 3 a 5 mejoras de pantallas (comprobando que no existen) como ◇ en C.md y con AskUserQuestion.
 - Solo piezas del kit de B; si falta una, pidela a B en su doc. Solo tokens del tema, ningun color fijo.
 - Cada PAN: movil Y escritorio, textos en espanol (fuente) e ingles, su E2E en Android y Windows con el harness de E (CAL-5), y
   borra las pruebas Dart viejas de lo que reemplaza. Sin pruebas unitarias ni de widgets nuevas.
@@ -131,8 +134,8 @@ Worktree: git worktree add ..\SoloKey-D -b chore/d-<id> origin/develop (la carpe
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/D.md, docs/adr/0011 y 0012, y
 docs/arquitectura/ARQUITECTURA.md. ListAgents y avisa que eres el carril D.
 Lo aprobado esta hecho (docs/archive/sesiones/D_HECHO.md). AL EMPEZAR, mira si se destrabo algo de "En espera" en D.md
-(PLA-9, PLA-11) y ofreceselo; luego pregunta al dueno (AskUserQuestion) si quieres que propongas mejoras nuevas de plataforma
-y entrega: 3 a 5, cada una comprobando que no existe; lo que elija queda aprobado en D.md.
+(PLA-9, PLA-11) y ofreceselo junto con lo de "Necesita de otros carriles" (el falso positivo de escaneo-deps). AL TERMINAR,
+propon 3 a 5 mejoras de plataforma y entrega (cada una comprobando que no existe) con AskUserQuestion; lo elegido, a D.md.
 - Si `flutter --version` dice 0.0.0-unknown: borra C:\Proyectos\Flutter\flutter\bin\cache\flutter.version.json (CHANGELOG PLA-10).
 Gates: flutter analyze en 0 y las pruebas que existan en verde; build_runner si tocas freezed/riverpod; prueba que tu
 prueba falla. Rama corta, commit de una linea sin acentos ni firma, merge --no-ff a develop y push; luego
@@ -151,7 +154,8 @@ Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/E.md, docs/se
 docs/proceso/PRUEBAS.md y PRUEBAS_INTEGRACION.md. ListAgents y avisa que eres el carril E.
 AL EMPEZAR, confirma con el dueno (AskUserQuestion) que se hace hoy, en el orden de docs/sesiones/E.md: CAL-1.
 Mira el ▶ antes: CAL-1 suma una pantalla con cada PAN de C (acceso, bóveda y detalle ya están;
-C las suma con RevisionLetraYTemas, E revisa que lo haga). Si nada esta desbloqueado, propon (3 a 5) y no construyas.
+C las suma con RevisionLetraYTemas, E revisa que lo haga). Si nada esta desbloqueado, no construyas.
+AL TERMINAR, propon 3 a 5 mejoras (comprobando que no existen) como ◇ en E.md y con AskUserQuestion.
 - Reproducir el CI de Linux: .\tool\ci-linux.ps1. Vectores de la v1: vectores/v1 (no regenerar sin motivo).
 - La boveda real vive en este equipo: nada de vault_e2e_test a mano. Sin pruebas unitarias ni de widgets nuevas en Dart: la
   red de la v2 son E2E (Android en Podman, Windows en local con boveda aislada y en windows-2022 en CI) y cargo test en Podman.
@@ -166,8 +170,8 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
-| A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer; NUC-5 después de la v2.0.0 |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 9 ✓); la próxima sesión propone |
-| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | Nada (PAN-10 y PAN-1 a 9 ✓); lo pedido por A, B y E en C.md, o proponer |
-| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-7 y 8 ✓ 2026-11-30, PLA-10 ✓ 2026-11-29); la próxima sesión propone; PLA-9 y 11 en espera |
+| A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 14 ✓); la próxima sesión propone al terminar |
+| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-11 (aviso de única copia, para la v2.0.0); lo pedido por A, B y E en C.md (PAN-10 y PAN-1 a 9 ✓) |
+| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-7 y 8 ✓ 2026-11-30, PLA-10 ✓ 2026-11-29); el falso positivo de `escaneo-deps` (D.md §Necesita); propone al terminar; PLA-9 y 11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |
