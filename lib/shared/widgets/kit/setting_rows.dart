@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_palette.dart';
 import '../../../theme/app_tokens.dart';
+import 'paper_section.dart';
 import 'paper_sheet.dart';
 import 'search_and_filters.dart';
 
@@ -16,7 +17,8 @@ import 'search_and_filters.dart';
 /// Van dentro de un [SettingGroup]. Con la letra grande el texto baja de
 /// renglón y el valor pasa debajo del nombre, en vez de apretarse.
 
-/// Un grupo de ajustes: encabezado, filas en una hoja con separadores finos
+/// Un grupo de ajustes, sin caja (DIS-15, ADR-0014): el título con su línea
+/// fina (alineado con el texto de las filas), las filas con separadores finos
 /// y, si hace falta, una nota abajo.
 class SettingGroup extends StatelessWidget {
   const SettingGroup({
@@ -39,33 +41,17 @@ class SettingGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (title != null) SectionLabel(title!),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: p.sheet,
-            borderRadius: AppRadius.cardAll,
-            border: Border.all(color: p.rule, width: AppDepth.hairline),
-          ),
-          child: ClipRRect(
-            borderRadius: AppRadius.cardAll,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0)
-                    Divider(height: 1, thickness: 1, color: p.ruleSoft),
-                  children[i],
-                ],
-              ],
-            ),
-          ),
-        ),
+        if (title != null) SectionHead(title: title!, indent: AppSpace.lg),
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) Divider(height: 1, thickness: 1, color: p.ruleSoft),
+          children[i],
+        ],
         if (footnote != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpace.md,
+              AppSpace.lg,
               AppSpace.sm,
-              AppSpace.md,
+              AppSpace.lg,
               0,
             ),
             child: Text(

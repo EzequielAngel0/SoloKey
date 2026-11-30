@@ -9,6 +9,16 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-15, sin tarjetas en el kit (2026-11-30, ADR-0014)**: el dueño eligió en la galería, entre cuatro formas, "Título y
+  línea". `PaperSection` (nuevo; `SectionHead` para listas armadas por partes): título, línea fina a todo el ancho y el
+  contenido sobre el papel; la acción del título baja de renglón si no cabe. `SecretBlock` (nuevo): el código de recuperación
+  en Mono, entre dos líneas finas, seleccionable y con copiar a la vista. `Notice` sin caja: raya de 3 px del color del
+  estado al margen, icono y texto en tinta. `SettingGroup`, `HealthSummary` y `DetailGroup` sin fondo ni borde (filas con
+  separadores suaves; el título de ajustes y `SectionHeader` alineados con el texto de las filas). `PaperCard` deja de pintar
+  caja y pasa a ser una `PaperSection` (o el contenido solo) hasta que C la cambie en PAN-16 a 18; luego se borra. Galería:
+  sección "Sin tarjetas" con las piezas reales; fuera la sección "Tarjeta". Comprobado en local (prueba desechable,
+  ADR-0011): la galería entera recorrida a 400 y 1280 de ancho, claro y oscuro, letra al 200 %, sin errores ni desbordes.
+
 - **DIS-16, Generar dentro del campo de contraseña (2026-11-30, para PAN-17)**: `SecretField` suma `onGenerate` y
   `generateTooltip`: el botón Generar va dentro del campo, junto al ojo y antes de copiar; generar no revela (el ojo sigue
   mandando). `LengthField` (kit, nuevo): deslizador de 8 a 64 para lo común y al lado el número exacto escribible hasta 256;

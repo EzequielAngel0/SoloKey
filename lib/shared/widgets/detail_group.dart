@@ -5,8 +5,8 @@ import '../../theme/app_theme.dart';
 import '../../theme/app_tokens.dart';
 import 'kit/search_and_filters.dart';
 
-/// Filas agrupadas en una hoja con separadores finos: borde fino, esquinas de
-/// 12, sin sombra (va dentro de pantallas que ya tienen tarjetas).
+/// Filas agrupadas sin caja (DIS-15, ADR-0014): entre dos líneas finas, con
+/// separadores más suaves entre una fila y otra.
 class DetailGroup extends StatelessWidget {
   const DetailGroup({super.key, required this.children, this.margin});
 
@@ -17,21 +17,17 @@ class DetailGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     if (children.isEmpty) return const SizedBox.shrink();
-    return Container(
-      margin: margin ?? const EdgeInsets.only(bottom: AppSpace.xs),
-      decoration: BoxDecoration(
-        color: p.sheet,
-        borderRadius: AppRadius.cardAll,
-        border: Border.all(color: p.rule, width: AppDepth.hairline),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return Padding(
+      padding: margin ?? const EdgeInsets.only(bottom: AppSpace.xs),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Divider(height: 1, thickness: AppDepth.hairline, color: p.rule),
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              Divider(height: 1, thickness: 1, color: p.ruleSoft),
+            if (i > 0) Divider(height: 1, thickness: 1, color: p.ruleSoft),
             children[i],
           ],
+          Divider(height: 1, thickness: AppDepth.hairline, color: p.rule),
         ],
       ),
     );
@@ -47,7 +43,7 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
     child: SectionLabel(text, trailing: trailing),
   );
 }

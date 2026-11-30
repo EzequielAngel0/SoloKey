@@ -17,7 +17,9 @@ centrada, y el formulario de credencial apila tres. Al verlo en la app el 2026-1
 
 ## Consecuencias
 - `PaperCard` sale del kit; las pantallas que la usan pasan a secciones con título.
-- Los avisos (`Notice`) y los bloques de secreto (código de recuperación) se resuelven sin caja: B propone cómo, 3 o 4 opciones.
+- Los avisos (`Notice`) y los bloques de secreto (código de recuperación) se resuelven sin caja. **Forma elegida (dueño
+  2026-11-30, DIS-15): "Título y línea"**: título con línea fina debajo (`PaperSection`), aviso con una raya del color del
+  estado al margen y el código entre dos líneas finas (`SecretBlock`).
 - La revisión de pantallas (letra al 200 % y modo oscuro) suma "ninguna tarjeta".
 
 ## Alternativas descartadas

@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../theme/app_palette.dart';
 import '../../../theme/app_tokens.dart';
+import 'paper_section.dart';
 
-/// Tarjeta de Tinta y papel: una hoja sobre el papel, borde fino, esquinas de
-/// 12 y sombra suave. Con [onTap] se puede tocar y enfocar con el teclado.
+/// **Ya no es una tarjeta** (DIS-15, ADR-0014): pinta una [PaperSection] (con
+/// título) o el contenido solo, sin fondo, borde ni sombra, para que las
+/// pantallas que todavía la usan dejen de verse en caja. Código nuevo: usar
+/// [PaperSection]. C la reemplaza en PAN-16 a 18 y entonces B la borra.
+/// [padding] ya no se aplica (sin caja no hay margen interior).
 class PaperCard extends StatelessWidget {
   const PaperCard({
     super.key,
@@ -12,16 +15,12 @@ class PaperCard extends StatelessWidget {
     this.title,
     this.trailing,
     this.onTap,
-    this.padding = const EdgeInsets.all(AppSpace.lg),
+    this.padding = EdgeInsets.zero,
     this.semanticLabel,
   });
 
   final Widget child;
-
-  /// Encabezado opcional de la tarjeta.
   final String? title;
-
-  /// Junto al encabezado (un botón discreto, una pastilla).
   final Widget? trailing;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
@@ -29,36 +28,29 @@ class PaperCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final text = Theme.of(context).textTheme;
-
-    Widget body = Padding(
-      padding: padding,
-      child: title == null && trailing == null
-          ? child
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    if (title != null)
-                      Expanded(child: Text(title!, style: text.titleMedium)),
-                    ?trailing,
-                  ],
-                ),
-                const SizedBox(height: AppSpace.md),
-                child,
-              ],
-            ),
-    );
+    Widget body;
+    if (title != null) {
+      body = PaperSection(title: title!, trailing: trailing, child: child);
+    } else if (trailing != null) {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
+          const SizedBox(height: AppSpace.sm),
+          child,
+        ],
+      );
+    } else {
+      body = child;
+    }
 
     if (onTap != null) {
       body = Material(
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.cardAll,
+          borderRadius: AppRadius.controlAll,
           child: body,
         ),
       );
@@ -68,7 +60,7 @@ class PaperCard extends StatelessWidget {
       container: true,
       label: semanticLabel,
       button: onTap != null,
-      child: DecoratedBox(decoration: AppDepth.card(p), child: body),
+      child: body,
     );
   }
 }
