@@ -2,7 +2,7 @@
 
 Una decisión que cuesta revertir, con su porqué. **No se reescriben**: si cambia, se agrega una nueva que la reemplaza y la vieja
 pasa a *Reemplazada por ADR-XXXX*. Las decisiones de la v2 (DEC-1 a DEC-10 de
-[`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md)) se aprobaron el 2026-11-15 (0008 a 0013). La siguiente libre es la 0014.
+[`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md)) se aprobaron el 2026-11-15 (0008 a 0013). La siguiente libre es la 0015.
 
 | ADR | Decisión | Estado |
 |---|---|---|
@@ -18,7 +18,8 @@ pasa a *Reemplazada por ADR-XXXX*. Las decisiones de la v2 (DEC-1 a DEC-10 de
 | [0010](0010-sync-v2-canal-cifrado.md) | v2: sync con el canal entero cifrado (Noise) y protocolo versionado; v1 y v2 no se mezclan | Vigente (2026-11-15) |
 | [0011](0011-pruebas-e2e-principal.md) | v2: E2E en Android y Windows como red principal; unitarias solo en Rust | Vigente (2026-11-15) |
 | [0012](0012-todo-en-podman.md) | Todo se compila y se prueba en Podman; en el host solo lo que Windows exige | Vigente (2026-11-15) |
-| [0013](0013-diseno-idioma-y-experiencia-v2.md) | v2: Tinta y papel, Atkinson Hyperlegible, dos temas, español fuente, sin vibraciones, logo redibujado | Vigente (2026-11-15) |
+| [0013](0013-diseno-idioma-y-experiencia-v2.md) | v2: Tinta y papel, Atkinson Hyperlegible, dos temas, español fuente, sin vibraciones, logo redibujado | Vigente (2026-11-15); "Forma" cambiada por 0014 |
+| [0014](0014-sin-tarjetas.md) | Sin tarjetas: secciones con título, espacio y líneas finas | Vigente (2026-11-30) |
 
 ## Plantilla
 
