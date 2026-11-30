@@ -10,6 +10,7 @@ import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
 import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
 import 'package:solokey/features/folders/application/folders_provider.dart';
+import 'package:solokey/features/settings/presentation/settings_screen.dart';
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
 import 'package:solokey/features/vault_access/presentation/recovery_screen.dart';
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
@@ -77,6 +78,7 @@ void main() {
           .widget<SelectableText>(find.byType(SelectableText))
           .data!;
       final grupos = codigo.split('-');
+      expect(find.text(l.singleCopyTitle), findsOneWidget);
       await rev.revisar(tester, 'Primer uso, paso 2');
 
       final pedido = List.generate(grupos.length, (i) => i + 1).firstWhere(
@@ -175,6 +177,27 @@ void main() {
         await waitFor(tester, find.byType(VaultList).hitTestable());
       }
 
+      // --- Ajustes (PAN-8) con el aviso de que SoloKey no sea la unica copia (PAN-11) ---
+      await _irA(tester, l.navSettings);
+      await waitFor(tester, find.byType(SettingsView));
+      final aviso = find.descendant(
+        of: find.byType(SettingsView),
+        matching: find.text(l.singleCopyTitle),
+      );
+      await tester.scrollUntilVisible(
+        aviso,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(SettingsView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await rev.revisar(tester, 'Ajustes con el aviso de unica copia');
+      await _irA(tester, l.navVault);
+      await waitFor(tester, find.byType(VaultList).hitTestable());
+
       // --- El escritorio (PAN-9): la paleta, la hoja de atajos, la barra plegada y Quick-Fill ---
       if (find.byType(NavItem).evaluate().isNotEmpty) {
         final paleta = find.byType(CommandPanel);
@@ -217,6 +240,24 @@ void main() {
     // Solo con datos aislados y el permiso explicito de borrar.
     skip: !e2eCanWipe,
   );
+}
+
+/// Va a una seccion por la barra de abajo (celular) o la lateral (escritorio).
+Future<void> _irA(WidgetTester tester, String seccion) async {
+  final abajo = find.descendant(
+    of: find.byType(PaperBottomBar),
+    matching: find.text(seccion),
+  );
+  await tapVisible(
+    tester,
+    abajo.evaluate().isNotEmpty
+        ? abajo
+        : find.descendant(
+            of: find.byType(NavItem),
+            matching: find.text(seccion),
+          ),
+  );
+  await tester.pump(const Duration(milliseconds: 300));
 }
 
 /// Guarda (cifrado, por los notifiers de la app) un registro de cada tipo con todo lo largo que puede traer:

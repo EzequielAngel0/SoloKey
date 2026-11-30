@@ -118,7 +118,8 @@ void main() {
 
       // Unlocked vault: the same VaultList on mobile and desktop (PAN-2).
       await waitFor(tester, find.byType(VaultList));
-      expect(find.byType(SetupScreen), findsNothing);
+      // The setup page is still sliding out for a moment.
+      await _waitGone(tester, find.byType(SetupScreen));
 
       // Lock it the way the app does (auto-lock, tray, shortcut), then unlock with
       // the master password field.
@@ -1355,13 +1356,7 @@ Future<void> _press(
   LogicalKeyboardKey key, {
   bool ctrl = false,
 }) async {
-  // If the test window lost the OS focus (another window on top), Flutter
-  // parks the focus on the root scope and the keys reach nobody; a person
-  // cannot type into an unfocused window, so give it back first.
-  if (tester.binding.lifecycleState != AppLifecycleState.resumed) {
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pump(const Duration(milliseconds: 100));
-  }
+  await _resumeIfAway(tester);
   if (ctrl) await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
   await tester.sendKeyEvent(key);
   if (ctrl) await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
@@ -1548,6 +1543,18 @@ Future<void> _expectClipboard(
   fail('The clipboard never got the expected value');
 }
 
+/// If the test window lost the OS focus (another window on top), Flutter parks
+/// the focus on the root scope: keys and typed text reach nobody. A person
+/// cannot type into an unfocused window, so give it back first.
+Future<void> _resumeIfAway(WidgetTester tester) async {
+  final state = tester.binding.lifecycleState;
+  // null: the embedder never reported one (the usual case in these runs).
+  if (state == null || state == AppLifecycleState.resumed) return;
+  debugPrint('e2e: the window was $state; giving it the focus back');
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
 /// Types [text] in the field labelled [label] and presses the keyboard's Done
 /// key while it still has focus, as a person does. Submitting from the field
 /// avoids the real Android IME pushing its stale text back when the field
@@ -1567,11 +1574,22 @@ Future<void> _typeAndSubmit(
 /// focused; after "done", an unfocus or an autofocus, it would type into
 /// nothing. Tap it first, as a person does.
 Future<void> _type(WidgetTester tester, String label, String text) async {
+  await _resumeIfAway(tester);
   final field = fieldByLabel(label);
   await tester.ensureVisible(field);
   await tester.tap(field);
   await tester.pump(const Duration(milliseconds: 100));
   await enterByLabel(tester, label, text);
+  if (tester.widget<TextField>(fieldByLabel(label)).controller?.text != text) {
+    // Seen locally on Windows: a field that kept the focus after a wrong
+    // submit sometimes ignores the next enterText. Once more from scratch.
+    debugPrint('e2e: "$label" ignored the typing; retrying with a fresh focus');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(field);
+    await tester.pump(const Duration(milliseconds: 100));
+    await enterByLabel(tester, label, text);
+  }
   expect(
     tester.widget<TextField>(fieldByLabel(label)).controller?.text,
     text,

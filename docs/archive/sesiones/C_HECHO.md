@@ -4,6 +4,7 @@ Lo terminado del carril C (Pantallas y flujos), una o dos líneas por ID. Lo abi
 
 | ID | Qué | Cuándo |
 |---|---|---|
+| PAN-11 | Aviso "que SoloKey no sea tu única copia" (`SingleCopyNotice`, se apaga con `kExternalAuditPassed`) junto al código de recuperación (primer uso y tras migrar) y en Ajustes, Tus datos. E2E: `letra_200_test` (y Ajustes al 200 %) y `migracion_v1_test` | 2026-11-30 |
 | Pedido de B | Sin alias de la v1: ordenar y el QR del TOTP con `showPaperSheet`, fuera dos widgets muertos; guardia de colores en 0 | 2026-11-30 |
 | Pedido de A | Migración visible: "Actualizando tu bóveda" en el botón, el aviso si falla (v1 intacta) y, al entrar, el código de recuperación nuevo con confirmación de un grupo, sin poder saltarlo. E2E: `migracion_v1_test` | 2026-11-30 |
 | PAN-9 | Escritorio: barra lateral como la del celular (carpetas, Seguridad con su cuenta, Sincronización con su estado, Ajustes y Bloquear abajo, se pliega), Ctrl+K con copiar a la vista y Enter que abre, Ctrl+B y Ctrl+C copian, Ctrl+F, flechas, Esc, Ctrl+/ con todos los atajos (cambiables en Ajustes) y Quick-Fill como la paleta. E2E: `vault_e2e_test` y `letra_200_test` | 2026-11-30 |

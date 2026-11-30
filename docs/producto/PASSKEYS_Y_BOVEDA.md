@@ -21,4 +21,4 @@ solo guarda las decisiones. El plan técnico ya existe y no se copia aquí: [`..
 - **Cuándo se reabre la fila 5**: solo si un sistema operativo ofrece un volumen cifrado sin un controlador propio. Hoy ninguno lo
   hace para una app de terceros.
 - **Aprobadas por el dueño el 2026-11-30**: la fila 4 entra en NUC-5 ([`A.md`](../sesiones/A.md), después de la v2.0.0) y la
-  fila 6 es PAN-11 ([`C.md`](../sesiones/C.md), para la v2.0.0).
+  fila 6 es PAN-11 (✓ 2026-11-30: `SingleCopyNotice`; al pasar la auditoría, `kExternalAuditPassed = true` lo quita).

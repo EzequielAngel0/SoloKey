@@ -965,6 +965,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recoveryCopyCode => 'Copy code';
 
   @override
+  String get singleCopyTitle => 'Don\'t let SoloKey be your only copy';
+
+  @override
+  String get singleCopyBody =>
+      'SoloKey hasn\'t passed an external audit yet. Keep a separate copy, on paper for example, of what you can\'t lose: your recovery code, your 2FA seeds and your accounts\' recovery keys.';
+
+  @override
   String accessStepOf(int current, int total) {
     return 'Step $current of $total';
   }

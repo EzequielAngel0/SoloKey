@@ -1821,6 +1821,18 @@ abstract class AppLocalizations {
   /// **'Copiar código'**
   String get recoveryCopyCode;
 
+  /// No description provided for @singleCopyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Que SoloKey no sea tu única copia'**
+  String get singleCopyTitle;
+
+  /// No description provided for @singleCopyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'SoloKey aún no pasa una auditoría externa. Guarda aparte, por ejemplo en papel, lo que no puedes perder: tu código de recuperación, las semillas de tus códigos 2FA y las llaves de recuperación de tus cuentas.'**
+  String get singleCopyBody;
+
   /// No description provided for @accessStepOf.
   ///
   /// In es, this message translates to:

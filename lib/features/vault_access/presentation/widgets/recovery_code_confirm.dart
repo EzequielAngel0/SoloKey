@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/clipboard_countdown.dart';
 import '../../../../shared/widgets/kit/kit.dart';
+import '../../../../shared/widgets/single_copy_notice.dart';
 
 /// El código de recuperación a la vista una sola vez y la confirmación de uno
 /// de sus grupos, elegido al azar: lo usan el primer uso y la pantalla que
@@ -79,6 +80,8 @@ class _RecoveryCodeConfirmState extends State<RecoveryCodeConfirm> {
             ).copyWith(color: p.ink, height: 1.6),
           ),
         ),
+        const SizedBox(height: AppSpace.md),
+        const SingleCopyNotice(),
         const SizedBox(height: AppSpace.xl),
         TextField(
           controller: _groupCtrl,

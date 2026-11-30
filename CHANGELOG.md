@@ -9,6 +9,15 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PAN-11, aviso "que SoloKey no sea tu única copia" (2026-11-30)**: `SingleCopyNotice` (`lib/shared/widgets/`, un `Notice`
+  del kit) pide guardar aparte el código de recuperación, las semillas de 2FA y las llaves de recuperación mientras no haya
+  auditoría externa; `kExternalAuditPassed` lo apaga en todas partes. Va bajo el código en `RecoveryCodeConfirm` (primer uso
+  y la pantalla tras migrar) y al principio de Ajustes, Tus datos. 2 textos nuevos. E2E: `letra_200_test` lo busca en el
+  paso del código y revisa Ajustes al 200 % en claro y oscuro, es y en (antes no se revisaba); `migracion_v1_test` lo busca
+  tras migrar. `vault_e2e_test`: `_type` reintenta una vez con el foco limpio si el campo no tomó lo escrito
+  (pasó en local con el grupo del código; lo escribe en el log) y espera a que se vaya el primer uso en vez de exigirlo al instante.
+  Corrección a la entrada de abajo: en Windows la ventana de prueba no reporta su ciclo de vida (queda nulo), así que
+  `_resumeIfAway` solo actúa con un estado real y la causa del Ctrl+/ intermitente sigue sin confirmar.
 - **Sin alias de la v1 en las pantallas (pedido de B, 2026-11-30)**: ordenar la bóveda y el QR del TOTP abren la hoja del kit
   (`showPaperSheet`) en vez de una `showModalBottomSheet` a mano; se borran `credential_card.dart` y
   `password_generator_widget.dart` (código muerto, los últimos que usaban los alias) con su prueba de widget. La guardia de
