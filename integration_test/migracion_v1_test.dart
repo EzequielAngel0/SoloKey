@@ -143,6 +143,7 @@ void main() {
     );
     expect(await storage.read(key: kRecoveryResetNeeded), '1');
     await waitFor(tester, find.byType(SelectableText));
+    expect(find.text(l.singleCopyTitle), findsOneWidget);
     await rev.revisar(tester, 'Codigo nuevo tras migrar');
 
     // No se llega a la boveda sin guardarlo.

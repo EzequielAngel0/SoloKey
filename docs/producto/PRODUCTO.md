@@ -61,6 +61,13 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
   Ajustes como una lista por intención (Acceso y bloqueo, Tus datos, Entre equipos, Apariencia, Acerca de y la Zona
   peligrosa al final), cada fila con su valor y una hoja de opciones; "Crear respaldo" e "Importar" son dos flujos cortos
   por pasos que dicen lo que no se entendió; archivos seguros con Abrir, Guardar copia y Borrar a la vista; las passkeys
-  viven solo en la bóveda (PAN-8).
+  viven solo en la bóveda (PAN-8);
+  en Windows, la misma barra que en el celular a la izquierda (se pliega), atajos de teclado (Ctrl+K paleta, Ctrl+F buscar,
+  Ctrl+B y Ctrl+C copian usuario y contraseña de la elegida, Ctrl+/ los lista) y Quick-Fill desde la paleta, que pide
+  Windows Hello antes de copiar la contraseña (PAN-9);
+  al desbloquear una bóveda de la v1, el botón dice "Actualizando tu bóveda"; si falla, la anterior queda intacta, y al
+  entrar pide guardar el código de recuperación nuevo (el viejo ya no sirve) sin poder saltarlo;
+  mientras no haya auditoría externa, junto al código de recuperación y en Ajustes, Tus datos, un aviso pide no hacer de
+  SoloKey la única copia de lo crítico: el código, las semillas de 2FA y las llaves de recuperación (PAN-11).
 - **Ideas sin aprobar** (extensión de navegador, widget de TOTP, auto-type...): [`IDEAS.md`](IDEAS.md). Una idea
   aprobada sale de ahí y entra al doc de su carril en [`../sesiones/`](../sesiones/README.md).

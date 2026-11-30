@@ -312,6 +312,8 @@
   "recoveryResetButton": "Reset master password",
   "recoveryCodeWarning": "It's shown only this once. Keep it off this device, on paper for example.",
   "recoveryCopyCode": "Copy code",
+  "singleCopyTitle": "Don't let SoloKey be your only copy",
+  "singleCopyBody": "SoloKey hasn't passed an external audit yet. Keep a separate copy, on paper for example, of what you can't lose: your recovery code, your 2FA seeds and your accounts' recovery keys.",
   "accessStepOf": "Step {current} of {total}",
   "recoveryStepEnterCode": "Enter your recovery code",
   "recoveryStepNewPassword": "Set a new master password",

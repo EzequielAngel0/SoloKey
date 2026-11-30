@@ -21,6 +21,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/language_mode.dart';
 import '../../../router/app_router.dart';
 import '../../../shared/widgets/kit/kit.dart';
+import '../../../shared/widgets/single_copy_notice.dart';
 import '../../vault_access/application/setup_vault_use_case.dart';
 import '../../vault_access/application/vault_state_provider.dart';
 import '../domain/entities/app_security_settings.dart';
@@ -232,6 +233,10 @@ class _SettingsBody extends ConsumerWidget {
 
             // ── Tus datos ────────────────────────────────────────────────
             SectionLabel(l.settingsGroupData),
+            if (!kExternalAuditPassed) ...[
+              const SingleCopyNotice(),
+              const SizedBox(height: AppSpace.sm),
+            ],
             SettingGroup(
               footnote: l.settingsPasskeysNote,
               children: [

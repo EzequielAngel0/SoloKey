@@ -387,6 +387,8 @@
   "recoveryResetButton": "Restablecer contraseña maestra",
   "recoveryCodeWarning": "Solo se muestra esta vez. Guárdalo fuera de este equipo, por ejemplo en papel.",
   "recoveryCopyCode": "Copiar código",
+  "singleCopyTitle": "Que SoloKey no sea tu única copia",
+  "singleCopyBody": "SoloKey aún no pasa una auditoría externa. Guarda aparte, por ejemplo en papel, lo que no puedes perder: tu código de recuperación, las semillas de tus códigos 2FA y las llaves de recuperación de tus cuentas.",
   "accessStepOf": "Paso {current} de {total}",
   "@accessStepOf": {
     "placeholders": {
