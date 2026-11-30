@@ -135,17 +135,23 @@ class RevisionLetraYTemas {
   static RevisionLetraYTemas instalar(void Function(FlutterErrorDetails)? delTest) {
     final r = RevisionLetraYTemas._(delTest);
     FlutterError.onError = r._manejar;
+    // Al terminar (verde o rojo) el probador exige su manejador de vuelta.
+    addTearDown(r.quitar);
     return r;
   }
 
   void _manejar(FlutterErrorDetails d) {
     final texto = d.exceptionAsString();
-    if (texto.contains('overflowed')) {
+    // Solo los desbordes que pinta el render; el fallo de la prueba (que los cita) sigue su camino.
+    if (d.library == 'rendering library' && texto.contains('overflowed')) {
       _desbordes.add(texto.split('\n').first);
       return;
     }
     _delTest?.call(d);
   }
+
+  /// Devuelve `FlutterError.onError` a la prueba (lo hace solo al terminar).
+  void quitar() => FlutterError.onError = _delTest;
 
   /// Olvida los desbordes juntados hasta aqui: para pasar por pantallas de la v1 que su PAN aun no rehizo.
   void descartar() => _desbordes.clear();
@@ -171,6 +177,7 @@ class RevisionLetraYTemas {
         if (_desbordes.isNotEmpty) {
           final lista = _desbordes.join('\n  ');
           _desbordes.clear();
+          quitar();
           fail('$donde se desborda:\n  $lista\nVisible: ${_visibleTexts(tester)}');
         }
       }

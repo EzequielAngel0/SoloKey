@@ -16,7 +16,7 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 | 2 | Sistema de diseño (DIS-1, 2, 3, 5) + imagen de build en Podman y escaneo (PLA-3, PLA-6) | B y D | ✓ PLA-6 y PLA-3 (2026-11-19); DIS-1, 2, 3 y 5 (2026-11-20; galería: `flutter run -d windows -t lib/main_galeria.dart`) |
 | 3 | Núcleo cripto en Rust (NUC-1), con la imagen de PLA-3 | A | ✓ 2026-11-20: la app usa la cripto del núcleo; antes de `flutter test`, `run` o `build`, `.\tool\build.ps1 -Nucleo -Salida rust\dist` |
 | 4 | Pantallas (PAN-10, luego PAN-1 a 9) + formato v2 y migración (NUC-2, NUC-6) + harness E2E (CAL-5 ✓ 2026-11-29; CAL-3 ✓) | C, A y E | ◐ PAN-10 y PAN-1 ✓ (2026-11-20), PAN-2 ✓ (2026-11-28), PAN-3 ✓ (2026-11-29); NUC-2 y NUC-6 ✓ (2026-11-20: la app usa la bóveda v2 y migra la v1 al desbloquear; **no abrir un build de develop con una bóveda real**; las E2E van con `SOLOKEY_DATA_DIR`); PAN-4 a 9 (C, con el kit de DIS-2 en `lib/shared/widgets/kit/`) |
-| 5 | Sync v2 (NUC-3 ✓ 2026-11-20), logo (DIS-4 ✓ 2026-11-20), firma (PLA-1 ✓ 2026-11-20), 200% y fuzz (CAL-1, SEG-2 ◐; amenazas SEG-1 ✓) | A, B, D y E | ◐ NUC-3 ✓ (2026-11-20: canal Noise del núcleo; v1 y v2 no sincronizan, hay que volver a emparejar); SEG-2 ◐ (2026-11-19 y 11-28): fuzz de sync (con convergencia), recuperación, cabecera y archivo de bóveda; encontró SEC-012 (✓ arreglado por A, 2026-11-20); faltan CSV, `otpauth://` y `.skvault` (esperan a A) |
+| 5 | Sync v2 (NUC-3 ✓ 2026-11-20), logo (DIS-4 ✓ 2026-11-20), firma (PLA-1 ✓ 2026-11-20), 200% y fuzz (CAL-1 ◐, SEG-2 ◐; amenazas SEG-1 ✓) | A, B, D y E | ◐ NUC-3 ✓ (2026-11-20: canal Noise del núcleo; v1 y v2 no sincronizan, hay que volver a emparejar); CAL-1 ◐ (2026-11-29): letra al 200 % en acceso, bóveda y detalle, Windows y Android; SEG-2 ◐ (2026-11-19 y 11-28): fuzz de sync (con convergencia), recuperación, cabecera y archivo de bóveda; encontró SEC-012 (✓ arreglado por A, 2026-11-20); faltan CSV, `otpauth://` y `.skvault` (esperan a A) |
 | 6 | v2.0.0 a `main`, con el permiso del dueño | General | ⊘ espera a 5 |
 
 **Flutter 3.50.1 desde el 2026-11-28 (PLA-10)**: el equipo y `develop` usan 3.50.1, con `material_ui` en vez de
@@ -149,7 +149,7 @@ Worktree: git worktree add ..\SoloKey-E -b test/e-<id> origin/develop.
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/E.md, docs/seguridad/AMENAZAS_V2.md, docs/adr/0011 y 0012,
 docs/proceso/PRUEBAS.md y PRUEBAS_INTEGRACION.md. ListAgents y avisa que eres el carril E.
 AL EMPEZAR, confirma con el dueno (AskUserQuestion) que se hace hoy, en el orden de docs/sesiones/E.md: CAL-1, SEG-2.
-Mira el ▶ antes: CAL-1 suma una pantalla con cada PAN de C,
+Mira el ▶ antes: CAL-1 suma una pantalla con cada PAN de C (acceso, bóveda y detalle ya están),
 el resto de SEG-2 a los parsers de A en el nucleo (CSV, otpauth, .skvault). Si nada esta desbloqueado, propon (3 a 5) y no construyas.
 - Reproducir el CI de Linux: .\tool\ci-linux.ps1. Vectores de la v1: vectores/v1 (no regenerar sin motivo).
 - La boveda real vive en este equipo: nada de vault_e2e_test a mano. Sin pruebas unitarias ni de widgets nuevas en Dart: la
@@ -169,4 +169,4 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 9 ✓); la próxima sesión propone |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-4 a PAN-9 (PAN-10 y PAN-1 a 3 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-1 ✓ 2026-11-20); PLA-7 y 8 aprobados, el dueño dice cuándo; PLA-9 y 10 en espera |
-| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1, SEG-2 ◐ (CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |
+| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐, SEG-2 ◐ (CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |
