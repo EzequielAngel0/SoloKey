@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -19,6 +20,7 @@ import '../../../core/infrastructure/rust/api/vault.dart' as core;
 import '../../../core/infrastructure/security/i_security_service.dart';
 import '../../../core/infrastructure/security/session_manager.dart';
 import '../../../core/infrastructure/vault/vault_store.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/connected_device.dart';
 import '../domain/i_sync_service.dart';
 import '../domain/pairing_payload.dart';
@@ -33,7 +35,7 @@ import '../domain/sync_summary.dart';
 ///   manda el token cifrado. El escritorio fija la llave del celular y desde ahi lo reconoce sin QR.
 /// - Dentro del canal viajan la sync (los registros de la boveda, cada equipo los guarda con su clave) y los
 ///   mensajes de control de la app (`op`: aprobacion, pedir sync, desbloqueo por WiFi).
-/// - Una v1 habla JSON en texto: se detecta y se avisa ([kPeerV1Message]); no se mezclan datos.
+/// - Una v1 habla JSON en texto: se detecta y se avisa ([kPeerV1Error]); no se mezclan datos.
 ///
 /// Todo lo de una conexion pasa en orden por [_Link.serial]: el canal Noise exige ese orden.
 @lazySingleton
@@ -71,10 +73,9 @@ class SyncService implements ISyncService {
   // Escritorio
   HttpServer? _server;
   nsd.Registration? _registration;
-  // Token del QR: un solo emparejamiento y caduca a los [_kPairingTokenLife] (AMENAZAS_V2).
+  // Token del QR: un solo emparejamiento y caduca a los [kPairingTokenLife] (AMENAZAS_V2).
   String? _pairingToken;
   DateTime? _pairingTokenExpires;
-  static const Duration _kPairingTokenLife = Duration(minutes: 10);
   final Set<_Link> _peers = {};
 
   @override
@@ -131,7 +132,7 @@ class SyncService implements ISyncService {
     final ip = await _getLocalIp();
     final port = await _findAvailablePort(8283);
     _pairingToken = _hex(_cryptoRandomBytes(16));
-    _pairingTokenExpires = DateTime.now().add(_kPairingTokenLife);
+    _pairingTokenExpires = DateTime.now().add(kPairingTokenLife);
     final publicKey = await _publicKey();
 
     final app = Router();
@@ -194,8 +195,8 @@ class SyncService implements ISyncService {
     try {
       if (message is String) {
         // Un celular con la v1 (JSON en texto): se le contesta en su formato y se corta.
-        link.ws.sink.add(jsonEncode({'type': 'error', 'message': kPeerV2Message}));
-        _serverEventController.add('error: $kPeerV1Message');
+        link.ws.sink.add(jsonEncode({'type': 'error', 'message': peerV2Reply()}));
+        _serverEventController.add('error: $kPeerV1Error');
         await link.ws.sink.close();
         return;
       }
@@ -218,7 +219,7 @@ class SyncService implements ISyncService {
     final version = core.syncPeerVersion(frame: frame);
     if (version != core.SyncPeerVersion.v2) {
       _serverEventController.add(
-          'error: ${version == core.SyncPeerVersion.v1 ? kPeerV1Message : kPeerOtherVersionMessage}');
+          'error: ${version == core.SyncPeerVersion.v1 ? kPeerV1Error : kPeerOtherError}');
       await link.ws.sink.close();
       return;
     }
@@ -395,7 +396,7 @@ class SyncService implements ISyncService {
   @override
   Future<bool> pairWithDesktop(PairingPayload payload) async {
     if (payload.version != kSyncProtocolVersion) {
-      _clientEventController.add('error: $kPeerV1Message');
+      _clientEventController.add('error: $kPeerV1Error');
       return false;
     }
     _clientEventController.add('connecting');
@@ -503,7 +504,7 @@ class SyncService implements ISyncService {
   }) async {
     if (message is String) {
       // Un escritorio con la v1 contesta JSON en texto.
-      _clientEventController.add('error: $kPeerV1Message');
+      _clientEventController.add('error: $kPeerV1Error');
       done.complete(false);
       await link.ws.sink.close();
       return;
@@ -785,6 +786,15 @@ class SyncService implements ISyncService {
       (await _loadPeers()).isNotEmpty;
 
   @override
+  Future<bool> hasV1Pairing() async {
+    if (await hasPairingKey()) return false;
+    for (final k in _kV1Keys) {
+      if (await _storage.read(key: k) != null) return true;
+    }
+    return false;
+  }
+
+  @override
   Future<void> removePairingKey() async {
     for (final k in [
       _kPeers,
@@ -959,9 +969,13 @@ class SyncService implements ISyncService {
   }
 }
 
-/// Lo que le contesta el escritorio a un celular con la v1, en el formato de error de la v1.
-const String kPeerV2Message =
-    'El escritorio tiene SoloKey 2. Actualiza este equipo a SoloKey 2 para sincronizar.';
+/// Lo que le contesta el escritorio a un celular con la v1, en el formato de error de la v1 y en el idioma del
+/// equipo (la v1 lo muestra tal cual).
+String peerV2Reply() {
+  final lang = ui.PlatformDispatcher.instance.locale.languageCode;
+  final ok = AppLocalizations.supportedLocales.any((l) => l.languageCode == lang);
+  return lookupAppLocalizations(ui.Locale(ok ? lang : 'es')).syncPeerV2Reply;
+}
 
 /// Una conexion: el socket, el canal Noise y el estado de su ronda.
 class _Link {

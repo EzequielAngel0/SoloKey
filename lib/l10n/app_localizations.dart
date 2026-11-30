@@ -4044,362 +4044,476 @@ abstract class AppLocalizations {
   /// No description provided for @syncTitle.
   ///
   /// In es, this message translates to:
-  /// **'Sincronizar Dispositivo'**
+  /// **'Sincronización'**
   String get syncTitle;
 
-  /// No description provided for @syncServerActive.
+  /// No description provided for @syncV1Title.
   ///
   /// In es, this message translates to:
-  /// **'Servidor activo. Esperando conexión del celular...'**
-  String get syncServerActive;
+  /// **'Vuelve a vincular tus equipos'**
+  String get syncV1Title;
 
-  /// No description provided for @syncServerOff.
+  /// No description provided for @syncV1Message.
   ///
   /// In es, this message translates to:
-  /// **'Servidor apagado.'**
-  String get syncServerOff;
+  /// **'Este equipo estaba vinculado con SoloKey 1. SoloKey 2 usa una conexión nueva: vincúlalos otra vez con el QR.'**
+  String get syncV1Message;
 
-  /// No description provided for @syncClientConnecting.
+  /// No description provided for @syncPeerV1.
   ///
   /// In es, this message translates to:
-  /// **'Celular conectándose...'**
-  String get syncClientConnecting;
+  /// **'El otro equipo tiene SoloKey 1. Actualiza los dos a SoloKey 2 para sincronizar.'**
+  String get syncPeerV1;
 
-  /// No description provided for @syncClientDisconnected.
+  /// No description provided for @syncPeerOther.
   ///
   /// In es, this message translates to:
-  /// **'Celular desconectado. Servidor en espera...'**
-  String get syncClientDisconnected;
+  /// **'El otro equipo tiene otra versión de SoloKey. Actualiza los dos a la misma para sincronizar.'**
+  String get syncPeerOther;
 
-  /// No description provided for @syncPairedOk.
+  /// No description provided for @syncPeerV2Reply.
   ///
   /// In es, this message translates to:
-  /// **'¡Vinculación completada con éxito!'**
-  String get syncPairedOk;
-
-  /// No description provided for @syncComparing.
-  ///
-  /// In es, this message translates to:
-  /// **'Comparando datos locales con celular...'**
-  String get syncComparing;
-
-  /// No description provided for @syncBidirOk.
-  ///
-  /// In es, this message translates to:
-  /// **'¡Listo! Los dos equipos quedaron sincronizados'**
-  String get syncBidirOk;
-
-  /// No description provided for @syncErrorGeneric.
-  ///
-  /// In es, this message translates to:
-  /// **'Error durante la sincronización.'**
-  String get syncErrorGeneric;
-
-  /// No description provided for @syncRemoteUnlockReceived.
-  ///
-  /// In es, this message translates to:
-  /// **'Recibida solicitud de desbloqueo remoto.'**
-  String get syncRemoteUnlockReceived;
-
-  /// No description provided for @syncPairTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Vincular con App Móvil'**
-  String get syncPairTitle;
-
-  /// No description provided for @syncPairSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Sincroniza tus contraseñas en tiempo real de forma segura y desbloquea esta bóveda usando la biometría de tu celular.'**
-  String get syncPairSubtitle;
-
-  /// No description provided for @syncGenerateQr.
-  ///
-  /// In es, this message translates to:
-  /// **'Generar Código QR'**
-  String get syncGenerateQr;
-
-  /// No description provided for @syncStartingServer.
-  ///
-  /// In es, this message translates to:
-  /// **'Iniciando servidor local...'**
-  String get syncStartingServer;
-
-  /// No description provided for @syncScanThisQr.
-  ///
-  /// In es, this message translates to:
-  /// **'Escanea este código QR'**
-  String get syncScanThisQr;
-
-  /// No description provided for @syncScanThisQrSub.
-  ///
-  /// In es, this message translates to:
-  /// **'Abre SoloKey en tu móvil, ve a Sincronizar y escanea este código.'**
-  String get syncScanThisQrSub;
-
-  /// No description provided for @syncConnectingDevice.
-  ///
-  /// In es, this message translates to:
-  /// **'Conectando con el dispositivo móvil...'**
-  String get syncConnectingDevice;
+  /// **'La computadora tiene SoloKey 2. Actualiza este equipo a SoloKey 2 para sincronizar.'**
+  String get syncPeerV2Reply;
 
   /// No description provided for @syncLinkedTitle.
   ///
   /// In es, this message translates to:
-  /// **'¡Vinculado Exitosamente!'**
+  /// **'Vinculado'**
   String get syncLinkedTitle;
 
-  /// No description provided for @syncLinkedSub.
+  /// No description provided for @syncLastSync.
   ///
   /// In es, this message translates to:
-  /// **'Los dispositivos ahora están enlazados de forma segura.'**
-  String get syncLinkedSub;
+  /// **'Última sincronización: {when}'**
+  String syncLastSync(String when);
 
-  /// No description provided for @syncUnderstood.
+  /// No description provided for @syncNeverSynced.
   ///
   /// In es, this message translates to:
-  /// **'Entendido'**
-  String get syncUnderstood;
+  /// **'Todavía no se sincroniza'**
+  String get syncNeverSynced;
 
-  /// No description provided for @syncErrorTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Error de Vinculación'**
-  String get syncErrorTitle;
-
-  /// No description provided for @syncUnexpectedError.
-  ///
-  /// In es, this message translates to:
-  /// **'Ocurrió un error inesperado.'**
-  String get syncUnexpectedError;
-
-  /// No description provided for @syncRetry.
-  ///
-  /// In es, this message translates to:
-  /// **'Reintentar'**
-  String get syncRetry;
-
-  /// No description provided for @syncComputerLinked.
-  ///
-  /// In es, this message translates to:
-  /// **'Computadora Vinculada'**
-  String get syncComputerLinked;
-
-  /// No description provided for @syncComputerLinkedSub.
-  ///
-  /// In es, this message translates to:
-  /// **'Esta computadora está emparejada de forma segura. Puedes conectar varios dispositivos a la vez escaneando el mismo QR.'**
-  String get syncComputerLinkedSub;
-
-  /// No description provided for @syncServerE2eeActive.
-  ///
-  /// In es, this message translates to:
-  /// **'Conexión cifrada activa'**
-  String get syncServerE2eeActive;
-
-  /// No description provided for @syncRemoveLink.
-  ///
-  /// In es, this message translates to:
-  /// **'Eliminar Vínculo'**
-  String get syncRemoveLink;
-
-  /// No description provided for @syncShowQr.
-  ///
-  /// In es, this message translates to:
-  /// **'Mostrar QR'**
-  String get syncShowQr;
-
-  /// No description provided for @syncNowButton.
+  /// No description provided for @syncNow.
   ///
   /// In es, this message translates to:
   /// **'Sincronizar ahora'**
-  String get syncNowButton;
+  String get syncNow;
+
+  /// No description provided for @syncSyncing.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizando…'**
+  String get syncSyncing;
 
   /// No description provided for @syncNowRequested.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Sincronización pedida a 1 dispositivo} other{Sincronización pedida a {count} dispositivos}}'**
+  /// **'{count, plural, =1{Se pidió la sincronización a 1 celular} other{Se pidió la sincronización a {count} celulares}}'**
   String syncNowRequested(int count);
 
   /// No description provided for @syncNowNoDevices.
   ///
   /// In es, this message translates to:
-  /// **'No hay dispositivos conectados'**
+  /// **'No hay celulares conectados. Abre SoloKey en el celular, en la misma red Wi-Fi.'**
   String get syncNowNoDevices;
 
-  /// No description provided for @syncWaitingDevices.
+  /// No description provided for @syncDone.
   ///
   /// In es, this message translates to:
-  /// **'Esperando dispositivos…'**
-  String get syncWaitingDevices;
+  /// **'Listo: los dos equipos quedaron iguales.'**
+  String get syncDone;
 
-  /// No description provided for @syncStatusSyncing.
+  /// No description provided for @syncDevicesTitle.
   ///
   /// In es, this message translates to:
-  /// **'Sincronizando…'**
-  String get syncStatusSyncing;
+  /// **'Dispositivos'**
+  String get syncDevicesTitle;
 
-  /// No description provided for @syncStatusSynced.
+  /// No description provided for @syncNoDevices.
   ///
   /// In es, this message translates to:
-  /// **'Sincronizado'**
-  String get syncStatusSynced;
+  /// **'Ningún celular conectado ahora. Se conecta solo al abrir SoloKey en la misma red Wi-Fi.'**
+  String get syncNoDevices;
 
-  /// No description provided for @syncStatusConnected.
+  /// No description provided for @syncDeviceConnected.
   ///
   /// In es, this message translates to:
   /// **'Conectado'**
-  String get syncStatusConnected;
+  String get syncDeviceConnected;
 
-  /// No description provided for @syncStarting.
+  /// No description provided for @syncDeviceSyncing.
   ///
   /// In es, this message translates to:
-  /// **'Iniciando sincronización...'**
-  String get syncStarting;
+  /// **'Sincronizando'**
+  String get syncDeviceSyncing;
 
-  /// No description provided for @syncSendingLocal.
+  /// No description provided for @syncDeviceSynced.
   ///
   /// In es, this message translates to:
-  /// **'Enviando cambios locales...'**
-  String get syncSendingLocal;
+  /// **'Al día'**
+  String get syncDeviceSynced;
 
-  /// No description provided for @syncSuccessStats.
+  /// No description provided for @syncDeviceOffline.
   ///
   /// In es, this message translates to:
-  /// **'¡Sincronización exitosa! ({stats})'**
-  String syncSuccessStats(String stats);
+  /// **'Sin conexión'**
+  String get syncDeviceOffline;
 
-  /// No description provided for @syncBiometricReason.
+  /// No description provided for @syncMyComputer.
   ///
   /// In es, this message translates to:
-  /// **'Autentícate para desbloquear tu computadora'**
-  String get syncBiometricReason;
+  /// **'Tu computadora'**
+  String get syncMyComputer;
 
-  /// No description provided for @syncLinkComputer.
+  /// No description provided for @syncLastRoundTitle.
   ///
   /// In es, this message translates to:
-  /// **'Vincular Computadora'**
-  String get syncLinkComputer;
+  /// **'Lo último que se sincronizó'**
+  String get syncLastRoundTitle;
 
-  /// No description provided for @syncLinkComputerSub.
+  /// No description provided for @syncRelativeNow.
   ///
   /// In es, this message translates to:
-  /// **'Escanea el código QR generado por la aplicación SoloKey en tu computadora para sincronizar los datos locales.'**
-  String get syncLinkComputerSub;
+  /// **'hace un momento'**
+  String get syncRelativeNow;
 
-  /// No description provided for @syncScanQrButton.
+  /// No description provided for @syncRelativeMinutes.
   ///
   /// In es, this message translates to:
-  /// **'Escanear Código QR'**
-  String get syncScanQrButton;
+  /// **'{count, plural, =1{hace 1 min} other{hace {count} min}}'**
+  String syncRelativeMinutes(int count);
 
-  /// No description provided for @syncNegotiating.
+  /// No description provided for @syncRelativeHours.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{hace 1 h} other{hace {count} h}}'**
+  String syncRelativeHours(int count);
+
+  /// No description provided for @syncRelativeDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{hace 1 día} other{hace {count} días}}'**
+  String syncRelativeDays(int count);
+
+  /// No description provided for @syncFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'{when}, desde {device}'**
+  String syncFrom(String when, String device);
+
+  /// No description provided for @syncCountAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 nueva} other{{count} nuevas}}'**
+  String syncCountAdded(int count);
+
+  /// No description provided for @syncCountUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambiada} other{{count} cambiadas}}'**
+  String syncCountUpdated(int count);
+
+  /// No description provided for @syncCountRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 borrada} other{{count} borradas}}'**
+  String syncCountRemoved(int count);
+
+  /// No description provided for @syncNoChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cambios: ya estaban iguales'**
+  String get syncNoChanges;
+
+  /// No description provided for @syncHistoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizaciones recientes'**
+  String get syncHistoryTitle;
+
+  /// No description provided for @syncActionAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva'**
+  String get syncActionAdded;
+
+  /// No description provided for @syncActionUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiada'**
+  String get syncActionUpdated;
+
+  /// No description provided for @syncActionRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrada'**
+  String get syncActionRemoved;
+
+  /// No description provided for @syncKindCredential.
+  ///
+  /// In es, this message translates to:
+  /// **'Credencial'**
+  String get syncKindCredential;
+
+  /// No description provided for @syncKindFolder.
+  ///
+  /// In es, this message translates to:
+  /// **'Carpeta'**
+  String get syncKindFolder;
+
+  /// No description provided for @syncKindFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo'**
+  String get syncKindFile;
+
+  /// No description provided for @syncLinkPhoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vincular un celular'**
+  String get syncLinkPhoneTitle;
+
+  /// No description provided for @syncLinkAnotherPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Vincular otro celular'**
+  String get syncLinkAnotherPhone;
+
+  /// No description provided for @syncQrHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'En el celular abre SoloKey, ve a Ajustes, Sincronización y toca Escanear QR.'**
+  String get syncQrHelp;
+
+  /// No description provided for @syncQrExpiresIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Caduca en {time}'**
+  String syncQrExpiresIn(String time);
+
+  /// No description provided for @syncQrAddress.
+  ///
+  /// In es, this message translates to:
+  /// **'{ip} · puerto {port}'**
+  String syncQrAddress(String ip, int port);
+
+  /// No description provided for @syncQrPreparing.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparando el código…'**
+  String get syncQrPreparing;
+
+  /// No description provided for @syncQrExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'El código caducó'**
+  String get syncQrExpired;
+
+  /// No description provided for @syncQrExpiredDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada código sirve 10 minutos. Pide uno nuevo para vincular.'**
+  String get syncQrExpiredDetail;
+
+  /// No description provided for @syncQrUsed.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo, el celular quedó vinculado'**
+  String get syncQrUsed;
+
+  /// No description provided for @syncQrUsedDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada código sirve una vez. Para otro celular, pide uno nuevo.'**
+  String get syncQrUsedDetail;
+
+  /// No description provided for @syncQrNew.
+  ///
+  /// In es, this message translates to:
+  /// **'QR nuevo'**
+  String get syncQrNew;
+
+  /// No description provided for @syncQrShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar QR'**
+  String get syncQrShow;
+
+  /// No description provided for @syncQrReconnectNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Al pedir un QR nuevo, los celulares conectados se reconectan solos.'**
+  String get syncQrReconnectNote;
+
+  /// No description provided for @syncLinkComputerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vincular con tu computadora'**
+  String get syncLinkComputerTitle;
+
+  /// No description provided for @syncLinkComputerAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a vincular'**
+  String get syncLinkComputerAgain;
+
+  /// No description provided for @syncLinkComputerHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'En la computadora abre SoloKey, ve a Sincronización y escanea el QR que aparece.'**
+  String get syncLinkComputerHelp;
+
+  /// No description provided for @syncScanQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear QR'**
+  String get syncScanQr;
+
+  /// No description provided for @syncConnecting.
   ///
   /// In es, this message translates to:
   /// **'Conectando de forma segura…'**
-  String get syncNegotiating;
+  String get syncConnecting;
 
-  /// No description provided for @syncComputerLinkedExcl.
+  /// No description provided for @syncPairFailed.
   ///
   /// In es, this message translates to:
-  /// **'¡Computadora Vinculada!'**
-  String get syncComputerLinkedExcl;
+  /// **'No se pudo vincular'**
+  String get syncPairFailed;
 
-  /// No description provided for @syncComputerLinkedExclSub.
+  /// No description provided for @syncPairFailedToken.
   ///
   /// In es, this message translates to:
-  /// **'Los datos ahora se sincronizarán de forma segura entre dispositivos.'**
-  String get syncComputerLinkedExclSub;
+  /// **'El código ya se usó o caducó. Pide un QR nuevo en la computadora.'**
+  String get syncPairFailedToken;
 
-  /// No description provided for @syncBack.
+  /// No description provided for @syncBadQr.
   ///
   /// In es, this message translates to:
-  /// **'Volver'**
-  String get syncBack;
+  /// **'Ese QR no es de SoloKey.'**
+  String get syncBadQr;
+
+  /// No description provided for @syncServerFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo preparar el código. Revisa que estés conectado a una red.'**
+  String get syncServerFailed;
 
   /// No description provided for @syncCouldNotConnect.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo conectar con la computadora.'**
+  /// **'No se pudo conectar con la computadora. Revisa que esté encendida y en la misma red Wi-Fi.'**
   String get syncCouldNotConnect;
 
-  /// No description provided for @syncRetryButton.
+  /// No description provided for @syncNotPairedYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no está vinculado. Escanea el QR de la computadora.'**
+  String get syncNotPairedYet;
+
+  /// No description provided for @syncLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquea SoloKey para sincronizar.'**
+  String get syncLocked;
+
+  /// No description provided for @syncErrorGeneric.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo sincronizar. Vuelve a intentarlo.'**
+  String get syncErrorGeneric;
+
+  /// No description provided for @syncRetry.
   ///
   /// In es, this message translates to:
   /// **'Volver a intentar'**
-  String get syncRetryButton;
+  String get syncRetry;
 
-  /// No description provided for @syncRemoteUnlockTitle.
+  /// No description provided for @syncUnlockTitle.
   ///
   /// In es, this message translates to:
-  /// **'Desbloqueo Remoto'**
-  String get syncRemoteUnlockTitle;
+  /// **'Desbloquear la computadora'**
+  String get syncUnlockTitle;
 
-  /// No description provided for @syncRemoteUnlockSub.
+  /// No description provided for @syncUnlockDetail.
   ///
   /// In es, this message translates to:
-  /// **'Desbloquea la bóveda de tu computadora usando la biometría de este dispositivo.'**
-  String get syncRemoteUnlockSub;
+  /// **'Con tu huella, sin escribir la contraseña en la computadora'**
+  String get syncUnlockDetail;
 
-  /// No description provided for @syncSending.
+  /// No description provided for @syncBiometricReason.
   ///
   /// In es, this message translates to:
-  /// **'Enviando...'**
-  String get syncSending;
+  /// **'Confirma para desbloquear tu computadora'**
+  String get syncBiometricReason;
 
-  /// No description provided for @syncUnlockComputer.
+  /// No description provided for @syncUnlockSent.
   ///
   /// In es, this message translates to:
-  /// **'Desbloquear Computadora'**
-  String get syncUnlockComputer;
-
-  /// No description provided for @syncUnlockSentBanner.
-  ///
-  /// In es, this message translates to:
-  /// **'¡Solicitud enviada! La bóveda debería desbloquearse.'**
-  String get syncUnlockSentBanner;
+  /// **'Listo, se envió. La computadora debería desbloquearse.'**
+  String get syncUnlockSent;
 
   /// No description provided for @syncAuthCancelled.
   ///
   /// In es, this message translates to:
-  /// **'Autenticación biométrica cancelada.'**
+  /// **'Se canceló la huella.'**
   String get syncAuthCancelled;
 
   /// No description provided for @syncNoToken.
   ///
   /// In es, this message translates to:
-  /// **'Vincula de nuevo con el escritorio DESBLOQUEADO para habilitar el desbloqueo remoto.'**
+  /// **'Vuelve a vincular con la computadora desbloqueada para usar esto.'**
   String get syncNoToken;
 
-  /// No description provided for @syncVaultTitle.
+  /// No description provided for @syncRemoteUnlockReceived.
   ///
   /// In es, this message translates to:
-  /// **'Sincronizar Bóveda'**
-  String get syncVaultTitle;
+  /// **'Un celular desbloqueó esta computadora.'**
+  String get syncRemoteUnlockReceived;
 
-  /// No description provided for @syncVaultSub.
+  /// No description provided for @syncClientConnecting.
   ///
   /// In es, this message translates to:
-  /// **'Intercambia y actualiza tus credenciales bidireccionalmente en red local.'**
-  String get syncVaultSub;
+  /// **'Un celular se está conectando…'**
+  String get syncClientConnecting;
 
-  /// No description provided for @syncNotPairedYet.
+  /// No description provided for @syncLinkSection.
   ///
   /// In es, this message translates to:
-  /// **'Aún no has vinculado. Escanea el QR de la computadora.'**
-  String get syncNotPairedYet;
+  /// **'Vínculo'**
+  String get syncLinkSection;
 
-  /// No description provided for @syncConnectingComputer.
+  /// No description provided for @syncRemoveLink.
   ///
   /// In es, this message translates to:
-  /// **'Conectando con la computadora...'**
-  String get syncConnectingComputer;
+  /// **'Quitar vínculo'**
+  String get syncRemoveLink;
 
-  /// No description provided for @syncConnectFailCheck.
+  /// No description provided for @syncRemoveLinkDetail.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo conectar. Verifica que el PC este encendido y en la misma red Wi-Fi.'**
-  String get syncConnectFailCheck;
+  /// **'Los equipos dejan de sincronizarse. Tus datos se quedan.'**
+  String get syncRemoveLinkDetail;
+
+  /// No description provided for @syncRemoveConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar el vínculo?'**
+  String get syncRemoveConfirmTitle;
+
+  /// No description provided for @syncRemoveConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Para volver a sincronizar habrá que vincular otra vez con el QR.'**
+  String get syncRemoveConfirmMessage;
+
+  /// No description provided for @syncRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get syncRemove;
 
   /// No description provided for @auditIssueTooShortTitle.
   ///
@@ -4550,174 +4664,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¿Desbloquear \"{name}\"? Toca para aprobar.'**
   String notifApprovalBodyNamed(String name);
-
-  /// No description provided for @syncSummaryTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Última sincronización'**
-  String get syncSummaryTitle;
-
-  /// No description provided for @syncSummaryNoChanges.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin cambios — ya estaba todo al día'**
-  String get syncSummaryNoChanges;
-
-  /// No description provided for @syncSummaryFrom.
-  ///
-  /// In es, this message translates to:
-  /// **'desde {device}'**
-  String syncSummaryFrom(String device);
-
-  /// No description provided for @syncOtherDevice.
-  ///
-  /// In es, this message translates to:
-  /// **'el otro dispositivo'**
-  String get syncOtherDevice;
-
-  /// No description provided for @syncCredentialsLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Credenciales'**
-  String get syncCredentialsLabel;
-
-  /// No description provided for @syncFoldersLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Carpetas'**
-  String get syncFoldersLabel;
-
-  /// No description provided for @syncFilesLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Archivos'**
-  String get syncFilesLabel;
-
-  /// No description provided for @syncCountAdded.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =0{0 nuevas} =1{1 nueva} other{{count} nuevas}}'**
-  String syncCountAdded(int count);
-
-  /// No description provided for @syncCountUpdated.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =0{0 actualizadas} =1{1 actualizada} other{{count} actualizadas}}'**
-  String syncCountUpdated(int count);
-
-  /// No description provided for @syncCountRemoved.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =0{0 eliminadas} =1{1 eliminada} other{{count} eliminadas}}'**
-  String syncCountRemoved(int count);
-
-  /// No description provided for @syncItemsShow.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver elementos'**
-  String get syncItemsShow;
-
-  /// No description provided for @syncItemsHide.
-  ///
-  /// In es, this message translates to:
-  /// **'Ocultar elementos'**
-  String get syncItemsHide;
-
-  /// No description provided for @syncActionAdded.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadida'**
-  String get syncActionAdded;
-
-  /// No description provided for @syncActionUpdated.
-  ///
-  /// In es, this message translates to:
-  /// **'Actualizada'**
-  String get syncActionUpdated;
-
-  /// No description provided for @syncActionRemoved.
-  ///
-  /// In es, this message translates to:
-  /// **'Eliminada'**
-  String get syncActionRemoved;
-
-  /// No description provided for @syncHistoryTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Sincronizaciones recientes'**
-  String get syncHistoryTitle;
-
-  /// No description provided for @syncHistoryEmpty.
-  ///
-  /// In es, this message translates to:
-  /// **'Aún no hay sincronizaciones'**
-  String get syncHistoryEmpty;
-
-  /// No description provided for @syncRelativeNow.
-  ///
-  /// In es, this message translates to:
-  /// **'hace un momento'**
-  String get syncRelativeNow;
-
-  /// No description provided for @syncRelativeMinutes.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{hace 1 min} other{hace {count} min}}'**
-  String syncRelativeMinutes(int count);
-
-  /// No description provided for @syncRelativeHours.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{hace 1 h} other{hace {count} h}}'**
-  String syncRelativeHours(int count);
-
-  /// No description provided for @syncRelativeDays.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{hace 1 d} other{hace {count} d}}'**
-  String syncRelativeDays(int count);
-
-  /// No description provided for @syncBadgeSyncing.
-  ///
-  /// In es, this message translates to:
-  /// **'Sincronizando…'**
-  String get syncBadgeSyncing;
-
-  /// No description provided for @syncBadgeSynced.
-  ///
-  /// In es, this message translates to:
-  /// **'Al día'**
-  String get syncBadgeSynced;
-
-  /// No description provided for @syncBadgeError.
-  ///
-  /// In es, this message translates to:
-  /// **'Error de sync'**
-  String get syncBadgeError;
-
-  /// No description provided for @syncPairedDevicesTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Dispositivos vinculados'**
-  String get syncPairedDevicesTitle;
-
-  /// No description provided for @syncNeverSynced.
-  ///
-  /// In es, this message translates to:
-  /// **'Nunca sincronizado'**
-  String get syncNeverSynced;
-
-  /// No description provided for @syncLastSyncLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Última sync: {when}'**
-  String syncLastSyncLabel(String when);
-
-  /// No description provided for @syncUnlinkDevice.
-  ///
-  /// In es, this message translates to:
-  /// **'Desvincular'**
-  String get syncUnlinkDevice;
 
   /// No description provided for @notifSyncTitle.
   ///

@@ -9,6 +9,24 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Sincronización con el kit (PAN-7, 2026-11-29)**: `SyncScreen` (`sync/presentation/sync_screen.dart`) en celular (ruta
+  `/sync`) y escritorio (sección de la barra lateral), con lo que decidió el dueño: arriba con quién está vinculado, la última
+  vez y "Sincronizar ahora"; debajo una fila por dispositivo con su estado (Conectado, Sincronizando, Al día) y lo último que
+  se sincronizó en una fila ("Hace 5 min: 2 nuevas, 1 cambiada") que abre una hoja con los nombres y las rondas anteriores;
+  al final vincular (QR en la computadora, escanear en el celular) y "Quitar vínculo" con confirmación. Sin vínculo, la
+  pantalla es vincular. El QR muestra "Caduca en m:ss"; al caducar o usarse se apaga y queda "QR nuevo" a la vista, nada se
+  renueva solo (`kPairingTokenLife`, ahora público en `pairing_payload.dart`). El papel lo decide el sistema, no el ancho:
+  un celular nunca hace de servidor. Un equipo que estaba vinculado con la v1 ve "Vuelve a vincular tus equipos"
+  (`ISyncService.hasV1Pairing`). Los avisos de versión salen del ARB: el servicio manda códigos (`kPeerV1Error`,
+  `kPeerOtherError`) y la respuesta a un celular v1 sale en su idioma (`peerV2Reply`). `PairingNotifier` guarda el motivo
+  del fallo como enum (`PairingError`) y la caducidad del QR. Textos `sync*` rehechos en es y en (sin jerga ni E2EE). Se
+  borran `pairing_screen.dart`, `widgets/sync_summary_card.dart`, `pairing_notifier_test`, `pairing_screen_test`,
+  `sync_summary_card_test` y `test/support/fake_sync_service.dart`. Los pares crudos de las E2E pasan a
+  `integration_test/support/sync_peers.dart` (`SyncPeer`, `RawDesktop`, `peerVault`), que usan `sync_v2_test` y
+  `vault_e2e_test`. E2E: `vault_e2e_test` (Windows: QR con cuenta atrás, un celular lo usa y se apaga, ronda, hoja del
+  historial, pedir sync, QR nuevo; Android: QR que no es de SoloKey, vincular con una computadora, ronda, hoja; los dos,
+  quitar el vínculo). Cobertura de Dart: a 36,8 (lo medido, 36,82; excepción del dueño de `PRUEBAS.md`, por las tres
+  pruebas de widgets borradas).
 - **Seguridad con el kit (PAN-6, 2026-11-29)**: la pestaña Seguridad (celular) y la sección de la barra lateral (escritorio)
   abren en `SecurityView` (`security/security_view.dart`), con lo que decidió el dueño: arriba el `HealthSummary` de DIS-12
   (puntaje, frase y conteos Comprometidas, Débiles, Repetidas, Por cambiar y Sanas); un conteo filtra la lista
