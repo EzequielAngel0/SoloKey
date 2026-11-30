@@ -193,7 +193,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-15 y 16 ✓ (2026-11-30); borrar los alias de la v1 del tema (B.md) |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada aprobado (DIS-15, DIS-16 y los alias de la v1 ✓ 2026-11-30): proponer al terminar |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-14, 15; PAN-16 a 19 (primer uso, formulario, sin tarjetas en el resto, sync entre celulares; esperan a B); PAN-12 y 13 al final (PAN-10, PAN-1 a 9 y PAN-11 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-15 APK develop aparte, PLA-16 el CI cancela lo viejo, PLA-17 avisos sin `local_notifier`, PLA-18 plugins que AGP 9 va a romper (dueño 2026-11-30); PLA-9 y 11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |
