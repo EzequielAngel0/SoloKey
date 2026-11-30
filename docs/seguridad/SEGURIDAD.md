@@ -53,5 +53,6 @@ SEC-008 salió al revisar la arquitectura ese mismo día. SEC-009 a 011 salieron
 |---|---|
 | Cumplir los requisitos del modelo de amenazas | Cada carril, fila por fila: [`AMENAZAS_V2.md`](AMENAZAS_V2.md) |
 | Fuzz de lo que entra de fuera (CSV y `otpauth://`; `.skvault`, sync y el campo TOTP, `totp_campo`, ya tienen) | SEG-2 con NUC-10 |
+| La llave SSH privada que genera el núcleo (NUC-9) pasa por el formulario de Dart para mostrarse y guardarse; la cripto ya no está en Dart (sin `cryptography` ni `otp`) | C, si se quiere: [`../sesiones/A.md`](../sesiones/A.md) §Necesita |
 | Escaneo diario de dependencias (OSV, `pub outdated`, Dependabot) | La sesión general: `tool/escaneo-deps.ps1` (PLA-6) |
 | Passkeys reales (WebAuthn) | Plan y riesgos en [`WEBAUTHN.md`](WEBAUTHN.md); sin carril todavía |

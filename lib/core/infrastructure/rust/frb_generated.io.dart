@@ -6,6 +6,7 @@
 import 'api/backup.dart';
 import 'api/crypto.dart';
 import 'api/error.dart';
+import 'api/ssh.dart';
 import 'api/sync.dart';
 import 'api/totp.dart';
 import 'api/vault.dart';
@@ -252,6 +253,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ResponderDone dco_decode_responder_done(dynamic raw);
+
+  @protected
+  SshKeyPair dco_decode_ssh_key_pair(dynamic raw);
 
   @protected
   SyncIdentity dco_decode_sync_identity(dynamic raw);
@@ -514,6 +518,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ResponderDone sse_decode_responder_done(SseDeserializer deserializer);
+
+  @protected
+  SshKeyPair sse_decode_ssh_key_pair(SseDeserializer deserializer);
 
   @protected
   SyncIdentity sse_decode_sync_identity(SseDeserializer deserializer);
@@ -835,6 +842,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_responder_done(ResponderDone self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ssh_key_pair(SshKeyPair self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_identity(SyncIdentity self, SseSerializer serializer);

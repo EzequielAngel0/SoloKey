@@ -9,6 +9,16 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Llaves SSH en el núcleo (NUC-9, 2026-11-29)**: `rust/solokey-core/src/ssh.rs` y `api/ssh.rs` (`ssh_generate_ed25519(comment)`)
+  con `ed25519-dalek` 2.2: semilla de 32 bytes del azar del sistema en `Zeroizing`, pública `ssh-ed25519 <base64>` y privada
+  OpenSSH sin cifrar (`openssh-key-v1`, `none`, `checkint` repetido, semilla‖pública, comentario de hasta 255 bytes y relleno
+  1, 2, 3... a múltiplo de 8, base64 en líneas de 70), el mismo formato que escribía la v1. `SshKeyGeneratorService` solo llama
+  al núcleo. Pruebas: TEST 1 y 2 de RFC 8032 §7.1 (pública y firma), la privada OpenSSH de la llave del TEST 1, que lee
+  `ssh-keygen -y` de OpenSSH 9.2 (y firma con ella; en el repo solo su SHA-256 y la pública `vectores/v2/ssh/`, sin llaves
+  privadas por decisión del dueño), el relleno con comentarios de 0 a 19 bytes y que cada par es nuevo; la E2E de la
+  migración genera un par por la DLL. Fuera el paquete `cryptography`, **la última cripto de Dart**, y su prueba Dart
+  (ADR-0011): el piso de cobertura baja de 46,1 a 45,8 (lo medido, 45,82; excepción de `PRUEBAS.md`). La privada sigue
+  pasando por el formulario, que la muestra y la guarda como el resto de la credencial.
 - **TOTP en el núcleo (NUC-8, 2026-11-29)**: `rust/solokey-core/src/totp.rs` y `api/totp.rs` (`totp_now(vault, id,
   now_ms)`): el núcleo lee el campo del registro y devuelve solo el código, su periodo y los segundos que le quedan; la semilla
   no cruza el puente. HOTP y TOTP (RFC 4226 y 6238) con `hmac` 0.12, `sha1` 0.10 y `sha2` de RustCrypto: SHA-1, SHA-256 y

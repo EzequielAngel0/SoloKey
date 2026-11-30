@@ -15,6 +15,7 @@ crate-type = ["rlib", "cdylib", "staticlib"]
 flutter_rust_bridge = "=2.11.1"
 aes-gcm = { version = "0.10", features = ["zeroize"] }
 base64 = "0.22"
+ed25519-dalek = { version = "2", default-features = false, features = ["std", "zeroize"] }
 argon2 = { version = "0.5", features = ["zeroize"] }
 rusqlite = { version = "0.41", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }

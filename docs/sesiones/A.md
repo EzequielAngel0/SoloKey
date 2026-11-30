@@ -9,14 +9,14 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | NUC-9 | Llaves SSH Ed25519 en el núcleo (`ed25519-dalek` + `zeroize`); fuera `cryptography`, la última cripto de Dart | M | ☐ aprobado 2026-11-28 | [ver](#nuc-9) |
-| 2 | NUC-10 | Importadores CSV y `otpauth://` en el núcleo, con límites de tamaño y fuzz; nunca un secreto en un campo en claro | L | ☐ aprobado 2026-11-28 | [ver](#nuc-10) |
-| 3 | NUC-5 | Passkeys reales (WebAuthn, proveedor de Credential Manager en Android) | XL | ⊘ después de la v2.0.0 | [`../seguridad/WEBAUTHN.md`](../seguridad/WEBAUTHN.md) |
+| 1 | NUC-10 | Importadores CSV y `otpauth://` en el núcleo, con límites de tamaño y fuzz; nunca un secreto en un campo en claro | L | ☐ aprobado 2026-11-28 | [ver](#nuc-10) |
+| 2 | NUC-5 | Passkeys reales (WebAuthn, proveedor de Credential Manager en Android) | XL | ⊘ después de la v2.0.0 | [`../seguridad/WEBAUTHN.md`](../seguridad/WEBAUTHN.md) |
 
 ## Necesita de otros carriles
 
 | De | Qué | Para |
 |---|---|---|
+| C | La llave SSH privada generada pasa por el formulario (campo editable) y se guarda como el resto de la credencial. Si se quiere que no toque Dart: el formulario pide al núcleo "generar y guardar" y solo muestra la pública | Cerrar del todo el "privada ya cifrada" de NUC-9 |
 | D | `cargo install --locked cargo-expand --version 1.0.127` en la etapa Rust de `solokey-build`: `rust/puente.ps1` lo instala en cada corrida (la última pide rustc 1.96) | Regenerar el puente rápido |
 | C | Textos del respaldo a l10n (`VaultExportService._message`, hoy en español fijo) y mostrar `DecryptedBackup.skipped` (entradas que no se entendieron) en la hoja de importar | Respaldo en el núcleo (NUC-7) |
 | C | Tras migrar, si el almacén tiene `recovery_reset_needed` (`kRecoveryResetNeeded`), pedir generar un código nuevo (`RecoveryService.generateRecoveryCode`) y borrar la marca; textos de la migración (avance, éxito, error con la v1 intacta) | Que la bóveda migrada vuelva a tener código |
@@ -40,11 +40,6 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 
 Aprobadas por el dueño el 2026-11-28. Cada una borra
 sus pruebas Dart y el código Dart que reemplaza en su misma rama (ADR-0011), con pruebas en Rust que se ven en rojo primero.
-
-### NUC-9
-
-Hoy `ssh_key_generator_service.dart` genera Ed25519 con `cryptography`. Al núcleo: generar el par y dar la pública en formato
-OpenSSH y la privada ya cifrada dentro del registro; vectores del RFC 8032. Quitar `cryptography` del `pubspec.yaml`.
 
 ### NUC-10
 

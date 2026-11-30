@@ -64,8 +64,8 @@ SESION A de SoloKey (Nucleo: cripto, boveda, BD y sync en Rust). Desarrollas COM
 Worktree: git worktree add ..\SoloKey-A -b feat/a-nucleo-cripto origin/develop.
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/A.md, docs/adr/0003, 0008, 0009, 0010, 0011 y 0012,
 docs/arquitectura/ARQUITECTURA.md y docs/seguridad/SEGURIDAD.md. ListAgents y avisa que eres el carril A.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/A.md: NUC-9, NUC-10 (aprobados
-2026-11-28; NUC-7 y 8 ✓); NUC-5 despues de la v2.0.0.
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/A.md: NUC-10 (aprobado
+2026-11-28; NUC-7, 8 y 9 ✓); NUC-5 despues de la v2.0.0.
 - Rust NO se instala en el host: cargo test, fuzz y builds en Podman (rust\cargo.ps1 para cargo test; clippy, .so y DLL
   con tool\build.ps1 y la imagen solokey-build de PLA-3). La DLL de Windows sale cruzada con cargo-xwin (tool\build.ps1 -Nucleo).
 - Solo crates auditados (RustCrypto, zeroize, snow); nada de cripto propia. Las pruebas unitarias viven SOLO en Rust; al
@@ -166,7 +166,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
-| A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | NUC-9 y 10 (aprobados 2026-11-28); NUC-1, 2, 3, 6, 7 y 8 ✓; NUC-5 después de la v2.0.0 |
+| A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | NUC-10 (aprobado 2026-11-28); NUC-1, 2, 3, 6, 7, 8 y 9 ✓; NUC-5 después de la v2.0.0 |
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 9 ✓); la próxima sesión propone |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-5 a PAN-9 (PAN-10 y PAN-1 a 4 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-1 ✓ 2026-11-20); PLA-7 y 8 aprobados, el dueño dice cuándo; PLA-9 y 10 en espera |

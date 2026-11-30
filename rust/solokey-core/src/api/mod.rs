@@ -7,6 +7,7 @@
 pub mod backup;
 pub mod crypto;
 pub mod error;
+pub mod ssh;
 pub mod sync;
 pub mod totp;
 pub mod vault;
