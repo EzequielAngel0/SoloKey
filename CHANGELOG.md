@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-14, CI más corto (2026-11-30)**: `tests.yml` no corre si el push o la PR solo tocan `docs/` o `.md` (`paths-ignore`) y
+  el `pre-push` tampoco (mira lo que traen los commits; una base que no conoce corre las pruebas). `e2e-android`: caché de
+  Gradle (`gradle/actions/setup-gradle`), del NDK de Flutter y del CMake del hook de `cnativeapi`, SDK de Flutter en caché y
+  `flutter build apk --target-platform android-x64` (el hook compilaba su C++ para tres ABI). Medido: primer Gradle de 570 a
+  176 s y el job de 18,5 a 12,7 y 13,4 min; `e2e-windows` sin caché del SDK (restaurarlo tardaba 105 s y bajarlo, 71), 14 a
+  14,8 min (marca el total del CI). Hook probado con entradas simuladas y un `flutter` falso: solo docs no prueba, código sí,
+  base desconocida sí, rama nueva con un merge que trae código sí; el hook viejo probaba también lo de solo docs.
+
 - **PLA-13, Android como anfitrión de la sync (2026-11-30, para PAN-19)**: `SyncHostHandler.kt` (canal `com.solokey/sync_host`)
   toma el bloqueo de multicast, el de Wi-Fi (`LOW_LATENCY` en Android 10+) y `FLAG_KEEP_SCREEN_ON` mientras el servidor
   corre; `SyncService.startServer` lo pide en Android y `stopServer` (o el cierre de la actividad) lo suelta. Permisos

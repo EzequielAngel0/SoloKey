@@ -6,9 +6,7 @@ el host).
 
 ## Aprobado, para desarrollar (en orden)
 
-| # | ID | Qué | Esf. | Estado | Detalle |
-|---|---|---|---|---|---|
-| 3 | PLA-14 | **CI más corto**: no correr `tests.yml` ni el pre-push cuando el cambio es solo `docs/` o `.md`, y bajar los ~18 min de las E2E (hoy Android 18 y Windows 16; Dart 3 y Rust 4): caché de Gradle y de cargo, emulador más ligero | M | ☐ (dueño 2026-11-30) | `.github/workflows/tests.yml`, `.githooks/pre-push` |
+Nada.
 
 Antes: lo aprobado está hecho ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
 
