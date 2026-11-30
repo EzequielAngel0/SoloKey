@@ -21,8 +21,8 @@ versión viven en la página de Releases de GitHub.
   y `security_audit_screen_test`. E2E: `vault_e2e_test` (conteos, filtro, motivo, detalle, HIBP apagado y el aviso de
   rotación filtrado). Con datos de prueba aislados (`SOLOKEY_DATA_DIR`, nunca en release) Android ya no pide el permiso de
   notificaciones: el diálogo del sistema tapaba la app y la E2E se quedaba esperando si `flutter test` reinstalaba sin `-g`.
-  Cobertura de Dart: de 45,1 a 43,8 (lo medido, 43,89; excepción del dueño de `PRUEBAS.md`, por la
-  prueba de widgets borrada).
+  Cobertura de Dart: a 41,3 (lo medido al juntarse con NUC-8 a 10 en `develop`, 41,38; excepción del dueño de
+  `PRUEBAS.md`, por la prueba de widgets borrada).
 - **Carpetas dentro de la bóveda con el kit (PAN-5, 2026-11-29)**: las carpetas son un filtro de la bóveda en celular y
   escritorio (DEC-7), con lo que decidió el dueño. "Administrar carpeta", junto a la ruta, abre una hoja
   (`showFolderManageSheet` con `showPaperActions` de DIS-10) con renombrar, nueva subcarpeta, favorita y borrar a la vista;
