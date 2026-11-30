@@ -8,9 +8,8 @@ el host).
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | PLA-10 | Resto de las mayores de Flutter 3.50 (la subida del SDK ya entró el 2026-11-28) | M | ◐ | [PLA-9 y PLA-10](#pla-9-y-pla-10) |
-| 2 | PLA-7 | Dependabot (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
-| 3 | PLA-8 | `tool\escaneo-ramas.ps1` (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
+| 1 | PLA-7 | Dependabot (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
+| 2 | PLA-8 | `tool\escaneo-ramas.ps1` (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
 
 ## Aprobado, sin desarrollar (el dueño dice cuándo)
 
@@ -22,6 +21,7 @@ Nada: PLA-7 y PLA-8 pasaron a *Aprobado, para desarrollar* el 2026-11-28.
 |---|---|---|---|
 | PLA-2 | Empaquetado macOS, Linux e iOS | XL | Hardware; diferido por el dueño |
 | PLA-9 | `flutter_secure_storage` 11 | S | Que el celular del dueño haya abierto un build con la 10 (la 11 ya no lee EncryptedSharedPreferences de la v9) |
+| PLA-11 | `desktop_drop` 0.9 (API `onDrop` con `items`; el cambio está en [PLA-9 y PLA-10](#pla-9-y-pla-10)) | S | Una `file_picker` que acepte `cross_file` 0.4 (la 13.4.1 fija la 0.3) |
 
 ## Necesita de otros carriles
 
@@ -45,10 +45,14 @@ Nada: PLA-7 y PLA-8 pasaron a *Aprobado, para desarrollar* el 2026-11-28.
 - Lo que quedó fuera de PLA-4 (hecho el 2026-11-19, ver `../archive/sesiones/D_HECHO.md`). `drift`, `cryptography` y `shelf*`
   se van con el núcleo Rust: subirlos solo si lo exige otra dependencia.
 - PLA-9: con la 10 instalada, la 11 solo cambia el plugin de Android; probar la subida 9 → 10 → 11 en el emulador antes de mergear.
-- PLA-10, hecho el 2026-11-28: Flutter 3.50.1, freezed 4, injectable 3 y `material_ui` (ver `../archive/sesiones/D_HECHO.md`).
-  Falta, una por commit: `window_manager` 0.7, `tray_manager` 0.9, `hotkey_manager` 0.4, `desktop_drop` 0.8+, `share_plus` 13,
-  `file_picker` 13 y `flutter_local_notifications` 23 (esta pide compileSdk 37 y AGP 9.1). `drift_flutter` ya no está.
-  Ya no va solo: cada una toca pocos archivos.
+- PLA-10, hecho el 2026-11-28 y 29 ([`../archive/sesiones/D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
+- PLA-11: en `secure_files_screen.dart`, `onDragDone` → `onDrop(DropDetails)` con `items.whereType<DropFileItem>()` y
+  `item.file`, `onDragEntered/Exited` → `onEnter/onLeave()` y `acceptedKinds: {DropItemKind.file}`; los bytes se leen dentro de
+  `onDrop` (al volver, el temporal de la transferencia ya no existe).
+- Escritorio (PLA-10): lo que haga la ventana va por `lib/app/desktop_window.dart`, nunca por `getCurrent()` directo (devuelve la
+  ventana activa, que tras el menú de la bandeja es la de nativeapi). Para probar sin tocar el ratón: la ventana se esconde con
+  `WM_SYSCOMMAND SC_CLOSE` (un `WM_CLOSE` crudo no se puede cancelar) y el icono recibe `WM_USER+1` en la ventana oculta
+  "NativeApi Host" con `uID = 0x04000000 + n`.
 - PLA-10: el CI de Windows sigue en `windows-2022`: con Visual Studio 18 (`windows-latest`) `local_auth_windows` y
   `flutter_local_notifications_windows` no compilan (`<experimental/coroutine>`, aviso del carril E).
 
