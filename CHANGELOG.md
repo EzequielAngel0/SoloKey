@@ -9,6 +9,11 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Fuera los alias de la v1 de `AppPalette` (2026-11-30, B)**: `primary`, `accent`, `textMuted`, `danger`, `typePassword` y
+  los demás (32 nombres) ya no existen; C los había dejado en 0 usos (guardia de colores en 0). `tool/guardia_colores.dart`
+  deja de leer esa sección (usar uno ya no compila) y sigue contando colores fijos y radios viejos: roja con un `Colors.red`
+  de prueba, verde sin él.
+
 - **DIS-15, sin tarjetas en el kit (2026-11-30, ADR-0014)**: el dueño eligió en la galería, entre cuatro formas, "Título y
   línea". `PaperSection` (nuevo; `SectionHead` para listas armadas por partes): título, línea fina a todo el ancho y el
   contenido sobre el papel; la acción del título baja de renglón si no cabe. `SecretBlock` (nuevo): el código de recuperación

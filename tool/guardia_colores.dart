@@ -6,8 +6,6 @@ import 'dart:io';
 /// Cuenta, por archivo de `lib/` (fuera de `lib/theme/` y lo generado):
 ///   - `Colors.x` (menos `Colors.transparent`),
 ///   - `Color(0x...)`, `Color.fromARGB(...)` y `Color.fromRGBO(...)`,
-///   - los alias de la v1 de `AppPalette` (`palette.accent`, `p.textMuted`...),
-///     leídos de la sección "Alias de la v1" de `lib/theme/app_palette.dart`,
 ///   - los radios viejos `AppTheme.rCard`, `rInput` y `rPill`.
 ///
 /// La base (`tool/guardia_colores_base.txt`) guarda lo que ya había cuando
@@ -22,18 +20,12 @@ import 'dart:io';
 void main(List<String> args) {
   final update = args.contains('--actualizar');
   final root = Directory.current.path;
-  final aliases = _aliases(File('$root/lib/theme/app_palette.dart'));
-  if (aliases.isEmpty) {
-    stderr.writeln('[guardia] no encontré la sección "Alias de la v1" de '
-        'lib/theme/app_palette.dart');
-    exit(2);
-  }
-
+  // Los alias de la v1 de AppPalette (`p.accent`, `p.textMuted`...) ya no
+  // existen (2026-11-30): usarlos no compila, no hace falta contarlos.
   final patterns = <RegExp>[
     RegExp(r'\bColors\.(?!transparent\b)[a-zA-Z]\w*'),
     RegExp(r'\bColor\(\s*0x[0-9A-Fa-f]+\s*\)'),
     RegExp(r'\bColor\.from(ARGB|RGBO)\('),
-    RegExp('\\b(palette|p)\\.(${aliases.join('|')})\\b'),
     RegExp(r'\bAppTheme\.r(Card|Input|Pill)\b'),
   ];
 
@@ -67,17 +59,21 @@ void main(List<String> args) {
     final allowed = base[e.key] ?? 0;
     if (e.value.length > allowed) {
       over++;
-      stderr.writeln('[guardia] ${e.key}: ${e.value.length} colores fijos o '
-          'alias de la v1 (la base permite $allowed):');
+      stderr.writeln(
+        '[guardia] ${e.key}: ${e.value.length} colores fijos o '
+        'radios viejos (la base permite $allowed):',
+      );
       for (final hit in e.value) {
         stderr.writeln('  $hit');
       }
     }
   }
   if (over > 0) {
-    stderr.writeln('[guardia] ROJO: usa los tokens de context.palette (ver '
-        'lib/theme/app_palette.dart y el kit en lib/shared/widgets/kit/). Si un '
-        'color fijo es necesario, márcalo con // color-fijo: <motivo>.');
+    stderr.writeln(
+      '[guardia] ROJO: usa los tokens de context.palette (ver '
+      'lib/theme/app_palette.dart y el kit en lib/shared/widgets/kit/). Si un '
+      'color fijo es necesario, márcalo con // color-fijo: <motivo>.',
+    );
     exit(1);
   }
 
@@ -89,25 +85,33 @@ void main(List<String> args) {
 
   if (update) {
     final out = StringBuffer()
-      ..writeln('# Base de tool/guardia_colores.dart (DIS-8). Solo baja: '
-          'dart run tool/guardia_colores.dart --actualizar')
+      ..writeln(
+        '# Base de tool/guardia_colores.dart (DIS-8). Solo baja: '
+        'dart run tool/guardia_colores.dart --actualizar',
+      )
       ..writeln('# <archivo> <cuantos>');
     final keys = found.keys.toList()..sort();
     for (final k in keys) {
       out.writeln('$k ${found[k]!.length}');
     }
     baseFile.writeAsStringSync(out.toString());
-    stdout.writeln('[guardia] base actualizada: $total en ${keys.length} '
-        'archivos.');
+    stdout.writeln(
+      '[guardia] base actualizada: $total en ${keys.length} '
+      'archivos.',
+    );
     return;
   }
 
   if (lowered.isNotEmpty) {
-    stdout.writeln('[guardia] bajaron ${lowered.length} archivos; fija la base '
-        'con --actualizar: ${lowered.join(', ')}');
+    stdout.writeln(
+      '[guardia] bajaron ${lowered.length} archivos; fija la base '
+      'con --actualizar: ${lowered.join(', ')}',
+    );
   }
-  stdout.writeln('[guardia] VERDE: $total pendientes de la v1 en '
-      '${found.length} archivos, ninguno nuevo.');
+  stdout.writeln(
+    '[guardia] VERDE: $total pendientes de la v1 en '
+    '${found.length} archivos, ninguno nuevo.',
+  );
 }
 
 bool _skip(String rel) =>
@@ -117,20 +121,6 @@ bool _skip(String rel) =>
     rel.endsWith('.g.dart') ||
     rel.endsWith('.freezed.dart') ||
     rel.endsWith('.config.dart');
-
-/// Los nombres de `Color get <alias> =>` después del rótulo de la v1.
-List<String> _aliases(File palette) {
-  final names = <String>[];
-  var inAliases = false;
-  final getter = RegExp(r'Color get (\w+) =>');
-  for (final line in palette.readAsLinesSync()) {
-    if (line.contains('Alias de la v1')) inAliases = true;
-    if (!inAliases) continue;
-    final m = getter.firstMatch(line);
-    if (m != null) names.add(m[1]!);
-  }
-  return names;
-}
 
 Map<String, int> _readBase(File f) {
   if (!f.existsSync()) return {};
