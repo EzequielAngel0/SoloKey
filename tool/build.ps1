@@ -32,6 +32,9 @@
   de Podman). El emulador nace vacio y muere con el contenedor: aqui si se permite borrar la
   boveda (E2E_ALLOW_WIPE). No toca el emulador ni el celular del host.
 
+.PARAMETER Pruebas
+  Con -E2e, que archivos correr (por defecto todos): -Pruebas integration_test/sync_v2_test.dart.
+
 .PARAMETER GenerarLlave
   Crea la llave de release de Android UNA vez (PLA-1) en %USERPROFILE%\SoloKey-firma: el .jks, su
   key.properties con una contrasena al azar (no se imprime), una copia de la llave debug y la prueba
@@ -61,6 +64,7 @@ param(
   [string]$Comando = '',
   [switch]$Nucleo,
   [switch]$E2e,
+  [string]$Pruebas = 'integration_test/*_test.dart',
   [switch]$GenerarLlave,
   [string]$Salida = '',
   [switch]$Reconstruir
@@ -131,15 +135,18 @@ for s in window_animation_scale transition_animation_scale animator_duration_sca
 # La app pide el permiso de notificaciones antes de runApp y en Android 13+ espera a que se
 # conteste. flutter test desinstala la app al acabar cada archivo, asi que va uno por uno: antes
 # de cada uno se instala con -g (permisos concedidos) y flutter test reinstala encima sin perderlos.
-flutter build apk --debug
+flutter build apk --debug --target-platform android-x64
 adb logcat -c
 fallo=0
-for f in integration_test/*_test.dart; do
+for f in __PRUEBAS__; do
   adb install -g build/app/outputs/flutter-apk/app-debug.apk > /dev/null
   timeout 900 flutter test "$f" -d emulator-5554 --dart-define=E2E_ALLOW_WIPE=1 --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=SOLOKEY_DATA_DIR=e2e || fallo=1
 done
 if [ "$fallo" -ne 0 ]; then adb logcat -d > "$SALIDA/logcat.txt"; echo "logcat del emulador en <Salida>/logcat.txt"; exit 1; fi
 '@
+  # Va dentro de bash: solo rutas y comodines.
+  if ($Pruebas -notmatch '^[A-Za-z0-9_./* -]+$') { throw "-Pruebas no valido: $Pruebas" }
+  $Comando = $Comando.Replace('__PRUEBAS__', $Pruebas)
 } elseif (-not $Comando) {
   $Comando = 'flutter build apk --release && cp build/app/outputs/flutter-apk/app-release.apk "$SALIDA/" && firmar "$SALIDA/app-release.apk"'
 }

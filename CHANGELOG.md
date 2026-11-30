@@ -9,6 +9,16 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-13, Android como anfitrión de la sync (2026-11-30, para PAN-19)**: `SyncHostHandler.kt` (canal `com.solokey/sync_host`)
+  toma el bloqueo de multicast, el de Wi-Fi (`LOW_LATENCY` en Android 10+) y `FLAG_KEEP_SCREEN_ON` mientras el servidor
+  corre; `SyncService.startServer` lo pide en Android y `stopServer` (o el cierre de la actividad) lo suelta. Permisos
+  `CHANGE_WIFI_MULTICAST_STATE` y `WAKE_LOCK`: sin el primero, `nsd` rechazaba `startDiscovery` en el celular y el
+  descubrimiento por mDNS nunca funcionó en Android. `selectPairingIp` descarta las interfaces de datos móviles (`rmnet`,
+  `ccmni`, `clat`, `pdp`), Wi-Fi Direct (`p2p`) y túneles (`tun`): con datos y Wi-Fi, el QR llevaba la IP `10.x` de la
+  operadora (visto en un caso temporal: `10.120.33.7` sin el cambio, `192.168.1.4` con él). E2E: `sync_v2_test` comprueba
+  en Android los tres bloqueos con el servidor abierto y ninguno al cerrarlo (emulador de Podman: verde; sin `_holdHost(true)`,
+  rojo con los tres en false). `tool/build.ps1 -E2e -Pruebas <archivos>` corre solo esos archivos y compila solo x86_64.
+
 - **PAN-11, aviso "que SoloKey no sea tu única copia" (2026-11-30)**: `SingleCopyNotice` (`lib/shared/widgets/`, un `Notice`
   del kit) pide guardar aparte el código de recuperación, las semillas de 2FA y las llaves de recuperación mientras no haya
   auditoría externa; `kExternalAuditPassed` lo apaga en todas partes. Va bajo el código en `RecoveryCodeConfirm` (primer uso

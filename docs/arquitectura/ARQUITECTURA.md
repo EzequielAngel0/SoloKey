@@ -152,7 +152,7 @@ binario, descubrimiento, QR) y guarda la identidad del equipo y las llaves fijad
 
 | Plataforma | Qué tiene propio |
 |---|---|
-| Android | Autofill del sistema (`AutofillService`, canal `com.solokey/autofill`), `FLAG_SECURE`, WorkManager para la rotación, cámara para QR |
+| Android | Autofill del sistema (`AutofillService`, canal `com.solokey/autofill`), `FLAG_SECURE`, WorkManager para la rotación, cámara para QR, anfitrión de la sync (`SyncHostHandler`, canal `com.solokey/sync_host`: multicast, Wi-Fi y pantalla encendida mientras el servidor corre, PLA-13) |
 | Windows | Instancia única, ventana y bandeja sobre `nativeapi` (`lib/app/desktop_window.dart`), autoarranque (`lib/app/autostart.dart`), Windows Hello, atajos globales, barra lateral y teclado del escritorio (`lib/core/presentation/layouts/desktop_main_layout.dart`: los `AppShortcut` en un `Focus.onKeyEvent`, flechas y Esc), paleta Ctrl+K y Quick-Fill por portapapeles (la misma paleta, `command_palette.dart`), captura de QR de la pantalla, instalador Inno Setup |
 | macOS, Linux, iOS | Sin empaquetar (PLA-2); guía de iOS en [`../publicacion/IOS.md`](../publicacion/IOS.md) |
 

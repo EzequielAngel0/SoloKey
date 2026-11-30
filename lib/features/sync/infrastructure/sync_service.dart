@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:nsd/nsd.dart' as nsd;
@@ -49,6 +50,9 @@ class SyncService implements ISyncService {
   final SessionManager _sessionManager;
 
   static const String _serviceType = '_solokey-sync._tcp';
+  // PLA-13: con un celular de anfitrion, Android mantiene el multicast, el Wi-Fi y la pantalla
+  // mientras el servidor corre (android/.../SyncHostHandler.kt).
+  static const MethodChannel _hostChannel = MethodChannel('com.solokey/sync_host');
   static const String _kDeviceIdName = 'solokey_device_id';
   // Identidad X25519 de este equipo (la secreta, base64).
   static const String _kIdentity = 'solokey_sync2_identity';
@@ -138,6 +142,7 @@ class SyncService implements ISyncService {
     final app = Router();
     app.get('/ws', webSocketHandler(_handleServerConnection));
     _server = await shelf_io.serve(app.call, '0.0.0.0', port);
+    await _holdHost(true);
 
     // mDNS es opcional (en Windows sin Bonjour falla): el QR ya lleva IP y puerto.
     try {
@@ -170,8 +175,18 @@ class SyncService implements ISyncService {
     _registration = null;
     await _server?.close(force: true);
     _server = null;
+    await _holdHost(false);
     _pairingToken = null;
     _pairingTokenExpires = null;
+  }
+
+  Future<void> _holdHost(bool hold) async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _hostChannel.invokeMethod<void>(hold ? 'hold' : 'release');
+    } catch (e) {
+      debugPrint('[SyncService] anfitrion Android sin bloqueos: $e');
+    }
   }
 
   void _handleServerConnection(WebSocketChannel ws) {
