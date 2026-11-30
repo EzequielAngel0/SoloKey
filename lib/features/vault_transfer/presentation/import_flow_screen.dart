@@ -140,15 +140,17 @@ class _ImportFlowScreenState extends ConsumerState<ImportFlowScreen> {
         typeFilter: {..._types},
         folderFilter: {..._folders},
       );
-      await _close();
+      // Sin pantalla, dispose ya cerró el respaldo.
+      if (!mounted) return;
       ref.read(credentialsNotifierProvider.notifier).refresh();
       ref.read(foldersNotifierProvider.notifier).refresh();
-      if (mounted) {
-        setState(() {
-          _done = result;
-          _step = 2;
-        });
-      }
+      // Primero el paso 3 y luego cerrar: el paso 2 lee el respaldo abierto y
+      // un cuadro entre medias (el teclado al irse) lo leía ya cerrado.
+      setState(() {
+        _done = result;
+        _step = 2;
+      });
+      await _close();
     } catch (e) {
       if (mounted) setState(() => _error = transferErrorText(l, e));
     } finally {
