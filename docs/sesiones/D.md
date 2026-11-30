@@ -8,12 +8,11 @@ el host).
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | PLA-7 | Dependabot (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
-| 2 | PLA-8 | `tool\escaneo-ramas.ps1` (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
+| 1 | PLA-8 | `tool\escaneo-ramas.ps1` (aprobado para desarrollar el 2026-11-28) | S | ☐ | [escaneos](#detalle-escaneos-pla-6-a-8) |
 
 ## Aprobado, sin desarrollar (el dueño dice cuándo)
 
-Nada: PLA-7 y PLA-8 pasaron a *Aprobado, para desarrollar* el 2026-11-28.
+Nada: PLA-8 pasó a *Aprobado, para desarrollar* el 2026-11-28 (PLA-7 ✓ 2026-11-30).
 
 ## En espera
 
@@ -90,7 +89,8 @@ Los corre **solo la sesión general**, a diario, al empezar (pasos 1 y 2 de su p
 3. `gh api repos/<dueño>/SoloKey/dependabot/alerts?state=open`: las alertas abiertas de GitHub.
 4. Guarda el resultado del día en `.claude\estado\escaneo-deps.json` (local) y con `-Forzar` vuelve a medir.
 
-**PLA-7, Dependabot**
+**PLA-7, Dependabot** (hecho el 2026-11-30; alertas encendidas, *security updates* apagadas; el `.yml` se activa al llegar a
+`main`, la rama por defecto, que es de donde Dependabot lo lee)
 - `.github/dependabot.yml`: `pub` en `/` y `github-actions` en `/`; `target-branch: develop`; los lunes; minor y patch agrupados;
   `cooldown` de 7 días (14 los mayores) para no recibir versiones recién publicadas; `commit-message.prefix: chore`.
 - Encender **solo las alertas** (`gh api -X PUT repos/<dueño>/SoloKey/vulnerability-alerts`). Las *security updates*

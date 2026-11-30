@@ -9,6 +9,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Dependabot (PLA-7, 2026-11-30)**: alertas de vulnerabilidades encendidas en el repo (`vulnerability-alerts`); las *security
+  updates* automáticas siguen apagadas (abren PR contra `main`). `.github/dependabot.yml`: `pub` y `github-actions` en `/`,
+  contra `develop`, los lunes, minor y patch agrupados, `cooldown` de 7 días (14 los mayores), prefijo `chore`. Dependabot
+  lee el archivo de la rama por defecto (`main`): las PR de versiones empiezan cuando el dueño publique; las alertas ya van.
 - **Sincronización con el kit (PAN-7, 2026-11-29)**: `SyncScreen` (`sync/presentation/sync_screen.dart`) en celular (ruta
   `/sync`) y escritorio (sección de la barra lateral), con lo que decidió el dueño: arriba con quién está vinculado, la última
   vez y "Sincronizar ahora"; debajo una fila por dispositivo con su estado (Conectado, Sincronizando, Al día) y lo último que

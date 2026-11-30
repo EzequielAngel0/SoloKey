@@ -9,7 +9,7 @@
   2) flutter pub outdated --json: cuenta lo que tiene version nueva compatible, los
      mayores pendientes (alimentan PLA-4 y PLA-10) y los paquetes descontinuados.
   3) Alertas abiertas de Dependabot en GitHub (gh api). Si estan apagadas es un aviso
-     (se encienden con PLA-7).
+     (encendidas desde PLA-7, 2026-11-30).
   Guarda el resultado del dia en .claude\estado\escaneo-deps.json (local, ignorado) y,
   si ya hay uno de hoy, lo repite sin volver a medir salvo con -Forzar.
   Salida: 0 = limpio, 2 = hay algo que contarle al dueno, 1 = error.
