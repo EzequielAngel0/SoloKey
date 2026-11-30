@@ -642,6 +642,9 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         final navigator = Navigator.of(context);
+        // En el panel del escritorio (también una tableta Android, PAN-15) no es una ruta: atrás cierra el
+        // panel; quitar la página dejaría al router sin ninguna.
+        if (!navigator.canPop()) return _closePane();
         if (await _confirmDiscard() && context.mounted) navigator.pop();
       },
       child: Scaffold(

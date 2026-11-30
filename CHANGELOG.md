@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PAN-15, tableta y plegable (2026-11-30)**: `integration_test/tableta_test.dart` (solo Android) pone en el mismo emulador el
+  tamaño de una tableta (1280 × 800 y girada) y de un plegable (cerrado, 701 de ancho; abierto, 841) con `tester.view`, con la
+  letra al 200 % en claro y oscuro, es y en (`RevisionLetraYTemas`): primer uso, bóveda, detalle junto a la lista, formulario,
+  Seguridad, Sincronización y Ajustes, y el paso de un diseño al otro sin perder la sesión. Así lo corre el CI sin otro AVD.
+  Arreglo: con el formulario en el panel derecho (escritorio o tableta), el atrás del sistema quitaba la única página del
+  router (`currentConfiguration.isNotEmpty`); ahora cierra el panel (`CredentialFormScreen`, `_closePane`).
+
 - **PAN-14, practicar el código de recuperación (2026-11-30)**: `RecoveryPractice` (`vault_access/application/`) guarda
   solo la fecha de la próxima práctica (`recovery_practice_due_at` en el almacén seguro) y la calcula al abrir la bóveda
   (`UnlockVaultUseCase._afterOpen`, con maestra, biometría o desbloqueo remoto); el primer uso y el código nuevo tras migrar
