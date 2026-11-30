@@ -40,3 +40,6 @@ git worktree add ..\SoloKey-<tema> -b feat/<tema> develop
 Para quitarlo, **no** uses `git worktree remove` a secas si hubo `flutter pub get` o un build de Windows dentro: sigue
 las uniones de `windows/flutter/ephemeral/.plugin_symlinks` y vacía el caché de Pub de TODOS los proyectos. Usa
 `.\tool\quitar-worktree.ps1 ..\SoloKey-<tema>` (quita las uniones antes y se niega si hay cambios sin subir).
+
+Lo ya mergeado (worktrees, ramas locales y de `origin`) lo cuenta `.\tool\escaneo-ramas.ps1` y lo borra con `-Limpiar`
+(PLA-8; `ListAgents` antes). Nunca toca `main`, `develop` ni ramas con PR abierta; lo viejo sin merge se le pregunta al dueño.
