@@ -11,14 +11,10 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
 | 1 | CAL-1 | E2E con la letra al 200% (Android `font_scale` 2.0; Windows escala de texto) y los dos temas, con datos largos, por pantalla | M | ◐ acceso (PAN-1), bóveda (PAN-2) y detalle (PAN-3) en `letra_200_test`, Windows y Android; cada PAN nueva suma su recorrido | [ver](#cal-1) |
-| 2 | SEG-2 | Fuzz en Rust (`cargo-fuzz` en Podman) de los parsers de fuera: CSV, `otpauth://`, `.skvault`, mensajes de sync | M | ◐ sync (tramas, mensajes y convergencia), código de recuperación, cabecera y archivo de bóveda hechos; CSV, `otpauth://` y `.skvault` esperan a sus parsers en el núcleo (A) | [ver](#seg-2) |
 
 ## Necesita de otros carriles
 
-| De | Qué | Para |
-|---|---|---|
-| A | Acotar los parámetros de Argon2id al leer la cabecera (SEC-012) | SEG-2: que `cabecera_kdf` pase a verde |
-| A | Parsers de CSV, `otpauth://` y `.skvault` en el núcleo | SEG-2: sus objetivos de fuzz |
+Nada: SEC-012 y los parsers de A (NUC-7, 8 y 10) ya están en el núcleo.
 
 ## No reabre
 
@@ -38,17 +34,3 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
   en el desbloqueo. Corre en `run_integration_tests.ps1`, `e2e-windows` y `tool\build.ps1 -E2e` (verde en Windows y en
   Android, 2026-11-30).
 - Falta: PAN-4 a 9. C suma el recorrido de cada una (aquí o en su E2E con el mismo ayudante); E revisa que lo haga.
-
-### SEG-2
-
-- Hecho (2026-11-19): `rust/fuzz.ps1` y el crate `rust/solokey-core/fuzz` (cómo se corre: [`PRUEBAS.md`](../proceso/PRUEBAS.md)).
-  `sync_trama`, `sync_mensaje`, `codigo_recuperacion` y `cabecera_boveda` verdes; `cabecera_kdf` rojo por SEC-012 (de A).
-- Hecho (2026-11-28): `boveda_archivo` (bytes cambiados o archivo truncado: abrir no entra en pánico y lo que abre es idéntico
-  al original) y `sync_converge` (dos bóvedas al azar quedan iguales tras una ronda, gana LWW, los archivos siguen a su registro,
-  lo local no viaja y la segunda ronda no manda nada). Los dos vistos en rojo con un fallo metido a propósito (AAD sin el id;
-  lápidas ignoradas al aplicar). El crate de fuzz no compilaba desde NUC-2 (`rusqlite` 0.32 contra 0.41 del núcleo): alineado.
-  Los siete objetivos, 30 s cada uno, verdes.
-- Falta: un objetivo por parser cuando A los pase al núcleo (CSV, `otpauth://`, `.skvault`), con semillas reales de la v1
-  (`vectores/v1/`). Al acotar SEC-012, revisar que `sync_mensaje` (crea su bóveda con 64 KiB para ir rápido) siga pudiendo.
-- No se cubre con fuzz: la doble envoltura, la migración y el descifrado del canal (cada entrada exige Argon2id o cripto válida;
-  los cubren las pruebas de A con los vectores).

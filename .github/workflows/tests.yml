@@ -141,6 +141,11 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --all-targets -- -D warnings
 
+      # SEG-2: el fuzz corre a mano (rust/fuzz.ps1, nightly), pero sus objetivos deben compilar contra el nucleo de hoy
+      # (NUC-10 cambio BackupFormat y respaldo_cabecera dejo de compilar sin que nadie lo viera).
+      - name: Objetivos de fuzz compilan
+        run: cargo check --locked --manifest-path solokey-core/fuzz/Cargo.toml --bins
+
       # CAL-5: trinquete de lineas del nucleo, igual que rust/cobertura.ps1 (misma version de cargo-llvm-cov).
       - uses: taiki-e/install-action@v2
         with:

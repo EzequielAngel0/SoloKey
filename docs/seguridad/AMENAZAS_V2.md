@@ -66,7 +66,7 @@ Estado de la v1: ✓ cubierto · ◐ en parte · ✗ no. La columna *Requisito v
 | Repetir o reordenar mensajes viejos | ◐ LWW por fecha | Contador por sesión en el canal y versión por registro; un registro con versión vieja no pisa uno nuevo; fuzz `sync_converge`: los dos equipos quedan iguales con LWW (✓ 2026-11-28) | A (NUC-3) ✓ 2026-11-20: contador de Noise por sesión; LWW por fecha (empate: lápida y hash), sin versión aparte; + E (SEG-2) |
 | Mezclar v1 y v2 | n/a | Versión en el primer mensaje; v1 con v2 se rechaza con un mensaje claro (ADR-0010) | A (NUC-3) ✓ 2026-11-20 (textos a l10n: C) |
 | Desbloqueo remoto: la clave viaja | ◐ envuelta con la llave del par | Igual, dentro de Noise, con confirmación en el celular que muestre qué equipo pide | A + C (A ✓ dentro de Noise; falta la confirmación, C) |
-| Mensaje enorme o malformado tumba al otro | ✗ sin límites | Tamaño máximo por mensaje y por registro antes de descifrar; parser cubierto por fuzz (◐ `sync_trama` y `sync_mensaje`, verdes) | A + E (SEG-2) |
+| Mensaje enorme o malformado tumba al otro | ✗ sin límites | Tamaño máximo por mensaje y por registro antes de descifrar; parser cubierto por fuzz (✓ `sync_trama` y `sync_mensaje`, verdes) | A + E (SEG-2) |
 
 ### Migración v1 a v2
 
@@ -80,7 +80,7 @@ Estado de la v1: ✓ cubierto · ◐ en parte · ✗ no. La columna *Requisito v
 
 | Amenaza | v1 | Requisito v2 | Carril |
 |---|---|---|---|
-| CSV, `otpauth://`, QR o `.skvault` hecho para tumbar o colgar la app | ✗ parsers en Dart sin límites | Parsers en el núcleo con tamaño máximo, sin recursión sin límite y con fuzz en Podman (`rust/fuzz.ps1`; esperan a que A los pase al núcleo) | A + E (SEG-2) |
+| CSV, `otpauth://`, QR o `.skvault` hecho para tumbar o colgar la app | ✗ parsers en Dart sin límites | Parsers en el núcleo con tamaño máximo, sin recursión sin límite y con fuzz en Podman (`rust/fuzz.ps1`: ✓ 2026-11-30, `importar_csv`, `importar_otpauth`, `totp_campo`, `respaldo_cabecera` y `respaldo_contenido`, verdes; el QR entra como texto `otpauth://`) | A + E (SEG-2) |
 | Bóveda o `.skvault` con parámetros de KDF absurdos (memoria enorme) | n/a (fijos en la v1) | Aceptar solo un rango acotado; la cabecera de la v2 ya los guarda y los acota (✓ SEC-012, 2026-11-20); falta el `.skvault` cuando pase al núcleo | A |
 | Importar mete un secreto en un campo que se muestra | ◐ | La importación nunca pone secretos en el título ni en campos en claro | A |
 
