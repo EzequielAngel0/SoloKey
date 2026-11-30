@@ -176,7 +176,7 @@ Worktree: git worktree add ..\SoloKey-E -b test/e-<id> origin/develop.
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/E.md, docs/seguridad/AMENAZAS_V2.md, docs/adr/0011 y 0012,
 docs/proceso/PRUEBAS.md y PRUEBAS_INTEGRACION.md. ListAgents y avisa que eres el carril E.
 AL EMPEZAR, confirma con el dueno (AskUserQuestion) que se hace hoy, en el orden de docs/sesiones/E.md: CAL-6 (flake de
-escribir en vault_e2e), SEG-3 (repaso de amenazas, antes del corte), CAL-8 (E2E de portapapeles y bloqueo) y CAL-9 (canario
+escribir en vault_e2e), CAL-8 (E2E de portapapeles y bloqueo) y CAL-9 (canario
 de secretos en los logs). CAL-1: si C cerro PAN-12, revisa que letra_200_test cubra cada pantalla y cierralo.
 AL TERMINAR, propon 3 a 5 mejoras (comprobando que no existen) como ◇ en E.md y con AskUserQuestion.
 - Reproducir el CI de Linux: .\tool\ci-linux.ps1. Vectores de la v1: vectores/v1 (no regenerar sin motivo).
@@ -197,4 +197,4 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-18, 17, 20 y 19 (dueño 2026-11-30, fuera del corte); borrar `PaperCard` cuando C cierre PAN-16 a 18 (DIS-15, 16 y alias ✓) |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-12 y 13; PAN-16 a 18 (primer uso, formulario, sin tarjetas en el resto; DIS-15 y 16 ya en develop) (PAN-10, PAN-1 a 9, PAN-11, 14, 15 y 19 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-15 APK develop aparte y PLA-17 avisos sin `local_notifier` (corte de la v2.0.0); luego PLA-16 el CI cancela lo viejo y PLA-18 plugins que AGP 9 va a romper (dueño 2026-11-30); PLA-9 y 11 en espera |
-| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (falta PAN-12 de C, E lo revisa); CAL-6, SEG-3, CAL-8 y CAL-9 (dueño 2026-11-30, fuera del corte salvo CAL-1) (SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |
+| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (falta PAN-12 de C, E lo revisa); CAL-6, CAL-8 y CAL-9 (dueño 2026-11-30, fuera del corte salvo CAL-1); SEC-013 a 018 esperan carril (E.md §Necesita) (SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |

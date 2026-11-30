@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEG-3, repaso del modelo de amenazas contra la v2 (2026-11-30)**: cada fila de `docs/seguridad/AMENAZAS_V2.md` tiene
+  ahora el estado en la v2 (`develop` en `db71707`) y su prueba (`cargo test`, E2E o fuzz), o ✗/◐ con su hallazgo. Seis
+  hallazgos nuevos en `SEGURIDAD.md`: SEC-013 (la clave sale a Dart en la biometría, el autofill y el desbloqueo remoto, este
+  en base64 por un `Stream`), SEC-014 (tipos de Rust con secretos derivan `Debug`; sin `mlock`), SEC-015 (contador de
+  intentos en Dart y con la hora del sistema), SEC-016 (la copia de la v1 tras migrar se queda sin aviso y la abre el código
+  de recuperación viejo), SEC-017 (Android 12+ transfiere los datos de equipo a equipo: falta `dataExtractionRules`) y
+  SEC-018 (Windows sin `WDA_EXCLUDEFROMCAPTURE`). Siguen abiertos SEC-007, 010 y 011. Sin cambios de código.
+
 - **PAN-19, sincronizar entre celulares sin la PC (2026-11-30)**: en el celular, Sincronización ofrece "Escanear QR" y
   "Mostrar mi QR"; con el segundo hace de anfitrión (el servidor de PLA-13) solo mientras la pantalla está abierta y lo
   cierra al salir (`stopServer`). La pantalla escucha `serverEvents` y `clientEvents` a la vez (un celular puede ser cliente de
