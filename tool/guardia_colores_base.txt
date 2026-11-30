@@ -1,4 +1,2 @@
 # Base de tool/guardia_colores.dart (DIS-8). Solo baja: dart run tool/guardia_colores.dart --actualizar
 # <archivo> <cuantos>
-lib/features/credentials/presentation/widgets/credential_card.dart 43
-lib/features/credentials/presentation/widgets/password_generator_widget.dart 18

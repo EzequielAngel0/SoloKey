@@ -755,21 +755,14 @@ class _TotpCardState extends State<_TotpCard> {
     // claro, también en oscuro (un token, no un color fijo).
     const qr = AppPalette.light;
     final uri = _otpauthUri();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheet) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpace.xl),
-          child: Column(
+    await showPaperSheet<void>(
+      context,
+      title: l.detailTotpExportQrTitle,
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+        child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                l.detailTotpExportQrTitle,
-                style: Theme.of(sheet).textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpace.lg),
               Container(
                 padding: const EdgeInsets.all(AppSpace.lg),
                 decoration: BoxDecoration(
@@ -794,7 +787,6 @@ class _TotpCardState extends State<_TotpCard> {
               Notice(title: l.detailTotpExportQrWarning, tone: SafetyTone.weak),
             ],
           ),
-        ),
       ),
     );
   }

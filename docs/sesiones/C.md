@@ -19,7 +19,7 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 
 | De | Qué |
 |---|---|
-| B | Revisar que ninguna pantalla use los alias de la v1 ni `Colors.white` (PAN-9 ya quitó los del escritorio) |
+| | Nada |
 
 ## Necesita de otros carriles
 

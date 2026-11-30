@@ -190,36 +190,21 @@ class _VaultListState extends ConsumerState<VaultList> {
 
   Future<void> _pickSort(AppLocalizations l) async {
     final current = ref.read(vaultSortProvider);
-    final picked = await showModalBottomSheet<VaultSort>(
-      context: context,
-      backgroundColor: context.palette.sheet,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.lg,
-            vertical: AppSpace.sm,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SectionLabel(l.vaultSortSheetTitle),
-              RadioGroup<VaultSort>(
-                groupValue: current,
-                onChanged: (s) => Navigator.pop(context, s),
-                child: Column(
-                  children: [
-                    for (final s in VaultSort.values)
-                      RadioListTile<VaultSort>(
-                        value: s,
-                        title: Text(_sortLong(s, l)),
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                  ],
-                ),
+    final picked = await showPaperSheet<VaultSort>(
+      context,
+      title: l.vaultSortSheetTitle,
+      builder: (context) => RadioGroup<VaultSort>(
+        groupValue: current,
+        onChanged: (s) => Navigator.pop(context, s),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final s in VaultSort.values)
+              RadioListTile<VaultSort>(
+                value: s,
+                title: Text(_sortLong(s, l)),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

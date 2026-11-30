@@ -9,6 +9,11 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Sin alias de la v1 en las pantallas (pedido de B, 2026-11-30)**: ordenar la bóveda y el QR del TOTP abren la hoja del kit
+  (`showPaperSheet`) en vez de una `showModalBottomSheet` a mano; se borran `credential_card.dart` y
+  `password_generator_widget.dart` (código muerto, los últimos que usaban los alias) con su prueba de widget. La guardia de
+  colores queda en 0. E2E: `vault_e2e_test` ordena por la hoja y abre el QR (pide Windows Hello antes); `_press` devuelve el
+  foco a la ventana si el sistema se lo quitó (otra ventana encima dejaba las teclas sin destino y Ctrl+/ fallaba a veces).
 - **La migración de la v1 se ve y pide el código nuevo (pedido de A, 2026-11-30)**: al desbloquear una v1, el botón dice
   "Actualizando tu bóveda" (`UnlockVaultUseCase.willMigrate`, que lee `VaultStore.needsMigration`; la biometría se esconde
   porque no puede migrar). Si la migración falla con la maestra correcta, `VaultMigrationFailedException` y
