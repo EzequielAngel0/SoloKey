@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:solokey/core/services/notification_navigation.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
 import 'package:solokey/features/credentials/presentation/credential_form_screen.dart';
+import 'package:solokey/features/credentials/presentation/security/security_view.dart';
 import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
 import 'package:solokey/features/folders/application/folders_provider.dart';
 import 'package:solokey/features/folders/domain/entities/folder.dart';
@@ -538,6 +540,150 @@ Future<void> _folderFlow(
   expect(stored('GitHub').categoryId, isNull);
   expect(stored('ana').categoryId, isNull);
   expect(folder('Vuelos').parentId, isNull, reason: 'kept, now at the root');
+
+  await _securityFlow(tester, l, creds);
+}
+
+/// PAN-6. Security opens on the health summary; its counts filter the list
+/// grouped by state, each row says why, a tap opens the detail, and the
+/// grouped rotation notice lands here already filtered on "to change".
+Future<void> _securityFlow(
+  WidgetTester tester,
+  AppLocalizations l,
+  CredentialsNotifier creds,
+) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(VaultList)),
+  );
+  Finder inView(Finder f) =>
+      find.descendant(of: find.byType(SecurityView), matching: f);
+  Finder row(String title) => inView(find.widgetWithText(CredentialRow, title));
+  final bottomBar = find.byType(PaperBottomBar);
+  final now = DateTime.now();
+  const shared = 'Lago-Verde-Tinta-42!'; // strong, but used twice
+  for (final t in ['Foro', 'Tienda']) {
+    await creds.save(
+      Credential(
+        id: 'e2e-${t.toLowerCase()}',
+        type: CredentialType.password,
+        title: t,
+        password: shared,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+  }
+  final old = now.subtract(const Duration(days: 60));
+  await creds.save(
+    Credential(
+      id: 'e2e-antigua',
+      type: CredentialType.password,
+      title: 'Antigua',
+      password: 'Rio-Seco-Papel-77#',
+      rotationInterval: 'monthly',
+      createdAt: old,
+      updatedAt: old,
+    ),
+  );
+  await _eventually(
+    tester,
+    () => creds.state.value?.any((c) => c.title == 'Antigua') ?? false,
+    'seeded',
+  );
+
+  await _backToVault(tester);
+  await _tapTarget(tester, find.text(l.navSecurity));
+  await waitFor(tester, inView(find.text(l.auditScoreTitle)));
+  await waitFor(tester, inView(find.text(l.securityGroupReused)));
+
+  // A count filters the list; "see all" lifts it.
+  await _tapTarget(tester, inView(find.text(l.securityGroupReused)));
+  await waitFor(tester, inView(find.text('${l.securityGroupReused} · 2')));
+  expect(container.read(securityFilterProvider), AuditGroup.reused);
+  expect(inView(find.text('${l.securityGroupWeak} · 1')), findsNothing);
+  await _scrollInView(tester, row('Tienda'));
+  expect(row('Foro'), findsOneWidget);
+  await _scrollInView(tester, inView(find.text(l.securityShowAll)), up: true);
+  await _tapTarget(tester, inView(find.text(l.securityShowAll)));
+  await _eventually(
+    tester,
+    () => container.read(securityFilterProvider) == null,
+    'filter lifted',
+  );
+
+  // Each row says why, most severe group first.
+  await _scrollInView(tester, row('Banco'));
+  expect(inView(find.text('${l.securityGroupWeak} · 1')), findsOneWidget);
+  expect(
+    find.descendant(
+      of: row('Banco'),
+      matching: find.text(l.securityReasonShort),
+    ),
+    findsOneWidget,
+  );
+  expect(row('Correo personal'), findsNothing, reason: 'sound stays out');
+
+  // The online check is opt-in: off by default, below the list.
+  await _scrollInView(tester, inView(find.text(l.securityOnlineToggle)));
+  expect(
+    tester
+        .widget<SettingToggle>(
+          inView(find.widgetWithText(SettingToggle, l.securityOnlineToggle)),
+        )
+        .value,
+    isFalse,
+  );
+
+  // A row opens its detail (mobile: a route; desktop: the vault's pane).
+  await _scrollInView(tester, row('Banco'), up: true);
+  final mobile = bottomBar.evaluate().isNotEmpty; // the detail covers it
+  await _tapTarget(tester, row('Banco'));
+  await waitFor(
+    tester,
+    find.descendant(
+      of: find.byType(CredentialDetailScreen),
+      matching: find.text('Banco'),
+    ),
+  );
+  if (mobile) {
+    await tester.pageBack();
+    await waitFor(tester, find.byType(SecurityView).hitTestable());
+    await _tapTarget(
+      tester,
+      find.descendant(of: bottomBar, matching: find.text(l.navVault)),
+    );
+  }
+  await waitFor(tester, find.byType(VaultList).hitTestable());
+
+  // The grouped rotation notice: Security, filtered on "to change".
+  NotificationNavigation.openRotation();
+  await waitFor(tester, inView(find.text('${l.securityGroupRotation} · 1')));
+  expect(container.read(securityFilterProvider), AuditGroup.rotation);
+  await _scrollInView(tester, row('Antigua'));
+  expect(row('Banco'), findsNothing);
+}
+
+/// Scrolls the Security list until [finder] is built (the list is lazy and a
+/// phone screen shows only its top).
+Future<void> _scrollInView(
+  WidgetTester tester,
+  Finder finder, {
+  bool up = false,
+}) async {
+  final list = find
+      .descendant(
+        of: find.byType(SecurityView),
+        matching: find.byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        ),
+      )
+      .first;
+  await tester.scrollUntilVisible(
+    finder,
+    up ? -200 : 200,
+    scrollable: list,
+    duration: const Duration(milliseconds: 100),
+  );
 }
 
 /// Waits for the row [title] in the vault list, scrolling it down when it is

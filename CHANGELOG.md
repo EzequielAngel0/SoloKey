@@ -9,6 +9,20 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Seguridad con el kit (PAN-6, 2026-11-29)**: la pestaña Seguridad (celular) y la sección de la barra lateral (escritorio)
+  abren en `SecurityView` (`security/security_view.dart`), con lo que decidió el dueño: arriba el `HealthSummary` de DIS-12
+  (puntaje, frase y conteos Comprometidas, Débiles, Repetidas, Por cambiar y Sanas); un conteo filtra la lista
+  (`securityFilterProvider`, "Ver todas" lo quita) y la lista va por estado, lo más grave primero, con una `CredentialRow`
+  por credencial y una pastilla con el motivo; un toque abre el detalle (en escritorio, en el panel de la bóveda). Abajo la
+  búsqueda de filtraciones en línea (HIBP, opcional, apagada de fábrica) y "Herramientas" (generador en una hoja, archivos
+  seguros y recuperación, hasta que PAN-8 los lleve a Ajustes). El aviso agrupado de rotación
+  (`NotificationNavigation.openRotation`) abre Seguridad filtrada en "Por cambiar", en frío y en caliente, en celular y
+  escritorio. Se borran `security_audit_screen.dart` (con su `.g.dart` y la ruta `/security-audit`), `security_hub_view.dart`
+  y `security_audit_screen_test`. E2E: `vault_e2e_test` (conteos, filtro, motivo, detalle, HIBP apagado y el aviso de
+  rotación filtrado). Con datos de prueba aislados (`SOLOKEY_DATA_DIR`, nunca en release) Android ya no pide el permiso de
+  notificaciones: el diálogo del sistema tapaba la app y la E2E se quedaba esperando si `flutter test` reinstalaba sin `-g`.
+  Cobertura de Dart: de 45,1 a 43,8 (lo medido, 43,89; excepción del dueño de `PRUEBAS.md`, por la
+  prueba de widgets borrada).
 - **Carpetas dentro de la bóveda con el kit (PAN-5, 2026-11-29)**: las carpetas son un filtro de la bóveda en celular y
   escritorio (DEC-7), con lo que decidió el dueño. "Administrar carpeta", junto a la ruta, abre una hoja
   (`showFolderManageSheet` con `showPaperActions` de DIS-10) con renombrar, nueva subcarpeta, favorita y borrar a la vista;

@@ -141,8 +141,8 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
       ),
       _PaletteAction(
         icon: Icons.shield_rounded,
-        label: l10n.navAudit,
-        keywords: 'audit security watchtower go',
+        label: l10n.navSecurity,
+        keywords: 'audit security seguridad watchtower go',
         onSelect: () => _runAction(() => goTab(3)),
       ),
       _PaletteAction(

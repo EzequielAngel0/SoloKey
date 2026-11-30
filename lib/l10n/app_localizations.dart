@@ -2865,6 +2865,162 @@ abstract class AppLocalizations {
   /// **'Aún no hay carpetas'**
   String get sidebarFoldersEmpty;
 
+  /// No description provided for @securityScoreLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntaje {score} de 100'**
+  String securityScoreLabel(int score);
+
+  /// No description provided for @securityGroupBreached.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprometidas'**
+  String get securityGroupBreached;
+
+  /// No description provided for @securityGroupWeak.
+  ///
+  /// In es, this message translates to:
+  /// **'Débiles'**
+  String get securityGroupWeak;
+
+  /// No description provided for @securityGroupReused.
+  ///
+  /// In es, this message translates to:
+  /// **'Repetidas'**
+  String get securityGroupReused;
+
+  /// No description provided for @securityGroupRotation.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cambiar'**
+  String get securityGroupRotation;
+
+  /// No description provided for @securityGroupSound.
+  ///
+  /// In es, this message translates to:
+  /// **'Sanas'**
+  String get securityGroupSound;
+
+  /// No description provided for @securityGroupEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada en este grupo'**
+  String get securityGroupEmpty;
+
+  /// No description provided for @securityShowAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todas'**
+  String get securityShowAll;
+
+  /// No description provided for @securityVerdictBreached.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Cambia primero la comprometida} other{Cambia primero las {count} comprometidas}}'**
+  String securityVerdictBreached(num count);
+
+  /// No description provided for @securityVerdictWeak.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Refuerza la contraseña débil} other{Refuerza las {count} contraseñas débiles}}'**
+  String securityVerdictWeak(num count);
+
+  /// No description provided for @securityVerdictReused.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Una contraseña se repite en otra cuenta} other{{count} contraseñas se repiten entre cuentas}}'**
+  String securityVerdictReused(num count);
+
+  /// No description provided for @securityVerdictRotation.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Una contraseña toca cambiarla} other{{count} contraseñas tocan cambiarse}}'**
+  String securityVerdictRotation(num count);
+
+  /// No description provided for @securityVerdictAllGood.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo en orden'**
+  String get securityVerdictAllGood;
+
+  /// No description provided for @securityCheckedOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisado en este equipo, sin buscar filtraciones en línea'**
+  String get securityCheckedOffline;
+
+  /// No description provided for @securityCheckedOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisado en este equipo y contra filtraciones conocidas'**
+  String get securityCheckedOnline;
+
+  /// No description provided for @securityReasonBreached.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{En una filtración} other{En {count} filtraciones}}'**
+  String securityReasonBreached(num count);
+
+  /// No description provided for @securityReasonShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Muy corta'**
+  String get securityReasonShort;
+
+  /// No description provided for @securityReasonNoPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin contraseña'**
+  String get securityReasonNoPassword;
+
+  /// No description provided for @securityReasonRotation.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =0{Vence hoy} =1{Venció hace 1 día} other{Venció hace {days} días}}'**
+  String securityReasonRotation(num days);
+
+  /// No description provided for @securityReasonStale.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, other{Sin cambiar en {days} días}}'**
+  String securityReasonStale(num days);
+
+  /// No description provided for @securityOnlineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtraciones en línea'**
+  String get securityOnlineTitle;
+
+  /// No description provided for @securityOnlineToggle.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar filtraciones en línea'**
+  String get securityOnlineToggle;
+
+  /// No description provided for @securityOnlineDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Pregunta a Have I Been Pwned si tus contraseñas aparecieron en una filtración'**
+  String get securityOnlineDetail;
+
+  /// No description provided for @securityOnlineFootnote.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo sale el inicio de la huella (hash) de cada contraseña, nunca la contraseña. Apagado, nada sale del equipo.'**
+  String get securityOnlineFootnote;
+
+  /// No description provided for @securityToolsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Herramientas'**
+  String get securityToolsTitle;
+
+  /// No description provided for @securityGeneratorCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get securityGeneratorCopy;
+
   /// No description provided for @formDupTitle.
   ///
   /// In es, this message translates to:
