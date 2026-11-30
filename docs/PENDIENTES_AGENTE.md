@@ -101,18 +101,19 @@ docs/arquitectura/ARQUITECTURA.md y docs/seguridad/SEGURIDAD.md. Quita tu worktr
 Resumen AL FINAL, con el CI terminado.
 ```
 
-### B · Diseño (proponer)
+### B · Diseño (DIS-17 a 20)
 
 ```text
 SESION B de SoloKey (Diseno, sistema visual). Desarrollas COMPLETO lo aprobado de tu carril y nada de otro.
 Worktree: git worktree add ..\SoloKey-B -b feat/b-<algo> origin/develop.
 Carga la skill solokey (§3 gustos del dueno) y las skills interface-design, mobile-android-design y flutter-theming-apps. Lee
 docs/sesiones/README.md, docs/sesiones/B.md, docs/adr/0013 y docs/diseno/REDISENO_V2.md §3 y §4. ListAgents y avisa que eres B.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/B.md: DIS-15 (sin tarjetas, ADR-0014; dale 3 o 4
-formas en la galeria antes de construir) y DIS-16 (Generar dentro del campo, 8 a 256). C espera a las dos. AL TERMINAR,
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/B.md: DIS-18 (grupos de 4 al revelar), DIS-17
+(contrasena en grande), DIS-20 (ErrorNote) y DIS-19 (mas contraste si el sistema lo pide). Si C ya cerro PAN-16 a 18 y PaperCard
+no tiene uso, borrala del kit. AL TERMINAR,
 propon 3 a 5 mejoras (cada una comprobando que no existe) con AskUserQuestion; lo que elija queda aprobado en B.md.
 - Decidido, no re-preguntar: Tinta y papel, Atkinson Hyperlegible Next y Mono, claro + oscuro + sistema, sin vibraciones,
-  todo liso, esquinas de 12, borde fino y sombra suave.
+  todo liso, esquinas de 12, borde fino y sombra suave, sin tarjetas con la forma "Titulo y linea" (ADR-0014, DIS-15).
 - El dueno revisa en la app: deja la galeria corriendo en Windows (copia del build fuera del worktree) y dile donde abrirla.
   Letra al 200% y modo oscuro siempre. Sin pruebas unitarias ni de widgets nuevas (ADR-0011).
 Gates: flutter analyze en 0, las guardias de colores y de contraste (tool/guardia_colores.dart y guardia_contraste.dart) y
@@ -193,7 +194,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada aprobado (DIS-15, DIS-16 y los alias de la v1 ✓ 2026-11-30): proponer al terminar |
-| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-15; PAN-16 a 19 (primer uso, formulario, sin tarjetas en el resto, sync entre celulares; esperan a B); PAN-12 y 13 al final (PAN-10, PAN-1 a 9, PAN-11 y PAN-14 ✓) |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-18, 17, 20 y 19 (dueño 2026-11-30, fuera del corte); borrar `PaperCard` cuando C cierre PAN-16 a 18 (DIS-15, 16 y alias ✓) |
+| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-15; PAN-16 a 19 (primer uso, formulario, sin tarjetas en el resto, sync entre celulares; B ya cumplió DIS-15 y 16); PAN-12 y 13 al final (PAN-10, PAN-1 a 9, PAN-11 y PAN-14 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-15 APK develop aparte, PLA-16 el CI cancela lo viejo, PLA-17 avisos sin `local_notifier`, PLA-18 plugins que AGP 9 va a romper (dueño 2026-11-30); PLA-9 y 11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓); SEC-003 y SEC-008 los cierra la v2; SEC-012 ✓ (A) |
