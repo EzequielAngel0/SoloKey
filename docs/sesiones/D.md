@@ -10,7 +10,8 @@ el host).
 |---|---|---|---|---|---|
 | 1 | PLA-12 | **Icono de la barra de tareas** de Windows: la lista que abre el clic derecho muestra un icono genérico junto a "SoloKey" (captura del dueño 2026-11-30). Sospecha: el AUMID que fija la ventana para los avisos no tiene acceso directo registrado fuera del instalador; probar con el build de develop y con el instalado | S | ☐ (dueño 2026-11-30) | `windows/runner/`, `installer/` |
 | 2 | PLA-13 | **Android como anfitrión de la sync** (para PAN-19): que un celular pueda abrir el servidor y anunciarse en la red (bloqueo de multicast de Wi-Fi, permisos, servidor vivo mientras la pantalla está abierta) | M | ☐ (dueño 2026-11-30) | `sync_service.dart` (`startServer`, `startDiscovery`), `android/` |
-| 3 | | Lo de "Necesita de otros carriles": el falso positivo de `escaneo-deps` y los registrantes de plugins con fin de línea | S | ☐ | abajo |
+| 3 | PLA-14 | **CI más corto**: no correr `tests.yml` ni el pre-push cuando el cambio es solo `docs/` o `.md`, y bajar los ~18 min de las E2E (hoy Android 18 y Windows 16; Dart 3 y Rust 4): caché de Gradle y de cargo, emulador más ligero | M | ☐ (dueño 2026-11-30) | `.github/workflows/tests.yml`, `.githooks/pre-push` |
+| 4 | | Lo de "Necesita de otros carriles": el falso positivo de `escaneo-deps` y los registrantes de plugins con fin de línea | S | ☐ | abajo |
 
 Antes: lo aprobado está hecho ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
 
