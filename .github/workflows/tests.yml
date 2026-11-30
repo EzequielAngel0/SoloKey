@@ -108,6 +108,9 @@ jobs:
       - name: E2E migracion_v1_test (boveda de prueba de vectores/v1)
         run: flutter test integration_test/migracion_v1_test.dart -d windows --dart-define=E2E_ALLOW_WIPE=1 --dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e --dart-define=SOLOKEY_V1_VECTORS=${{ github.workspace }}\vectores\v1
 
+      - name: E2E letra_200_test (CAL-1, letra al 200 % en claro y oscuro, es y en)
+        run: flutter test integration_test/letra_200_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 --dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e
+
       - name: E2E vault_e2e_test (corrida 1 de 2)
         run: flutter test integration_test/vault_e2e_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 --dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e
 

@@ -176,6 +176,17 @@ versión viven en la página de Releases de GitHub.
   `PaperSheet` es el cuerpo (título como encabezado, mensaje, desplazable con la letra grande) y `SheetActionTile` la fila
   (toque de 56). Sobre el tema de hojas de DIS-1: esquinas de 12, asa a la vista, ancho máximo 560 en ventanas anchas y sin
   animación con "reducir movimiento" (`sheetAnimationStyle: AppMotion.style`). En la galería, abierta y tal cual.
+- **E2E con la letra al 200 % en los dos temas y los dos idiomas (CAL-1, 2026-11-29)**: `integration_test/letra_200_test.dart`
+  recorre el acceso (primer uso en sus tres pasos, desbloqueo y recuperación, cada uno también con su error a la vista), la
+  bóveda vacía y con datos largos y el detalle de contraseña, TOTP, llave SSH y nota, y en cada pantalla revisa claro y oscuro
+  en español e inglés con la letra x2: un desborde falla diciendo pantalla, tema, idioma y los textos visibles. El ayudante
+  `RevisionLetraYTemas` (`integration_test/support/e2e_helpers.dart`) queda para la E2E de cada PAN. Corre en
+  `run_integration_tests.ps1`, en `e2e-windows` y en Android (`tool\build.ps1 -E2e`). Destapó que, desde PLA-10, la app se
+  caía en español en cada campo de texto (los delegados de `flutter_localizations` no sirven a los widgets de `material_ui`;
+  arreglado por D en `lib/l10n/app_delegates.dart`). Vista en rojo también con un desborde metido a propósito en el desbloqueo
+  ("Desbloqueo (dark, es, letra x2.0) se desborda: A RenderFlex overflowed by 694 pixels"). Trampa anotada en
+  `PRUEBAS_INTEGRACION.md` §3: reescribir en un campo que perdió el foco exige tocarlo antes de `enterText`, y en el
+  celular las filas de abajo no existen hasta desplazar la lista.
 - **Detalle por tipo con el kit (PAN-3, 2026-11-29)**: `credential_detail_screen.dart` reescrito en celular y en el panel
   derecho del escritorio: lo más usado de cada tipo arriba (TOTP: el código grande con su anillo, `TotpCode`, y "Copiar
   código" **sin huella**, como en la lista; exportar el QR sí la pide y va en la hoja del tema claro para que se lea en oscuro;

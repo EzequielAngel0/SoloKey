@@ -10,7 +10,7 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | CAL-1 | E2E con la letra al 200% (Android `font_scale` 2.0; Windows escala de texto) y los dos temas, con datos largos, por pantalla | M | ⊘ espera a las PAN de C | Gate de cada PAN |
+| 1 | CAL-1 | E2E con la letra al 200% (Android `font_scale` 2.0; Windows escala de texto) y los dos temas, con datos largos, por pantalla | M | ◐ acceso (PAN-1), bóveda (PAN-2) y detalle (PAN-3) en `letra_200_test`, Windows y Android; cada PAN nueva suma su recorrido | [ver](#cal-1) |
 | 2 | SEG-2 | Fuzz en Rust (`cargo-fuzz` en Podman) de los parsers de fuera: CSV, `otpauth://`, `.skvault`, mensajes de sync | M | ◐ sync (tramas, mensajes y convergencia), código de recuperación, cabecera y archivo de bóveda hechos; CSV, `otpauth://` y `.skvault` esperan a sus parsers en el núcleo (A) | [ver](#seg-2) |
 
 ## Necesita de otros carriles
@@ -29,6 +29,15 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 | Nuevas pruebas unitarias o de widgets en Dart | ADR-0011: en la v2 solo E2E y unitarias de Rust |
 
 ## Detalle
+
+### CAL-1
+
+- Hecho (2026-11-29): `integration_test/letra_200_test.dart` con `RevisionLetraYTemas` (`support/e2e_helpers.dart`): letra x2,
+  claro y oscuro, español e inglés, datos largos y los errores a la vista; falla con pantalla, tema, idioma y textos visibles.
+  Visto en rojo de verdad: destapó la caída en español de PLA-10 (arreglada por D), y con un desborde metido a propósito
+  en el desbloqueo. Corre en `run_integration_tests.ps1`, `e2e-windows` y `tool\build.ps1 -E2e` (verde en Windows y en
+  Android, 2026-11-30).
+- Falta: PAN-4 a 9. C suma el recorrido de cada una (aquí o en su E2E con el mismo ayudante); E revisa que lo haga.
 
 ### SEG-2
 

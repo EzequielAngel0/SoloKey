@@ -185,6 +185,18 @@ unlock, biometría vs. contraseña) y devuelve el índice del que apareció.
     await tester.tap(finder);
   }
   ```
+- **Volver a escribir en un campo ya usado: tócalo antes** (CAL-1, 2026-11-29). `enterText` solo pide el
+  teclado si el probador cree que el campo no tiene el foco; si un paso intermedio se lo quitó
+  (`FocusManager.instance.primaryFocus?.unfocus()` antes de tocar un botón), el texto no llega a ningún
+  campo y la prueba falla más adelante con un error que no apunta ahí. `tester.tap(campo)` antes de
+  `enterText`, y comprobar `controller.text` después (sin imprimirlo si es un secreto). Así lo hace
+  `_escribir` en `integration_test/letra_200_test.dart`.
+- **En el celular, la letra grande deja filas sin construir** (CAL-1, 2026-11-30). Al 200 % solo caben dos o
+  tres filas y la lista es perezosa: `find.text` no ve las de abajo, y `ensureVisible` tampoco, porque la fila no
+  existe. `scrollUntilVisible` sobre el primer `Scrollable` tampoco sirve: suele ser la fila horizontal de filtros
+  (y con el orden a mano la lista es un `ReorderableListView`). Hay que tomar el `Scrollable` vertical y mover su
+  `position` hasta que la fila aparezca, como en `_tocarElemento`. Para volver de una ruta, el atrás del sistema
+  (`tester.binding.handlePopRoute()`): el detalle de la v2 no tiene `BackButton`, así que `tester.pageBack()` falla.
 
 ### 4. El desbloqueo: contraseña maestra, no biometría
 
