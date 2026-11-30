@@ -12,6 +12,7 @@ import '../../../core/services/rotation_schedule.dart';
 import '../../credentials/infrastructure/credential_dto.dart';
 import '../../settings/domain/repositories/i_settings_repository.dart';
 import '../domain/entities/vault_session.dart';
+import 'recovery_practice.dart';
 import 'setup_vault_use_case.dart';
 import 'vault_exceptions.dart';
 import 'wipe_vault_use_case.dart';
@@ -27,6 +28,7 @@ class UnlockVaultUseCase {
     this._wipe,
     this._storage,
     this._rotation,
+    this._practice,
   );
 
   final VaultStore _vault;
@@ -36,6 +38,7 @@ class UnlockVaultUseCase {
   final WipeVaultUseCase _wipe;
   final FlutterSecureStorage _storage;
   final RotationSchedule _rotation;
+  final RecoveryPractice _practice;
 
   Future<VaultSession> execute(String masterPassword) async {
     // Anti fuerza bruta: rechazar mientras dura el bloqueo.
@@ -120,6 +123,7 @@ class UnlockVaultUseCase {
     } catch (_) {
       // La agenda es un aviso: si falla, el desbloqueo sigue.
     }
+    await _practice.load(); // PAN-14: si toca practicar el codigo
   }
 
   void lock() => _vault.lock();

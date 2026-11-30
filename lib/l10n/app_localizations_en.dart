@@ -213,6 +213,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your old recovery code no longer works. Save this new one: it is the only way back in if you forget your master password.';
 
   @override
+  String get recoveryPracticeTitle => 'Do you still have your recovery code?';
+
+  @override
+  String get recoveryPracticeBody =>
+      'Every three months we ask you to type it, without showing it, to check you still have it at hand. It is the only way back in if you forget your master password.';
+
+  @override
+  String get recoveryPracticeCheck => 'Check';
+
+  @override
+  String get recoveryPracticeLater => 'Not now';
+
+  @override
+  String get recoveryPracticeWrong => 'It does not match';
+
+  @override
+  String get recoveryPracticeWrongBody =>
+      'Check where you saved it and try again. If you no longer have it, make a new one: the old one will stop working.';
+
+  @override
+  String get recoveryPracticeNewCode => 'Make a new one';
+
+  @override
+  String get recoveryPracticeNewTitle => 'Your new code';
+
+  @override
+  String get recoveryPracticeNewBody =>
+      'The old one no longer works. Save this one: it is the only way back in if you forget your master password.';
+
+  @override
+  String get recoveryPracticeOk =>
+      'Your code works. We will ask again in three months.';
+
+  @override
   String get unlockWithWindowsHello => 'Unlock with Windows Hello';
 
   @override

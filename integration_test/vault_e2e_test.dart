@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:solokey/app/di/injection.dart';
 import 'package:solokey/core/infrastructure/rust/api/sync.dart' as core;
+import 'package:solokey/core/infrastructure/vault/vault_store.dart';
 import 'package:solokey/core/presentation/layouts/desktop_layout_state.dart';
 import 'package:solokey/core/services/biometric_auth_service.dart';
 import 'package:solokey/core/services/notification_navigation.dart';
@@ -34,7 +36,9 @@ import 'package:solokey/features/sync/presentation/sync_screen.dart';
 import 'package:solokey/features/settings/domain/entities/app_security_settings.dart';
 import 'package:solokey/features/settings/presentation/settings_screen.dart';
 import 'package:solokey/shared/widgets/kit/kit.dart';
+import 'package:solokey/features/vault_access/application/recovery_practice.dart';
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
+import 'package:solokey/features/vault_access/presentation/recovery_practice_screen.dart';
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
 import 'package:solokey/features/vault_access/presentation/unlock_screen.dart';
 import 'package:solokey/features/vault_transfer/presentation/transfer_flow.dart';
@@ -139,11 +143,112 @@ void main() {
       );
       await _waitGone(tester, find.byType(UnlockScreen));
 
+      await _practiceFlow(tester, l, masterPassword, code);
       await _vaultFlow(tester, l);
     },
     // Never runs by accident: only on a disposable device with the opt-in.
     skip: !e2eCanWipe,
   );
+}
+
+/// PAN-14. Every three months, after unlocking, the app asks for the recovery
+/// code without showing it. The date is moved back instead of waiting: a wrong
+/// code says so and offers a new one, the right one goes into the vault and
+/// asks again in three months; "Not now" asks again in a week; and a new code
+/// is shown once, confirmed like on first use, and the old one stops working.
+Future<void> _practiceFlow(
+  WidgetTester tester,
+  AppLocalizations l,
+  String masterPassword,
+  String code,
+) async {
+  final practice = getIt<RecoveryPractice>();
+  final storage = getIt<FlutterSecureStorage>();
+  expect(practice.due, isFalse, reason: 'a new vault is not asked right away');
+
+  Future<Duration> nextIn() async {
+    final ms = int.parse((await storage.read(key: RecoveryPractice.kDueAt))!);
+    return DateTime.fromMillisecondsSinceEpoch(ms).difference(DateTime.now());
+  }
+
+  Future<void> dueAndUnlock() async {
+    await storage.write(key: RecoveryPractice.kDueAt, value: '0');
+    ProviderScope.containerOf(
+      tester.element(find.byType(VaultList)),
+    ).read(vaultNotifierProvider.notifier).lock();
+    await waitFor(tester, find.byType(UnlockScreen));
+    await enterByLabel(tester, l.unlockMasterPasswordHint, masterPassword);
+    await _tapButton(tester, l.unlockButton);
+    await waitFor(
+      tester,
+      find.byType(RecoveryPracticeScreen),
+      timeout: const Duration(seconds: 60),
+    );
+    await _waitGone(tester, find.byType(UnlockScreen));
+    expect(find.text(code), findsNothing, reason: 'the code is never shown');
+  }
+
+  Future<void> backInVault() async {
+    await waitFor(
+      tester,
+      find.byType(VaultList).hitTestable(),
+      timeout: const Duration(seconds: 60),
+    );
+    await _waitGone(tester, find.byType(RecoveryPracticeScreen));
+  }
+
+  // A wrong code says so and offers a new one; the right one goes in.
+  await dueAndUnlock();
+  await _typeAndSubmit(tester, l.recoveryCodeTitle, 'AAAA-BBBB-CCCC');
+  await waitFor(
+    tester,
+    find.text(l.recoveryPracticeWrong),
+    timeout: const Duration(seconds: 60),
+  );
+  expect(find.text(l.recoveryPracticeNewCode), findsOneWidget);
+  await _typeAndSubmit(tester, l.recoveryCodeTitle, code);
+  await backInVault();
+  expect((await nextIn()).inDays, greaterThanOrEqualTo(89));
+
+  // "Not now": again in a week.
+  await dueAndUnlock();
+  await _tapButton(tester, l.recoveryPracticeLater);
+  await backInVault();
+  expect((await nextIn()).inDays, inInclusiveRange(6, 7));
+
+  // Lost it: a new one, shown once and confirmed; the old one stops working.
+  await dueAndUnlock();
+  await _typeAndSubmit(tester, l.recoveryCodeTitle, 'AAAA-BBBB-CCCC');
+  await waitFor(
+    tester,
+    find.text(l.recoveryPracticeNewCode),
+    timeout: const Duration(seconds: 60),
+  );
+  await _tapButton(tester, l.recoveryPracticeNewCode);
+  await waitFor(
+    tester,
+    find.text(l.recoveryPracticeNewTitle),
+    timeout: const Duration(seconds: 60),
+  );
+  final fresh = tester
+      .widget<SelectableText>(find.byType(SelectableText))
+      .data!;
+  expect(fresh, isNot(code));
+  final groups = fresh.split('-');
+  final asked = List.generate(groups.length, (i) => i + 1).firstWhere(
+    (n) => fieldByLabel(l.setupCodeConfirmLabel(n)).evaluate().isNotEmpty,
+  );
+  await _typeAndSubmit(
+    tester,
+    l.setupCodeConfirmLabel(asked),
+    groups[asked - 1],
+  );
+  await backInVault();
+  expect((await nextIn()).inDays, greaterThanOrEqualTo(89));
+  final vault = getIt<VaultStore>();
+  expect(await vault.checkRecovery(fresh), isTrue);
+  expect(await vault.checkRecovery(code), isFalse,
+      reason: 'the old code stops working');
 }
 
 /// PAN-2. Seeds real (encrypted) data through the app's own notifiers, then

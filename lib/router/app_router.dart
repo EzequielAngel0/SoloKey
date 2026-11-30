@@ -15,7 +15,9 @@ import '../features/vault_transfer/presentation/backup_flow_screen.dart';
 import '../features/vault_transfer/presentation/import_flow_screen.dart';
 import '../features/secure_files/presentation/secure_files_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/vault_access/application/recovery_practice.dart';
 import '../features/vault_access/application/vault_state_provider.dart';
+import '../features/vault_access/presentation/recovery_practice_screen.dart';
 import '../features/vault_access/presentation/recovery_screen.dart';
 import '../features/vault_access/presentation/recovery_update_screen.dart';
 import '../features/vault_access/presentation/setup_screen.dart';
@@ -32,6 +34,7 @@ abstract final class AppRoutes {
   static const unlock = '/unlock';
   static const recovery = '/recovery';
   static const recoveryUpdate = '/recovery-update';
+  static const recoveryPractice = '/recovery-practice';
   static const home = '/home';
   static const credentialDetail = '/credentials/:id';
   static const passwordHistory = '/credentials/:id/history';
@@ -89,7 +92,8 @@ class _RouterNotifier extends ChangeNotifier {
         loc.startsWith('/autofill-onboarding') ||
         loc.startsWith('/quick-fill') ||
         loc.startsWith('/sync') ||
-        loc == AppRoutes.recoveryUpdate;
+        loc == AppRoutes.recoveryUpdate ||
+        loc == AppRoutes.recoveryPractice;
 
     // Redirect to unlock if trying to access protected routes while locked
     if (onProtected && !isUnlocked) return AppRoutes.unlock;
@@ -103,6 +107,19 @@ class _RouterNotifier extends ChangeNotifier {
         return loc == AppRoutes.recoveryUpdate ? null : AppRoutes.recoveryUpdate;
       }
       if (loc == AppRoutes.recoveryUpdate) return AppRoutes.home;
+    }
+
+    // PAN-14: cada tres meses, al entrar a la bóveda, practicar el código de
+    // recuperación. Solo al ir a la bóveda: atajos, autocompletar y avisos
+    // siguen directo.
+    final practiceDue = isUnlocked &&
+        getIt.isRegistered<RecoveryPractice>() &&
+        getIt<RecoveryPractice>().due;
+    if (practiceDue &&
+        (loc == AppRoutes.unlock ||
+            loc == AppRoutes.splash ||
+            loc == AppRoutes.home)) {
+      return AppRoutes.recoveryPractice;
     }
 
     // If already unlocked and still on unlock/splash, go home
@@ -160,6 +177,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.recoveryUpdate,
         builder: (_, _) => const RecoveryUpdateScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.recoveryPractice,
+        builder: (_, _) => const RecoveryPracticeScreen(),
       ),
       GoRoute(
         path: AppRoutes.qrScanner,

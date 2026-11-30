@@ -9,6 +9,15 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PAN-14, practicar el código de recuperación (2026-11-30)**: `RecoveryPractice` (`vault_access/application/`) guarda
+  solo la fecha de la próxima práctica (`recovery_practice_due_at` en el almacén seguro) y la calcula al abrir la bóveda
+  (`UnlockVaultUseCase._afterOpen`, con maestra, biometría o desbloqueo remoto); el primer uso y el código nuevo tras migrar
+  la ponen a tres meses. El guardia de rutas manda a `/recovery-practice` solo al ir a la bóveda (atajos, autocompletar y
+  avisos siguen directo). `RecoveryPracticeScreen`: el código se escribe completo, sin mostrarlo (el núcleo solo comprueba el
+  código entero con `vaultCheckRecovery`, no un grupo); si no coincide lo dice (tono de atención) y ofrece "Generar uno
+  nuevo", que se guarda con `RecoveryCodeConfirm` como en el primer uso; "Ahora no" (o atrás) lo pide en una semana. 10
+  textos en es y en. E2E: `vault_e2e_test` (`_practiceFlow`: código mal, bien, "Ahora no" y uno nuevo que invalida el viejo).
+
 - **PLA-13, Android como anfitrión de la sync (2026-11-30, para PAN-19)**: `SyncHostHandler.kt` (canal `com.solokey/sync_host`)
   toma el bloqueo de multicast, el de Wi-Fi (`LOW_LATENCY` en Android 10+) y `FLAG_KEEP_SCREEN_ON` mientras el servidor
   corre; `SyncService.startServer` lo pide en Android y `stopServer` (o el cierre de la actividad) lo suelta. Permisos

@@ -4,6 +4,7 @@ Lo terminado del carril C (Pantallas y flujos), una o dos líneas por ID. Lo abi
 
 | ID | Qué | Cuándo |
 |---|---|---|
+| PAN-14 | Practicar el código de recuperación: cada tres meses, al entrar a la bóveda, se escribe completo sin verlo (el núcleo no comprueba grupos); si no coincide, "Generar uno nuevo" con la confirmación del primer uso; "Ahora no" lo pide en una semana. E2E: `vault_e2e_test` y `letra_200_test` | 2026-11-30 |
 | PAN-11 | Aviso "que SoloKey no sea tu única copia" (`SingleCopyNotice`, se apaga con `kExternalAuditPassed`) junto al código de recuperación (primer uso y tras migrar) y en Ajustes, Tus datos. E2E: `letra_200_test` (y Ajustes al 200 %) y `migracion_v1_test` | 2026-11-30 |
 | Pedido de B | Sin alias de la v1: ordenar y el QR del TOTP con `showPaperSheet`, fuera dos widgets muertos; guardia de colores en 0 | 2026-11-30 |
 | Pedido de A | Migración visible: "Actualizando tu bóveda" en el botón, el aviso si falla (v1 intacta) y, al entrar, el código de recuperación nuevo con confirmación de un grupo, sin poder saltarlo. E2E: `migracion_v1_test` | 2026-11-30 |
