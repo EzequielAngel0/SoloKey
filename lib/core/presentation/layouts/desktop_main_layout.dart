@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,21 +7,18 @@ import '../../../../router/app_router.dart';
 import '../shortcuts/app_shortcuts.dart';
 import '../../../../theme/app_palette.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../theme/app_tokens.dart';
 import '../../../../features/credentials/application/credential_health_provider.dart';
-import '../../../../features/credentials/application/credentials_provider.dart';
 import '../../../../features/credentials/application/vault_view_provider.dart';
 import '../../../../features/credentials/presentation/credential_detail_screen.dart';
 import '../../../../features/credentials/presentation/credential_form_screen.dart';
 import '../../../../features/credentials/presentation/security_audit_screen.dart';
 import '../../../../features/credentials/presentation/widgets/command_palette.dart';
-import '../../../../features/credentials/presentation/widgets/credential_card.dart';
 import '../../../../features/credentials/presentation/vault/vault_list.dart';
 import '../../../../shared/widgets/kit/bars.dart';
-import '../../../../features/folders/application/folders_provider.dart';
-import '../../../../features/folders/presentation/widgets/folder_tree.dart';
+import '../../../../features/folders/presentation/widgets/sidebar_folders.dart';
 import '../../../../features/settings/domain/entities/app_security_settings.dart';
 import '../../../../features/sync/application/sync_status_provider.dart';
-import '../../../../shared/widgets/empty_state.dart';
 import '../../../../features/secure_files/presentation/secure_files_screen.dart';
 import '../../../../features/settings/presentation/settings_screen.dart';
 import '../../../../features/vault_access/application/vault_state_provider.dart';
@@ -212,10 +208,7 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
     );
   }
 
-  Widget _buildMiddleListPane(int tabIndex) {
-    if (tabIndex != 1) return _buildVaultPane();
-    return _buildFoldersPane();
-  }
+  Widget _buildMiddleListPane(int tabIndex) => _buildVaultPane();
 
   /// La bóveda (PAN-2): la misma lista del celular, más densa en el panel. El
   /// detalle se abre a la derecha; las favoritas son un filtro, ya no pestaña.
@@ -252,6 +245,7 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
         ],
       ),
       body: VaultList(
+        dragToFolders: true,
         selectedId: ref.watch(desktopSelectedCredentialIdProvider),
         onOpen: (c) {
           ref.read(desktopSelectedCredentialIdProvider.notifier).state = c.id;
@@ -261,126 +255,6 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
         onAdd: create,
         onOpenSecurity: () =>
             ref.read(desktopSelectedNavigationProvider.notifier).state = 3,
-      ),
-    );
-  }
-
-  /// Carpetas: árbol arriba y lo de la carpeta abajo, con arrastrar para mover.
-  /// Se rehace en PAN-5.
-  Widget _buildFoldersPane() {
-    const tabIndex = 1;
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
-    final credentialsAsync = ref.watch(filteredCredentialsProvider);
-    final foldersAsync = ref.watch(foldersNotifierProvider);
-
-    return Scaffold(
-      backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        title: Text(
-          l10n.navFolders,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.create_new_folder_rounded,
-              color: palette.primary,
-            ),
-            tooltip: l10n.desktopNewFolderTooltip,
-            onPressed: () => _createRootFolder(context, ref),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: credentialsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Text(
-            l10n.commonErrorDetail('$e'),
-            style: TextStyle(color: palette.error),
-          ),
-        ),
-        data: (creds) {
-          if (tabIndex == 1) {
-            // Folders: tree (navigate) on top + credentials of the selected
-            // folder below. Clicking a credential opens it in the right pane.
-            final folders = foldersAsync.value ?? [];
-            final selFolderId = ref.watch(desktopSelectedFolderIdProvider);
-            final folderCreds = creds
-                .where((c) => c.categoryId == selFolderId && !c.isHidden)
-                .toList();
-            final selFolder = selFolderId == null
-                ? null
-                : folders.where((f) => f.id == selFolderId).firstOrNull;
-            final headerName = selFolder?.name ?? l10n.transferNoFolder;
-
-            return Column(
-              children: [
-                Expanded(
-                  flex: 5,
-                  child: FolderTree(
-                    folders: folders,
-                    selectedId: selFolderId,
-                    onSelect: (id) {
-                      ref.read(desktopSelectedFolderIdProvider.notifier).state =
-                          id;
-                      ref
-                              .read(
-                                desktopSelectedCredentialIdProvider.notifier,
-                              )
-                              .state =
-                          null;
-                      ref.read(desktopRightPaneModeProvider.notifier).state =
-                          RightPaneMode.none;
-                    },
-                  ),
-                ),
-                Divider(height: 1, color: palette.divider),
-                Expanded(
-                  flex: 4,
-                  child: folderCreds.isEmpty
-                      ? EmptyState(
-                          icon: Icons.lock_open_rounded,
-                          title: l10n.folderEmptyTitle,
-                          subtitle: l10n.folderEmptyDesc,
-                          compact: true,
-                        )
-                      : ListView(
-                          padding: const EdgeInsets.all(12),
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
-                              child: Text(
-                                '$headerName · ${l10n.folderItemCount(folderCreds.length)}',
-                                style: TextStyle(
-                                  color: palette.textMuted,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.6,
-                                ),
-                              ),
-                            ),
-                            ...folderCreds.map(
-                              (c) => Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: CredentialCard(
-                                  credential: c,
-                                  enableFolderDrag: true,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
-              ],
-            );
-          }
-
-          return const SizedBox.shrink();
-        },
       ),
     );
   }
@@ -421,46 +295,6 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
       credentialId: selectedId,
     );
   }
-
-  Future<void> _createRootFolder(BuildContext context, WidgetRef ref) async {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
-    final ctrl = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: palette.drawer,
-        title: Text(
-          l10n.folderDialogTitle,
-          style: TextStyle(color: palette.textPrimary),
-        ),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          style: TextStyle(color: palette.textPrimary),
-          decoration: InputDecoration(
-            labelText: l10n.folderNameLabel,
-            hintText: l10n.folderNameHint,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, ctrl.text.trim()),
-            child: Text(l10n.commonCreate),
-          ),
-        ],
-      ),
-    );
-    if (name != null && name.isNotEmpty) {
-      await ref
-          .read(foldersNotifierProvider.notifier)
-          .createFolder(name: name, parentId: null);
-    }
-  }
 }
 
 class _DesktopSidebar extends ConsumerWidget {
@@ -489,11 +323,6 @@ class _DesktopSidebar extends ConsumerWidget {
             icon: Icons.inventory_2_rounded,
             label: l10n.navVault,
             index: 0,
-          ),
-          _SidebarItemData(
-            icon: Icons.folder_rounded,
-            label: l10n.navFolders,
-            index: 1,
           ),
         ],
       ),
@@ -529,24 +358,51 @@ class _DesktopSidebar extends ConsumerWidget {
       ),
     ];
 
+    final vaultFolder = ref.watch(vaultFolderProvider);
+
     void select(int index) {
       ref.read(desktopSelectedNavigationProvider.notifier).state = index;
       // Reset details state on tab switch
       ref.read(desktopSelectedCredentialIdProvider.notifier).state = null;
-      ref.read(desktopSelectedFolderIdProvider.notifier).state = null;
       ref.read(desktopRightPaneModeProvider.notifier).state =
           RightPaneMode.none;
+      // "Bóveda" es la bóveda entera: quita el filtro de carpeta (PAN-5).
+      if (index == 0) ref.read(vaultFolderProvider.notifier).set(null);
     }
 
-    _SidebarItem buildItem(_SidebarItemData item) => _SidebarItem(
-      icon: item.icon,
-      label: item.label,
-      isSelected: selectedIndex == item.index,
-      collapsed: collapsed,
-      badge: item.badge,
-      badgeSemantics: item.badgeSemantics,
-      onTap: () => select(item.index),
-    );
+    // Una carpeta de la barra lateral filtra la bóveda (PAN-5).
+    void pickFolder(String id) {
+      select(0);
+      ref.read(vaultFolderProvider.notifier).set(id);
+    }
+
+    Widget buildItem(_SidebarItemData item) {
+      final tile = _SidebarItem(
+        icon: item.icon,
+        label: item.label,
+        isSelected:
+            selectedIndex == item.index &&
+            (item.index != 0 || vaultFolder == null),
+        collapsed: collapsed,
+        badge: item.badge,
+        badgeSemantics: item.badgeSemantics,
+        onTap: () => select(item.index),
+      );
+      if (item.index != 0) return tile;
+      // Soltar una fila sobre "Bóveda" la saca de su carpeta.
+      return SidebarFolderDrop(
+        folderId: null,
+        builder: (hovering) => hovering
+            ? DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: palette.ruleStrong),
+                  borderRadius: AppRadius.controlAll,
+                ),
+                child: tile,
+              )
+            : tile,
+      );
+    }
 
     // Flatten sections into the scrollable nav column: a header (or a hairline
     // when collapsed) before each group, then its items.
@@ -563,6 +419,14 @@ class _DesktopSidebar extends ConsumerWidget {
         );
       }
       navChildren.addAll(section.items.map(buildItem));
+      if (!collapsed && section.items.any((i) => i.index == 0)) {
+        navChildren.add(
+          SidebarFolders(
+            selectedId: selectedIndex == 0 ? vaultFolder : null,
+            onPick: pickFolder,
+          ),
+        );
+      }
     }
 
     return AnimatedContainer(

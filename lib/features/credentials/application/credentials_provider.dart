@@ -56,6 +56,16 @@ class CredentialsNotifier extends _$CredentialsNotifier {
     await refresh();
   }
 
+  /// Mueve varias a [folderId] (`null` = la bóveda) y refresca una sola vez
+  /// (PAN-5, elegir varias en la bóveda).
+  Future<void> moveManyToFolder(Iterable<String> ids, String? folderId) async {
+    final useCase = ref.read(saveCredentialUseCaseProvider);
+    for (final id in ids) {
+      await useCase.moveToFolder(id, folderId);
+    }
+    await refresh();
+  }
+
   /// Bulk-reassigns every credential in [fromFolderId] to [toFolderId] and
   /// refreshes. Used when a folder is deleted so credentials aren't orphaned.
   Future<void> reassignFolder(String fromFolderId, String? toFolderId) async {

@@ -36,9 +36,6 @@ class _SeededFolders extends FoldersNotifier {
   Future<List<Folder>> build() async => _folders;
 }
 
-Folder _folder(String id, String name) =>
-    Folder(id: id, name: name, createdAt: DateTime(2021));
-
 Credential _c(String id, String title, {bool favorite = false}) => Credential(
       id: id,
       type: CredentialType.password,
@@ -212,23 +209,6 @@ void main() {
     // Only the favorite remains once the Favorites destination is active.
     expect(find.text('Netflix'), findsWidgets);
     expect(find.text('GitHub'), findsNothing);
-  });
-
-  testWidgets('the Folders nav item swaps the middle pane for the folder tree',
-      (tester) async {
-    await pumpDesktop(
-      tester,
-      creds: [_c('1', 'GitHub')],
-      folders: [_folder('f1', 'Work'), _folder('f2', 'Personal')],
-    );
-
-    await tester.tap(find.text('Folders'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    // The tree lists the folders; the credential list is no longer the pane.
-    expect(find.text('Work'), findsWidgets);
-    expect(find.text('Personal'), findsWidgets);
   });
 
   testWidgets('selecting a credential opens its detail in the right pane',

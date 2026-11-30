@@ -48,6 +48,8 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
   detalle de cada tipo con lo más usado arriba (el código TOTP se copia sin huella; los secretos se revelan y copian con huella
   y se ocultan solos a los 30 s) y las acciones como botones a la vista (PAN-3);
   formulario de crear y editar con el tipo en pastillas, "Generar" bajo la contraseña, los botones de QR a la vista y lo poco
-  usado plegado en "Más opciones" (PAN-4).
+  usado plegado en "Más opciones" (PAN-4);
+  carpetas como filtro de la bóveda: se administran desde una hoja junto a su ruta, se eligen varias credenciales para
+  moverlas juntas y en Windows el árbol va en la barra lateral, donde se arrastra una credencial para moverla (PAN-5).
 - **Ideas sin aprobar** (extensión de navegador, widget de TOTP, auto-type...): [`IDEAS.md`](IDEAS.md). Una idea
   aprobada sale de ahí y entra al doc de su carril en [`../sesiones/`](../sesiones/README.md).

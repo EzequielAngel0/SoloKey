@@ -23,7 +23,8 @@ import '../domain/otpauth.dart';
 import '../infrastructure/screen_qr_scanner.dart';
 import 'credential_detail_screen.dart' show credentialTypeName;
 import 'qr_scanner_screen.dart';
-import 'widgets/folder_picker_sheet.dart';
+import '../../folders/presentation/folder_picker.dart';
+import '../application/vault_view_provider.dart';
 import 'widgets/password_generator_panel.dart';
 
 /// Los tipos que se crean a mano. Las passkeys las crea cada sitio.
@@ -100,11 +101,9 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        // En escritorio, la carpeta abierta es la de la credencial nueva.
-        if (ResponsiveLayout.isDesktop(context)) {
-          final folderId = ref.read(desktopSelectedFolderIdProvider);
-          if (folderId != null) setState(() => _folderId = folderId);
-        }
+        // La carpeta que filtra la bóveda es la de la credencial nueva.
+        final folderId = ref.read(vaultFolderProvider);
+        if (folderId != null) setState(() => _folderId = folderId);
         _captureBaseline();
       });
     }
@@ -579,13 +578,13 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
 
   Future<void> _pickFolder() async {
     FocusScope.of(context).unfocus();
-    final picked = await showModalBottomSheet<List<String?>>(
-      context: context,
-      backgroundColor: context.palette.sheet,
-      isScrollControlled: true,
-      builder: (_) => FolderPickerSheet(selectedFolderId: _folderId),
+    final picked = await showFolderPicker(
+      context,
+      title: AppLocalizations.of(context).formFolderLabel,
+      noneLabel: AppLocalizations.of(context).cardNoFolder,
+      selectedId: _folderId,
     );
-    if (picked != null && mounted) setState(() => _folderId = picked.first);
+    if (picked != null && mounted) setState(() => _folderId = picked.id);
   }
 
   // ── Validación ─────────────────────────────────────────────────────────

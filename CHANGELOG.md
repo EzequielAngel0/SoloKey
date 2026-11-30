@@ -9,6 +9,25 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Carpetas dentro de la bóveda con el kit (PAN-5, 2026-11-29)**: las carpetas son un filtro de la bóveda en celular y
+  escritorio (DEC-7), con lo que decidió el dueño. "Administrar carpeta", junto a la ruta, abre una hoja
+  (`showFolderManageSheet` con `showPaperActions` de DIS-10) con renombrar, nueva subcarpeta, favorita y borrar a la vista;
+  borrar pregunta a dónde pasa lo de adentro (la carpeta de arriba o la bóveda) y nunca borra credenciales. El selector de
+  carpeta (`folder_picker.dart`, `showFolderPicker`) es una hoja del kit con el árbol entero abierto y "Nueva carpeta", y lo
+  usan el filtro, el formulario y "Mover". En la bóveda, la pastilla "Elegir" marca varias filas y las mueve juntas
+  (`moveManyToFolder`, un solo refresco). En Windows se quita la pestaña Carpetas: el árbol vive en la barra lateral bajo
+  "Bóveda" (`SidebarFolders`), un clic filtra y soltar una fila arrastrada la mueve (sobre "Bóveda", la saca de su carpeta);
+  Ctrl+K "Nueva carpeta" deja la bóveda filtrada por ella. Una credencial nueva entra en la carpeta que filtra la bóveda.
+  Las carpetas van en tinta, sin elegir color (Tinta y papel, ADR-0013). Se borran `folder_screen.dart` y su ruta
+  `/folders/:id`, `folder_tree.dart`, `folder_breadcrumbs.dart`, `folder_options_sheet.dart`, `folder_picker_sheet.dart`,
+  `desktopSelectedFolderIdProvider` y sus pruebas de widgets (`folder_actions_test`, `folder_editor_test`,
+  `folder_screen_test`, `folder_tree_widget_test` y el caso de la pestaña en `desktop_main_layout_test`). E2E:
+  `vault_e2e_test` (crear desde el selector, administrar, elegir varias y moverlas, en Windows filtrar y arrastrar desde
+  la barra lateral, y borrar sin perder nada). Se arregla el rojo de `e2e-android` desde PAN-4 (línea 383, "ana"): en la
+  pantalla de 320x640 del emulador del CI la fila nueva queda abajo y la lista perezosa no la construye; `_waitInList` baja la
+  lista hasta verla. La edición y los nombres de carpeta se escriben con `_typeAndSubmit` (toca el campo y envía desde él: el
+  teclado de Android devuelve el texto viejo si el campo pierde el foco). Verde en un AVD nuevo de Android 14 como el del CI.
+  Cobertura de Dart: de 46,5 a 45,1 (lo medido, 45,17; excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets borradas).
 - **Guardia de contraste (DIS-14, 2026-11-29)**: `tool/guardia_contraste.dart` lee los tonos de `lib/theme/app_palette.dart`
   (claro y oscuro) y calcula el contraste WCAG de 82 pares: los tres niveles de tinta sobre las cuatro superficies, cada estado
   sobre las superficies y su fondo, tinta sobre los fondos de aviso, la letra de cada color lleno y el foco (3:1). Sale en rojo

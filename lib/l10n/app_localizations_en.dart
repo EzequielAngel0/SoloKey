@@ -1478,6 +1478,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrScanInvalid => 'This QR code doesn\'t work here';
 
   @override
+  String get folderDeleteKeepsItems => 'What\'s inside isn\'t deleted';
+
+  @override
+  String folderDeleteMoveTo(String name) {
+    return 'Move what\'s inside to \"$name\"';
+  }
+
+  @override
+  String get vaultPickFolderTitle => 'Show a folder';
+
+  @override
+  String get vaultPickFolderAll => 'Whole vault';
+
+  @override
+  String vaultMoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count to a folder',
+      one: 'Move to a folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vaultMovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Moved $count to the folder',
+      one: 'Moved to the folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelect => 'Select';
+
+  @override
+  String vaultSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+      zero: 'None selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelectAll => 'Select all';
+
+  @override
+  String get sidebarFoldersEmpty => 'No folders yet';
+
+  @override
   String get formDupTitle => 'Possible duplicate';
 
   @override
@@ -1502,17 +1559,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String folderDeleteKeepBody(String name) {
-    return 'Remove \"$name\"? Its subfolders and credentials are kept — choose where to move them. Nothing is deleted.';
+    return '\"$name\" is removed. Its subfolders and credentials aren\'t deleted: choose where they go.';
   }
 
   @override
   String get folderDeleteMoveToParent => 'Move contents to parent folder';
 
   @override
-  String get folderDeleteMoveToVault => 'Move contents to vault root';
+  String get folderDeleteMoveToVault => 'Move what\'s inside to the vault';
 
   @override
-  String get folderDeleted => 'Folder deleted';
+  String get folderDeleted => 'Folder removed';
 
   @override
   String get folderRename => 'Rename';
