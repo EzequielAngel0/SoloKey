@@ -9,12 +9,9 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
 import '../../features/credentials/domain/repositories/i_credential_repository.dart';
-import '../../features/folders/domain/entities/folder.dart';
-import '../../features/folders/domain/repositories/i_folder_repository.dart';
 import '../infrastructure/rust/api/backup.dart' as core;
 import '../infrastructure/rust/api/error.dart';
 import '../infrastructure/vault/vault_store.dart';
-import 'csv_import_service.dart';
 import 'rotation_schedule.dart';
 
 /// Carpeta centinela de los filtros de respaldo: las credenciales sin carpeta.
@@ -27,13 +24,11 @@ const String kNoFolderFilterId = '__no_folder__';
 class VaultExportService {
   VaultExportService(
     this._credRepo,
-    this._folderRepo,
     this._vault,
     this._rotation,
   );
 
   final ICredentialRepository _credRepo;
-  final IFolderRepository _folderRepo;
   final VaultStore _vault;
   final RotationSchedule _rotation;
 
@@ -161,30 +156,29 @@ class VaultExportService {
     }
   }
 
-  /// CSV de otro gestor: se lee en Dart hasta NUC-10.
-  DecryptedBackup parseCsvBackup(String csvContent, CsvImportService csvService) {
-    final credentials = csvService.parseCsv(csvContent);
-    if (credentials.isEmpty) {
-      throw ArgumentError('No se encontraron credenciales válidas en el archivo CSV');
+  /// Abre un archivo de otro gestor (NUC-10): un CSV (Chrome, Bitwarden, Firefox o el generico) o un texto con
+  /// enlaces `otpauth://`. Lo lee el nucleo (`importer.rs`) y queda en el nucleo igual que un respaldo: misma vista previa y
+  /// mismo [performSelectiveImport]. Lo ilegible da [ArgumentError]; el paquete `otpauth-migration://` de Google
+  /// Authenticator, [CoreFailure] con [FailureCode.unsupported].
+  Future<DecryptedBackup> openImport({
+    required Uint8List fileBytes,
+    required core.ImportSource source,
+  }) async {
+    try {
+      final o = await core.importOpen(
+        vault: _vault.handle,
+        bytes: fileBytes,
+        source: source,
+        nowMs: DateTime.now().millisecondsSinceEpoch,
+      );
+      return DecryptedBackup._core(o);
+    } on CoreFailure catch (e) {
+      if (e.code == FailureCode.unsupported) rethrow;
+      throw ArgumentError(e.code == FailureCode.corrupt
+          ? 'El archivo no se puede leer: debe ser texto UTF-8 de hasta 16 MiB'
+          : _message(e));
     }
-    return DecryptedBackup(credentials: credentials, folders: const []);
   }
-
-  /// Cuantas de [incoming] ya parecen estar en [existing] (mismo id, o mismo titulo y usuario).
-  static int countDuplicates(
-    List<Credential> incoming,
-    List<Credential> existing,
-  ) {
-    final ids = existing.map((c) => c.id).toSet();
-    final keys = existing.map(_dupKey).toSet();
-    return incoming
-        .where((c) => ids.contains(c.id) || keys.contains(_dupKey(c)))
-        .length;
-  }
-
-  static String _dupKey(Credential c) =>
-      '${c.title.trim().toLowerCase()} '
-      '${(c.username ?? '').trim().toLowerCase()}';
 
   /// Guarda de [backup] las credenciales de [typeFilter] en [folderFilter] (y esas carpetas).
   Future<ImportResult> performSelectiveImport({
@@ -194,35 +188,24 @@ class VaultExportService {
     required Set<String> folderFilter,
   }) async {
     try {
-      final opened = backup._opened;
-      final _Imported r;
-      if (opened != null) {
-        final out = await core.backupImport(
-          vault: _vault.handle,
-          backup: opened.backup,
-          mode: mode == ImportMode.replace
-              ? core.BackupImportMode.replace
-              : core.BackupImportMode.merge,
-          types: [for (final t in typeFilter) t.name],
-          folderIds: folderFilter.toList(),
-          nowMs: DateTime.now().millisecondsSinceEpoch,
-        );
-        await _rotation.rebuild(await _credRepo.getAll());
-        r = (
-          credentials: out.credentials,
-          folders: out.folders,
-          byType: _byType(out.byType),
-        );
-      } else {
-        r = await _importPlain(backup, mode, typeFilter, folderFilter);
-      }
+      final out = await core.backupImport(
+        vault: _vault.handle,
+        backup: backup._opened.backup,
+        mode: mode == ImportMode.replace
+            ? core.BackupImportMode.replace
+            : core.BackupImportMode.merge,
+        types: [for (final t in typeFilter) t.name],
+        folderIds: folderFilter.toList(),
+        nowMs: DateTime.now().millisecondsSinceEpoch,
+      );
+      await _rotation.rebuild(await _credRepo.getAll());
       return ImportResult(
         success: true,
         message:
-            'Importadas ${r.credentials} credenciales y ${r.folders} carpetas',
-        credentialsImported: r.credentials,
-        foldersImported: r.folders,
-        countsByType: r.byType,
+            'Importadas ${out.credentials} credenciales y ${out.folders} carpetas',
+        credentialsImported: out.credentials,
+        foldersImported: out.folders,
+        countsByType: _byType(out.byType),
       );
     } on CoreFailure catch (e) {
       return ImportResult(
@@ -230,41 +213,6 @@ class VaultExportService {
     } catch (e) {
       return ImportResult(success: false, message: 'Error al importar datos: $e');
     }
-  }
-
-  /// CSV y otpauth, por los repositorios (NUC-10 los pasa al nucleo).
-  Future<_Imported> _importPlain(
-    DecryptedBackup backup,
-    ImportMode mode,
-    Set<CredentialType> typeFilter,
-    Set<String> folderFilter,
-  ) async {
-    final creds = backup.credentials
-        .where((c) =>
-            typeFilter.contains(c.type) &&
-            folderFilter.contains(c.categoryId ?? kNoFolderFilterId))
-        .toList();
-    final folders =
-        backup.folders.where((f) => folderFilter.contains(f.id)).toList();
-    if (mode == ImportMode.replace) {
-      for (final c in await _credRepo.getAll()) {
-        await _credRepo.delete(c.id);
-      }
-      for (final f in await _folderRepo.getAll()) {
-        await _folderRepo.delete(f.id);
-      }
-    }
-    for (final f in folders) {
-      await _folderRepo.save(f);
-    }
-    for (final c in creds) {
-      await _credRepo.save(c);
-    }
-    final byType = <CredentialType, int>{};
-    for (final c in creds) {
-      byType[c.type] = (byType[c.type] ?? 0) + 1;
-    }
-    return (credentials: creds.length, folders: folders.length, byType: byType);
   }
 
   static Map<CredentialType, int> _byType(List<core.BackupTypeCount> counts) => {
@@ -288,12 +236,6 @@ class VaultExportService {
       };
 }
 
-typedef _Imported = ({
-  int credentials,
-  int folders,
-  Map<CredentialType, int> byType,
-});
-
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
 enum ImportMode { merge, replace }
@@ -301,60 +243,33 @@ enum ImportMode { merge, replace }
 /// Una credencial del respaldo para elegir que importar: tipo, carpeta y si ya existe.
 typedef BackupItem = ({CredentialType type, String folderKey, bool duplicate});
 
-/// Respaldo abierto. El `.skvault` vive descifrado en el nucleo (solo se ve su vista previa); el CSV y el
-/// otpauth traen las credenciales en Dart ([credentials]) hasta NUC-10.
+/// Respaldo o archivo de otro gestor abierto: vive descifrado en el nucleo hasta [close] y aqui solo se ve su vista
+/// previa (tipo, carpeta y si ya existe), sin nada secreto.
 class DecryptedBackup {
-  const DecryptedBackup({required this.credentials, required this.folders})
-      : _opened = null;
+  DecryptedBackup._core(this._opened);
 
-  DecryptedBackup._core(core.BackupOpened o)
-      : _opened = o,
-        credentials = const [],
-        folders = const [];
-
-  final core.BackupOpened? _opened;
-
-  /// Solo CSV y otpauth.
-  final List<Credential> credentials;
-  final List<Folder> folders;
+  final core.BackupOpened _opened;
 
   /// Entradas que el nucleo no entendio y no se importaran.
-  int get skipped => _opened?.skipped ?? 0;
+  int get skipped => _opened.skipped;
 
   /// Nombre de cada carpeta por id.
-  Map<String, String> get folderNames {
-    final o = _opened;
-    return o == null
-        ? {for (final f in folders) f.id: f.name}
-        : {for (final f in o.folders) f.id: f.name};
-  }
+  Map<String, String> get folderNames =>
+      {for (final f in _opened.folders) f.id: f.name};
 
-  /// Lo que trae, comparado con [existing] (el `.skvault` ya viene comparado por el nucleo).
-  List<BackupItem> items(List<Credential> existing) {
-    final o = _opened;
-    if (o == null) {
-      return [
-        for (final c in credentials)
-          (
-            type: c.type,
-            folderKey: c.categoryId ?? kNoFolderFilterId,
-            duplicate: VaultExportService.countDuplicates([c], existing) > 0,
-          ),
+  /// Lo que trae, ya comparado con la boveda por el nucleo (mismo id, o mismo titulo y usuario).
+  List<BackupItem> get items => [
+        for (final e in _opened.entries)
+          if (VaultExportService._type(e.credentialType) case final t?)
+            (
+              type: t,
+              folderKey: e.folderId ?? kNoFolderFilterId,
+              duplicate: e.duplicate,
+            ),
       ];
-    }
-    return [
-      for (final e in o.entries)
-        if (VaultExportService._type(e.credentialType) case final t?)
-          (
-            type: t,
-            folderKey: e.folderId ?? kNoFolderFilterId,
-            duplicate: e.duplicate,
-          ),
-    ];
-  }
 
   /// Pone a cero lo descifrado en el nucleo. Llamarlo al terminar (importado o cancelado).
-  Future<void> close() async => _opened?.backup.close();
+  Future<void> close() async => _opened.backup.close();
 }
 
 class ExportSummary {

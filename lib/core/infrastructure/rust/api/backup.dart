@@ -8,8 +8,8 @@ import 'error.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'vault.dart';
 
-// These functions are ignored because they are not marked as `pub`: `counts`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `counts`, `preview`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// Exporta a un SKVE3 cifrado con `password` (`utf8.encode` de lo tecleado; Argon2id 64 MiB, 3, 4).
 Future<BackupExport> backupExport({
@@ -36,6 +36,21 @@ Future<BackupOpened> backupOpen({
   bytes: bytes,
   password: password,
   localOffsetMinutes: localOffsetMinutes,
+);
+
+/// Abre un archivo de otro gestor (NUC-10) como un respaldo: misma vista previa y mismo [`backup_import`]; sus
+/// credenciales no salen del nucleo. Archivo de mas de 16 MiB: `Corrupt` (`TooLarge`); CSV que no es UTF-8 o sin
+/// cabecera: `Corrupt`; solo un `otpauth-migration://`: `Unsupported`.
+Future<BackupOpened> importOpen({
+  required VaultHandle vault,
+  required List<int> bytes,
+  required ImportSource source,
+  required PlatformInt64 nowMs,
+}) => RustLib.instance.api.crateApiBackupImportOpen(
+  vault: vault,
+  bytes: bytes,
+  source: source,
+  nowMs: nowMs,
 );
 
 /// Importa de `backup` las credenciales de `types` en `folder_ids` (y esas carpetas), en una transaccion.
@@ -134,6 +149,12 @@ enum BackupFileFormat {
 
   /// VGVAULT1, cifrado con la clave de la v1 (marzo de 2026).
   vgVault1,
+
+  /// CSV de otro gestor (NUC-10).
+  csv,
+
+  /// Texto con enlaces `otpauth://` (NUC-10).
+  otpauth,
 }
 
 /// Que entra en el respaldo. `credential_ids` manda (y se lleva sus carpetas y ancestros); si no, `types` y
@@ -263,4 +284,13 @@ class BackupTypeCount {
           runtimeType == other.runtimeType &&
           credentialType == other.credentialType &&
           count == other.count;
+}
+
+/// De donde viene un archivo de otro gestor.
+enum ImportSource {
+  /// CSV de Chrome, Bitwarden, Firefox o el generico.
+  csv,
+
+  /// Texto con uno o mas enlaces `otpauth://`.
+  otpauth,
 }

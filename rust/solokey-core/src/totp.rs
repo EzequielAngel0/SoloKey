@@ -196,7 +196,7 @@ pub fn parse_field(field: &str) -> Option<(Zeroizing<Vec<u8>>, Params)> {
 }
 
 /// `%XX` a bytes (el `=` del relleno puede venir como `%3D`).
-fn percent_decode(s: &str) -> Option<Zeroizing<Vec<u8>>> {
+pub(crate) fn percent_decode(s: &str) -> Option<Zeroizing<Vec<u8>>> {
     let b = s.as_bytes();
     let mut out = Zeroizing::new(Vec::with_capacity(b.len()));
     let mut i = 0;

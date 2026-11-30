@@ -19,7 +19,7 @@ import '../../folders/domain/entities/folder.dart';
 import '../application/credentials_provider.dart';
 import '../application/duplicate_detector.dart';
 import '../domain/entities/credential.dart';
-import '../domain/otpauth.dart';
+import '../../../core/infrastructure/rust/api/totp.dart' as core_totp;
 import '../infrastructure/screen_qr_scanner.dart';
 import 'credential_detail_screen.dart' show credentialTypeName;
 import 'qr_scanner_screen.dart';
@@ -482,20 +482,20 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
 
   // ── Autenticador: QR y enlace ──────────────────────────────────────────
 
-  /// Llena el autenticador con un enlace `otpauth://`. `false` si no lo era.
+  /// Llena el autenticador con un enlace `otpauth://` (lo lee el nucleo, NUC-10). `false` si no era un TOTP valido.
+  /// Si no es SHA-1, 6 digitos y 30 s, el campo guarda el enlace entero y el codigo sale con sus parametros.
   bool _applyOtpauth(String code, String okMsg) {
-    final l = AppLocalizations.of(context);
-    final otp = OtpauthParser.parse(code);
+    final otp = core_totp.otpauthParse(text: code);
     if (otp == null) return false;
-    final title = otp.accountName ?? otp.issuer;
+    final title = otp.account ?? otp.issuer;
     setState(() {
-      _totpSecretCtrl.text = otp.secret;
+      _totpSecretCtrl.text = otp.field;
       if (otp.issuer != null && _totpIssuerCtrl.text.isEmpty) {
         _totpIssuerCtrl.text = otp.issuer!;
       }
       if (title != null && _titleCtrl.text.isEmpty) _titleCtrl.text = title;
     });
-    _say(otp.isStandard ? okMsg : l.formTotpNonStandard);
+    _say(okMsg);
     return true;
   }
 

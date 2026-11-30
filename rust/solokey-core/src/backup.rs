@@ -81,6 +81,10 @@ pub enum BackupFormat {
     Skve2,
     Skve1,
     VgVault1,
+    /// CSV de otro gestor (NUC-10, `importer.rs`).
+    Csv,
+    /// Texto con enlaces `otpauth://` (NUC-10).
+    Otpauth,
 }
 
 /// Cabecera leida, sin cripto (lo que prueba el fuzz).
@@ -213,6 +217,7 @@ pub fn open(
             let key = legacy_key.ok_or(CoreError::LegacyBackup)?;
             crypto::decrypt(h.blob, key).map_err(|_| CoreError::LegacyBackup)?
         }
+        BackupFormat::Csv | BackupFormat::Otpauth => return Err(CoreError::Format),
     };
     parse_contents(&pt, h.format, local_offset_minutes)
 }
@@ -349,7 +354,7 @@ fn payload_check(k: &str) -> fn(&Value) -> bool {
 }
 
 /// Normaliza una credencial a la forma del registro (`CredentialDto.toRecord` de Dart). `None` si no sirve.
-fn credential(v: &Value, offset_ms: i64) -> Option<CredentialItem> {
+pub(crate) fn credential(v: &Value, offset_ms: i64) -> Option<CredentialItem> {
     let m = v.as_object()?;
     let id = valid_id(m.get("id"))?;
     let t = m.get("type")?.as_str()?;
@@ -777,7 +782,7 @@ struct HistMeta<'a> {
     created_at: Option<i64>,
 }
 
-fn new_uuid() -> String {
+pub(crate) fn new_uuid() -> String {
     let mut b = crypto::random_bytes(16);
     b[6] = (b[6] & 0x0f) | 0x40;
     b[8] = (b[8] & 0x3f) | 0x80;

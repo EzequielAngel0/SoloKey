@@ -176,6 +176,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KdfConfig dco_decode_box_autoadd_kdf_config(dynamic raw);
 
   @protected
+  OtpauthLink dco_decode_box_autoadd_otpauth_link(dynamic raw);
+
+  @protected
   TotpNow dco_decode_box_autoadd_totp_now(dynamic raw);
 
   @protected
@@ -195,6 +198,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
+  ImportSource dco_decode_import_source(dynamic raw);
 
   @protected
   InitiatorDone dco_decode_initiator_done(dynamic raw);
@@ -239,6 +245,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  OtpauthLink? dco_decode_opt_box_autoadd_otpauth_link(dynamic raw);
+
+  @protected
   TotpNow? dco_decode_opt_box_autoadd_totp_now(dynamic raw);
 
   @protected
@@ -249,6 +258,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  OtpauthLink dco_decode_otpauth_link(dynamic raw);
 
   @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
@@ -429,6 +441,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KdfConfig sse_decode_box_autoadd_kdf_config(SseDeserializer deserializer);
 
   @protected
+  OtpauthLink sse_decode_box_autoadd_otpauth_link(SseDeserializer deserializer);
+
+  @protected
   TotpNow sse_decode_box_autoadd_totp_now(SseDeserializer deserializer);
 
   @protected
@@ -448,6 +463,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
+  ImportSource sse_decode_import_source(SseDeserializer deserializer);
 
   @protected
   InitiatorDone sse_decode_initiator_done(SseDeserializer deserializer);
@@ -500,6 +518,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  OtpauthLink? sse_decode_opt_box_autoadd_otpauth_link(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TotpNow? sse_decode_opt_box_autoadd_totp_now(SseDeserializer deserializer);
 
   @protected
@@ -512,6 +535,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  OtpauthLink sse_decode_otpauth_link(SseDeserializer deserializer);
 
   @protected
   (String, String) sse_decode_record_string_string(
@@ -723,6 +749,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_otpauth_link(
+    OtpauthLink self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_totp_now(TotpNow self, SseSerializer serializer);
 
   @protected
@@ -745,6 +777,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_import_source(ImportSource self, SseSerializer serializer);
 
   @protected
   void sse_encode_initiator_done(InitiatorDone self, SseSerializer serializer);
@@ -816,6 +851,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_otpauth_link(
+    OtpauthLink? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_totp_now(
     TotpNow? self,
     SseSerializer serializer,
@@ -835,6 +876,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     Uint8List? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_otpauth_link(OtpauthLink self, SseSerializer serializer);
 
   @protected
   void sse_encode_record_string_string(

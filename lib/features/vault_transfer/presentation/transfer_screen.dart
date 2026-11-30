@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,8 +5,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../app/di/injection.dart';
 import '../../../core/services/vault_export_service.dart';
-import '../../../core/services/csv_import_service.dart';
-import '../../../core/services/otpauth_import_service.dart';
+import '../../../core/infrastructure/rust/api/backup.dart' show ImportSource;
+import '../../../core/infrastructure/rust/api/error.dart';
 import '../../../core/services/backup_reminder_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../features/credentials/application/credentials_provider.dart';
@@ -169,10 +167,19 @@ class _TransferScreenState extends ConsumerState<TransferScreen>
     try {
       final picked = await FilePicker.pickFile();
       if (picked == null) return;
-      final bytes = await picked.readAsBytes();
-      final csv = utf8.decode(bytes);
-      backup = getIt<VaultExportService>()
-          .parseCsvBackup(csv, getIt<CsvImportService>());
+      // El nucleo lee el CSV (NUC-10): las contrasenas no pasan a texto de Dart.
+      backup = await getIt<VaultExportService>().openImport(
+          fileBytes: await picked.readAsBytes(), source: ImportSource.csv);
+      if (backup.items.isEmpty) {
+        await backup.close();
+        if (mounted) {
+          _snack(
+              l10n.transferImportCsvError(
+                  'No se encontraron credenciales válidas en el archivo CSV'),
+              error: true);
+        }
+        return;
+      }
     } catch (e) {
       if (mounted) _snack(l10n.transferImportCsvError('$e'), error: true);
       return;
@@ -196,20 +203,24 @@ class _TransferScreenState extends ConsumerState<TransferScreen>
     try {
       final picked = await FilePicker.pickFile();
       if (picked == null) return;
-      final bytes = await picked.readAsBytes();
-      final content = utf8.decode(bytes, allowMalformed: true);
-      final service = OtpAuthImportService();
-      final creds = service.parse(content);
-      if (creds.isEmpty) {
-        _snack(
-          service.containsMigrationPayload(content)
-              ? l10n.transferOtpauthMigrationUnsupported
-              : l10n.transferOtpauthNone,
-          error: true,
-        );
+      // El nucleo lee los enlaces (NUC-10); los HOTP y los rotos no entran.
+      backup = await getIt<VaultExportService>().openImport(
+          fileBytes: await picked.readAsBytes(), source: ImportSource.otpauth);
+      if (backup.items.isEmpty) {
+        await backup.close();
+        if (mounted) _snack(l10n.transferOtpauthNone, error: true);
         return;
       }
-      backup = DecryptedBackup(credentials: creds, folders: const []);
+    } on CoreFailure catch (e) {
+      if (mounted) {
+        _snack(
+          e.code == FailureCode.unsupported
+              ? l10n.transferOtpauthMigrationUnsupported
+              : l10n.transferImportError(e.message),
+          error: true,
+        );
+      }
+      return;
     } catch (e) {
       if (mounted) _snack(l10n.transferImportError('$e'), error: true);
       return;
@@ -232,14 +243,11 @@ class _TransferScreenState extends ConsumerState<TransferScreen>
   }
 
   Future<void> _selectAndImport(DecryptedBackup backup) async {
-    final existing =
-        ref.read(credentialsNotifierProvider).value ?? const [];
     final selection = await showModalBottomSheet<_ImportSelection>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) =>
-          _ImportSelectionSheet(backup: backup, existing: existing),
+      builder: (_) => _ImportSelectionSheet(backup: backup),
     );
     if (selection == null || !mounted) return;
 
@@ -840,13 +848,10 @@ class _ImportSelection {
 /// Bottom sheet that previews a decrypted backup and lets the user pick which
 /// credential types and folders to import before anything is persisted.
 class _ImportSelectionSheet extends StatefulWidget {
-  const _ImportSelectionSheet({required this.backup, required this.existing});
+  const _ImportSelectionSheet({required this.backup});
 
+  /// Ya comparado con la boveda por el nucleo (cuales estan duplicadas).
   final DecryptedBackup backup;
-
-  /// Current vault credentials, used to preview how many of the selected items
-  /// already exist (duplicates) before applying the import.
-  final List<Credential> existing;
 
   @override
   State<_ImportSelectionSheet> createState() => _ImportSelectionSheetState();
@@ -856,7 +861,7 @@ class _ImportSelectionSheetState extends State<_ImportSelectionSheet> {
   final Map<CredentialType, int> _typeCounts = {};
   final Map<String, int> _folderCounts = {}; // key -> count
   late final Map<String, String> _folderNames = widget.backup.folderNames;
-  late final List<BackupItem> _items = widget.backup.items(widget.existing);
+  late final List<BackupItem> _items = widget.backup.items;
   final Set<CredentialType> _selectedTypes = {};
   final Set<String> _selectedFolderKeys = {};
 
