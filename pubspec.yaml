@@ -72,7 +72,6 @@ dependencies:
   # ── Native Notifications & Background Services ─────────────────
   # 23 pide compileSdk 37 (android/app/build.gradle.kts) y AGP 9.1 (pla-10).
   flutter_local_notifications: 23.0.2
-  local_notifier: ^0.1.6
   workmanager: ^0.10.0
   # Arranque con Windows (lib/app/autostart.dart, pla-10: launch_at_startup fijaba win32 5).
   win32_registry: ^3.0.3

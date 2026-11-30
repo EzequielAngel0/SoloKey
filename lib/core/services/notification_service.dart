@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
-import 'package:local_notifier/local_notifier.dart';
+import 'package:path/path.dart' as p;
 
 import '../../app/desktop_window.dart';
 import '../../l10n/app_localizations.dart';
@@ -31,6 +31,27 @@ Future<AppLocalizations> _loadNotifL10n() {
 bool get _isDesktop =>
     !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 bool get _isMobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+bool get _isWindows => !kIsWeb && Platform.isWindows;
+
+// PLA-17: avisos de Windows con flutter_local_notifications (antes local_notifier, que fijaba el AUMID con
+// su appName y creaba un acceso directo que nunca corregia, PLA-12). El AUMID es el del runner (main.cpp) y
+// el del acceso del instalador. El GUID es el activador COM del toque: fijo, porque va al registro
+// (HKCU\Software\Classes\AppUserModelId\<aumid>, CustomActivator) y el desinstalador lo borra.
+const String _kWindowsAumid = 'com.angelezequiel.solokey';
+const String _kWindowsActivatorGuid = '83b37c09-441c-4fac-a098-7efee4487cb0';
+
+/// Icono del aviso en Windows: el logo que va en los assets, junto al .exe.
+String? _windowsIconPath() {
+  final icon = p.join(
+    File(Platform.resolvedExecutable).parent.path,
+    'data',
+    'flutter_assets',
+    'assets',
+    'logo',
+    'solokey_icon.png',
+  );
+  return File(icon).existsSync() ? icon : null;
+}
 
 /// Creates/updates the Android channel so [Importance.high] is honoured.
 Future<void> _ensureAndroidChannel(
@@ -183,7 +204,7 @@ Future<void> runBackgroundRotationCheck() async {
 // ── Foreground service (DI singleton) ─────────────────────────────────────────
 
 /// Coordinates native rotation reminders in the foreground:
-/// `local_notifier` banners on desktop, `flutter_local_notifications` on mobile.
+/// `flutter_local_notifications` on Android and Windows (PLA-17).
 /// On desktop it also runs a periodic in-process daemon while the app sits in
 /// the system tray.
 @lazySingleton
@@ -191,7 +212,7 @@ class NotificationService {
   NotificationService(this._rotation);
 
   final RotationSchedule _rotation;
-  final FlutterLocalNotificationsPlugin _mobilePlugin =
+  final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
@@ -205,15 +226,15 @@ class NotificationService {
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
           iOS: DarwinInitializationSettings(),
         );
-        await _mobilePlugin.initialize(
+        await _plugin.initialize(
           settings: init,
           onDidReceiveNotificationResponse: _onMobileTap,
           onDidReceiveBackgroundNotificationResponse:
               notificationActionBackground,
         );
-        await _ensureAndroidChannel(_mobilePlugin, await _loadNotifL10n());
+        await _ensureAndroidChannel(_plugin, await _loadNotifL10n());
 
-        final android = _mobilePlugin
+        final android = _plugin
             .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin
             >();
@@ -221,14 +242,14 @@ class NotificationService {
         // del sistema tapa la app y la E2E se queda esperando.
         if (!isIsolatedDataDir) await android?.requestNotificationsPermission();
 
-        final ios = _mobilePlugin
+        final ios = _plugin
             .resolvePlatformSpecificImplementation<
               IOSFlutterLocalNotificationsPlugin
             >();
         await ios?.requestPermissions(alert: true, badge: true, sound: true);
 
         // Handle a cold start triggered by tapping a notification (or action).
-        final launch = await _mobilePlugin.getNotificationAppLaunchDetails();
+        final launch = await _plugin.getNotificationAppLaunchDetails();
         final resp = launch?.notificationResponse;
         final payload = resp?.payload;
         if ((launch?.didNotificationLaunchApp ?? false) && payload != null) {
@@ -256,7 +277,19 @@ class NotificationService {
           }
         }
       }
-      // Desktop: `local_notifier` is set up once in main() before runApp.
+      if (_isWindows) {
+        await _plugin.initialize(
+          settings: InitializationSettings(
+            windows: WindowsInitializationSettings(
+              appName: 'SoloKey',
+              appUserModelId: _kWindowsAumid,
+              guid: _kWindowsActivatorGuid,
+              iconPath: _windowsIconPath(),
+            ),
+          ),
+          onDidReceiveNotificationResponse: _onDesktopTap,
+        );
+      }
       _initialized = true;
     } catch (_) {
       // Never let notification setup crash the app.
@@ -280,7 +313,7 @@ class NotificationService {
       ),
       iOS: const DarwinNotificationDetails(),
     );
-    await _mobilePlugin.show(
+    await _plugin.show(
       id: _kApprovalNotificationId,
       title: l10n.notifApprovalTitle,
       body: desktopName.isEmpty
@@ -298,16 +331,13 @@ class NotificationService {
     if (count <= 0) return;
     await initialize();
     final l10n = await _loadNotifL10n();
-    if (_isDesktop) {
-      final notification = LocalNotification(
+    if (_isWindows) {
+      await _plugin.show(
+        id: _kSyncNotificationId,
         title: l10n.notifSyncTitle,
         body: l10n.notifSyncBody(count),
+        payload: _kSyncPayload,
       );
-      notification.onClick = () {
-        DesktopWindow.bringToFront();
-        NotificationNavigation.openSync();
-      };
-      await notification.show();
     } else if (_isMobile) {
       final details = NotificationDetails(
         android: AndroidNotificationDetails(
@@ -319,7 +349,7 @@ class NotificationService {
         ),
         iOS: const DarwinNotificationDetails(),
       );
-      await _mobilePlugin.show(
+      await _plugin.show(
         id: _kSyncNotificationId,
         title: l10n.notifSyncTitle,
         body: l10n.notifSyncBody(count),
@@ -337,10 +367,15 @@ class NotificationService {
       if (due.isEmpty) return;
 
       final l10n = await _loadNotifL10n();
-      if (_isDesktop) {
-        await _showDesktopRotation(due, l10n);
+      if (_isWindows) {
+        await _plugin.show(
+          id: _kRotationNotificationId,
+          title: l10n.notifRotationTitle,
+          body: l10n.notifRotationBodyCount(due.length),
+          payload: due.map((d) => d.id).join(','),
+        );
       } else if (_isMobile) {
-        await _showMobileRotation(_mobilePlugin, due, l10n);
+        await _showMobileRotation(_plugin, due, l10n);
       }
       await _rotation.markPrompted(
         due.map((d) => d.id),
@@ -363,23 +398,10 @@ class NotificationService {
     );
   }
 
-  Future<void> _showDesktopRotation(
-    List<DueRotation> due,
-    AppLocalizations l10n,
-  ) async {
-    final notification = LocalNotification(
-      title: l10n.notifRotationTitle,
-      body: l10n.notifRotationBodyCount(due.length),
-    );
-    notification.onClick = () {
-      DesktopWindow.bringToFront();
-      if (due.length == 1) {
-        NotificationNavigation.openCredential(due.single.id);
-      } else {
-        NotificationNavigation.openRotation();
-      }
-    };
-    await notification.show();
+  /// Toque en un aviso de Windows: trae la ventana (puede estar en la bandeja) y navega como en el celular.
+  void _onDesktopTap(NotificationResponse response) {
+    DesktopWindow.bringToFront();
+    _onMobileTap(response);
   }
 
   void _onMobileTap(NotificationResponse response) {
@@ -399,7 +421,7 @@ class NotificationService {
       case NotificationTapKind.snooze:
         // Posponer 3 dias: empuja el ultimo aviso al futuro en la agenda.
         unawaited(_snooze(action.credentialId!));
-        unawaited(_mobilePlugin.cancel(id: _kRotationNotificationId));
+        unawaited(_plugin.cancel(id: _kRotationNotificationId));
       case NotificationTapKind.openCredential:
         // Toque normal o [Cambiar contraseña] → abre el detalle de la credencial.
         NotificationNavigation.openCredential(action.credentialId!);

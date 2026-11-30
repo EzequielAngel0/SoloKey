@@ -12,9 +12,15 @@ Aprobado por el dueño el 2026-11-30, al cerrar la sesión de PLA-12 a 14 ([`D_H
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
 | 1 | PLA-15 | APK "SoloKey develop" (id `.develop`) que se instala junto a la app publicada sin tocar su bóveda (corte v2.0.0) | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
-| 2 | PLA-17 | Avisos de Windows con `flutter_local_notifications` (ya está) y fuera `local_notifier` (corte v2.0.0) | M | ☐ | [PLA-15 a 18](#pla-15-a-18) |
 | 3 | PLA-16 | El CI cancela la corrida vieja cuando llega otro push a la misma rama o PR (`concurrency`) | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
 | 4 | PLA-18 | `nsd`, `desktop_drop` y `workmanager` con el plugin de Kotlin que AGP 9 va a quitar: subirlos o reemplazarlos | M | ☐ | [PLA-15 a 18](#pla-15-a-18) |
+| 5 | PLA-9 | `flutter_secure_storage` 11 (destrabado: el celular del dueño abrió develop con la 10 el 2026-11-30) | S | ☐ | [PLA-9 y PLA-10](#pla-9-y-pla-10) |
+
+## Hecho, falta el dueño
+
+| ID | Qué | Falta de ti | Luego el agente |
+|---|---|---|---|
+| PLA-17 | Avisos de Windows con `flutter_local_notifications`, sin `local_notifier` | Con el instalador de develop: que el aviso de sync o de rotación salga con el nombre y la S, y que tocarlo abra la app | Si algo falla, arreglarlo; si no, nada |
 
 ## Aprobado, sin desarrollar (el dueño dice cuándo)
 
@@ -25,7 +31,6 @@ Nada.
 | ID | Qué | Esf. | Lo destraba |
 |---|---|---|---|
 | PLA-2 | Empaquetado macOS, Linux e iOS | XL | Hardware; diferido por el dueño |
-| PLA-9 | `flutter_secure_storage` 11 | S | Que el celular del dueño haya abierto un build con la 10 (la 11 ya no lee EncryptedSharedPreferences de la v9) |
 | PLA-11 | `desktop_drop` 0.9 (API `onDrop` con `items`; el cambio está en [PLA-9 y PLA-10](#pla-9-y-pla-10)) | S | Una `file_picker` que acepte `cross_file` 0.4 (la 13.4.1 fija la 0.3) |
 
 ## Necesita de otros carriles
