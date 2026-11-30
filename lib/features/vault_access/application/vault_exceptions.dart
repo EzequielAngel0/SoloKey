@@ -12,6 +12,11 @@ class WrongMasterPasswordException implements Exception {
   final Duration lockoutAfter;
 }
 
+/// La migracion de la v1 fallo con la maestra correcta: la v1 queda intacta.
+class VaultMigrationFailedException implements Exception {
+  const VaultMigrationFailedException();
+}
+
 /// Thrown when the vault was wiped because the configured failed-attempt
 /// threshold was reached.
 class VaultWipedException implements Exception {

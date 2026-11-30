@@ -17,8 +17,6 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 |---|---|---|
 | C | La llave SSH privada generada pasa por el formulario (campo editable) y se guarda como el resto de la credencial. Si se quiere que no toque Dart: el formulario pide al núcleo "generar y guardar" y solo muestra la pública | Cerrar del todo el "privada ya cifrada" de NUC-9 |
 | D | `cargo install --locked cargo-expand --version 1.0.127` en la etapa Rust de `solokey-build`: `rust/puente.ps1` lo instala en cada corrida (la última pide rustc 1.96) | Regenerar el puente rápido |
-| C | Tras migrar, si el almacén tiene `recovery_reset_needed` (`kRecoveryResetNeeded`), pedir generar un código nuevo (`RecoveryService.generateRecoveryCode`) y borrar la marca; textos de la migración (avance, éxito, error con la v1 intacta) | Que la bóveda migrada vuelva a tener código |
-| C | El aviso agrupado de rotación abre la app (`NotificationTapKind.openApp`): mostrar dentro, tras desbloquear, cuáles toca cambiar | Decisión del dueño 2026-11-20: el aviso de fondo no lleva nombres |
 | E | Las E2E necesitan `--dart-define=SOLOKEY_DATA_DIR` (ya en el runner, `tests.yml` y `tool/build.ps1 -E2e`); sin ella, las que borran se omiten. CAL-5 puede quitar el respaldo de la bóveda real del runner | Ya no tocan la bóveda real |
 | E | Los vectores de la v1 se regeneran desde `main` (`generar_vectores.dart` salió de develop con drift) | Saberlo si se rehacen |
 | D | El volumen `solokey-build-target` compartido + `tar` que conserva fechas: cargo puede dar por frescas fuentes cambiadas si otra sesión compiló después. Hoy: `touch` a los `.rs` cambiados antes de `tool/build.ps1 -Nucleo` | Que `rust/dist` no salga viejo ("Content hash ... different") |

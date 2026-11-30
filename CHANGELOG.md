@@ -9,6 +9,17 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **La migración de la v1 se ve y pide el código nuevo (pedido de A, 2026-11-30)**: al desbloquear una v1, el botón dice
+  "Actualizando tu bóveda" (`UnlockVaultUseCase.willMigrate`, que lee `VaultStore.needsMigration`; la biometría se esconde
+  porque no puede migrar). Si la migración falla con la maestra correcta, `VaultMigrationFailedException` y
+  `VaultErrorKind.migrationFailed`: "No se pudo actualizar; tu bóveda anterior sigue intacta". Al entrar, si la v1 tenía
+  código (`recovery_reset_needed`), `RecoveryUpdateScreen` (`/recovery-update`): "Tu bóveda se actualizó", el código nuevo una
+  vez y la confirmación de un grupo, como el primer uso (`RecoveryCodeConfirm`, ahora compartido con `setup_screen.dart`).
+  No se salta: `VaultStore.recoveryUpdatePending` se lee al abrir y el guardia de rutas manda ahí cualquier ruta (atajos y
+  notificaciones incluidos) hasta confirmarlo; luego borra la marca. 4 textos nuevos. E2E: `migracion_v1_test` ahora
+  desbloquea por la pantalla (v1 ilegible con el aviso y la v1 intacta, maestra incorrecta, el botón, el código nuevo que
+  no se salta, el grupo equivocado y el correcto, el código que sirve, reabrir sin volver a pedirlo) y revisa las dos
+  pantallas al 200 %, en claro y oscuro, es y en.
 - **Escritorio con la barra del celular, el teclado entero y Quick-Fill en la paleta (PAN-9, 2026-11-30)**:
   `desktop_main_layout.dart` reescrito con el kit: barra lateral con `NavItem` (Bóveda con el árbol de carpetas, Seguridad con
   su cuenta, Sincronización con su estado en un segundo renglón; Ajustes y Bloquear abajo, Bloquear sin rojo), `SoloKeyMark`,

@@ -61,6 +61,7 @@ class VaultStore {
 
   DataLocation? _location;
   String? _createdRecoveryCode;
+  bool _recoveryUpdatePending = false;
 
   Future<DataLocation> location() async =>
       _location ??= await resolveDataLocation();
@@ -72,6 +73,27 @@ class VaultStore {
     final loc = await location();
     if (await _hasV2(loc)) return true;
     return _hasV1(loc);
+  }
+
+  /// Desbloquear con la maestra migrara una v1 (solo hay v1).
+  Future<bool> needsMigration() async {
+    final loc = await location();
+    return !await _hasV2(loc) && await _hasV1(loc);
+  }
+
+  /// Abierta y con el codigo de la v1 sin reemplazar: el guardia de rutas no deja pasar de la pantalla del
+  /// codigo nuevo (C). Se lee al abrir, para que el guardia (sincrono) no espere al almacen.
+  bool get recoveryUpdatePending => _recoveryUpdatePending && isOpen;
+
+  /// El codigo nuevo ya se guardo y confirmo.
+  Future<void> recoveryUpdated() async {
+    await _storage.delete(key: kRecoveryResetNeeded);
+    _recoveryUpdatePending = false;
+  }
+
+  Future<void> _readRecoveryFlag() async {
+    _recoveryUpdatePending =
+        await _storage.read(key: kRecoveryResetNeeded) == '1';
   }
 
   Future<bool> _hasV2(DataLocation loc) async =>
@@ -113,6 +135,7 @@ class VaultStore {
       password: utf8.encode(password),
     );
     _session.attach(handle);
+    await _readRecoveryFlag();
     return migrated;
   }
 
@@ -147,6 +170,7 @@ class VaultStore {
     final loc = await location();
     final handle = await core.vaultOpenWithKey(dataDir: loc.dataDir, key: key);
     _session.attach(handle);
+    await _readRecoveryFlag();
   }
 
   /// Si el codigo de recuperacion sirve, sin cambiar nada.

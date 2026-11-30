@@ -45,10 +45,14 @@ class UnlockVaultUseCase {
     }
 
     final settings = await _settingsRepo.getSettings();
+    final migrating = await _vault.needsMigration();
     try {
       await _vault.open(masterPassword);
     } on CoreFailure catch (e) {
-      if (e.code != FailureCode.wrongPassword) rethrow;
+      if (e.code != FailureCode.wrongPassword) {
+        if (migrating) throw const VaultMigrationFailedException();
+        rethrow;
+      }
       final state = await _guard.recordFailure();
       if (BruteForceGuard.shouldWipe(
           state.failedAttempts, settings.wipeAfterFailedAttempts)) {
@@ -56,6 +60,9 @@ class UnlockVaultUseCase {
         throw const VaultWipedException();
       }
       throw WrongMasterPasswordException(state.lockoutRemaining);
+    } catch (_) {
+      if (migrating) throw const VaultMigrationFailedException();
+      rethrow;
     }
 
     await _guard.recordSuccess();
@@ -67,6 +74,9 @@ class UnlockVaultUseCase {
     await _afterOpen();
     return VaultSession.unlocked(autoLockMinutes: settings.autoLockMinutes);
   }
+
+  /// Desbloquear con la maestra migrara la v1 (la pantalla lo dice en el boton).
+  Future<bool> willMigrate() => _vault.needsMigration();
 
   Future<VaultSession> executeBiometrics() async {
     final settings = await _settingsRepo.getSettings();

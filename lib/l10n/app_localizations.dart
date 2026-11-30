@@ -435,6 +435,30 @@ abstract class AppLocalizations {
   /// **'No se pudo desbloquear la bóveda.'**
   String get unlockGenericError;
 
+  /// No description provided for @unlockMigrating.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizando tu bóveda'**
+  String get unlockMigrating;
+
+  /// No description provided for @unlockMigrationFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo actualizar; tu bóveda anterior sigue intacta.'**
+  String get unlockMigrationFailed;
+
+  /// No description provided for @recoveryUpdateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu bóveda se actualizó'**
+  String get recoveryUpdateTitle;
+
+  /// No description provided for @recoveryUpdateBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu código de recuperación viejo ya no sirve. Guarda este nuevo: es la única forma de entrar si olvidas tu contraseña maestra.'**
+  String get recoveryUpdateBody;
+
   /// No description provided for @unlockWithWindowsHello.
   ///
   /// In es, this message translates to:
