@@ -4,10 +4,14 @@
 //! vive en tipos que se ponen a cero al soltarse (`Zeroizing`).
 
 pub mod api;
+pub mod backup;
 pub mod crypto;
 pub mod error;
+pub mod importer;
 pub mod migrate_v1;
+pub mod ssh;
 pub mod sync;
+pub mod totp;
 pub mod v1;
 pub mod vault;
 

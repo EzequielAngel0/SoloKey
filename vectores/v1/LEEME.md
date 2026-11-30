@@ -12,6 +12,7 @@ contraseñas y datos de aquí no son de nadie y pueden estar en un repo público
 | `boveda/vault_guard_db.sqlite` | La BD drift tal cual (esquema v10, `PRAGMA user_version`) |
 | `boveda/secure_files/*.enc` | Los archivos seguros cifrados (`nonce ‖ ct ‖ tag` con la clave de la bóveda) |
 | `boveda/export.skvault` | Una exportación (`SKVE2`, sal propia, Argon2id 64 MiB, 3, 2) con su contraseña en `vectores.json` |
+| `respaldos/skve1.skvault`, `respaldos/vgvault1.skvault` | El mismo contenido que `export.skvault` cifrado como los formatos viejos de la v1 (marzo y abril de 2026): magia de 8 bytes y AES-GCM con la clave de la bóveda (`derivedKeyHex`), sin sal; el de VGVAULT1 sin la clave `version`. Los genera `tool/vectores_v1/respaldos_viejos.ps1` (Python en Podman) desde `export.skvault` (NUC-7) |
 
 El almacén seguro (Keystore en Android, DPAPI en Windows) no se puede copiar como archivo fuera de su equipo: va como mapa
 clave → valor en `vectores.json` (`boveda.secureStorage`), que es lo que la migración leerá por el plugin.
@@ -47,7 +48,7 @@ en la imagen de CI de Linux (`tool/ci-linux.ps1`), donde la bóveda real del due
 (desbloqueo desde cero, archivos, exportación, doble cifrado) y falla si algo no vuelve igual. Cada corrida cambia sales, nonces
 e ids aleatorios: regenerar solo si cambia lo que la v1 escribe, nunca para "actualizar".
 
-Para comprobarlos sin Dart (Python en Podman, rederiva y descifra todo y lo compara con `vectores.json`):
+Para comprobarlos sin Dart (Python en Podman, rederiva y descifra todo y lo compara con `vectores.json`; también los respaldos viejos y el SKVE3 de `vectores/v2/`):
 
 ```powershell
 .\tool\vectores_v1\verificar.ps1

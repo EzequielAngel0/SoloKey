@@ -2,7 +2,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:otp/otp.dart';
+import '../../../../app/di/injection.dart';
+import '../../../../core/infrastructure/vault/vault_store.dart';
 import '../../../../core/presentation/layouts/desktop_layout_state.dart';
 import '../../../../core/presentation/layouts/responsive_layout.dart';
 import '../../../../core/utils/auth_helper.dart';
@@ -446,7 +447,7 @@ class _TotpVisualizerState extends State<_TotpVisualizer> {
   void initState() {
     super.initState();
     _updateCode();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _updateProgress());
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _updateCode());
   }
 
   @override
@@ -455,32 +456,21 @@ class _TotpVisualizerState extends State<_TotpVisualizer> {
     super.dispose();
   }
 
-  void _updateProgress() {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final remaining = 30 - ((now / 1000).round() % 30);
-    if (remaining == 30) _updateCode();
-    if (mounted) setState(() => _progress = remaining / 30.0);
-  }
-
-  void _updateCode() {
+  /// Cada segundo: el codigo y lo que le queda los da el nucleo (NUC-8); la semilla no pasa por aqui.
+  Future<void> _updateCode() async {
     final secret = widget.credential.password;
     if (secret == null || secret.isEmpty) return;
-    try {
-      final cleanSecret = secret.replaceAll(RegExp(r'\s|-'), '').toUpperCase();
-      final code = OTP.generateTOTPCodeString(
-        cleanSecret,
-        DateTime.now().millisecondsSinceEpoch,
-        algorithm: Algorithm.SHA1,
-        isGoogle: true,
-      );
-      if (mounted) {
-        setState(() {
-          _code = '${code.substring(0, 3)} ${code.substring(3)}';
-        });
+    final now = await getIt<VaultStore>().totpNow(widget.credential.id);
+    if (!mounted) return;
+    setState(() {
+      if (now == null) {
+        _code = _kError;
+        return;
       }
-    } catch (_) {
-      if (mounted) setState(() => _code = _kError);
-    }
+      final code = now.code;
+      _code = '${code.substring(0, 3)} ${code.substring(3)}';
+      _progress = now.secondsLeft / now.period;
+    });
   }
 
   Future<void> _quickCopy(BuildContext context) async {

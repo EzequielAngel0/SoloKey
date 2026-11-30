@@ -1,0 +1,2 @@
+otpauth://totp/GitHub:ana%40x.com?secret=JBSWY3DPEHPK3PXP&issuer=GitHub
+otpauth://totp/B?secret=GEZDGNBVGY3TQOJQ&algorithm=SHA256&digits=8&period=60

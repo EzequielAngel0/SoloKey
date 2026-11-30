@@ -10,6 +10,7 @@ import 'package:local_notifier/local_notifier.dart';
 
 import '../../app/desktop_window.dart';
 import '../../l10n/app_localizations.dart';
+import '../infrastructure/vault/data_location.dart';
 import 'notification_navigation.dart';
 import 'rotation_schedule.dart';
 
@@ -21,8 +22,9 @@ const String _kChannelId = 'rotation_reminders';
 /// background isolates) by resolving the system locale to a supported one.
 Future<AppLocalizations> _loadNotifL10n() {
   final lang = ui.PlatformDispatcher.instance.locale.languageCode;
-  final supported =
-      AppLocalizations.supportedLocales.any((l) => l.languageCode == lang);
+  final supported = AppLocalizations.supportedLocales.any(
+    (l) => l.languageCode == lang,
+  );
   return AppLocalizations.delegate.load(Locale(supported ? lang : 'en'));
 }
 
@@ -32,9 +34,13 @@ bool get _isMobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
 /// Creates/updates the Android channel so [Importance.high] is honoured.
 Future<void> _ensureAndroidChannel(
-    FlutterLocalNotificationsPlugin plugin, AppLocalizations l10n) async {
-  final android = plugin.resolvePlatformSpecificImplementation<
-      AndroidFlutterLocalNotificationsPlugin>();
+  FlutterLocalNotificationsPlugin plugin,
+  AppLocalizations l10n,
+) async {
+  final android = plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
   await android?.createNotificationChannel(
     AndroidNotificationChannel(
       _kChannelId,
@@ -165,7 +171,10 @@ Future<void> runBackgroundRotationCheck() async {
     await _ensureAndroidChannel(plugin, l10n);
     await _showMobileRotation(plugin, due, l10n);
     markRotationPrompted(
-        file, due.map((d) => d.id), DateTime.now().millisecondsSinceEpoch);
+      file,
+      due.map((d) => d.id),
+      DateTime.now().millisecondsSinceEpoch,
+    );
   } catch (_) {
     // Background work must never throw — failures stay silent by design.
   }
@@ -204,12 +213,18 @@ class NotificationService {
         );
         await _ensureAndroidChannel(_mobilePlugin, await _loadNotifL10n());
 
-        final android = _mobilePlugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
-        await android?.requestNotificationsPermission();
+        final android = _mobilePlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+        // Con datos de prueba aislados (nunca en release) no se pide: el dialogo
+        // del sistema tapa la app y la E2E se queda esperando.
+        if (!isIsolatedDataDir) await android?.requestNotificationsPermission();
 
-        final ios = _mobilePlugin.resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>();
+        final ios = _mobilePlugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >();
         await ios?.requestPermissions(alert: true, badge: true, sound: true);
 
         // Handle a cold start triggered by tapping a notification (or action).
@@ -232,8 +247,11 @@ class NotificationService {
               WidgetsBinding.instance.addPostFrameCallback(
                 (_) => NotificationNavigation.openCredential(payload),
               );
-            case NotificationTapKind.none:
             case NotificationTapKind.openApp:
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => NotificationNavigation.openRotation(),
+              );
+            case NotificationTapKind.none:
               break;
           }
         }
@@ -325,7 +343,9 @@ class NotificationService {
         await _showMobileRotation(_mobilePlugin, due, l10n);
       }
       await _rotation.markPrompted(
-          due.map((d) => d.id), DateTime.now().millisecondsSinceEpoch);
+        due.map((d) => d.id),
+        DateTime.now().millisecondsSinceEpoch,
+      );
     } catch (_) {
       // Best-effort.
     }
@@ -344,14 +364,20 @@ class NotificationService {
   }
 
   Future<void> _showDesktopRotation(
-      List<DueRotation> due, AppLocalizations l10n) async {
+    List<DueRotation> due,
+    AppLocalizations l10n,
+  ) async {
     final notification = LocalNotification(
       title: l10n.notifRotationTitle,
       body: l10n.notifRotationBodyCount(due.length),
     );
     notification.onClick = () {
       DesktopWindow.bringToFront();
-      if (due.length == 1) NotificationNavigation.openCredential(due.single.id);
+      if (due.length == 1) {
+        NotificationNavigation.openCredential(due.single.id);
+      } else {
+        NotificationNavigation.openRotation();
+      }
     };
     await notification.show();
   }
@@ -363,8 +389,10 @@ class NotificationService {
     );
     switch (action.kind) {
       case NotificationTapKind.none:
-      case NotificationTapKind.openApp:
         return;
+      case NotificationTapKind.openApp:
+        // Varias por cambiar: Seguridad filtrada, tras desbloquear (PAN-6).
+        NotificationNavigation.openRotation();
       case NotificationTapKind.openSync:
         // Aprobacion de login (M3) o "N cambios sincronizados".
         NotificationNavigation.openSync();

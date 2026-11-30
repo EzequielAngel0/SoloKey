@@ -27,15 +27,16 @@ integración (Windows y Android, patrones anti-flaky) está en
 
 | Gate | Qué exige | Dónde |
 |---|---|---|
-| `pre-commit` | `flutter analyze` en 0, la guardia de colores (`tool/guardia_colores.dart`, DIS-8) y `flutter test` verde (solo si el commit toca `.dart`) | `.githooks/` (activar: `git config core.hooksPath .githooks`; quitan las variables `GIT_*` antes de `flutter`, ver PLA-10 en el CHANGELOG) |
+| `pre-commit` | `flutter analyze` en 0, la guardia de colores (`tool/guardia_colores.dart`, DIS-8), la de contraste (`tool/guardia_contraste.dart`, DIS-14: AA en claro y oscuro) y `flutter test` verde (solo si el commit toca `.dart`) | `.githooks/` (activar: `git config core.hooksPath .githooks`; quitan las variables `GIT_*` antes de `flutter`, ver PLA-10 en el CHANGELOG) |
 | `pre-push` | `flutter test --coverage` sobre el piso de `tool/coverage_min.txt`. Necesita el núcleo en `rust\dist` (`.\tool\build.ps1 -Nucleo -Salida rust\dist`) | `.githooks/` + `tool/check_coverage.dart` |
 | Antes de commitear Rust | `.\rust\cargo.ps1 test` verde (y `.\rust\fuzz.ps1` si tocaste algo que lee de fuera) | a mano, en Podman |
-| CI | `analyze-test-coverage` (Dart, con la guardia de colores); `rust`: `cargo test`, clippy y cobertura de líneas sobre `tool/coverage_rust_min.txt`; `e2e-windows` y `e2e-android`. En `main`, `develop` y PRs | `.github/workflows/tests.yml` (Flutter 3.50.1) |
+| CI | `analyze-test-coverage` (Dart, con las guardias de colores y de contraste); `rust`: `cargo test`, clippy y cobertura de líneas sobre `tool/coverage_rust_min.txt`; `e2e-windows` y `e2e-android`. En `main`, `develop` y PRs | `.github/workflows/tests.yml` (Flutter 3.50.1) |
 
 Los dos pisos de cobertura son **trinquetes**: se suben al cubrir más y nunca se bajan para que pase un cambio. El de Dart
 (`coverage_min.txt`) tiene una excepción del dueño (2026-11-20): la rama que mueve código a Rust y borra sus pruebas Dart
-(ADR-0011), o la de C que reescribe una pantalla y borra sus pruebas de widgets, fija el piso en lo medido, redondeado hacia abajo a
-un decimal, y lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2; PAN-1: de 60,4 a 55,6). Se retira cuando no queden pruebas Dart.
+(ADR-0011), la de C que reescribe una pantalla y borra sus pruebas de widgets, o la de B que suma una pieza al kit sin pruebas
+Dart (dueño, 2026-11-29; la cubre la E2E de la galería, CAL-1), fija el piso en lo medido, redondeado hacia abajo a un decimal, y
+lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2; PAN-1: de 60,4 a 55,6; DIS-11 y 12: de 48,9 a 48,1; NUC-7: de 48,1 a 47,2; DIS-13: de 47,2 a 46,5; NUC-8: de 46,5 a 46,1; NUC-9: de 46,1 a 45,8; NUC-10: de 45,8 a 44,2; PAN-5 con NUC-8, 9 y 10 al juntarse en develop: 42,7). Se retira cuando no queden pruebas Dart.
 El de Rust (`coverage_rust_min.txt`, CAL-5) no tiene excepción.
 
 **Runners**: el CI corre en máquinas de GitHub (`ubuntu-latest` y `windows-2022`), gratis por ser un repo público. **No hay
@@ -115,7 +116,7 @@ imagen si falta, copia el árbol dentro del contenedor (como `ci-linux.ps1`) y d
 | APK release | `.\tool\build.ps1` → `build\podman\app-release.apk` |
 | Entregable de Android | `.\build_release.ps1 -Target android [-Aab] [-Obfuscate]` (usa `tool\build.ps1`; Windows e Inno siguen en el host) |
 | Otra cosa | `.\tool\build.ps1 -Comando '<bash>'`; lo que se copie a `$SALIDA` sale en `build\podman\` (o en `-Salida <carpeta>`) |
-| E2E de Android | `.\tool\build.ps1 -E2e`: `integration_test/` en un emulador **nuevo dentro del contenedor** (KVM de la VM de Podman), el mismo que usa el job `e2e-android` del CI. Nace vacío y muere con el contenedor: no toca el emulador ni el celular del host. Corre un archivo por vez e instala antes con `adb install -g`: la app pide el permiso de notificaciones antes de `runApp` y `flutter test` la desinstala al acabar cada archivo. Si falla, deja el logcat en `build\podman\logcat.txt` |
+| E2E de Android | `.\tool\build.ps1 -E2e`: `integration_test/` en un emulador **nuevo dentro del contenedor** (KVM de la VM de Podman), el mismo que usa el job `e2e-android` del CI. Nace vacío y muere con el contenedor: no toca el emulador ni el celular del host. Corre un archivo por vez e instala antes con `adb install -g` (`flutter test` la desinstala al acabar cada archivo). Con `SOLOKEY_DATA_DIR` la app ya no pide el permiso de notificaciones (PAN-6), así que su diálogo no tapa la prueba aunque falte `-g`. Si falla, deja el logcat en `build\podman\logcat.txt` |
 | Borrarlo todo | `podman images --filter reference=localhost/solokey-e2e -q \| % { podman rmi $_ }; podman images --filter reference=localhost/solokey-build -q \| % { podman rmi $_ }; podman volume rm solokey-gradle solokey-xwin solokey-build-target` |
 
 Las imágenes salen de `tool/build/Containerfile` (etapa `build`: Ubuntu 24.04, Flutter de `tests.yml`, JDK 17, SDK y NDK de

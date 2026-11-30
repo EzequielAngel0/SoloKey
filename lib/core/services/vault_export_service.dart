@@ -9,85 +9,41 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
 import '../../features/credentials/domain/repositories/i_credential_repository.dart';
-import '../../features/folders/domain/entities/folder.dart';
-import '../../features/folders/domain/repositories/i_folder_repository.dart';
-import '../infrastructure/security/i_security_service.dart';
-import '../infrastructure/security/session_manager.dart';
-import 'csv_import_service.dart';
+import '../infrastructure/rust/api/backup.dart' as core;
+import '../infrastructure/rust/api/error.dart';
+import '../infrastructure/vault/vault_store.dart';
+import 'rotation_schedule.dart';
 
-/// Encrypted vault export/import service.
-///
-/// Binary format v2 (cross-device capable):
-///   [magic: 8B "SKVE2\0\0\0"]
-///   [salt:  32B  — Argon2id salt for the export password]
-///   [AES-256-GCM blob]  — encrypts the JSON payload
-///
-/// The export password is chosen by the user at export time and must
-/// be re-entered when importing on any device. This makes the backup
-/// portable across devices regardless of each vault's internal key.
-///
-/// Legacy v1 format ("SKVE1\0\0\0" without embedded salt) is still
-/// accepted for same-device imports only: it falls back to the current
-/// session key exactly as before.
-///
-/// File extension: .skvault
-///
-/// Sentinel folder id used inside a `folderFilter` to represent credentials
-/// that are not assigned to any folder ("Sin carpeta"). Lets the caller decide
-/// whether unfiled credentials are included in a selective export/import.
+/// Carpeta centinela de los filtros de respaldo: las credenciales sin carpeta.
 const String kNoFolderFilterId = '__no_folder__';
 
+/// Respaldo `.skvault` (NUC-7). El nucleo Rust arma, cifra, descifra e importa el contenido
+/// (`rust/solokey-core/src/backup.rs`): aqui solo pasan los bytes cifrados, la contrasena y una vista previa sin
+/// secretos. Escribe SKVE3 y lee SKVE3, SKVE2, y SKVE1 y VGVAULT1 en la boveda que salio de esa v1.
 @lazySingleton
 class VaultExportService {
   VaultExportService(
     this._credRepo,
-    this._folderRepo,
-    this._security,
-    this._session,
+    this._vault,
+    this._rotation,
   );
 
   final ICredentialRepository _credRepo;
-  final IFolderRepository _folderRepo;
-  final ISecurityService _security;
-  final SessionManager _session;
+  final VaultStore _vault;
+  final RotationSchedule _rotation;
 
-  static const _magicV1 = 'SKVE1\x00\x00\x00'; // 8 bytes — legacy
-  static const _magicV2 = 'SKVE2\x00\x00\x00'; // 8 bytes — cross-device
-  static const _magicLegacyVG = 'VGVAULT1';    // 8 bytes — very old format
-  static const _saltLen = 32;
+  // ── Exportar ────────────────────────────────────────────────────────────────
 
-  // Argon2id params for export key (lighter than vault unlock — no session risk)
-  static const _exportMemory = 65536;   // 64 MiB
-  static const _exportIter = 3;
-  static const _exportParallelism = 2;
-
-  // ── Export ──────────────────────────────────────────────────────────────────
-
-  /// Exports credentials/folders to an AES-encrypted `.skvault` v2 file.
-  ///
-  /// [exportPassword] is the password chosen by the user for this backup.
-  /// It must be entered again when importing on another device.
-  ///
-  /// Pass `null` for [typeFilter] to export every credential type.
-  ///
-  /// Pass `null` for [folderFilter] to export from every folder. When a set is
-  /// given, only credentials whose folder id is in the set are exported (use
-  /// [kNoFolderFilterId] to include unfiled credentials), and only the listed
-  /// folders are written to the backup.
-  ///
-  /// [credentialIds] takes precedence over [typeFilter]/[folderFilter]: when
-  /// given, ONLY those exact credentials are exported, together with the folder
-  /// hierarchy (ancestors) they belong to, so they re-import into place.
-  ///
-  /// Returns the [ExportSummary], or `null` if the user cancelled the desktop
-  /// save dialog.
+  /// Exporta a un `.skvault` cifrado con [exportPassword] (la que se pide al importar en otro equipo).
+  /// [credentialIds] manda (y se lleva sus carpetas); si no, [typeFilter] y [folderFilter] (`null` = todo;
+  /// [kNoFolderFilterId] = sin carpeta). `null` si se cancelo el dialogo de guardar del escritorio.
   Future<ExportSummary?> exportVault({
     required String exportPassword,
     Set<CredentialType>? typeFilter,
     Set<String>? folderFilter,
     Set<String>? credentialIds,
   }) async {
-    final built = await _buildEncryptedBackup(
+    final built = await _build(
       exportPassword: exportPassword,
       typeFilter: typeFilter,
       folderFilter: folderFilter,
@@ -98,47 +54,39 @@ class VaultExportService {
 
     if (!kIsWeb &&
         (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
-      // Desktop: a native Save dialog. The Windows "share" sheet is unreliable
-      // for unpackaged apps ("could not show all the ways to share content"),
-      // so we let the user choose where to write the .skvault file.
-      // file_picker 13 writes the bytes itself and answers a file:// Uri.
+      // Escritorio: dialogo de guardar (compartir en Windows falla con apps sin empaquetar).
       final saved = await FilePicker.saveFile(
         dialogTitle: 'SoloKey Backup',
         fileName: fileName,
         bytes: built.bytes,
       );
-      if (saved == null) return null; // cancelled
+      if (saved == null) return null;
       return built.summary.withSavedPath(
           saved.scheme == 'file' ? saved.toFilePath() : saved.toString());
     }
 
-    // Mobile: share sheet from a temp file, deleted afterwards.
+    // Movil: compartir desde un temporal que se borra despues.
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/$fileName');
     await file.writeAsBytes(built.bytes);
     try {
       await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path)],
-          subject: 'SoloKey Backup',
-        ),
+        ShareParams(files: [XFile(file.path)], subject: 'SoloKey Backup'),
       );
     } finally {
       if (await file.exists()) await file.delete();
     }
-
     return built.summary;
   }
 
-  /// Writes an encrypted `.skvault` backup directly into [directoryPath] (no
-  /// share sheet). Used by the scheduled-backup service. Returns the file path.
+  /// Escribe el respaldo en [directoryPath] sin dialogos (respaldo programado). Devuelve la ruta.
   Future<String> exportVaultToDirectory({
     required String exportPassword,
     required String directoryPath,
     Set<CredentialType>? typeFilter,
     Set<String>? folderFilter,
   }) async {
-    final built = await _buildEncryptedBackup(
+    final built = await _build(
       exportPassword: exportPassword,
       typeFilter: typeFilter,
       folderFilter: folderFilter,
@@ -153,217 +101,86 @@ class VaultExportService {
 
   static String _two(int n) => n.toString().padLeft(2, '0');
 
-  /// Builds the encrypted backup bytes (magic|salt|AES-GCM blob) + a summary.
-  Future<({Uint8List bytes, ExportSummary summary})> _buildEncryptedBackup({
+  Future<({Uint8List bytes, ExportSummary summary})> _build({
     required String exportPassword,
     Set<CredentialType>? typeFilter,
     Set<String>? folderFilter,
     Set<String>? credentialIds,
   }) async {
-    if (exportPassword.isEmpty) throw ArgumentError('Export password required');
-
-    final allCredentials = await _credRepo.getAll();
-    final allFolders = await _folderRepo.getAll();
-
-    final List<Credential> credentials;
-    final List<Folder> folders;
-
-    if (credentialIds != null) {
-      // Per-credential selection: export exactly these, plus the folder
-      // hierarchy (ancestors) so they re-import into the right place.
-      credentials =
-          allCredentials.where((c) => credentialIds.contains(c.id)).toList();
-      final byId = {for (final f in allFolders) f.id: f};
-      final keep = <String>{};
-      for (final c in credentials) {
-        // La carpeta de la credencial vive en `categoryId` (no en `folderId`,
-        // que esta en desuso). Subimos por los ancestros para reimportar en su
-        // sitio.
-        var fid = c.categoryId;
-        while (fid != null && byId.containsKey(fid) && keep.add(fid)) {
-          fid = byId[fid]!.parentId;
-        }
-      }
-      folders = allFolders.where((f) => keep.contains(f.id)).toList();
-    } else {
-      credentials = allCredentials.where((c) {
-        final typeOk = typeFilter == null || typeFilter.contains(c.type);
-        final folderOk = folderFilter == null ||
-            folderFilter.contains(c.categoryId ?? kNoFolderFilterId);
-        return typeOk && folderOk;
-      }).toList();
-      folders = folderFilter == null
-          ? allFolders
-          : allFolders.where((f) => folderFilter.contains(f.id)).toList();
+    if (exportPassword.isEmpty) {
+      throw ArgumentError('Falta la contraseña del respaldo');
     }
-
-    // Build JSON payload
-    final payload = jsonEncode({
-      'version': 2,
-      'exportedAt': DateTime.now().toIso8601String(),
-      'credentials': credentials.map((c) => c.toJson()).toList(),
-      'folders': folders.map((f) => f.toJson()).toList(),
-    });
-
-    // Generate a fresh salt for this export
-    final saltBase64 = await _security.generateSaltBase64();
-    final saltBytes = base64Decode(saltBase64);
-
-    // Derive a key from the export password + this salt
-    final exportKey = await _security.deriveKey(
-      password: exportPassword,
-      saltBase64: saltBase64,
-      memory: _exportMemory,
-      iterations: _exportIter,
-      parallelism: _exportParallelism,
-    );
-
-    late Uint8List encrypted;
+    final core.BackupExport out;
     try {
-      encrypted = await _security.encrypt(
-        Uint8List.fromList(utf8.encode(payload)),
-        exportKey,
+      out = await core.backupExport(
+        vault: _vault.handle,
+        password: utf8.encode(exportPassword),
+        filter: core.BackupFilter(
+          credentialIds: credentialIds?.toList(),
+          types: typeFilter?.map((t) => t.name).toList(),
+          folderIds: folderFilter?.toList(),
+        ),
+        nowMs: DateTime.now().millisecondsSinceEpoch,
       );
-    } finally {
-      // Zero the derived key to minimize memory exposure window.
-      exportKey.fillRange(0, exportKey.length, 0);
+    } on CoreFailure catch (e) {
+      throw ArgumentError(_message(e));
     }
-
-    // Build file: magic(8) | salt(32) | encrypted blob
-    final magic = utf8.encode(_magicV2);
-    final fileBytes = Uint8List(magic.length + _saltLen + encrypted.length);
-    fileBytes.setAll(0, magic);
-    fileBytes.setAll(magic.length, saltBytes);
-    fileBytes.setAll(magic.length + _saltLen, encrypted);
-
-    final countsByType = <CredentialType, int>{};
-    for (final c in credentials) {
-      countsByType[c.type] = (countsByType[c.type] ?? 0) + 1;
-    }
-
     return (
-      bytes: fileBytes,
+      bytes: out.bytes,
       summary: ExportSummary(
-        totalCredentials: credentials.length,
-        totalFolders: folders.length,
-        countsByType: countsByType,
+        totalCredentials: out.credentials,
+        totalFolders: out.folders,
+        countsByType: _byType(out.byType),
       ),
     );
   }
 
-  // ── Import ──────────────────────────────────────────────────────────────────
+  // ── Importar ────────────────────────────────────────────────────────────────
 
-  /// Decrypts a backup file and returns the decrypted credentials and folders.
-  /// Does not persist anything to the database.
+  /// Abre un respaldo y da su vista previa; no guarda nada. Lo descifrado se queda en el nucleo hasta
+  /// [DecryptedBackup.close].
   Future<DecryptedBackup> decryptBackup({
     required Uint8List fileBytes,
     required String exportPassword,
   }) async {
-    if (fileBytes.length < 8) {
-      throw ArgumentError('Archivo inválido o vacío');
-    }
-
-    final headerStr = utf8.decode(fileBytes.sublist(0, 8), allowMalformed: true);
-    late Uint8List encrypted;
-
-    if (headerStr == _magicV2) {
-      if (fileBytes.length < 8 + _saltLen) {
-        throw ArgumentError('Archivo corrupto (v2)');
-      }
-      final saltBytes = fileBytes.sublist(8, 8 + _saltLen);
-      encrypted = fileBytes.sublist(8 + _saltLen);
-
-      if (exportPassword.isEmpty) {
-        throw ArgumentError('Se requiere contraseña de exportación');
-      }
-
-      final exportKey = await _security.deriveKey(
-        password: exportPassword,
-        saltBase64: base64Encode(saltBytes),
-        memory: _exportMemory,
-        iterations: _exportIter,
-        parallelism: _exportParallelism,
+    try {
+      final o = await core.backupOpen(
+        vault: _vault.handle,
+        bytes: fileBytes,
+        password: utf8.encode(exportPassword),
+        localOffsetMinutes: DateTime.now().timeZoneOffset.inMinutes,
       );
-
-      try {
-        final decryptedBytes = await _security.decrypt(encrypted, exportKey);
-        final json = jsonDecode(utf8.decode(decryptedBytes)) as Map<String, dynamic>;
-        
-        final credentials = (json['credentials'] as List)
-            .map((e) => Credential.fromJson(e as Map<String, dynamic>))
-            .toList();
-        final folders = (json['folders'] as List)
-            .map((e) => Folder.fromJson(e as Map<String, dynamic>))
-            .toList();
-
-        return DecryptedBackup(credentials: credentials, folders: folders);
-      } catch (e) {
-        throw ArgumentError('Contraseña de exportación incorrecta o archivo corrupto.');
-      } finally {
-        exportKey.fillRange(0, exportKey.length, 0);
-      }
-    } else if (headerStr == _magicV1 || headerStr == _magicLegacyVG) {
-      final sessionKey = await _session.keyCopy();
-      if (sessionKey == null) {
-        throw StateError('La bóveda está bloqueada');
-      }
-      encrypted = fileBytes.sublist(8);
-
-      try {
-        final decryptedBytes = await _security.decrypt(encrypted, sessionKey);
-        final json = jsonDecode(utf8.decode(decryptedBytes)) as Map<String, dynamic>;
-        
-        final credentials = (json['credentials'] as List)
-            .map((e) => Credential.fromJson(e as Map<String, dynamic>))
-            .toList();
-        final folders = (json['folders'] as List)
-            .map((e) => Folder.fromJson(e as Map<String, dynamic>))
-            .toList();
-
-        return DecryptedBackup(credentials: credentials, folders: folders);
-      } catch (_) {
-        throw ArgumentError(
-            'Este backup fue creado en este mismo dispositivo. La bóveda puede haber cambiado.');
-      } finally {
-        sessionKey.fillRange(0, sessionKey.length, 0);
-      }
-    } else {
-      throw ArgumentError(
-          'El archivo no es un backup válido de SoloKey. Asegúrate de exportar desde Ajustes → Sincronizar/Transferir.');
+      return DecryptedBackup._core(o);
+    } on CoreFailure catch (e) {
+      throw ArgumentError(_message(e));
     }
   }
 
-  /// Parses CSV content and returns a [DecryptedBackup] with folders being empty.
-  DecryptedBackup parseCsvBackup(String csvContent, CsvImportService csvService) {
-    final credentials = csvService.parseCsv(csvContent);
-    if (credentials.isEmpty) {
-      throw ArgumentError('No se encontraron credenciales válidas en el archivo CSV');
+  /// Abre un archivo de otro gestor (NUC-10): un CSV (Chrome, Bitwarden, Firefox o el generico) o un texto con
+  /// enlaces `otpauth://`. Lo lee el nucleo (`importer.rs`) y queda en el nucleo igual que un respaldo: misma vista previa y
+  /// mismo [performSelectiveImport]. Lo ilegible da [ArgumentError]; el paquete `otpauth-migration://` de Google
+  /// Authenticator, [CoreFailure] con [FailureCode.unsupported].
+  Future<DecryptedBackup> openImport({
+    required Uint8List fileBytes,
+    required core.ImportSource source,
+  }) async {
+    try {
+      final o = await core.importOpen(
+        vault: _vault.handle,
+        bytes: fileBytes,
+        source: source,
+        nowMs: DateTime.now().millisecondsSinceEpoch,
+      );
+      return DecryptedBackup._core(o);
+    } on CoreFailure catch (e) {
+      if (e.code == FailureCode.unsupported) rethrow;
+      throw ArgumentError(e.code == FailureCode.corrupt
+          ? 'El archivo no se puede leer: debe ser texto UTF-8 de hasta 16 MiB'
+          : _message(e));
     }
-    return DecryptedBackup(credentials: credentials, folders: []);
   }
 
-  /// Counts how many of [incoming] already look present in [existing]. A match
-  /// is either the same id or the same normalized (title + username) key, so it
-  /// also catches re-imported CSV/otpauth items that were assigned fresh ids.
-  /// Used to warn the user about duplicates before an import is applied.
-  static int countDuplicates(
-    List<Credential> incoming,
-    List<Credential> existing,
-  ) {
-    final ids = existing.map((c) => c.id).toSet();
-    final keys = existing.map(_dupKey).toSet();
-    var count = 0;
-    for (final c in incoming) {
-      if (ids.contains(c.id) || keys.contains(_dupKey(c))) count++;
-    }
-    return count;
-  }
-
-  static String _dupKey(Credential c) =>
-      '${c.title.trim().toLowerCase()} '
-      '${(c.username ?? '').trim().toLowerCase()}';
-
-  /// Saves selected elements from [backup] to the database.
+  /// Guarda de [backup] las credenciales de [typeFilter] en [folderFilter] (y esas carpetas).
   Future<ImportResult> performSelectiveImport({
     required DecryptedBackup backup,
     required ImportMode mode,
@@ -371,67 +188,88 @@ class VaultExportService {
     required Set<String> folderFilter,
   }) async {
     try {
-      final credentialsToImport = backup.credentials
-          .where((c) =>
-              typeFilter.contains(c.type) &&
-              folderFilter.contains(c.categoryId ?? kNoFolderFilterId))
-          .toList();
-      
-      final foldersToImport = backup.folders
-          .where((f) => folderFilter.contains(f.id))
-          .toList();
-
-      if (mode == ImportMode.replace) {
-        final existing = await _credRepo.getAll();
-        for (final c in existing) {
-          await _credRepo.delete(c.id);
-        }
-        final existingFolders = await _folderRepo.getAll();
-        for (final f in existingFolders) {
-          await _folderRepo.delete(f.id);
-        }
-      }
-
-      for (final f in foldersToImport) {
-        await _folderRepo.save(f);
-      }
-      for (final c in credentialsToImport) {
-        await _credRepo.save(c);
-      }
-
-      final countsByType = <CredentialType, int>{};
-      for (final c in credentialsToImport) {
-        countsByType[c.type] = (countsByType[c.type] ?? 0) + 1;
-      }
-
+      final out = await core.backupImport(
+        vault: _vault.handle,
+        backup: backup._opened.backup,
+        mode: mode == ImportMode.replace
+            ? core.BackupImportMode.replace
+            : core.BackupImportMode.merge,
+        types: [for (final t in typeFilter) t.name],
+        folderIds: folderFilter.toList(),
+        nowMs: DateTime.now().millisecondsSinceEpoch,
+      );
+      await _rotation.rebuild(await _credRepo.getAll());
       return ImportResult(
         success: true,
-        message: 'Importadas ${credentialsToImport.length} credenciales y ${foldersToImport.length} carpetas',
-        credentialsImported: credentialsToImport.length,
-        foldersImported: foldersToImport.length,
-        countsByType: countsByType,
+        message:
+            'Importadas ${out.credentials} credenciales y ${out.folders} carpetas',
+        credentialsImported: out.credentials,
+        foldersImported: out.folders,
+        countsByType: _byType(out.byType),
       );
-    } catch (e) {
+    } on CoreFailure catch (e) {
       return ImportResult(
-        success: false,
-        message: 'Error al importar datos: $e',
-      );
+          success: false, message: 'Error al importar: ${_message(e)}');
+    } catch (e) {
+      return ImportResult(success: false, message: 'Error al importar datos: $e');
     }
   }
+
+  static Map<CredentialType, int> _byType(List<core.BackupTypeCount> counts) => {
+        for (final c in counts) ?_type(c.credentialType): c.count,
+      };
+
+  static CredentialType? _type(String name) =>
+      CredentialType.values.where((t) => t.name == name).firstOrNull;
+
+  static String _message(CoreFailure e) => switch (e.code) {
+        FailureCode.wrongPassword =>
+          'Contraseña del respaldo incorrecta o archivo dañado',
+        FailureCode.legacyBackup =>
+          'Este respaldo es de la v1 y solo se abre en la bóveda de la que salió',
+        FailureCode.newerFormat =>
+          'El respaldo es de una versión más nueva de SoloKey',
+        FailureCode.corrupt =>
+          'El archivo no es un respaldo válido de SoloKey o está dañado',
+        FailureCode.closed => 'La bóveda está bloqueada',
+        _ => e.message,
+      };
 }
 
-// ── Supporting types ─────────────────────────────────────────────────────────
+// ── Tipos ────────────────────────────────────────────────────────────────────
 
 enum ImportMode { merge, replace }
 
-class DecryptedBackup {
-  const DecryptedBackup({
-    required this.credentials,
-    required this.folders,
-  });
+/// Una credencial del respaldo para elegir que importar: tipo, carpeta y si ya existe.
+typedef BackupItem = ({CredentialType type, String folderKey, bool duplicate});
 
-  final List<Credential> credentials;
-  final List<Folder> folders;
+/// Respaldo o archivo de otro gestor abierto: vive descifrado en el nucleo hasta [close] y aqui solo se ve su vista
+/// previa (tipo, carpeta y si ya existe), sin nada secreto.
+class DecryptedBackup {
+  DecryptedBackup._core(this._opened);
+
+  final core.BackupOpened _opened;
+
+  /// Entradas que el nucleo no entendio y no se importaran.
+  int get skipped => _opened.skipped;
+
+  /// Nombre de cada carpeta por id.
+  Map<String, String> get folderNames =>
+      {for (final f in _opened.folders) f.id: f.name};
+
+  /// Lo que trae, ya comparado con la boveda por el nucleo (mismo id, o mismo titulo y usuario).
+  List<BackupItem> get items => [
+        for (final e in _opened.entries)
+          if (VaultExportService._type(e.credentialType) case final t?)
+            (
+              type: t,
+              folderKey: e.folderId ?? kNoFolderFilterId,
+              duplicate: e.duplicate,
+            ),
+      ];
+
+  /// Pone a cero lo descifrado en el nucleo. Llamarlo al terminar (importado o cancelado).
+  Future<void> close() async => _opened.backup.close();
 }
 
 class ExportSummary {
@@ -445,8 +283,7 @@ class ExportSummary {
   final int totalFolders;
   final Map<CredentialType, int> countsByType;
 
-  /// Absolute path the `.skvault` was written to. Only set on desktop (where
-  /// the user picks the destination); `null` on mobile (shared via the OS sheet).
+  /// Donde se guardo el `.skvault`: solo en escritorio; `null` en movil (se compartio).
   final String? savedPath;
 
   ExportSummary withSavedPath(String path) => ExportSummary(

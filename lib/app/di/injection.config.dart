@@ -26,7 +26,6 @@ import '../../core/infrastructure/security/session_manager.dart' as _i795;
 import '../../core/infrastructure/vault/vault_store.dart' as _i93;
 import '../../core/services/biometric_auth_service.dart' as _i455;
 import '../../core/services/brute_force_guard.dart' as _i714;
-import '../../core/services/csv_import_service.dart' as _i764;
 import '../../core/services/notification_service.dart' as _i4;
 import '../../core/services/recovery_service.dart' as _i323;
 import '../../core/services/rotation_schedule.dart' as _i781;
@@ -198,18 +197,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i93.VaultStore>(),
       ),
     );
-    gh.lazySingleton<_i764.CsvImportService>(
-      () => _i764.CsvImportService(gh<_i366.ICredentialRepository>()),
-    );
     gh.lazySingleton<_i400.SecurityAuditService>(
       () => _i400.SecurityAuditService(gh<_i366.ICredentialRepository>()),
     );
     gh.lazySingleton<_i332.VaultExportService>(
       () => _i332.VaultExportService(
         gh<_i366.ICredentialRepository>(),
-        gh<_i1067.IFolderRepository>(),
-        gh<_i1023.ISecurityService>(),
-        gh<_i795.SessionManager>(),
+        gh<_i93.VaultStore>(),
+        gh<_i781.RotationSchedule>(),
       ),
     );
     gh.lazySingleton<_i1009.ScheduledBackupService>(

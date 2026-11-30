@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/di/injection.dart';
 import '../../../core/infrastructure/security/double_envelope_service.dart';
+import '../../../core/infrastructure/vault/vault_store.dart';
 import '../../../core/presentation/layouts/desktop_layout_state.dart';
 import '../../../core/presentation/layouts/responsive_layout.dart';
 import '../../../core/services/biometric_auth_service.dart';
@@ -19,7 +20,6 @@ import '../../../shared/widgets/kit/kit.dart';
 import '../application/credential_health_provider.dart';
 import '../application/credentials_provider.dart';
 import '../domain/entities/credential.dart';
-import 'vault/vault_list.dart' show totpNow;
 import 'widgets/move_to_folder.dart';
 
 /// El nombre de cada tipo, dicho como lo dice la bóveda.
@@ -177,6 +177,7 @@ class _DetailView extends ConsumerWidget {
               const SizedBox(height: AppSpace.lg),
               if (c.type == CredentialType.totp && c.password != null) ...[
                 _TotpCard(
+                  id: c.id,
                   secret: c.password!,
                   issuer: c.title,
                   account: c.username ?? '',
@@ -664,11 +665,15 @@ class _FieldState extends State<_Field> with WidgetsBindingObserver {
 /// huella (decisión del dueño, como en la lista); mostrar el QR sí.
 class _TotpCard extends StatefulWidget {
   const _TotpCard({
+    required this.id,
     required this.secret,
     required this.issuer,
     required this.account,
   });
 
+  final String id;
+
+  /// Solo para el QR de exportar; el codigo lo calcula el nucleo con [id].
   final String secret;
   final String issuer;
   final String account;
@@ -679,8 +684,10 @@ class _TotpCard extends StatefulWidget {
 
 class _TotpCardState extends State<_TotpCard> {
   late Timer _timer;
+  bool _ready = false;
   String? _code;
   int _left = 30;
+  int _period = 30;
 
   @override
   void initState() {
@@ -692,7 +699,7 @@ class _TotpCardState extends State<_TotpCard> {
   @override
   void didUpdateWidget(covariant _TotpCard old) {
     super.didUpdateWidget(old);
-    if (old.secret != widget.secret) _tick();
+    if (old.secret != widget.secret || old.id != widget.id) _tick();
   }
 
   @override
@@ -701,11 +708,17 @@ class _TotpCardState extends State<_TotpCard> {
     super.dispose();
   }
 
-  void _tick() {
-    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  /// El codigo y lo que le queda los da el nucleo (NUC-8).
+  Future<void> _tick() async {
+    final now = await getIt<VaultStore>().totpNow(widget.id);
+    if (!mounted) return;
     setState(() {
-      _left = 30 - now % 30;
-      _code = totpNow(widget.secret);
+      _ready = true;
+      _code = now?.code;
+      if (now != null) {
+        _left = now.secondsLeft;
+        _period = now.period;
+      }
     });
   }
 
@@ -714,6 +727,9 @@ class _TotpCardState extends State<_TotpCard> {
 
   /// `otpauth://totp/...` para que otro autenticador importe la semilla.
   String _otpauthUri() {
+    // Si el campo ya es el enlace (importado de un CSV), va tal cual: trae su algoritmo, digitos y periodo.
+    final stored = widget.secret.trim();
+    if (stored.toLowerCase().startsWith('otpauth://')) return stored;
     final issuer = widget.issuer.trim();
     final account = widget.account.trim();
     final source = account.isEmpty ? issuer : '$issuer:$account';
@@ -792,10 +808,12 @@ class _TotpCardState extends State<_TotpCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (code == null)
+          if (!_ready)
+            const SizedBox.shrink()
+          else if (code == null)
             Notice(title: l.totpInvalid, tone: SafetyTone.breach)
           else
-            TotpCode(code: code, secondsLeft: _left),
+            TotpCode(code: code, secondsLeft: _left, period: _period),
           if (code != null) ...[
             const SizedBox(height: AppSpace.lg),
             Wrap(

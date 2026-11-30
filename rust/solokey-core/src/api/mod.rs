@@ -4,7 +4,10 @@
 //! Los `Vec<u8>` que llegan de Dart son copias: se ponen a cero al terminar. Lo que vuelve a Dart (una clave
 //! derivada, un texto descifrado) lo borra quien lo recibe (`SessionManager`, `zeroBuffer`).
 
+pub mod backup;
 pub mod crypto;
 pub mod error;
+pub mod ssh;
 pub mod sync;
+pub mod totp;
 pub mod vault;

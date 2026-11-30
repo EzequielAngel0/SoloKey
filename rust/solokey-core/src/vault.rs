@@ -18,7 +18,7 @@ use base64::Engine;
 use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
-use zeroize::Zeroizing;
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::crypto::{self, KdfParams, SecretKey, KEY_LEN};
 use crate::error::CoreError;
@@ -41,6 +41,11 @@ pub const KDF_MIN: KdfParams = KdfParams {
 };
 /// Nombre del archivo dentro del directorio de datos.
 pub const FILE_NAME: &str = "solokey.vault";
+/// Tipo de los registros internos del nucleo: no salen a Flutter ni viajan por la sync (empiezan por `_`).
+pub const CORE_KIND: &str = "_core";
+/// Registro interno con la clave de la boveda v1 que se migro (NUC-7): abre los respaldos SKVE1 y VGVAULT1, que la
+/// v1 cifraba con esa clave. Va cifrado con la DEK como cualquier registro.
+pub const LEGACY_V1_KEY_ID: &str = "_core_v1_key";
 /// Texto que prueba la DEK al abrir con la clave (biometria) en vez de la maestra.
 const KEY_CHECK: &[u8] = b"SoloKey::v2::key";
 
@@ -161,6 +166,21 @@ pub fn format_recovery_code(key: &[u8]) -> String {
         .map(|c| c.iter().collect::<String>())
         .collect::<Vec<_>>()
         .join("-")
+}
+
+/// El registro interno con la clave de la v1 (la migracion lo mete entre lo que verifica).
+pub(crate) fn legacy_v1_key_record(key: &[u8]) -> Result<Record, CoreError> {
+    if key.len() != KEY_LEN {
+        return Err(CoreError::KeyLength);
+    }
+    let hex = Zeroizing::new(crate::v1::hex_encode(key));
+    Ok(Record {
+        id: LEGACY_V1_KEY_ID.into(),
+        kind: CORE_KIND.into(),
+        updated_at: 0,
+        deleted: false,
+        data: format!("{{\"key\":\"{}\"}}", hex.as_str()),
+    })
 }
 
 /// Ruta del archivo de boveda dentro del directorio de datos.
@@ -494,6 +514,23 @@ impl Vault {
             .collect()
     }
 
+    /// `(id, data)` de los registros vivos de `kind`, sin copiar el JSON (que sigue en el indice `Zeroizing`).
+    pub(crate) fn live(&self, kind: &str) -> impl Iterator<Item = (&str, &str)> + '_ {
+        let kind = kind.to_owned();
+        self.index
+            .iter()
+            .filter(move |(_, e)| e.kind == kind && !e.deleted)
+            .map(|(id, e)| (id.as_str(), e.data.as_str()))
+    }
+
+    /// El `data` del registro vivo `id` si es de `kind`, sin copiarlo.
+    pub(crate) fn live_data(&self, id: &str, kind: &str) -> Option<&str> {
+        self.index
+            .get(id)
+            .filter(|e| e.kind == kind && !e.deleted)
+            .map(|e| e.data.as_str())
+    }
+
     /// Un registro (tambien si es lapida).
     pub fn get(&self, id: &str) -> Option<Record> {
         self.index.get(id).map(|e| e.to_record(id))
@@ -573,12 +610,40 @@ impl Vault {
         self.delete_blob(id)
     }
 
-    /// Borra todos los registros y contenidos (la boveda queda vacia, con la misma maestra).
+    /// Borra todos los registros y contenidos (la boveda queda vacia, con la misma maestra). Los internos del
+    /// nucleo ([`LEGACY_V1_KEY_ID`]) se quedan.
     pub fn clear(&mut self) -> Result<(), CoreError> {
-        self.conn
-            .execute_batch("DELETE FROM records; DELETE FROM blobs;")?;
-        self.index.clear();
+        self.conn.execute(
+            "DELETE FROM records WHERE id <> ?1",
+            params![LEGACY_V1_KEY_ID],
+        )?;
+        self.conn.execute_batch("DELETE FROM blobs;")?;
+        self.index.retain(|id, _| id == LEGACY_V1_KEY_ID);
         Ok(())
+    }
+
+    /// Guarda la clave de la boveda v1 de la que salio esta (ver [`LEGACY_V1_KEY_ID`]).
+    pub fn set_legacy_v1_key(&mut self, key: &[u8]) -> Result<(), CoreError> {
+        let mut r = legacy_v1_key_record(key)?;
+        let res = self.put_many(std::slice::from_ref(&r));
+        r.data.zeroize();
+        res
+    }
+
+    /// La clave de la boveda v1 de la que salio esta, si se migro.
+    pub fn legacy_v1_key(&self) -> Option<SecretKey> {
+        let e = self.index.get(LEGACY_V1_KEY_ID)?;
+        if e.kind != CORE_KIND || e.deleted {
+            return None;
+        }
+        #[derive(Deserialize)]
+        struct K<'a> {
+            #[serde(borrow)]
+            key: &'a str,
+        }
+        let k: K = serde_json::from_str(&e.data).ok()?;
+        let raw = Zeroizing::new(crate::v1::hex_decode(k.key)?);
+        to_key(&raw).ok()
     }
 
     /// Guarda el contenido cifrado de un archivo seguro.

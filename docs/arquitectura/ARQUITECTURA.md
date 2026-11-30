@@ -46,6 +46,8 @@ Reglas: modelos inmutables (freezed); un caso de uso por acción; los widgets no
 | Librerías nativas | `solokey_core.dll` (cruzada con `cargo-xwin`) y `libsolokey_core.so` por ABI (`cargo-ndk`) en `rust/dist/`, sin versionar: `.\tool\build.ps1 -Nucleo -Salida rust\dist`. CMake copia la DLL junto al `.exe` y Gradle toma `jniLibs/`; los dos fallan con un aviso si falta. El puente se regenera con `.\rust\puente.ps1` | `windows/CMakeLists.txt`, `android/app/build.gradle.kts` |
 | Verificar la maestra | La clave de la bóveda (DEK) va envuelta con la de la maestra: si no abre, la maestra es incorrecta. Ni la contraseña ni su hash se guardan | Núcleo: `vault.rs` (§4.1) |
 | Clave en RAM | Vive en el núcleo (`Zeroizing`); `SessionManager` guarda solo el `VaultHandle` y bloquear lo cierra (el núcleo pone a cero la clave y el índice). `keyCopy()` da una copia solo para guardar la de la biometría y se borra tras usarse | `session_manager.dart`, `vault_store.dart` |
+| Importar de otro gestor | El núcleo lee el CSV (Chrome, Bitwarden, Firefox, genérico) y el texto con `otpauth://` (`importer.rs`, límites de tamaño) y los deja en el mismo objeto que un respaldo: vista previa y `backup_import` (NUC-10). El formulario lee el QR con `otpauth_parse` | Núcleo; `vault_export_service.dart` (`openImport`) |
+| TOTP y SSH | El núcleo da el código TOTP desde el registro (`totp.rs`, §4.1) y genera los pares Ed25519 en formato OpenSSH (`ssh.rs`, `ed25519-dalek`). Desde NUC-9 Dart no tiene cripto propia: ni `cryptography` ni `otp` | Núcleo; `vault_store.dart`, `ssh_key_generator_service.dart` |
 | Doble sobre | Registros marcados se cifran otra vez con su propio Argon2id + AES-GCM; revelar pide re-autenticación | `double_envelope_service.dart` |
 | Recuperación | Código mostrado una vez; envuelve la DEK en la cabecera. Paso 1 lo comprueba (`vaultCheckRecovery`), paso 2 pone la maestra nueva (`vaultRecover`) sin re-cifrar nada | `recovery_service.dart`, núcleo |
 | Fuerza bruta | Retardos crecientes y borrado de la bóveda tras N intentos (configurable) | `brute_force_guard.dart` |
@@ -97,6 +99,23 @@ En la app, la migración corre al primer desbloqueo con la maestra (`VaultStore.
 seguro las claves de la v1 (config, metadatos, recuperación, biometría y la clave envuelta del desbloqueo por WiFi, que hay que
 volver a registrar) y deja `recovery_reset_needed` si la v1 tenía código. La E2E `migracion_v1_test.dart` lo prueba con los
 vectores de CAL-2.
+
+**Respaldo `.skvault`** (NUC-7, `backup.rs`): el núcleo arma, cifra, descifra e importa; Dart (`VaultExportService`) solo pasa
+bytes, la contraseña y una vista previa sin secretos (tipo, carpeta y si ya existe).
+
+| Qué | Cómo |
+|---|---|
+| SKVE3 (lo que se escribe) | `SKVE3\0\0\0`, KDF `1` (Argon2id), memoria, pasadas e hilos (`u32` LE), sal de 32; después `nonce ‖ ct ‖ tag` con **la cabecera como AAD**. Parámetros acotados al leer (piso 64 MiB y 3 pasadas, techo de SEC-012); máximo 64 MiB |
+| Contenido | `{"formato":3,"exportedAt":ms,"credentials":[…],"folders":[…]}` con el `data` de cada registro, igual que en la bóveda |
+| Lo que se lee de la v1 | SKVE2 (sal propia, Argon2id 64 MiB, 3, 2) con su contraseña; SKVE1 y VGVAULT1 (sin sal, con la clave de la bóveda v1) solo en la bóveda que salió de esa v1. Fechas ISO-8601 sin zona = hora local (`local_offset_minutes`) |
+| Clave de la v1 | La migración la guarda en el registro interno `_core_v1_key` (tipo `_core`, cifrado con la DEK): no sale por `list` ni `get`, no se sincroniza y sobrevive a `clear` |
+| Importar | Una transacción: credenciales y carpetas elegidas, foto en el historial (las 10 últimas); reemplazar deja lápidas. Repetidos por id o por SHA-256 de título y usuario |
+| Vectores | `vectores/v1/respaldos/` (SKVE1, VGVAULT1) y `vectores/v2/` (SKVE3); fuzz `respaldo_cabecera` y `respaldo_contenido` |
+
+**TOTP** (NUC-8, `totp.rs`): `totp_now(vault, id, now_ms)` lee el campo de la credencial y devuelve el código, el periodo y los
+segundos que le quedan; Dart no calcula ni pasa la semilla (`VaultStore.totpNow`). El campo es base32 (SHA-1, 6 dígitos, 30 s)
+o el enlace `otpauth://totp/...` entero con sus parámetros (SHA-1, 256 o 512; 6 a 8; 1 a 300 s). HMAC de RustCrypto; sin
+código para lo que no es TOTP, el doble cifrado y las lápidas; fuzz `totp_campo`.
 
 ## 5. Sincronización P2P
 

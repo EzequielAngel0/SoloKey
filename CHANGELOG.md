@@ -9,6 +9,145 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Seguridad con el kit (PAN-6, 2026-11-29)**: la pestaña Seguridad (celular) y la sección de la barra lateral (escritorio)
+  abren en `SecurityView` (`security/security_view.dart`), con lo que decidió el dueño: arriba el `HealthSummary` de DIS-12
+  (puntaje, frase y conteos Comprometidas, Débiles, Repetidas, Por cambiar y Sanas); un conteo filtra la lista
+  (`securityFilterProvider`, "Ver todas" lo quita) y la lista va por estado, lo más grave primero, con una `CredentialRow`
+  por credencial y una pastilla con el motivo; un toque abre el detalle (en escritorio, en el panel de la bóveda). Abajo la
+  búsqueda de filtraciones en línea (HIBP, opcional, apagada de fábrica) y "Herramientas" (generador en una hoja, archivos
+  seguros y recuperación, hasta que PAN-8 los lleve a Ajustes). El aviso agrupado de rotación
+  (`NotificationNavigation.openRotation`) abre Seguridad filtrada en "Por cambiar", en frío y en caliente, en celular y
+  escritorio. Se borran `security_audit_screen.dart` (con su `.g.dart` y la ruta `/security-audit`), `security_hub_view.dart`
+  y `security_audit_screen_test`. E2E: `vault_e2e_test` (conteos, filtro, motivo, detalle, HIBP apagado y el aviso de
+  rotación filtrado). Con datos de prueba aislados (`SOLOKEY_DATA_DIR`, nunca en release) Android ya no pide el permiso de
+  notificaciones: el diálogo del sistema tapaba la app y la E2E se quedaba esperando si `flutter test` reinstalaba sin `-g`.
+  Cobertura de Dart: a 41,3 (lo medido al juntarse con NUC-8 a 10 en `develop`, 41,38; excepción del dueño de
+  `PRUEBAS.md`, por la prueba de widgets borrada).
+- **Carpetas dentro de la bóveda con el kit (PAN-5, 2026-11-29)**: las carpetas son un filtro de la bóveda en celular y
+  escritorio (DEC-7), con lo que decidió el dueño. "Administrar carpeta", junto a la ruta, abre una hoja
+  (`showFolderManageSheet` con `showPaperActions` de DIS-10) con renombrar, nueva subcarpeta, favorita y borrar a la vista;
+  borrar pregunta a dónde pasa lo de adentro (la carpeta de arriba o la bóveda) y nunca borra credenciales. El selector de
+  carpeta (`folder_picker.dart`, `showFolderPicker`) es una hoja del kit con el árbol entero abierto y "Nueva carpeta", y lo
+  usan el filtro, el formulario y "Mover". En la bóveda, la pastilla "Elegir" marca varias filas y las mueve juntas
+  (`moveManyToFolder`, un solo refresco). En Windows se quita la pestaña Carpetas: el árbol vive en la barra lateral bajo
+  "Bóveda" (`SidebarFolders`), un clic filtra y soltar una fila arrastrada la mueve (sobre "Bóveda", la saca de su carpeta);
+  Ctrl+K "Nueva carpeta" deja la bóveda filtrada por ella. Una credencial nueva entra en la carpeta que filtra la bóveda.
+  Las carpetas van en tinta, sin elegir color (Tinta y papel, ADR-0013). Se borran `folder_screen.dart` y su ruta
+  `/folders/:id`, `folder_tree.dart`, `folder_breadcrumbs.dart`, `folder_options_sheet.dart`, `folder_picker_sheet.dart`,
+  `desktopSelectedFolderIdProvider` y sus pruebas de widgets (`folder_actions_test`, `folder_editor_test`,
+  `folder_screen_test`, `folder_tree_widget_test` y el caso de la pestaña en `desktop_main_layout_test`). E2E:
+  `vault_e2e_test` (crear desde el selector, administrar, elegir varias y moverlas, en Windows filtrar y arrastrar desde
+  la barra lateral, y borrar sin perder nada). Se arregla el rojo de `e2e-android` desde PAN-4 (línea 383, "ana"): en la
+  pantalla de 320x640 del emulador del CI la fila nueva queda abajo y la lista perezosa no la construye; `_waitInList` baja la
+  lista hasta verla. La edición y los nombres de carpeta se escriben con `_typeAndSubmit` (toca el campo y envía desde él: el
+  teclado de Android devuelve el texto viejo si el campo pierde el foco). Verde en un AVD nuevo de Android 14 como el del CI.
+  Cobertura de Dart: de 46,5 a 45,1 (lo medido, 45,17; excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets borradas).
+- **Importar de otro gestor en el núcleo (NUC-10, 2026-11-29)**: `rust/solokey-core/src/importer.rs` y `api/backup.rs`
+  (`import_open(bytes, ImportSource::{Csv, Otpauth})`) leen el archivo en bytes y lo dejan en el mismo `OpenedBackup` que un
+  `.skvault`: misma vista previa con duplicados (`DecryptedBackup.items`, ya sin la lista de la bóveda) y mismo `backup_import`;
+  las credenciales no vuelven a Dart. CSV de RFC 4180 (comillas, `""`, saltos dentro de comillas, BOM) con los alias de la v1
+  más Bitwarden (`favorite`, `type=note` a nota segura, `fields` a campos secretos) y Firefox (título del host del sitio).
+  `otpauth://`: los enlaces del texto, con `issuer` y etiqueta. Límites: archivo de 16 MiB (`TooLarge`), fila de 256 KiB,
+  64 columnas y campo de 64 KiB (la fila que se pasa cuenta en `skipped`); el enlace, el del campo TOTP. Arregla tres pérdidas
+  de la v1: el TOTP de un login con contraseña (Bitwarden) se tiraba y ahora queda como campo secreto `TOTP`; un enlace con
+  SHA-256, 7 u 8 dígitos o periodo distinto guardaba solo la semilla y ahora guarda el enlace entero (lo lee
+  `totp::parse_field`, NUC-8); los HOTP entraban como TOTP con códigos falsos y ahora no entran. `otpauth-migration://` solo:
+  `FailureCode.unsupported`. El formulario lee el QR o el enlace pegado con `otpauth_parse` (síncrona) y deja de avisar de
+  "configuración poco común" (el código ya coincide). Las carpetas de Bitwarden no se traen (como en la v1). Fuzz:
+  `importar_csv` y `importar_otpauth`. Fuera `csv_import_service.dart`, `otpauth_import_service.dart`, `domain/otpauth.dart`, sus
+  tres pruebas Dart y la prueba de widget que armaba un respaldo en Dart (ADR-0011); el piso de cobertura baja de 45,8 a 44,2
+  (lo medido, 44,24; excepción de `PRUEBAS.md`) y, junto con PAN-5 en develop, a 42,7 (lo medido, 42,74).
+- **Llaves SSH en el núcleo (NUC-9, 2026-11-29)**: `rust/solokey-core/src/ssh.rs` y `api/ssh.rs` (`ssh_generate_ed25519(comment)`)
+  con `ed25519-dalek` 2.2: semilla de 32 bytes del azar del sistema en `Zeroizing`, pública `ssh-ed25519 <base64>` y privada
+  OpenSSH sin cifrar (`openssh-key-v1`, `none`, `checkint` repetido, semilla‖pública, comentario de hasta 255 bytes y relleno
+  1, 2, 3... a múltiplo de 8, base64 en líneas de 70), el mismo formato que escribía la v1. `SshKeyGeneratorService` solo llama
+  al núcleo. Pruebas: TEST 1 y 2 de RFC 8032 §7.1 (pública y firma), la privada OpenSSH de la llave del TEST 1, que lee
+  `ssh-keygen -y` de OpenSSH 9.2 (y firma con ella; en el repo solo su SHA-256 y la pública `vectores/v2/ssh/`, sin llaves
+  privadas por decisión del dueño), el relleno con comentarios de 0 a 19 bytes y que cada par es nuevo; la E2E de la
+  migración genera un par por la DLL. Fuera el paquete `cryptography`, **la última cripto de Dart**, y su prueba Dart
+  (ADR-0011): el piso de cobertura baja de 46,1 a 45,8 (lo medido, 45,82; excepción de `PRUEBAS.md`). La privada sigue
+  pasando por el formulario, que la muestra y la guarda como el resto de la credencial.
+- **TOTP en el núcleo (NUC-8, 2026-11-29)**: `rust/solokey-core/src/totp.rs` y `api/totp.rs` (`totp_now(vault, id,
+  now_ms)`): el núcleo lee el campo del registro y devuelve solo el código, su periodo y los segundos que le quedan; la semilla
+  no cruza el puente. HOTP y TOTP (RFC 4226 y 6238) con `hmac` 0.12, `sha1` 0.10 y `sha2` de RustCrypto: SHA-1, SHA-256 y
+  SHA-512, 6 a 8 dígitos, periodo de 1 a 300 s; base32 de RFC 4648 como lo aceptaba la v1 (sin `=`, minúsculas, espacios y
+  guiones). Lee también el enlace `otpauth://totp/...` guardado entero en el campo (así lo dejaba la importación CSV de la v1
+  cuando el archivo lo traía) con su algoritmo, dígitos y periodo: en la v1 salía "inválido"; el QR de exportar lo da tal
+  cual. Sin código: lo que no es TOTP, el de doble cifrado, las lápidas y una semilla que no es base32. `VaultStore.totpNow(id)`;
+  la lista, la tarjeta y el detalle lo piden cada segundo. Pruebas: apéndice D de RFC 4226, apéndice B de RFC 6238, lo que daba
+  el paquete `otp` 3.2.0 de la v1 y los casos del registro; fuzz `totp_campo`; la E2E de la migración pide el código del TOTP
+  de los vectores. Fuera el paquete `otp` (y `base32`) y las pruebas de widget del TOTP de `credential_card_test.dart`
+  (ADR-0011): el piso de cobertura baja de 46,5 a 46,1 (lo medido, 46,16; excepción de `PRUEBAS.md`). `Credential.password`
+  sigue llegando a Dart con el resto de la credencial (SEC-007 ◐).
+- **Guardia de contraste (DIS-14, 2026-11-29)**: `tool/guardia_contraste.dart` lee los tonos de `lib/theme/app_palette.dart`
+  (claro y oscuro) y calcula el contraste WCAG de 82 pares: los tres niveles de tinta sobre las cuatro superficies, cada estado
+  sobre las superficies y su fondo, tinta sobre los fondos de aviso, la letra de cada color lleno y el foco (3:1). Sale en rojo
+  si uno baja de AA (4,5:1); `--tabla` los imprime todos. Corre en el pre-commit y en el CI, junto a la guardia de colores.
+  Encontró uno: `inkFaint` claro sobre `inset` daba 4,34:1; pasa de `#6B7078` a `#676C74` (4,60 sobre `inset`, 4,89 sobre
+  `paper`).
+- **Paleta de comandos del kit (DIS-13, 2026-11-29)**: `lib/shared/widgets/kit/command_panel.dart`, **solo la presentación**:
+  `showCommandPanel` la abre arriba y al centro (ancho máximo 640, sobre el velo, sin animación con "reducir movimiento") y
+  `CommandPanel` dibuja el campo, los `CommandGroup` (con `limit`) de `CommandItem` (icono, nombre, detalle, atajo en `KeyHint`
+  y palabras clave ocultas) y una leyenda de teclas al pie (↑ ↓, Enter, Esc, con sus textos por parámetro). Filtra sola por
+  nombre, detalle y palabras clave **sin importar mayúsculas ni acentos** (`foldForSearch`: "contrasena" encuentra
+  "Contraseña") y marca la coincidencia **con peso, no con color** (`matchSpan`); con `filter: false` filtra quien la usa, con
+  `onQueryChanged`. Teclado: flechas con `CallbackShortcuts` (la fila activa queda a la vista) y Enter por `onSubmitted`; el
+  ratón también resalta. La paleta no se cierra sola: `onRun` decide. Hoja `raised`, borde fino y sombra de lo que flota (fuera
+  del recorte). En la galería, abierta y tal cual. Sin pruebas Dart (ADR-0011): el piso de cobertura baja de 47,2 a 46,5 (lo
+  medido, 46,56; excepción de `PRUEBAS.md`).
+- **Respaldo `.skvault` en el núcleo (NUC-7, 2026-11-29)**: `rust/solokey-core/src/backup.rs` y `api/backup.rs`
+  (`backup_export`, `backup_open`, `backup_import`; lo descifrado queda en `OpenedBackup`, opaco, hasta `close`). Escribe
+  **SKVE3**: magia, KDF `1`, memoria/pasadas/hilos `u32` LE y sal de 32 como AAD del AES-GCM; parámetros acotados al leer (piso
+  64 MiB y 3, techo de SEC-012) y 64 MiB como máximo; contenido `{"formato":3,…}` con el `data` de los registros. Lee SKVE2 de
+  la v1 y SKVE1 y VGVAULT1 con la clave de la v1, que la migración ahora guarda en el registro interno `_core_v1_key` (tipo
+  `_core`: fuera de `list`/`get`, `put` y `remove` lo rechazan, la sync no lo manda y `clear` lo conserva); sin ella,
+  `FailureCode.legacyBackup`. Convierte el `Credential.toJson` de la v1 (fechas ISO-8601 sin zona con el desfase local) al
+  registro de la v2, descarta ids internos y entradas rotas (`skipped`). Importar va en una transacción con foto en el historial
+  (10 últimas) y lápidas al reemplazar; repetidos por id o SHA-256 de título y usuario. `VaultExportService` pasa solo bytes y
+  la vista previa (`DecryptedBackup.items`, `folderNames`, `close`); CSV y `otpauth://` siguen en Dart hasta NUC-10 (hecho).
+  Vectores `vectores/v1/respaldos/` (SKVE1, VGVAULT1, generados en Podman por `tool/vectores_v1/respaldos_viejos.ps1`) y
+  `vectores/v2/respaldo.skvault` (SKVE3); `verificar.ps1` los relee en Python. Fuzz `respaldo_cabecera` y `respaldo_contenido`.
+  La E2E `migracion_v1_test.dart` abre los tres formatos de la v1 por la app y hace ida y vuelta de un SKVE3. Fuera
+  `test/core/vault_export_service_test.dart` (ADR-0011); piso de cobertura Dart de 48,1 a 47,2 por eso (excepción de `PRUEBAS.md`). `rust/puente.ps1` fija `cargo-expand` 1.0.127 (la última pide rustc
+  1.96).
+- **Resumen de salud del kit (DIS-12, 2026-11-29)**: `lib/shared/widgets/kit/health_summary.dart`. `HealthSummary`: el puntaje
+  en el `ScoreRing` de siempre (72, con su texto para el lector), el título, una frase de qué hacer y una nota de cuándo se
+  revisó; debajo, un `HealthCount` por estado (comprometidas, débiles, repetidas, sanas) que se toca para filtrar (el vigente con
+  borde de tinta de 2). **El color solo si hay algo que decir**: un conteo en cero va en la hoja con su icono en tinta suave; los
+  números van en tinta y monoespaciados, el icono dice el estado. Liso, sin degradados; con la letra al 150 % o más la frase baja
+  bajo el anillo y los conteos se acomodan en renglones. En la galería, con problemas y todo en orden. Sin pruebas Dart (ADR-0011): el piso de cobertura baja de 48,4 a 48,1
+  (lo medido, 48,15; excepción de `PRUEBAS.md`).
+- **Filas de ajustes del kit (DIS-11, 2026-11-29)**: `lib/shared/widgets/kit/setting_rows.dart`, con **el valor de hoy siempre a
+  la vista**. `SettingGroup` (encabezado, hoja con separadores finos y nota al pie), `SettingToggle` (toda la fila cambia el
+  interruptor; `MergeSemantics` para el lector), `SettingOptions<T>` (2 a 4 opciones como `FilterPill`), `SettingChoice<T>`
+  (muestra la vigente y abre `showPaperActions` con una palomita en la de hoy) y `SettingLink` (a otra pantalla, con resumen y
+  la variante destructiva en rojo). Toque de 56; deshabilitada en `inkGhost`; con la letra al 150 % o más el valor baja bajo el
+  nombre en vez de apretarlo. En la galería, una pantalla de ajustes de ejemplo. Sin pruebas Dart (ADR-0011): el piso de cobertura
+  baja de 48,9 a 48,4 (lo medido, 48,41), con la excepción de `PRUEBAS.md` que el dueño amplió a B el 2026-11-29.
+- **Formulario de crear y editar con el kit (PAN-4, 2026-11-29)**: `credential_form_screen.dart` reescrito (de 1880 a unas
+  1000 líneas) en celular y en el panel derecho del escritorio, con lo que decidió el dueño: el tipo en pastillas
+  (`FilterPill`) arriba, empieza en Contraseña y al editar queda fijo (ya no se ofrece Passkey al crear: guardarla tronaba);
+  el generador bajo la contraseña (`PasswordGeneratorPanel`: "Generar" la llena al instante, el largo y los tipos de letra a la
+  vista, y cambiar una opción vuelve a generar si el campo sigue con lo generado; la fuerza con `PasswordStrengthIndicator`);
+  el autenticador con sus botones a la vista (cámara en el celular, leer de la pantalla en Windows por el canal
+  `solokey/screen_clip` de PLA-10, pegar enlace) y la clave debajo; campos propios, cifrado doble y recordatorio de cambio
+  plegados en "Más opciones" (se abre solo si algo de ahí está en uso o falla al validar). Los campos propios se editan en
+  línea, sin diálogo; carpeta (con su ruta) y favorita como pastillas; guardar fijo abajo; duplicado y descartar con
+  `showPaperConfirm`. Arreglado: editar una clave de API perdía el servicio y la dirección (se leían de campos propios que
+  ya no se escriben), y editar una passkey ignoraba el título, las notas, la carpeta y la favorita. El escáner de QR
+  (`qr_scanner_screen.dart`, también del emparejamiento) usa `PaperTopBar` y sus textos salen de l10n. Se borran
+  `form_section`, `save_button`, `type_selector_premium`, `password_row_widget`, `password_strength_meter`,
+  `favorite_toggle`, `ssh_key_fields_section` y `totp_fields_section`, con sus pruebas Dart (`credential_form_save_test`,
+  `credential_form_screen_test`, `totp_fields_section_test`, `type_selector_premium_test`). E2E: `vault_e2e_test`
+  (crear con "Generar", editar con el tipo fijo, autenticador por enlace pegado y el aviso de descartar). 9 textos nuevos
+  en es y en. Cobertura de Dart: de 55,6 a 48,9 (excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets
+  borradas; ya con la hoja de DIS-10, que no trae pruebas Dart).
+- **Hoja inferior del kit (DIS-10, 2026-11-29)**: `lib/shared/widgets/kit/paper_sheet.dart`. `showPaperSheet<T>` (contenido
+  libre: mover a una carpeta, elegir algo) y `showPaperActions` (lista de `SheetAction`: icono, nombre, una línea de ayuda, la
+  destructiva en rojo y una palomita en la vigente; la acción corre **después** de cerrar, con el contexto de quien la abrió).
+  `PaperSheet` es el cuerpo (título como encabezado, mensaje, desplazable con la letra grande) y `SheetActionTile` la fila
+  (toque de 56). Sobre el tema de hojas de DIS-1: esquinas de 12, asa a la vista, ancho máximo 560 en ventanas anchas y sin
+  animación con "reducir movimiento" (`sheetAnimationStyle: AppMotion.style`). En la galería, abierta y tal cual.
 - **Detalle por tipo con el kit (PAN-3, 2026-11-29)**: `credential_detail_screen.dart` reescrito en celular y en el panel
   derecho del escritorio: lo más usado de cada tipo arriba (TOTP: el código grande con su anillo, `TotpCode`, y "Copiar
   código" **sin huella**, como en la lista; exportar el QR sí la pide y va en la hoja del tema claro para que se lea en oscuro;

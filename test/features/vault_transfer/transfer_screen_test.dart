@@ -1,10 +1,10 @@
-import 'dart:typed_data';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:solokey/core/infrastructure/security/i_security_service.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:solokey/core/infrastructure/security/session_manager.dart';
+import 'package:solokey/core/infrastructure/vault/vault_store.dart';
+import 'package:solokey/core/services/rotation_schedule.dart';
 import 'package:solokey/core/services/vault_export_service.dart';
 import 'package:solokey/features/credentials/application/credential_use_cases.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
@@ -15,7 +15,6 @@ import 'package:solokey/features/vault_transfer/presentation/transfer_screen.dar
 
 import '../../support/fake_credential_repository.dart';
 import '../../support/fake_file_picker.dart';
-import '../../support/fake_folder_repository.dart';
 import '../../support/widget_harness.dart';
 
 class _EmptyFolders extends FoldersNotifier {
@@ -23,32 +22,24 @@ class _EmptyFolders extends FoldersNotifier {
   Future<List<Folder>> build() async => const [];
 }
 
-/// ISecurityService stub: every member throws, because the export-service seam
-/// below overrides all real crypto entry points — none of these run.
-class _NoopSecurity implements ISecurityService {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('security not used in transfer widget tests');
-}
-
 /// Seam over [VaultExportService]: captures what the screen asks it to export
 /// and returns canned results for import, so the flow is exercised end-to-end
-/// without touching `share_plus`/`file_picker` crypto or the real vault.
+/// without touching `share_plus`/`file_picker`, the core or the real vault.
 ///
 /// Zero-Print: it stores ids/passwords for assertions but never emits secrets.
 class _FakeExportService extends VaultExportService {
+  _FakeExportService._(VaultStore vault)
+      : super(FakeCredentialRepository(const []), vault,
+            RotationSchedule(vault));
   _FakeExportService()
-      : super(FakeCredentialRepository(const []), FakeFolderRepository([]),
-            _NoopSecurity(), SessionManager());
+      : this._(VaultStore(SessionManager(), const FlutterSecureStorage()));
 
   // Export capture.
   int exportCalls = 0;
   String? lastExportPassword;
   Set<String>? lastCredentialIds;
 
-  // Import canned data + capture.
-  DecryptedBackup decryptResult =
-      const DecryptedBackup(credentials: [], folders: []);
+  // Import capture (lo abierto vive en el nucleo: el recorrido con un respaldo real esta en la E2E).
   int importCalls = 0;
   ImportMode? lastImportMode;
   ImportResult importResult = const ImportResult(success: true, message: 'ok');
@@ -69,13 +60,6 @@ class _FakeExportService extends VaultExportService {
       countsByType: const {},
     );
   }
-
-  @override
-  Future<DecryptedBackup> decryptBackup({
-    required Uint8List fileBytes,
-    required String exportPassword,
-  }) async =>
-      decryptResult;
 
   @override
   Future<ImportResult> performSelectiveImport({
@@ -200,38 +184,6 @@ void main() {
   });
 
   group('import', () {
-    testWidgets('picks a .skvault, previews the selection and imports it',
-        (tester) async {
-      fakeExport.decryptResult = DecryptedBackup(
-        credentials: [
-          _c('a'),
-          _c('b', type: CredentialType.totp),
-        ],
-        folders: const [],
-      );
-      FilePickerPlatform.instance = FakeFilePicker(
-          pickResult: pickedFile('backup.skvault', Uint8List(16)));
-
-      await pumpTransfer(tester, creds: [_c('1')]);
-
-      // Move to the Import tab and start the flow.
-      await tester.tap(find.text('Import'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Select file (.skvault)'));
-      await tester.pumpAndSettle();
-
-      // The selection sheet previews the decrypted backup.
-      expect(find.text('Select what to import'), findsOneWidget);
-      expect(find.text('Authenticators'), findsOneWidget);
-
-      await tester.tap(find.text('Import selection'));
-      await tester.pumpAndSettle();
-
-      expect(fakeExport.importCalls, 1);
-      expect(fakeExport.lastImportMode, ImportMode.merge);
-      expect(find.text('Import completed'), findsOneWidget);
-    });
-
     testWidgets('a cancelled file picker imports nothing', (tester) async {
       FilePickerPlatform.instance = FakeFilePicker(pickResult: null); // user cancelled
 

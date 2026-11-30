@@ -46,6 +46,13 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
   su ruta, ocultas, orden), aviso "N por revisar" y copiar en un toque (la contraseña pide huella o Windows Hello), con barra
   inferior Bóveda · Seguridad · Ajustes y sin pestaña de Favoritas (PAN-2);
   detalle de cada tipo con lo más usado arriba (el código TOTP se copia sin huella; los secretos se revelan y copian con huella
-  y se ocultan solos a los 30 s) y las acciones como botones a la vista (PAN-3).
+  y se ocultan solos a los 30 s) y las acciones como botones a la vista (PAN-3);
+  formulario de crear y editar con el tipo en pastillas, "Generar" bajo la contraseña, los botones de QR a la vista y lo poco
+  usado plegado en "Más opciones" (PAN-4);
+  carpetas como filtro de la bóveda: se administran desde una hoja junto a su ruta, se eligen varias credenciales para
+  moverlas juntas y en Windows el árbol va en la barra lateral, donde se arrastra una credencial para moverla (PAN-5);
+  Seguridad abre en el resumen de salud y la lista por estado (comprometidas, débiles, repetidas, por cambiar): cada conteo
+  filtra, cada fila dice por qué y abre el detalle; la búsqueda de filtraciones en línea es opcional y el aviso de rotación
+  abre Seguridad filtrada en lo que toca cambiar (PAN-6).
 - **Ideas sin aprobar** (extensión de navegador, widget de TOTP, auto-type...): [`IDEAS.md`](IDEAS.md). Una idea
   aprobada sale de ahí y entra al doc de su carril en [`../sesiones/`](../sesiones/README.md).

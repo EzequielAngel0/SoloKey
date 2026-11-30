@@ -1462,6 +1462,231 @@ class AppLocalizationsEs extends AppLocalizations {
       'El portapapeles no tiene un enlace de autenticador (otpauth://)';
 
   @override
+  String get formGenerate => 'Generar';
+
+  @override
+  String get formTypeLabel => 'Tipo';
+
+  @override
+  String get formFavorite => 'Favorita';
+
+  @override
+  String get formMoreOptions => 'Más opciones';
+
+  @override
+  String get formMoreOptionsHint =>
+      'Campos propios, PIN extra y recordatorio de cambio';
+
+  @override
+  String get formMoreOptionsHintNoRotation => 'Campos propios y PIN extra';
+
+  @override
+  String get formPinDigitsOnly => 'Solo números';
+
+  @override
+  String get qrScanHint => 'Apunta la cámara al código QR';
+
+  @override
+  String get qrScanInvalid => 'Este código QR no sirve aquí';
+
+  @override
+  String get folderDeleteKeepsItems => 'Lo de adentro no se borra';
+
+  @override
+  String folderDeleteMoveTo(String name) {
+    return 'Pasar lo de adentro a \"$name\"';
+  }
+
+  @override
+  String get vaultPickFolderTitle => 'Ver una carpeta';
+
+  @override
+  String get vaultPickFolderAll => 'Toda la bóveda';
+
+  @override
+  String vaultMoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mover $count a una carpeta',
+      one: 'Mover a una carpeta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vaultMovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se movieron $count a la carpeta',
+      one: 'Se movió a la carpeta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelect => 'Elegir';
+
+  @override
+  String vaultSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elegidas',
+      one: '1 elegida',
+      zero: 'Ninguna elegida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelectAll => 'Elegir todas';
+
+  @override
+  String get sidebarFoldersEmpty => 'Aún no hay carpetas';
+
+  @override
+  String securityScoreLabel(int score) {
+    return 'Puntaje $score de 100';
+  }
+
+  @override
+  String get securityGroupBreached => 'Comprometidas';
+
+  @override
+  String get securityGroupWeak => 'Débiles';
+
+  @override
+  String get securityGroupReused => 'Repetidas';
+
+  @override
+  String get securityGroupRotation => 'Por cambiar';
+
+  @override
+  String get securityGroupSound => 'Sanas';
+
+  @override
+  String get securityGroupEmpty => 'Nada en este grupo';
+
+  @override
+  String get securityShowAll => 'Ver todas';
+
+  @override
+  String securityVerdictBreached(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cambia primero las $count comprometidas',
+      one: 'Cambia primero la comprometida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictWeak(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Refuerza las $count contraseñas débiles',
+      one: 'Refuerza la contraseña débil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictReused(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contraseñas se repiten entre cuentas',
+      one: 'Una contraseña se repite en otra cuenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictRotation(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contraseñas tocan cambiarse',
+      one: 'Una contraseña toca cambiarla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityVerdictAllGood => 'Todo en orden';
+
+  @override
+  String get securityCheckedOffline =>
+      'Revisado en este equipo, sin buscar filtraciones en línea';
+
+  @override
+  String get securityCheckedOnline =>
+      'Revisado en este equipo y contra filtraciones conocidas';
+
+  @override
+  String securityReasonBreached(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'En $count filtraciones',
+      one: 'En una filtración',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityReasonShort => 'Muy corta';
+
+  @override
+  String get securityReasonNoPassword => 'Sin contraseña';
+
+  @override
+  String securityReasonRotation(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Venció hace $days días',
+      one: 'Venció hace 1 día',
+      zero: 'Vence hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityReasonStale(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Sin cambiar en $days días',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityOnlineTitle => 'Filtraciones en línea';
+
+  @override
+  String get securityOnlineToggle => 'Buscar filtraciones en línea';
+
+  @override
+  String get securityOnlineDetail =>
+      'Pregunta a Have I Been Pwned si tus contraseñas aparecieron en una filtración';
+
+  @override
+  String get securityOnlineFootnote =>
+      'Solo sale el inicio de la huella (hash) de cada contraseña, nunca la contraseña. Apagado, nada sale del equipo.';
+
+  @override
+  String get securityToolsTitle => 'Herramientas';
+
+  @override
+  String get securityGeneratorCopy => 'Copiar';
+
+  @override
   String get formDupTitle => 'Posible duplicado';
 
   @override
@@ -1486,17 +1711,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String folderDeleteKeepBody(String name) {
-    return '¿Quitar \"$name\"? Sus subcarpetas y credenciales se conservan: elige a dónde moverlas. No se elimina nada.';
+    return 'Se quita \"$name\". Sus subcarpetas y credenciales no se borran: elige a dónde pasan.';
   }
 
   @override
   String get folderDeleteMoveToParent => 'Mover contenido a la carpeta padre';
 
   @override
-  String get folderDeleteMoveToVault => 'Mover contenido a la raíz';
+  String get folderDeleteMoveToVault => 'Pasar lo de adentro a la bóveda';
 
   @override
-  String get folderDeleted => 'Carpeta eliminada';
+  String get folderDeleted => 'Se quitó la carpeta';
 
   @override
   String get folderRename => 'Renombrar';

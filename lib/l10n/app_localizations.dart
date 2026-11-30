@@ -2751,6 +2751,276 @@ abstract class AppLocalizations {
   /// **'El portapapeles no tiene un enlace de autenticador (otpauth://)'**
   String get formPasteNoOtpauth;
 
+  /// No description provided for @formGenerate.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar'**
+  String get formGenerate;
+
+  /// No description provided for @formTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get formTypeLabel;
+
+  /// No description provided for @formFavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Favorita'**
+  String get formFavorite;
+
+  /// No description provided for @formMoreOptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones'**
+  String get formMoreOptions;
+
+  /// No description provided for @formMoreOptionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Campos propios, PIN extra y recordatorio de cambio'**
+  String get formMoreOptionsHint;
+
+  /// No description provided for @formMoreOptionsHintNoRotation.
+  ///
+  /// In es, this message translates to:
+  /// **'Campos propios y PIN extra'**
+  String get formMoreOptionsHintNoRotation;
+
+  /// No description provided for @formPinDigitsOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo números'**
+  String get formPinDigitsOnly;
+
+  /// No description provided for @qrScanHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apunta la cámara al código QR'**
+  String get qrScanHint;
+
+  /// No description provided for @qrScanInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Este código QR no sirve aquí'**
+  String get qrScanInvalid;
+
+  /// No description provided for @folderDeleteKeepsItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo de adentro no se borra'**
+  String get folderDeleteKeepsItems;
+
+  /// No description provided for @folderDeleteMoveTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasar lo de adentro a \"{name}\"'**
+  String folderDeleteMoveTo(String name);
+
+  /// No description provided for @vaultPickFolderTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver una carpeta'**
+  String get vaultPickFolderTitle;
+
+  /// No description provided for @vaultPickFolderAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Toda la bóveda'**
+  String get vaultPickFolderAll;
+
+  /// No description provided for @vaultMoveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Mover a una carpeta} other{Mover {count} a una carpeta}}'**
+  String vaultMoveTitle(int count);
+
+  /// No description provided for @vaultMovedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Se movió a la carpeta} other{Se movieron {count} a la carpeta}}'**
+  String vaultMovedCount(int count);
+
+  /// No description provided for @vaultSelect.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir'**
+  String get vaultSelect;
+
+  /// No description provided for @vaultSelectedCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ninguna elegida} =1{1 elegida} other{{count} elegidas}}'**
+  String vaultSelectedCount(int count);
+
+  /// No description provided for @vaultSelectAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir todas'**
+  String get vaultSelectAll;
+
+  /// No description provided for @sidebarFoldersEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay carpetas'**
+  String get sidebarFoldersEmpty;
+
+  /// No description provided for @securityScoreLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntaje {score} de 100'**
+  String securityScoreLabel(int score);
+
+  /// No description provided for @securityGroupBreached.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprometidas'**
+  String get securityGroupBreached;
+
+  /// No description provided for @securityGroupWeak.
+  ///
+  /// In es, this message translates to:
+  /// **'Débiles'**
+  String get securityGroupWeak;
+
+  /// No description provided for @securityGroupReused.
+  ///
+  /// In es, this message translates to:
+  /// **'Repetidas'**
+  String get securityGroupReused;
+
+  /// No description provided for @securityGroupRotation.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cambiar'**
+  String get securityGroupRotation;
+
+  /// No description provided for @securityGroupSound.
+  ///
+  /// In es, this message translates to:
+  /// **'Sanas'**
+  String get securityGroupSound;
+
+  /// No description provided for @securityGroupEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada en este grupo'**
+  String get securityGroupEmpty;
+
+  /// No description provided for @securityShowAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todas'**
+  String get securityShowAll;
+
+  /// No description provided for @securityVerdictBreached.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Cambia primero la comprometida} other{Cambia primero las {count} comprometidas}}'**
+  String securityVerdictBreached(num count);
+
+  /// No description provided for @securityVerdictWeak.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Refuerza la contraseña débil} other{Refuerza las {count} contraseñas débiles}}'**
+  String securityVerdictWeak(num count);
+
+  /// No description provided for @securityVerdictReused.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Una contraseña se repite en otra cuenta} other{{count} contraseñas se repiten entre cuentas}}'**
+  String securityVerdictReused(num count);
+
+  /// No description provided for @securityVerdictRotation.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Una contraseña toca cambiarla} other{{count} contraseñas tocan cambiarse}}'**
+  String securityVerdictRotation(num count);
+
+  /// No description provided for @securityVerdictAllGood.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo en orden'**
+  String get securityVerdictAllGood;
+
+  /// No description provided for @securityCheckedOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisado en este equipo, sin buscar filtraciones en línea'**
+  String get securityCheckedOffline;
+
+  /// No description provided for @securityCheckedOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisado en este equipo y contra filtraciones conocidas'**
+  String get securityCheckedOnline;
+
+  /// No description provided for @securityReasonBreached.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{En una filtración} other{En {count} filtraciones}}'**
+  String securityReasonBreached(num count);
+
+  /// No description provided for @securityReasonShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Muy corta'**
+  String get securityReasonShort;
+
+  /// No description provided for @securityReasonNoPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin contraseña'**
+  String get securityReasonNoPassword;
+
+  /// No description provided for @securityReasonRotation.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =0{Vence hoy} =1{Venció hace 1 día} other{Venció hace {days} días}}'**
+  String securityReasonRotation(num days);
+
+  /// No description provided for @securityReasonStale.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, other{Sin cambiar en {days} días}}'**
+  String securityReasonStale(num days);
+
+  /// No description provided for @securityOnlineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtraciones en línea'**
+  String get securityOnlineTitle;
+
+  /// No description provided for @securityOnlineToggle.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar filtraciones en línea'**
+  String get securityOnlineToggle;
+
+  /// No description provided for @securityOnlineDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Pregunta a Have I Been Pwned si tus contraseñas aparecieron en una filtración'**
+  String get securityOnlineDetail;
+
+  /// No description provided for @securityOnlineFootnote.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo sale el inicio de la huella (hash) de cada contraseña, nunca la contraseña. Apagado, nada sale del equipo.'**
+  String get securityOnlineFootnote;
+
+  /// No description provided for @securityToolsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Herramientas'**
+  String get securityToolsTitle;
+
+  /// No description provided for @securityGeneratorCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get securityGeneratorCopy;
+
   /// No description provided for @formDupTitle.
   ///
   /// In es, this message translates to:
@@ -2796,7 +3066,7 @@ abstract class AppLocalizations {
   /// No description provided for @folderDeleteKeepBody.
   ///
   /// In es, this message translates to:
-  /// **'¿Quitar \"{name}\"? Sus subcarpetas y credenciales se conservan: elige a dónde moverlas. No se elimina nada.'**
+  /// **'Se quita \"{name}\". Sus subcarpetas y credenciales no se borran: elige a dónde pasan.'**
   String folderDeleteKeepBody(String name);
 
   /// No description provided for @folderDeleteMoveToParent.
@@ -2808,13 +3078,13 @@ abstract class AppLocalizations {
   /// No description provided for @folderDeleteMoveToVault.
   ///
   /// In es, this message translates to:
-  /// **'Mover contenido a la raíz'**
+  /// **'Pasar lo de adentro a la bóveda'**
   String get folderDeleteMoveToVault;
 
   /// No description provided for @folderDeleted.
   ///
   /// In es, this message translates to:
-  /// **'Carpeta eliminada'**
+  /// **'Se quitó la carpeta'**
   String get folderDeleted;
 
   /// No description provided for @folderRename.

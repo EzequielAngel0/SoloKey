@@ -6,9 +6,12 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/backup.dart';
 import 'api/crypto.dart';
 import 'api/error.dart';
+import 'api/ssh.dart';
 import 'api/sync.dart';
+import 'api/totp.dart';
 import 'api/vault.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -22,6 +25,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.generalizedFrbRustBinding,
     required super.portManager,
   });
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_OpenedBackupPtr => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup;
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_SyncInitiatorPtr => wire
@@ -38,6 +45,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_VaultHandlePtr => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle;
+
+  @protected
+  OpenedBackup
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    dynamic raw,
+  );
 
   @protected
   SyncInitiator
@@ -64,6 +77,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  OpenedBackup
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    dynamic raw,
+  );
+
+  @protected
   SyncInitiator
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSyncInitiator(
     dynamic raw,
@@ -84,6 +103,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   VaultHandle
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle(
+    dynamic raw,
+  );
+
+  @protected
+  OpenedBackup
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
     dynamic raw,
   );
 
@@ -115,10 +140,46 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  BackupEntry dco_decode_backup_entry(dynamic raw);
+
+  @protected
+  BackupExport dco_decode_backup_export(dynamic raw);
+
+  @protected
+  BackupFileFormat dco_decode_backup_file_format(dynamic raw);
+
+  @protected
+  BackupFilter dco_decode_backup_filter(dynamic raw);
+
+  @protected
+  BackupFolder dco_decode_backup_folder(dynamic raw);
+
+  @protected
+  BackupImportMode dco_decode_backup_import_mode(dynamic raw);
+
+  @protected
+  BackupImportResult dco_decode_backup_import_result(dynamic raw);
+
+  @protected
+  BackupOpened dco_decode_backup_opened(dynamic raw);
+
+  @protected
+  BackupTypeCount dco_decode_backup_type_count(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  BackupFilter dco_decode_box_autoadd_backup_filter(dynamic raw);
+
+  @protected
   KdfConfig dco_decode_box_autoadd_kdf_config(dynamic raw);
+
+  @protected
+  OtpauthLink dco_decode_box_autoadd_otpauth_link(dynamic raw);
+
+  @protected
+  TotpNow dco_decode_box_autoadd_totp_now(dynamic raw);
 
   @protected
   VaultRecord dco_decode_box_autoadd_vault_record(dynamic raw);
@@ -139,6 +200,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  ImportSource dco_decode_import_source(dynamic raw);
+
+  @protected
   InitiatorDone dco_decode_initiator_done(dynamic raw);
 
   @protected
@@ -149,6 +213,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<BackupEntry> dco_decode_list_backup_entry(dynamic raw);
+
+  @protected
+  List<BackupFolder> dco_decode_list_backup_folder(dynamic raw);
+
+  @protected
+  List<BackupTypeCount> dco_decode_list_backup_type_count(dynamic raw);
 
   @protected
   List<Uint8List> dco_decode_list_list_prim_u_8_strict(dynamic raw);
@@ -172,16 +245,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  OtpauthLink? dco_decode_opt_box_autoadd_otpauth_link(dynamic raw);
+
+  @protected
+  TotpNow? dco_decode_opt_box_autoadd_totp_now(dynamic raw);
+
+  @protected
   VaultRecord? dco_decode_opt_box_autoadd_vault_record(dynamic raw);
 
   @protected
+  List<String>? dco_decode_opt_list_String(dynamic raw);
+
+  @protected
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  OtpauthLink dco_decode_otpauth_link(dynamic raw);
 
   @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
 
   @protected
   ResponderDone dco_decode_responder_done(dynamic raw);
+
+  @protected
+  SshKeyPair dco_decode_ssh_key_pair(dynamic raw);
 
   @protected
   SyncIdentity dco_decode_sync_identity(dynamic raw);
@@ -197,6 +285,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncStep dco_decode_sync_step(dynamic raw);
+
+  @protected
+  TotpNow dco_decode_totp_now(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -215,6 +306,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   VaultState dco_decode_vault_state(dynamic raw);
+
+  @protected
+  OpenedBackup
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    SseDeserializer deserializer,
+  );
 
   @protected
   SyncInitiator
@@ -241,6 +338,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  OpenedBackup
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   SyncInitiator
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSyncInitiator(
     SseDeserializer deserializer,
@@ -261,6 +364,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   VaultHandle
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  OpenedBackup
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
     SseDeserializer deserializer,
   );
 
@@ -292,10 +401,50 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  BackupEntry sse_decode_backup_entry(SseDeserializer deserializer);
+
+  @protected
+  BackupExport sse_decode_backup_export(SseDeserializer deserializer);
+
+  @protected
+  BackupFileFormat sse_decode_backup_file_format(SseDeserializer deserializer);
+
+  @protected
+  BackupFilter sse_decode_backup_filter(SseDeserializer deserializer);
+
+  @protected
+  BackupFolder sse_decode_backup_folder(SseDeserializer deserializer);
+
+  @protected
+  BackupImportMode sse_decode_backup_import_mode(SseDeserializer deserializer);
+
+  @protected
+  BackupImportResult sse_decode_backup_import_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BackupOpened sse_decode_backup_opened(SseDeserializer deserializer);
+
+  @protected
+  BackupTypeCount sse_decode_backup_type_count(SseDeserializer deserializer);
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  BackupFilter sse_decode_box_autoadd_backup_filter(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   KdfConfig sse_decode_box_autoadd_kdf_config(SseDeserializer deserializer);
+
+  @protected
+  OtpauthLink sse_decode_box_autoadd_otpauth_link(SseDeserializer deserializer);
+
+  @protected
+  TotpNow sse_decode_box_autoadd_totp_now(SseDeserializer deserializer);
 
   @protected
   VaultRecord sse_decode_box_autoadd_vault_record(SseDeserializer deserializer);
@@ -316,6 +465,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  ImportSource sse_decode_import_source(SseDeserializer deserializer);
+
+  @protected
   InitiatorDone sse_decode_initiator_done(SseDeserializer deserializer);
 
   @protected
@@ -326,6 +478,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<BackupEntry> sse_decode_list_backup_entry(SseDeserializer deserializer);
+
+  @protected
+  List<BackupFolder> sse_decode_list_backup_folder(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<BackupTypeCount> sse_decode_list_backup_type_count(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<Uint8List> sse_decode_list_list_prim_u_8_strict(
@@ -353,12 +518,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  OtpauthLink? sse_decode_opt_box_autoadd_otpauth_link(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TotpNow? sse_decode_opt_box_autoadd_totp_now(SseDeserializer deserializer);
+
+  @protected
   VaultRecord? sse_decode_opt_box_autoadd_vault_record(
     SseDeserializer deserializer,
   );
 
   @protected
+  List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
+
+  @protected
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  OtpauthLink sse_decode_otpauth_link(SseDeserializer deserializer);
 
   @protected
   (String, String) sse_decode_record_string_string(
@@ -367,6 +546,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ResponderDone sse_decode_responder_done(SseDeserializer deserializer);
+
+  @protected
+  SshKeyPair sse_decode_ssh_key_pair(SseDeserializer deserializer);
 
   @protected
   SyncIdentity sse_decode_sync_identity(SseDeserializer deserializer);
@@ -382,6 +564,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncStep sse_decode_sync_step(SseDeserializer deserializer);
+
+  @protected
+  TotpNow sse_decode_totp_now(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -400,6 +585,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   VaultState sse_decode_vault_state(SseDeserializer deserializer);
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    OpenedBackup self,
+    SseSerializer serializer,
+  );
 
   @protected
   void
@@ -431,6 +623,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    OpenedBackup self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSyncInitiator(
     SyncInitiator self,
     SseSerializer serializer,
@@ -454,6 +653,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle(
     VaultHandle self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    OpenedBackup self,
     SseSerializer serializer,
   );
 
@@ -489,13 +695,67 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_backup_entry(BackupEntry self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_export(BackupExport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_file_format(
+    BackupFileFormat self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_backup_filter(BackupFilter self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_folder(BackupFolder self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_import_mode(
+    BackupImportMode self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_backup_import_result(
+    BackupImportResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_backup_opened(BackupOpened self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_type_count(
+    BackupTypeCount self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_backup_filter(
+    BackupFilter self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_kdf_config(
     KdfConfig self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_otpauth_link(
+    OtpauthLink self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_totp_now(TotpNow self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_vault_record(
@@ -519,6 +779,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_import_source(ImportSource self, SseSerializer serializer);
+
+  @protected
   void sse_encode_initiator_done(InitiatorDone self, SseSerializer serializer);
 
   @protected
@@ -532,6 +795,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_backup_entry(
+    List<BackupEntry> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_backup_folder(
+    List<BackupFolder> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_backup_type_count(
+    List<BackupTypeCount> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_list_prim_u_8_strict(
@@ -570,16 +851,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_otpauth_link(
+    OtpauthLink? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_totp_now(
+    TotpNow? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_vault_record(
     VaultRecord? self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_list_prim_u_8_strict(
     Uint8List? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_otpauth_link(OtpauthLink self, SseSerializer serializer);
 
   @protected
   void sse_encode_record_string_string(
@@ -589,6 +888,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_responder_done(ResponderDone self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ssh_key_pair(SshKeyPair self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_identity(SyncIdentity self, SseSerializer serializer);
@@ -610,6 +912,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_sync_step(SyncStep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_totp_now(TotpNow self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
@@ -634,6 +939,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
 class RustLibWire implements BaseWire {
   RustLibWire.fromExternalLibrary(ExternalLibrary lib);
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+        ptr,
+      );
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+        ptr,
+      );
 
   void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSyncInitiator(
@@ -706,6 +1027,16 @@ external RustLibWasmModule get wasmModule;
 @JS()
 @anonymous
 extension type RustLibWasmModule._(JSObject _) implements JSObject {
+  external void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    int ptr,
+  );
+
+  external void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
+    int ptr,
+  );
+
   external void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSyncInitiator(
     int ptr,

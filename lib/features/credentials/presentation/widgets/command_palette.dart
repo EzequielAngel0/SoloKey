@@ -12,6 +12,7 @@ import '../../../folders/presentation/folder_actions.dart';
 import '../../../vault_access/application/vault_state_provider.dart';
 import '../../application/credentials_provider.dart';
 import '../../domain/entities/credential.dart';
+import '../../application/vault_view_provider.dart';
 import 'credential_card.dart';
 
 /// Global command palette (Ctrl+K) for the desktop layout: fuzzy-search the
@@ -93,19 +94,21 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     Navigator.of(context).pop();
   }
 
-  /// Create-folder flow: jumps to the Folders tab and opens the shared creator
-  /// dialog on top of the palette, closing the palette once it resolves.
+  /// Crear carpeta: abre el diálogo sobre la paleta y, si se creó, deja la
+  /// bóveda filtrada por ella (las carpetas son un filtro, PAN-5).
   Future<void> _newFolder() async {
-    ref.read(desktopSelectedNavigationProvider.notifier).state = 1;
-    await promptCreateFolder(context, ref);
+    final created = await promptCreateFolder(context, ref);
+    if (created != null) {
+      ref.read(desktopSelectedNavigationProvider.notifier).state = 0;
+      ref.read(vaultFolderProvider.notifier).set(created.id);
+    }
     if (mounted) Navigator.of(context).pop();
   }
 
   /// The full action set, in display order. Filtered by the query at build time.
   List<_PaletteAction> _actions(AppLocalizations l10n) {
-    void goTab(int index) => ref
-        .read(desktopSelectedNavigationProvider.notifier)
-        .state = index;
+    void goTab(int index) =>
+        ref.read(desktopSelectedNavigationProvider.notifier).state = index;
     return [
       _PaletteAction(
         icon: Icons.add_rounded,
@@ -131,12 +134,6 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
         onSelect: () => _runAction(() => goTab(0)),
       ),
       _PaletteAction(
-        icon: Icons.folder_rounded,
-        label: l10n.navFolders,
-        keywords: 'folders go',
-        onSelect: () => _runAction(() => goTab(1)),
-      ),
-      _PaletteAction(
         icon: Icons.star_rounded,
         label: l10n.navFavorites,
         keywords: 'favorites favourites go',
@@ -144,8 +141,8 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
       ),
       _PaletteAction(
         icon: Icons.shield_rounded,
-        label: l10n.navAudit,
-        keywords: 'audit security watchtower go',
+        label: l10n.navSecurity,
+        keywords: 'audit security seguridad watchtower go',
         onSelect: () => _runAction(() => goTab(3)),
       ),
       _PaletteAction(
@@ -193,15 +190,17 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _selectedKey.currentContext;
       if (ctx != null) {
-        Scrollable.ensureVisible(ctx,
-            alignment: 0.5, duration: const Duration(milliseconds: 120));
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 120),
+        );
       }
     });
   }
 
   /// Runs whatever the highlighted row points at (Enter / row tap).
-  void _activateSelected(
-      List<_PaletteAction> actions, List<Credential> creds) {
+  void _activateSelected(List<_PaletteAction> actions, List<Credential> creds) {
     if (_selected < actions.length) {
       actions[_selected].onSelect();
     } else {
@@ -241,9 +240,11 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
     final visibleActions = q.isEmpty
         ? actions
         : actions
-            .where((a) =>
-                a.label.toLowerCase().contains(q) || a.keywords.contains(q))
-            .toList();
+              .where(
+                (a) =>
+                    a.label.toLowerCase().contains(q) || a.keywords.contains(q),
+              )
+              .toList();
     final credMatches = q.isEmpty
         ? <Credential>[]
         : all.where((c) => _matchesCredential(c, q)).take(8).toList();
@@ -262,33 +263,42 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
       rows.add(_GroupHeader(label: l10n.commandActionsGroup));
       for (final a in visibleActions) {
         final i = flatIndex++;
-        rows.add(_ActionRow(
-          key: i == _selected ? _selectedKey : null,
-          action: a,
-          selected: i == _selected,
-          query: q,
-          onTap: a.onSelect,
-        ));
+        rows.add(
+          _ActionRow(
+            key: i == _selected ? _selectedKey : null,
+            action: a,
+            selected: i == _selected,
+            query: q,
+            onTap: a.onSelect,
+          ),
+        );
       }
     }
     if (credMatches.isNotEmpty) {
       rows.add(_GroupHeader(label: l10n.commandCredentialsGroup));
       for (final c in credMatches) {
         final i = flatIndex++;
-        rows.add(_CredentialRow(
-          key: i == _selected ? _selectedKey : null,
-          credential: c,
-          selected: i == _selected,
-          query: q,
-          onTap: () => _openCredential(c.id),
-        ));
+        rows.add(
+          _CredentialRow(
+            key: i == _selected ? _selectedKey : null,
+            credential: c,
+            selected: i == _selected,
+            query: q,
+            onTap: () => _openCredential(c.id),
+          ),
+        );
       }
     }
     if (_selectableCount == 0) {
-      rows.add(Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-        child: Text(l10n.commandNoResults, style: TextStyle(color: p.textMuted)),
-      ));
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+          child: Text(
+            l10n.commandNoResults,
+            style: TextStyle(color: p.textMuted),
+          ),
+        ),
+      );
     }
 
     return Dialog(
@@ -335,9 +345,10 @@ class _CommandPaletteState extends ConsumerState<CommandPalette> {
                       ),
                     ),
                     _KbdHint(
-                        label: 'Ctrl K',
-                        color: p.textDisabled,
-                        border: p.divider),
+                      label: 'Ctrl K',
+                      color: p.textDisabled,
+                      border: p.divider,
+                    ),
                   ],
                 ),
               ),
@@ -367,21 +378,34 @@ Widget _highlighted(
   Color highlight,
 ) {
   if (query.isEmpty) {
-    return Text(text, style: base, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return Text(
+      text,
+      style: base,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
   }
   final idx = text.toLowerCase().indexOf(query);
   if (idx < 0) {
-    return Text(text, style: base, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return Text(
+      text,
+      style: base,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
   }
   return Text.rich(
-    TextSpan(style: base, children: [
-      TextSpan(text: text.substring(0, idx)),
-      TextSpan(
-        text: text.substring(idx, idx + query.length),
-        style: TextStyle(color: highlight, fontWeight: FontWeight.w700),
-      ),
-      TextSpan(text: text.substring(idx + query.length)),
-    ]),
+    TextSpan(
+      style: base,
+      children: [
+        TextSpan(text: text.substring(0, idx)),
+        TextSpan(
+          text: text.substring(idx, idx + query.length),
+          style: TextStyle(color: highlight, fontWeight: FontWeight.w700),
+        ),
+        TextSpan(text: text.substring(idx + query.length)),
+      ],
+    ),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
   );
@@ -503,15 +527,21 @@ class _ActionRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         child: Row(
           children: [
-            Icon(action.icon,
-                color: action.danger ? p.danger : p.textMuted, size: 19),
+            Icon(
+              action.icon,
+              color: action.danger ? p.danger : p.textMuted,
+              size: 19,
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: _highlighted(
                 action.label,
                 query,
                 TextStyle(
-                    color: color, fontSize: 14, fontWeight: FontWeight.w500),
+                  color: color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
                 action.danger ? p.danger : p.primary,
               ),
             ),
@@ -546,13 +576,13 @@ class _PaletteFooter extends StatelessWidget {
   }
 
   Widget _hint(String keycap, String label, AppPalette p) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _KbdHint(label: keycap, color: p.textDisabled, border: p.divider),
-          const SizedBox(width: 6),
-          Text(label, style: TextStyle(color: p.textDisabled, fontSize: 11)),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _KbdHint(label: keycap, color: p.textDisabled, border: p.divider),
+      const SizedBox(width: 6),
+      Text(label, style: TextStyle(color: p.textDisabled, fontSize: 11)),
+    ],
+  );
 }
 
 class _KbdHint extends StatelessWidget {

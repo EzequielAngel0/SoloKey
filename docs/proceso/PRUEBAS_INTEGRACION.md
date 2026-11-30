@@ -60,8 +60,7 @@ navegación, guard de bloqueo— dejan de encajar.
      integration_test:      # el motor E2E
        sdk: flutter
    ```
-   El resto ya está en el proyecto (`flutter_secure_storage`, `drift`, `local_auth`,
-   `otp`, …).
+   El resto ya está en el proyecto (`flutter_secure_storage`, `drift`, `local_auth`, …).
 2. **Flutter en el PATH** y, para `-d windows`, el **toolchain de escritorio Windows**
    (Visual Studio con "Desktop development with C++"): compila C++ nativo del runner.
 3. **La carpeta `windows/` del proyecto** (ya existe). ⚠️ Trampa clásica de Flutter:

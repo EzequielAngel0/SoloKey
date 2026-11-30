@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/presentation/layouts/desktop_main_layout.dart';
 import '../../../core/presentation/layouts/responsive_layout.dart';
+import '../../../core/services/notification_navigation.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_router.dart';
 import '../../../shared/widgets/kit/kit.dart';
@@ -11,7 +12,7 @@ import '../../settings/presentation/settings_screen.dart';
 import '../../vault_access/application/vault_state_provider.dart';
 import '../application/vault_view_provider.dart';
 import 'vault/vault_list.dart';
-import 'widgets/security_hub_view.dart';
+import 'security/security_view.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -37,6 +38,30 @@ class MobileHomeScreen extends ConsumerStatefulWidget {
 
 class _MobileHomeScreenState extends ConsumerState<MobileHomeScreen> {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    NotificationNavigation.rotationRequested.addListener(_rotationAsked);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _rotationAsked());
+  }
+
+  @override
+  void dispose() {
+    NotificationNavigation.rotationRequested.removeListener(_rotationAsked);
+    super.dispose();
+  }
+
+  /// El aviso agrupado de rotación: Seguridad, filtrada en "Por cambiar".
+  void _rotationAsked() {
+    if (!mounted || !NotificationNavigation.rotationRequested.value) return;
+    NotificationNavigation.rotationRequested.value = false;
+    ref.read(securityFilterProvider.notifier).set(AuditGroup.rotation);
+    setState(() => _tab = 1);
+  }
+
+  void _openDetail(String id) =>
+      context.push(AppRoutes.credentialDetail.replaceFirst(':id', id));
 
   void _lock() {
     ref.read(vaultNotifierProvider.notifier).lock();
@@ -104,12 +129,10 @@ class _MobileHomeScreenState extends ConsumerState<MobileHomeScreen> {
         ],
       ),
       body: switch (_tab) {
-        1 => const SecurityHubView(),
+        1 => SecurityView(onOpen: (c) => _openDetail(c.id)),
         2 => const SettingsView(),
         _ => VaultList(
-          onOpen: (c) => context.push(
-            AppRoutes.credentialDetail.replaceFirst(':id', c.id),
-          ),
+          onOpen: (c) => _openDetail(c.id),
           onAdd: _create,
           onOpenSecurity: () => setState(() => _tab = 1),
           // El botón flotante "Nueva" tapa la última fila sin este aire.

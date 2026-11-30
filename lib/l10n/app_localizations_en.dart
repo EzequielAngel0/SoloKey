@@ -1450,6 +1450,231 @@ class AppLocalizationsEn extends AppLocalizations {
       'The clipboard has no authenticator link (otpauth://)';
 
   @override
+  String get formGenerate => 'Generate';
+
+  @override
+  String get formTypeLabel => 'Type';
+
+  @override
+  String get formFavorite => 'Favorite';
+
+  @override
+  String get formMoreOptions => 'More options';
+
+  @override
+  String get formMoreOptionsHint =>
+      'Your own fields, extra PIN and change reminder';
+
+  @override
+  String get formMoreOptionsHintNoRotation => 'Your own fields and extra PIN';
+
+  @override
+  String get formPinDigitsOnly => 'Numbers only';
+
+  @override
+  String get qrScanHint => 'Point the camera at the QR code';
+
+  @override
+  String get qrScanInvalid => 'This QR code doesn\'t work here';
+
+  @override
+  String get folderDeleteKeepsItems => 'What\'s inside isn\'t deleted';
+
+  @override
+  String folderDeleteMoveTo(String name) {
+    return 'Move what\'s inside to \"$name\"';
+  }
+
+  @override
+  String get vaultPickFolderTitle => 'Show a folder';
+
+  @override
+  String get vaultPickFolderAll => 'Whole vault';
+
+  @override
+  String vaultMoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count to a folder',
+      one: 'Move to a folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vaultMovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Moved $count to the folder',
+      one: 'Moved to the folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelect => 'Select';
+
+  @override
+  String vaultSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+      zero: 'None selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelectAll => 'Select all';
+
+  @override
+  String get sidebarFoldersEmpty => 'No folders yet';
+
+  @override
+  String securityScoreLabel(int score) {
+    return 'Score $score out of 100';
+  }
+
+  @override
+  String get securityGroupBreached => 'Compromised';
+
+  @override
+  String get securityGroupWeak => 'Weak';
+
+  @override
+  String get securityGroupReused => 'Reused';
+
+  @override
+  String get securityGroupRotation => 'Due for a change';
+
+  @override
+  String get securityGroupSound => 'Healthy';
+
+  @override
+  String get securityGroupEmpty => 'Nothing in this group';
+
+  @override
+  String get securityShowAll => 'Show all';
+
+  @override
+  String securityVerdictBreached(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Change the $count compromised ones first',
+      one: 'Change the compromised one first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictWeak(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Strengthen the $count weak passwords',
+      one: 'Strengthen the weak password',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictReused(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passwords are shared between accounts',
+      one: 'One password is used in another account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictRotation(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passwords are due for a change',
+      one: 'One password is due for a change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityVerdictAllGood => 'All in order';
+
+  @override
+  String get securityCheckedOffline =>
+      'Checked on this device, without looking for online breaches';
+
+  @override
+  String get securityCheckedOnline =>
+      'Checked on this device and against known breaches';
+
+  @override
+  String securityReasonBreached(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count breaches',
+      one: 'In one breach',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityReasonShort => 'Too short';
+
+  @override
+  String get securityReasonNoPassword => 'No password';
+
+  @override
+  String securityReasonRotation(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Overdue by $days days',
+      one: 'Overdue by 1 day',
+      zero: 'Due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityReasonStale(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Unchanged for $days days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityOnlineTitle => 'Online breaches';
+
+  @override
+  String get securityOnlineToggle => 'Look for online breaches';
+
+  @override
+  String get securityOnlineDetail =>
+      'Asks Have I Been Pwned whether your passwords showed up in a breach';
+
+  @override
+  String get securityOnlineFootnote =>
+      'Only the start of each password\'s fingerprint (hash) leaves, never the password. Off, nothing leaves the device.';
+
+  @override
+  String get securityToolsTitle => 'Tools';
+
+  @override
+  String get securityGeneratorCopy => 'Copy';
+
+  @override
   String get formDupTitle => 'Possible duplicate';
 
   @override
@@ -1474,17 +1699,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String folderDeleteKeepBody(String name) {
-    return 'Remove \"$name\"? Its subfolders and credentials are kept — choose where to move them. Nothing is deleted.';
+    return '\"$name\" is removed. Its subfolders and credentials aren\'t deleted: choose where they go.';
   }
 
   @override
   String get folderDeleteMoveToParent => 'Move contents to parent folder';
 
   @override
-  String get folderDeleteMoveToVault => 'Move contents to vault root';
+  String get folderDeleteMoveToVault => 'Move what\'s inside to the vault';
 
   @override
-  String get folderDeleted => 'Folder deleted';
+  String get folderDeleted => 'Folder removed';
 
   @override
   String get folderRename => 'Rename';

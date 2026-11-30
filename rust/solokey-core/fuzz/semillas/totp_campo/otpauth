@@ -1,0 +1,1 @@
+otpauth://totp/Ejemplo:persona?secret=JBSWY3DPEHPK3PXP&issuer=Ejemplo&algorithm=SHA1&digits=6&period=30
