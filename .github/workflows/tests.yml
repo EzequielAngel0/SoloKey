@@ -77,11 +77,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Sin cache: true (PLA-14): en Windows restaurar el SDK tardaba 105 s y bajarlo, 71.
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.1'
           channel: stable
-          cache: true
 
       - name: Dependencies
         run: flutter pub get

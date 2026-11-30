@@ -29,7 +29,7 @@ Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice
 |---|---|---|
 | B | DIS-15 sin tarjetas en el kit, DIS-16 campo de contraseña con Generar dentro (8 a 256) | ☐ |
 | C | PAN-14 practicar el código, PAN-15 tableta, PAN-16 primer uso, PAN-17 formulario, PAN-18 sin tarjetas en el resto, PAN-19 sync entre celulares, PAN-12 letra al 200 % en todo, PAN-13 lector de pantalla | ☐ (PAN-11 ✓) |
-| D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓ | ☐ |
+| D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto | ✓ |
 | E | CAL-1 completo (cada pantalla al 200 % y en dos temas) | ◐ |
 | Dueño | Revisar la app en la PC y en el emulador con [`proceso/PRUEBAS_EN_DISPOSITIVOS.md`](proceso/PRUEBAS_EN_DISPOSITIVOS.md); DUE-3 (llave de firma) y DUE-7 (`.skvault`) | ☐ |
 | General | PR `develop` → `main`, `.uild_release.ps1` y [`publicacion/PUBLICAR.md`](publicacion/PUBLICAR.md), con su permiso | ⊘ |
