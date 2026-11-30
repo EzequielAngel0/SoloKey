@@ -202,13 +202,13 @@ class _SectionsState extends State<_Sections> {
         padding: const EdgeInsets.all(AppSpace.xl),
         children: const [
           // Lo que el dueño revisa en esta ronda, arriba.
+          _Section('Sin tarjetas (DIS-15)', child: _NoCards()),
           _Section('Generar dentro del campo (DIS-16)', child: _Generate()),
           _Section('Color', child: _Swatches()),
           _Section('Letra', child: _TypeSpecimen()),
           _Section('Botones', child: _Buttons()),
           _Section('Campo secreto', child: _Secrets()),
           _Section('Filas de la bóveda', child: _Rows()),
-          _Section('Tarjeta', child: _Cards()),
           _Section('Avisos y estados', child: _Notices()),
           _Section('Confirmar', child: _Confirms()),
           _Section('Hoja inferior', child: _Sheets()),
@@ -337,7 +337,7 @@ class _TypeSpecimen extends StatelessWidget {
       ('Ayuda', t.bodySmall),
       ('Etiqueta', t.labelMedium),
     ];
-    return PaperCard(
+    return SizedBox(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -449,7 +449,7 @@ class _SecretsState extends State<_Secrets> {
           ),
         ),
         const SizedBox(height: AppSpace.lg),
-        PaperCard(
+        PaperSection(
           title: 'Detalle (solo lectura)',
           trailing: PaperButton.quiet(
             label: _shown ? 'Ocultar' : 'Mostrar',
@@ -561,6 +561,91 @@ class _GenerateState extends State<_Generate> {
   }
 }
 
+// ── Sin tarjetas (DIS-15, ADR-0014) ─────────────────────────────────────────
+
+/// La forma elegida por el dueño ("Título y línea", 2026-11-30): secciones con
+/// título y línea fina, avisos con raya del color al margen y el código entre
+/// dos líneas. Nada de cajas: superficie solo para lo que se superpone.
+class _NoCards extends StatelessWidget {
+  const _NoCards();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    const code = '7KQF 2M9X H4TR P8WD';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Notice(
+          tone: SafetyTone.breach,
+          title: 'Esta contraseña aparece en una filtración',
+          message: 'Cámbiala en el sitio y luego guárdala aquí.',
+          action: PaperButton.quiet(
+            label: 'Cambiar contraseña',
+            onPressed: () {},
+          ),
+        ),
+        const SizedBox(height: AppSpace.xl),
+        const PaperSection(
+          title: 'Acceso',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(decoration: InputDecoration(labelText: 'Usuario')),
+              SizedBox(height: AppSpace.lg),
+              SecretField(
+                label: 'Contraseña',
+                revealTooltip: 'Mostrar contraseña',
+                hideTooltip: 'Ocultar contraseña',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.xl),
+        PaperSection(
+          title: 'Código de recuperación',
+          trailing: PaperButton.quiet(label: 'Ver de nuevo', onPressed: () {}),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Guárdalo fuera del equipo. Sin él no hay forma de abrir la '
+                'bóveda si olvidas la contraseña maestra.',
+                style: t.bodyMedium,
+              ),
+              const SizedBox(height: AppSpace.md),
+              SecretBlock(
+                value: code,
+                copyTooltip: 'Copiar el código',
+                onCopy: () =>
+                    Clipboard.setData(const ClipboardData(text: code)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.xl),
+        PaperSection(
+          title: 'Salud de la bóveda',
+          trailing: const StatePill(label: 'Sana', tone: SafetyTone.sound),
+          child: Text(
+            '128 credenciales revisadas. Ninguna aparece en filtraciones '
+            'conocidas.',
+            style: t.bodyMedium,
+          ),
+        ),
+        const SizedBox(height: AppSpace.xl),
+        const PaperSection(
+          title: 'Bloqueo',
+          child: Notice(
+            title: 'La bóveda se bloquea sola a los 5 minutos',
+            message: 'Puedes cambiarlo en Ajustes.',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 // ── Filas ───────────────────────────────────────────────────────────────────
 
 Future<void> _noop() async {}
@@ -638,8 +723,7 @@ class _RowsState extends State<_Rows> {
         subtitle: 'ejemplo.com',
       ),
     ];
-    return PaperCard(
-      padding: const EdgeInsets.all(AppSpace.sm),
+    return SizedBox(
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
@@ -665,53 +749,6 @@ class _RowsState extends State<_Rows> {
 }
 
 // ── Tarjeta ─────────────────────────────────────────────────────────────────
-
-class _Cards extends StatelessWidget {
-  const _Cards();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Wrap(
-      spacing: AppSpace.lg,
-      runSpacing: AppSpace.lg,
-      children: [
-        SizedBox(
-          width: 360,
-          child: PaperCard(
-            title: 'Salud de la bóveda',
-            trailing: const StatePill(label: 'Sana', tone: SafetyTone.sound),
-            child: Text(
-              '128 credenciales revisadas. Ninguna aparece en filtraciones '
-              'conocidas.',
-              style: t.bodyMedium,
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 360,
-          child: PaperCard(
-            onTap: () {},
-            semanticLabel: 'Tarjeta que se puede tocar',
-            child: Row(
-              children: [
-                const Icon(Icons.devices_outlined),
-                const SizedBox(width: AppSpace.md),
-                Expanded(
-                  child: Text(
-                    'Sincronizar con el celular',
-                    style: t.titleSmall,
-                  ),
-                ),
-                const Icon(Icons.chevron_right),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 // ── Avisos ──────────────────────────────────────────────────────────────────
 
@@ -1306,7 +1343,7 @@ class _Strength extends StatelessWidget {
   Widget build(BuildContext context) {
     const levels = ['Vacía', 'Débil', 'Regular', 'Buena', 'Fuerte'];
     final t = Theme.of(context).textTheme;
-    return PaperCard(
+    return SizedBox(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1396,7 +1433,7 @@ class _TotpState extends State<_Totp> {
   @override
   Widget build(BuildContext context) {
     final left = 30 - DateTime.now().second % 30;
-    return PaperCard(
+    return SizedBox(
       child: Wrap(
         spacing: AppSpace.xxl,
         runSpacing: AppSpace.lg,
@@ -1576,7 +1613,7 @@ class _DesktopState extends State<_Desktop> {
               children: [
                 Text('Banco Nacional', style: t.headlineSmall),
                 const SizedBox(height: AppSpace.lg),
-                PaperCard(
+                SizedBox(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1607,7 +1644,7 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PaperCard(
+    return SizedBox(
       child: EmptyNote(
         icon: Icons.search_off_outlined,
         title: 'Nada coincide con "banco"',

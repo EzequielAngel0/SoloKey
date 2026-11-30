@@ -90,40 +90,35 @@ class HealthSummary extends StatelessWidget {
       ],
     );
 
-    return DecoratedBox(
-      decoration: AppDepth.card(p),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpace.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Con la letra grande la frase va bajo el anillo, a todo el ancho.
-            if (big) ...[
-              Align(alignment: AlignmentDirectional.centerStart, child: ring),
-              const SizedBox(height: AppSpace.md),
-              words,
-            ] else
-              Row(
-                children: [
-                  ring,
-                  const SizedBox(width: AppSpace.lg),
-                  Expanded(child: words),
-                ],
-              ),
-            const SizedBox(height: AppSpace.lg),
-            Wrap(
-              spacing: AppSpace.sm,
-              runSpacing: AppSpace.sm,
-              children: [for (final c in counts) _CountTile(c)],
-            ),
-            if (footnote != null) ...[
-              const SizedBox(height: AppSpace.md),
-              Text(footnote!, style: t.bodySmall!.copyWith(color: p.inkSoft)),
+    // Sin caja (DIS-15, ADR-0014): directo sobre el papel.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Con la letra grande la frase va bajo el anillo, a todo el ancho.
+        if (big) ...[
+          Align(alignment: AlignmentDirectional.centerStart, child: ring),
+          const SizedBox(height: AppSpace.md),
+          words,
+        ] else
+          Row(
+            children: [
+              ring,
+              const SizedBox(width: AppSpace.lg),
+              Expanded(child: words),
             ],
-          ],
+          ),
+        const SizedBox(height: AppSpace.lg),
+        Wrap(
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.sm,
+          children: [for (final c in counts) _CountTile(c)],
         ),
-      ),
+        if (footnote != null) ...[
+          const SizedBox(height: AppSpace.md),
+          Text(footnote!, style: t.bodySmall!.copyWith(color: p.inkSoft)),
+        ],
+      ],
     );
   }
 }

@@ -21,6 +21,7 @@ export 'notice.dart';
 export 'paper_button.dart';
 export 'paper_card.dart';
 export 'paper_confirm.dart';
+export 'paper_section.dart';
 export 'paper_sheet.dart';
 export 'safety_tone.dart';
 export 'search_and_filters.dart';
