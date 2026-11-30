@@ -56,6 +56,10 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
   abre Seguridad filtrada en lo que toca cambiar (PAN-6);
   Sincronización con el estado arriba (con quién, la última vez y "Sincronizar ahora"), los dispositivos y lo último que se
   sincronizó (el historial en una hoja), y vincular abajo: el QR de la computadora sirve una vez y caduca a los 10 minutos,
-  con la cuenta atrás a la vista y "QR nuevo"; quien venía de la v1 ve que hay que volver a vincular (PAN-7).
+  con la cuenta atrás a la vista y "QR nuevo"; quien venía de la v1 ve que hay que volver a vincular (PAN-7);
+  Ajustes como una lista por intención (Acceso y bloqueo, Tus datos, Entre equipos, Apariencia, Acerca de y la Zona
+  peligrosa al final), cada fila con su valor y una hoja de opciones; "Crear respaldo" e "Importar" son dos flujos cortos
+  por pasos que dicen lo que no se entendió; archivos seguros con Abrir, Guardar copia y Borrar a la vista; las passkeys
+  viven solo en la bóveda (PAN-8).
 - **Ideas sin aprobar** (extensión de navegador, widget de TOTP, auto-type...): [`IDEAS.md`](IDEAS.md). Una idea
   aprobada sale de ahí y entra al doc de su carril en [`../sesiones/`](../sesiones/README.md).

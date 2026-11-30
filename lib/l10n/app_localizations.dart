@@ -477,24 +477,6 @@ abstract class AppLocalizations {
   /// **'Idioma'**
   String get settingsSectionLanguage;
 
-  /// No description provided for @settingsSectionAutoLock.
-  ///
-  /// In es, this message translates to:
-  /// **'Bloqueo automático'**
-  String get settingsSectionAutoLock;
-
-  /// No description provided for @settingsSectionClipboard.
-  ///
-  /// In es, this message translates to:
-  /// **'Portapapeles'**
-  String get settingsSectionClipboard;
-
-  /// No description provided for @settingsSectionPrivacy.
-  ///
-  /// In es, this message translates to:
-  /// **'Privacidad'**
-  String get settingsSectionPrivacy;
-
   /// No description provided for @settingsSectionQuickFill.
   ///
   /// In es, this message translates to:
@@ -504,7 +486,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAutoLockLabel.
   ///
   /// In es, this message translates to:
-  /// **'Bloqueo por inactividad'**
+  /// **'Bloqueo automático'**
   String get settingsAutoLockLabel;
 
   /// No description provided for @settingsAutoLockValue.
@@ -516,80 +498,62 @@ abstract class AppLocalizations {
   /// No description provided for @settingsClearClipboardLabel.
   ///
   /// In es, this message translates to:
-  /// **'Limpiar portapapeles'**
+  /// **'Limpiar lo copiado'**
   String get settingsClearClipboardLabel;
 
   /// No description provided for @settingsClearClipboardValue.
   ///
   /// In es, this message translates to:
-  /// **'{seconds}s'**
+  /// **'{seconds} s'**
   String settingsClearClipboardValue(int seconds);
 
   /// No description provided for @settingsBiometricLabel.
   ///
   /// In es, this message translates to:
-  /// **'Desbloqueo biométrico'**
+  /// **'Desbloquear con huella o rostro'**
   String get settingsBiometricLabel;
 
   /// No description provided for @settingsBiometricSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Usa huella dactilar o rostro'**
+  /// **'La contraseña maestra sigue sirviendo'**
   String get settingsBiometricSubtitle;
 
   /// No description provided for @settingsObscureLabel.
   ///
   /// In es, this message translates to:
-  /// **'Ocultar en segundo plano'**
+  /// **'Ocultar al cambiar de app'**
   String get settingsObscureLabel;
 
   /// No description provided for @settingsObscureSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Aplica pantalla de privacidad al cambiar de app'**
+  /// **'Las apps recientes y las capturas no muestran tus datos'**
   String get settingsObscureSubtitle;
 
   /// No description provided for @settingsAutostartLabel.
   ///
   /// In es, this message translates to:
-  /// **'Iniciar con el sistema'**
+  /// **'Iniciar con Windows'**
   String get settingsAutostartLabel;
 
   /// No description provided for @settingsAutostartSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Arranca minimizado en la bandeja al encender el equipo'**
+  /// **'Arranca minimizado en la bandeja'**
   String get settingsAutostartSubtitle;
 
   /// No description provided for @settingsQuickFillDescription.
   ///
   /// In es, this message translates to:
-  /// **'Pulsa el atajo desde cualquier app para abrir SoloKey y copiar usuario/contraseña al portapapeles (se limpia solo).'**
+  /// **'Con el atajo, desde cualquier app: busca y copia usuario o contraseña'**
   String get settingsQuickFillDescription;
-
-  /// No description provided for @settingsQuickFillTryNow.
-  ///
-  /// In es, this message translates to:
-  /// **'Probar ahora'**
-  String get settingsQuickFillTryNow;
 
   /// No description provided for @commonDisabled.
   ///
   /// In es, this message translates to:
   /// **'Desactivado'**
   String get commonDisabled;
-
-  /// No description provided for @settingsSectionSecurity.
-  ///
-  /// In es, this message translates to:
-  /// **'Seguridad'**
-  String get settingsSectionSecurity;
-
-  /// No description provided for @settingsSectionData.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos'**
-  String get settingsSectionData;
 
   /// No description provided for @settingsSectionAbout.
   ///
@@ -606,7 +570,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsThemeTitle.
   ///
   /// In es, this message translates to:
-  /// **'Tema de la aplicación'**
+  /// **'Tema'**
   String get settingsThemeTitle;
 
   /// No description provided for @settingsDensityTitle.
@@ -648,62 +612,38 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWipeTitle.
   ///
   /// In es, this message translates to:
-  /// **'Borrar bóveda tras intentos fallidos'**
+  /// **'Borrar la bóveda tras intentos fallidos'**
   String get settingsWipeTitle;
 
   /// No description provided for @settingsWipeSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Si alguien prueba muchas contraseñas, se borra todo (no se deshace)'**
+  /// **'Si alguien prueba muchas contraseñas, se borra todo. No se deshace.'**
   String get settingsWipeSubtitle;
 
   /// No description provided for @settingsSyncComputerTitle.
   ///
   /// In es, this message translates to:
-  /// **'Sincronizar computadora'**
+  /// **'Sincronización'**
   String get settingsSyncComputerTitle;
 
   /// No description provided for @settingsSyncComputerSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Vincula con SoloKey de escritorio'**
+  /// **'Tu celular y tu computadora, en la misma red'**
   String get settingsSyncComputerSubtitle;
-
-  /// No description provided for @settingsExportImportTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Exportar / Importar'**
-  String get settingsExportImportTitle;
-
-  /// No description provided for @settingsExportImportSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Haz copias de respaldo cifradas de tu bóveda'**
-  String get settingsExportImportSubtitle;
 
   /// No description provided for @settingsAutofillTitle.
   ///
   /// In es, this message translates to:
-  /// **'Autocompletado del sistema'**
+  /// **'Autocompletar en otras apps'**
   String get settingsAutofillTitle;
 
   /// No description provided for @settingsAutofillSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Completa contraseñas en otras apps'**
+  /// **'SoloKey llena usuario y contraseña en apps y en el navegador'**
   String get settingsAutofillSubtitle;
-
-  /// No description provided for @settingsPasskeysTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Respaldo de Passkeys'**
-  String get settingsPasskeysTitle;
-
-  /// No description provided for @settingsPasskeysSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Guarda tus respaldos de passkey'**
-  String get settingsPasskeysSubtitle;
 
   /// No description provided for @settingsBackupTitle.
   ///
@@ -735,22 +675,16 @@ abstract class AppLocalizations {
   /// **'Cada {days} días'**
   String settingsBackupEveryNDays(int days);
 
-  /// No description provided for @settingsBackupNoFolder.
-  ///
-  /// In es, this message translates to:
-  /// **'sin carpeta'**
-  String get settingsBackupNoFolder;
-
   /// No description provided for @settingsBackupFrequency.
   ///
   /// In es, this message translates to:
-  /// **'Frecuencia'**
+  /// **'Cada cuánto'**
   String get settingsBackupFrequency;
 
   /// No description provided for @settingsBackupChooseFolder.
   ///
   /// In es, this message translates to:
-  /// **'Elegir carpeta destino'**
+  /// **'Elegir carpeta'**
   String get settingsBackupChooseFolder;
 
   /// No description provided for @settingsBackupPassword.
@@ -774,7 +708,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLockNowSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Cierra la sesión inmediatamente'**
+  /// **'Cierra la bóveda en este momento'**
   String get settingsLockNowSubtitle;
 
   /// No description provided for @settingsVersionLabel.
@@ -786,7 +720,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutTagline.
   ///
   /// In es, this message translates to:
-  /// **'Gestor de contraseñas local-first'**
+  /// **'Tus contraseñas, solo en tus equipos'**
   String get settingsAboutTagline;
 
   /// No description provided for @settingsSectionShortcuts.
@@ -794,6 +728,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Atajos de teclado'**
   String get settingsSectionShortcuts;
+
+  /// No description provided for @settingsGroupAccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso y bloqueo'**
+  String get settingsGroupAccess;
+
+  /// No description provided for @settingsGroupData.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get settingsGroupData;
+
+  /// No description provided for @settingsGroupDevices.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre equipos'**
+  String get settingsGroupDevices;
+
+  /// No description provided for @settingsGroupAndroid.
+  ///
+  /// In es, this message translates to:
+  /// **'En Android'**
+  String get settingsGroupAndroid;
+
+  /// No description provided for @settingsGroupWindows.
+  ///
+  /// In es, this message translates to:
+  /// **'En Windows'**
+  String get settingsGroupWindows;
+
+  /// No description provided for @settingsHelloLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear con Windows Hello'**
+  String get settingsHelloLabel;
+
+  /// No description provided for @settingsAutoLockDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Tras ese tiempo sin usar la app'**
+  String get settingsAutoLockDetail;
+
+  /// No description provided for @settingsClearClipboardDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que copias se borra solo después de ese tiempo'**
+  String get settingsClearClipboardDetail;
+
+  /// No description provided for @settingsBackupFolder.
+  ///
+  /// In es, this message translates to:
+  /// **'En la carpeta {name}'**
+  String settingsBackupFolder(String name);
+
+  /// No description provided for @settingsBackupNoFolderYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta elegir la carpeta'**
+  String get settingsBackupNoFolderYet;
+
+  /// No description provided for @settingsBackupChangeFolder.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar carpeta'**
+  String get settingsBackupChangeFolder;
+
+  /// No description provided for @settingsBackupNeedsAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Para activarlo, elige la carpeta y una contraseña.'**
+  String get settingsBackupNeedsAll;
+
+  /// No description provided for @settingsPasskeysNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Las passkeys se guardan como respaldo: están en la bóveda, con el filtro de tipo.'**
+  String get settingsPasskeysNote;
+
+  /// No description provided for @settingsWipeValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Tras {count} intentos'**
+  String settingsWipeValue(int count);
+
+  /// No description provided for @settingsWipeConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar tras {count} intentos?'**
+  String settingsWipeConfirmTitle(int count);
+
+  /// No description provided for @settingsWipeConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Si la contraseña maestra se escribe mal {count} veces seguidas, la bóveda de este equipo se borra y no se puede recuperar. Ten tu respaldo al día.'**
+  String settingsWipeConfirmMessage(int count);
+
+  /// No description provided for @settingsWipeConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar'**
+  String get settingsWipeConfirm;
 
   /// No description provided for @shortcutCommandPalette.
   ///
@@ -1029,23 +1065,11 @@ abstract class AppLocalizations {
   /// **'Crea contraseñas fuertes y únicas'**
   String get securityHubGeneratorDesc;
 
-  /// No description provided for @securityHubTransferDesc.
-  ///
-  /// In es, this message translates to:
-  /// **'Exporta o importa tu bóveda'**
-  String get securityHubTransferDesc;
-
   /// No description provided for @securityHubSecureFilesDesc.
   ///
   /// In es, this message translates to:
   /// **'Documentos e imágenes cifradas'**
   String get securityHubSecureFilesDesc;
-
-  /// No description provided for @securityHubPasskeysDesc.
-  ///
-  /// In es, this message translates to:
-  /// **'Gestiona tus respaldos de passkey cifrados'**
-  String get securityHubPasskeysDesc;
 
   /// No description provided for @securityHubSyncDesc.
   ///
@@ -1995,60 +2019,6 @@ abstract class AppLocalizations {
   /// **'Info'**
   String get auditSeverityInfo;
 
-  /// No description provided for @passkeysTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Respaldos de Passkey'**
-  String get passkeysTitle;
-
-  /// No description provided for @passkeysAdd.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir Passkey'**
-  String get passkeysAdd;
-
-  /// No description provided for @passkeysHowToTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Cómo registrar una Passkey?'**
-  String get passkeysHowToTitle;
-
-  /// No description provided for @passkeysHowToBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Las Passkeys se registran directamente en cada servicio web (ej. Google, GitHub, Apple).\n\n1. Ve al sitio web del servicio\n2. Busca \"Passkeys\" o \"Llaves de acceso\" en Seguridad\n3. El sistema registrará y sincronizará la passkey automáticamente\n\nSoloKey almacenará la información de la passkey en tu bóveda de forma cifrada para que puedas gestionarla.'**
-  String get passkeysHowToBody;
-
-  /// No description provided for @passkeysEmptyTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin respaldos de passkey'**
-  String get passkeysEmptyTitle;
-
-  /// No description provided for @passkeysEmptyDesc.
-  ///
-  /// In es, this message translates to:
-  /// **'Las Passkeys son el futuro de la autenticación: sin contraseñas, más seguras y más rápidas. Regístralas en tus servicios favoritos y SoloKey guardará aquí un respaldo cifrado.'**
-  String get passkeysEmptyDesc;
-
-  /// No description provided for @passkeysEncryptedBadge.
-  ///
-  /// In es, this message translates to:
-  /// **'Respaldo cifrado en tu bóveda'**
-  String get passkeysEncryptedBadge;
-
-  /// No description provided for @passkeysUpdated.
-  ///
-  /// In es, this message translates to:
-  /// **'Actualizado: {date}'**
-  String passkeysUpdated(String date);
-
-  /// No description provided for @passkeysViewDetails.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver detalles'**
-  String get passkeysViewDetails;
-
   /// No description provided for @passkeyDomain.
   ///
   /// In es, this message translates to:
@@ -2108,30 +2078,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La clave privada nunca sale del dispositivo. Solo la información de identificación está almacenada.'**
   String get passkeyPrivateKeyNote;
-
-  /// No description provided for @passkeysDeleteTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Eliminar Passkey'**
-  String get passkeysDeleteTitle;
-
-  /// No description provided for @passkeysDeleteBody.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Eliminar la passkey \"{title}\"?\n\nNota: también deberás eliminarla del servicio web correspondiente ({service}).'**
-  String passkeysDeleteBody(String title, String service);
-
-  /// No description provided for @passkeysSiteFallback.
-  ///
-  /// In es, this message translates to:
-  /// **'el sitio'**
-  String get passkeysSiteFallback;
-
-  /// No description provided for @passkeysDeleteAuthReason.
-  ///
-  /// In es, this message translates to:
-  /// **'Verifica para eliminar esta passkey'**
-  String get passkeysDeleteAuthReason;
 
   /// No description provided for @formNewTitle.
   ///
@@ -2523,12 +2469,6 @@ abstract class AppLocalizations {
   /// **'No se pudo capturar la pantalla.'**
   String get formQrScreenError;
 
-  /// No description provided for @formTotpNonStandard.
-  ///
-  /// In es, this message translates to:
-  /// **'Este autenticador usa una configuración poco común; el código que muestre SoloKey podría no coincidir.'**
-  String get formTotpNonStandard;
-
   /// No description provided for @formOrManually.
   ///
   /// In es, this message translates to:
@@ -2568,7 +2508,7 @@ abstract class AppLocalizations {
   /// No description provided for @formPasskeyHint.
   ///
   /// In es, this message translates to:
-  /// **'Usa la pantalla de Passkeys en Ajustes para registrar o gestionar tus passkeys.'**
+  /// **'SoloKey guarda aquí un respaldo cifrado de sus datos.'**
   String get formPasskeyHint;
 
   /// No description provided for @formSectionSsh.
@@ -3309,29 +3249,281 @@ abstract class AppLocalizations {
   /// **'Espacio'**
   String get keyboardSpace;
 
-  /// No description provided for @transferTitle.
+  /// No description provided for @settingsBackupCreateTitle.
   ///
   /// In es, this message translates to:
-  /// **'Transferir datos'**
-  String get transferTitle;
+  /// **'Crear respaldo'**
+  String get settingsBackupCreateTitle;
 
-  /// No description provided for @transferTabExport.
+  /// No description provided for @settingsBackupCreateSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Exportar'**
-  String get transferTabExport;
+  /// **'Una copia cifrada de tu bóveda en un archivo'**
+  String get settingsBackupCreateSubtitle;
 
-  /// No description provided for @transferTabImport.
+  /// No description provided for @settingsImportTitle.
   ///
   /// In es, this message translates to:
   /// **'Importar'**
-  String get transferTabImport;
+  String get settingsImportTitle;
 
-  /// No description provided for @transferErrorTitle.
+  /// No description provided for @settingsImportSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Error'**
-  String get transferErrorTitle;
+  /// **'De un respaldo de SoloKey o de otra app'**
+  String get settingsImportSubtitle;
+
+  /// No description provided for @backupWhatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué va en el respaldo?'**
+  String get backupWhatTitle;
+
+  /// No description provided for @backupWhatSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo normal es toda la bóveda.'**
+  String get backupWhatSubtitle;
+
+  /// No description provided for @backupAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Toda la bóveda'**
+  String get backupAll;
+
+  /// No description provided for @backupSomeFolders.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo algunas carpetas'**
+  String get backupSomeFolders;
+
+  /// No description provided for @backupPickFolders.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca las carpetas que van.'**
+  String get backupPickFolders;
+
+  /// No description provided for @backupFolderCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} · {count}'**
+  String backupFolderCount(String name, int count);
+
+  /// No description provided for @backupNothingPicked.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos una carpeta.'**
+  String get backupNothingPicked;
+
+  /// No description provided for @backupStale.
+  ///
+  /// In es, this message translates to:
+  /// **'Hace tiempo que no creas un respaldo.'**
+  String get backupStale;
+
+  /// No description provided for @backupPasswordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ponle una contraseña'**
+  String get backupPasswordTitle;
+
+  /// No description provided for @backupPasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La pedirá al abrirlo en cualquier equipo. Si la olvidas, el respaldo no se abre.'**
+  String get backupPasswordSubtitle;
+
+  /// No description provided for @backupPasswordRepeat.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite la contraseña'**
+  String get backupPasswordRepeat;
+
+  /// No description provided for @backupPasswordMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las dos contraseñas no coinciden.'**
+  String get backupPasswordMismatch;
+
+  /// No description provided for @backupCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear respaldo'**
+  String get backupCreate;
+
+  /// No description provided for @backupDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Respaldo listo'**
+  String get backupDoneTitle;
+
+  /// No description provided for @backupDoneShared.
+  ///
+  /// In es, this message translates to:
+  /// **'Guárdalo en un lugar seguro, fuera de este equipo.'**
+  String get backupDoneShared;
+
+  /// No description provided for @flowNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get flowNext;
+
+  /// No description provided for @flowDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get flowDone;
+
+  /// No description provided for @importFromTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿De dónde vienen?'**
+  String get importFromTitle;
+
+  /// No description provided for @importFromSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada se guarda hasta que elijas qué entra.'**
+  String get importFromSubtitle;
+
+  /// No description provided for @importFromBackup.
+  ///
+  /// In es, this message translates to:
+  /// **'Un respaldo de SoloKey'**
+  String get importFromBackup;
+
+  /// No description provided for @importFromBackupDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Un archivo .skvault, con su contraseña'**
+  String get importFromBackupDetail;
+
+  /// No description provided for @importFromCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseñas de otra app'**
+  String get importFromCsv;
+
+  /// No description provided for @importFromCsvDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Un CSV de Chrome, Firefox, Bitwarden o 1Password'**
+  String get importFromCsvDetail;
+
+  /// No description provided for @importFromOtp.
+  ///
+  /// In es, this message translates to:
+  /// **'Autenticadores'**
+  String get importFromOtp;
+
+  /// No description provided for @importFromOtpDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Un archivo con enlaces otpauth://'**
+  String get importFromOtpDetail;
+
+  /// No description provided for @importChooseFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir el archivo'**
+  String get importChooseFile;
+
+  /// No description provided for @importWhatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué entra?'**
+  String get importWhatTitle;
+
+  /// No description provided for @importWhatSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{El archivo trae 1 elemento.} other{El archivo trae {count} elementos.}}'**
+  String importWhatSubtitle(int count);
+
+  /// No description provided for @importSkipped.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 entrada no se entendió y no entra.} other{{count} entradas no se entendieron y no entran.}}'**
+  String importSkipped(int count);
+
+  /// No description provided for @importModeMerge.
+  ///
+  /// In es, this message translates to:
+  /// **'Sumar a lo que tengo'**
+  String get importModeMerge;
+
+  /// No description provided for @importModeReplace.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplazar todo'**
+  String get importModeReplace;
+
+  /// No description provided for @importModeReplaceDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Borra lo que hay en la bóveda y deja solo lo del archivo.'**
+  String get importModeReplaceDetail;
+
+  /// No description provided for @importNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no trae nada que SoloKey entienda.'**
+  String get importNothing;
+
+  /// No description provided for @importDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Importación lista'**
+  String get importDoneTitle;
+
+  /// No description provided for @transferErrNoPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la contraseña.'**
+  String get transferErrNoPassword;
+
+  /// No description provided for @transferErrWrongPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña no es la del respaldo, o el archivo está dañado.'**
+  String get transferErrWrongPassword;
+
+  /// No description provided for @transferErrLegacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Este respaldo es de la v1 y solo se abre en la bóveda de la que salió.'**
+  String get transferErrLegacy;
+
+  /// No description provided for @transferErrNewer.
+  ///
+  /// In es, this message translates to:
+  /// **'El respaldo es de una versión más nueva de SoloKey. Actualiza la app.'**
+  String get transferErrNewer;
+
+  /// No description provided for @transferErrCorrupt.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no es un respaldo de SoloKey o está dañado.'**
+  String get transferErrCorrupt;
+
+  /// No description provided for @transferErrUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo no se puede leer: debe ser texto UTF-8 de hasta 16 MiB.'**
+  String get transferErrUnreadable;
+
+  /// No description provided for @transferErrLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'La bóveda está bloqueada.'**
+  String get transferErrLocked;
+
+  /// No description provided for @transferErrOther.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo: {detail}'**
+  String transferErrOther(String detail);
 
   /// No description provided for @transferTypePasswords.
   ///
@@ -3369,42 +3561,6 @@ abstract class AppLocalizations {
   /// **'Llaves SSH'**
   String get transferTypeSshKeys;
 
-  /// No description provided for @transferExportPasswordRequired.
-  ///
-  /// In es, this message translates to:
-  /// **'Ingresa una contraseña de exportación'**
-  String get transferExportPasswordRequired;
-
-  /// No description provided for @transferSelectAtLeastOneType.
-  ///
-  /// In es, this message translates to:
-  /// **'Selecciona al menos un tipo de credencial'**
-  String get transferSelectAtLeastOneType;
-
-  /// No description provided for @transferExportedSummary.
-  ///
-  /// In es, this message translates to:
-  /// **'Exportadas {creds} credenciales · {folders} carpetas'**
-  String transferExportedSummary(int creds, int folders);
-
-  /// No description provided for @transferExportError.
-  ///
-  /// In es, this message translates to:
-  /// **'Error al exportar: {msg}'**
-  String transferExportError(String msg);
-
-  /// No description provided for @transferImportError.
-  ///
-  /// In es, this message translates to:
-  /// **'Error al importar: {msg}'**
-  String transferImportError(String msg);
-
-  /// No description provided for @transferImportCsvError.
-  ///
-  /// In es, this message translates to:
-  /// **'Error al importar CSV: {msg}'**
-  String transferImportCsvError(String msg);
-
   /// No description provided for @transferOverwriteTitle.
   ///
   /// In es, this message translates to:
@@ -3423,53 +3579,11 @@ abstract class AppLocalizations {
   /// **'Sobrescribir'**
   String get transferOverwriteConfirm;
 
-  /// No description provided for @transferExportPasswordLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña de exportación'**
-  String get transferExportPasswordLabel;
-
-  /// No description provided for @transferExportPasswordInfo.
-  ///
-  /// In es, this message translates to:
-  /// **'Crea una contraseña para proteger este respaldo. La necesitarás al importarlo en cualquier equipo.'**
-  String get transferExportPasswordInfo;
-
-  /// No description provided for @transferExportPasswordHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Ej: \"mi-clave-de-respaldo\"'**
-  String get transferExportPasswordHint;
-
-  /// No description provided for @transferSelectWhatToExport.
-  ///
-  /// In es, this message translates to:
-  /// **'Selecciona qué exportar'**
-  String get transferSelectWhatToExport;
-
   /// No description provided for @transferEncryptionInfo.
   ///
   /// In es, this message translates to:
   /// **'El archivo va cifrado: solo quien conozca la contraseña de exportación puede abrirlo.'**
   String get transferEncryptionInfo;
-
-  /// No description provided for @transferExportButton.
-  ///
-  /// In es, this message translates to:
-  /// **'Exportar bóveda'**
-  String get transferExportButton;
-
-  /// No description provided for @transferExportDone.
-  ///
-  /// In es, this message translates to:
-  /// **'Exportación completada'**
-  String get transferExportDone;
-
-  /// No description provided for @transferBackupReminder.
-  ///
-  /// In es, this message translates to:
-  /// **'Hace tiempo que no haces un respaldo. Exporta una copia cifrada y guárdala en un lugar seguro.'**
-  String get transferBackupReminder;
 
   /// No description provided for @transferSavedTo.
   ///
@@ -3495,59 +3609,11 @@ abstract class AppLocalizations {
   /// **'Escribe la contraseña que usaste al exportar. Si el respaldo es de este mismo equipo, puedes dejarla vacía.'**
   String get transferImportPasswordInfo;
 
-  /// No description provided for @transferImportPasswordHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Vacía si el respaldo es de este equipo'**
-  String get transferImportPasswordHint;
-
   /// No description provided for @transferImportModeLabel.
   ///
   /// In es, this message translates to:
   /// **'Modo de importación'**
   String get transferImportModeLabel;
-
-  /// No description provided for @transferModeMerge.
-  ///
-  /// In es, this message translates to:
-  /// **'Combinar'**
-  String get transferModeMerge;
-
-  /// No description provided for @transferModeMergeSub.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir sin borrar tus credenciales actuales'**
-  String get transferModeMergeSub;
-
-  /// No description provided for @transferModeOverwrite.
-  ///
-  /// In es, this message translates to:
-  /// **'Sobrescribir'**
-  String get transferModeOverwrite;
-
-  /// No description provided for @transferModeOverwriteSub.
-  ///
-  /// In es, this message translates to:
-  /// **'Borrará todo y reemplazará con el archivo'**
-  String get transferModeOverwriteSub;
-
-  /// No description provided for @transferSelectFile.
-  ///
-  /// In es, this message translates to:
-  /// **'Seleccionar archivo (.skvault)'**
-  String get transferSelectFile;
-
-  /// No description provided for @transferImportCsv.
-  ///
-  /// In es, this message translates to:
-  /// **'Importar desde CSV (Bitwarden, Chrome, 1Password)'**
-  String get transferImportCsv;
-
-  /// No description provided for @transferImportOtpauth.
-  ///
-  /// In es, this message translates to:
-  /// **'Importar autenticadores'**
-  String get transferImportOtpauth;
 
   /// No description provided for @transferOtpauthNone.
   ///
@@ -3567,29 +3633,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 elemento seleccionado ya existe en tu bóveda} other{{count} elementos seleccionados ya existen en tu bóveda}}'**
   String transferDuplicatesWarning(int count);
 
-  /// No description provided for @transferImportDone.
-  ///
-  /// In es, this message translates to:
-  /// **'Importación completada'**
-  String get transferImportDone;
-
-  /// No description provided for @transferExportSelectFolders.
-  ///
-  /// In es, this message translates to:
-  /// **'Carpetas a exportar'**
-  String get transferExportSelectFolders;
-
   /// No description provided for @transferNoFolder.
   ///
   /// In es, this message translates to:
   /// **'Sin carpeta'**
   String get transferNoFolder;
-
-  /// No description provided for @transferImportSelectTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Selecciona qué importar'**
-  String get transferImportSelectTitle;
 
   /// No description provided for @transferSectionTypes.
   ///
@@ -3614,24 +3662,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Selecciona al menos un elemento para importar'**
   String get transferNothingSelected;
-
-  /// No description provided for @transferSelectAll.
-  ///
-  /// In es, this message translates to:
-  /// **'Seleccionar todo'**
-  String get transferSelectAll;
-
-  /// No description provided for @transferSelectCredentials.
-  ///
-  /// In es, this message translates to:
-  /// **'Selecciona qué exportar'**
-  String get transferSelectCredentials;
-
-  /// No description provided for @transferSelectAtLeastOneCredential.
-  ///
-  /// In es, this message translates to:
-  /// **'Selecciona al menos una credencial'**
-  String get transferSelectAtLeastOneCredential;
 
   /// No description provided for @commonSearch.
   ///
@@ -3759,6 +3789,18 @@ abstract class AppLocalizations {
   /// **'Archivos seguros'**
   String get secureFilesTitle;
 
+  /// No description provided for @secureFilesOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get secureFilesOpen;
+
+  /// No description provided for @secureFilesDropLine.
+  ///
+  /// In es, this message translates to:
+  /// **'También puedes arrastrarlos a esta ventana.'**
+  String get secureFilesDropLine;
+
   /// No description provided for @secureFilesEmptyTitle.
   ///
   /// In es, this message translates to:
@@ -3780,13 +3822,13 @@ abstract class AppLocalizations {
   /// No description provided for @secureFilesExport.
   ///
   /// In es, this message translates to:
-  /// **'Exportar / Guardar'**
+  /// **'Guardar copia'**
   String get secureFilesExport;
 
   /// No description provided for @secureFilesDelete.
   ///
   /// In es, this message translates to:
-  /// **'Eliminar'**
+  /// **'Borrar'**
   String get secureFilesDelete;
 
   /// No description provided for @secureFilesAuthReason.
@@ -3912,7 +3954,7 @@ abstract class AppLocalizations {
   /// No description provided for @secureFilesDropHint.
   ///
   /// In es, this message translates to:
-  /// **'Suelta archivos aqui para agregarlos'**
+  /// **'Suelta los archivos aquí para guardarlos cifrados'**
   String get secureFilesDropHint;
 
   /// No description provided for @secureFilesAddedCount.
@@ -3938,18 +3980,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cifrando {done} de {total}…'**
   String secureFilesProcessing(int done, int total);
-
-  /// No description provided for @secureFilesOptions.
-  ///
-  /// In es, this message translates to:
-  /// **'Opciones'**
-  String get secureFilesOptions;
-
-  /// No description provided for @secureFilesPreview.
-  ///
-  /// In es, this message translates to:
-  /// **'Previsualizar'**
-  String get secureFilesPreview;
 
   /// No description provided for @secureFilesPreviewError.
   ///

@@ -8,8 +8,8 @@
 ## 1. Estado actual (que hay hoy)
 
 - `CredentialType.passkey` + `PasskeyMetadata` (rpId, credentialId, verificacion…).
-- La pantalla `features/passkeys/presentation/passkeys_screen.dart` **solo lista
-  y gestiona metadatos cifrados** (respaldo). La "clave privada" almacenada en
+- Las passkeys viven en la bóveda como un tipo más (la pantalla propia se quitó
+  en PAN-8): **solo son metadatos cifrados** (respaldo). La "clave privada" almacenada en
   `Credential.password` es un handle opaco: **no se firma ninguna ceremonia**.
 - Es decir: SoloKey **no es** todavia un autenticador FIDO2 ni un cliente RP.
   Es un cuaderno cifrado de "aqui registre una passkey".

@@ -9,6 +9,28 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Ajustes, respaldo, importar, archivos seguros y autocompletar con el kit (PAN-8, 2026-11-30)**: `SettingsView`
+  (`settings/presentation/settings_screen.dart`) es una lista por intención: Acceso y bloqueo, Tus datos, Entre equipos,
+  Apariencia, Windows o Android, Acerca de y Zona peligrosa al final; cada fila muestra su valor y abre una hoja con las
+  opciones y una marca en la actual (sin deslizadores; los valores de la v1 fuera de la lista se conservan). Borrar tras N
+  intentos pide confirmación roja. Los atajos se cambian en una hoja que captura la tecla (con modificador, avisa si choca).
+  "Crear respaldo" (`/backup`, `vault_transfer/presentation/backup_flow_screen.dart`) e "Importar" (`/import`,
+  `import_flow_screen.dart`) son flujos cortos de tres pasos sobre `TransferFlowScaffold` (`transfer_flow.dart`): qué entra
+  (todo o carpetas), la contraseña dos veces y listo; para importar, de dónde (respaldo con su contraseña, CSV de otra app o
+  enlaces de autenticador), qué entra (tipos, carpetas, lo repetido, sumar o reemplazar con confirmación) y listo, diciendo
+  cuántas entradas no se entendieron (`DecryptedBackup.skipped`, también en CSV y `otpauth://`). `VaultExportService` lanza
+  `TransferFailure` con `TransferError` y los textos salen del ARB (`transferErr*`; se va `_message` en español fijo);
+  `ImportResult` pierde `success` y `message`. Archivos seguros es una lista con Abrir (imágenes), Guardar copia, Editar
+  (renombrar, nota, mover, favorito) y Borrar a la vista; abrir, guardar y borrar piden huella o Windows Hello. Autocompletar
+  de Android sin degradado: estado, tres pasos y el botón a los ajustes. Se quita la pantalla de passkeys (viven en la
+  bóveda; Ajustes lo dice en una línea) y la ruta `/transfer`. Se borran `passkeys_screen.dart`, `transfer_screen.dart`,
+  `widgets/export_tree.dart` y las pruebas `settings_screen_test`, `transfer_screen_test`, `secure_files_screen_test`,
+  `autofill_onboarding_screen_test` y `passkeys_screen_test`; `fake_file_picker.dart` pasa a `integration_test/support/`.
+  Sin uso, fuera de los ARB: `formTotpNonStandard`, `passkeys*`, `settingsExportImport*` y casi todos los `transfer*`.
+  E2E: `vault_e2e_test` (Ajustes: bloqueo automático por la hoja, borrar tras intentos con confirmación; respaldo creado y
+  vuelto a importar sin duplicar, contraseña equivocada, CSV con una fila ilegible; archivos seguros: agregar, abrir,
+  guardar copia, renombrar y borrar contando cada huella). `migracion_v1_test` usa `TransferFailure`. Cobertura de Dart: a
+  24,3 (lo medido; excepción del dueño de `PRUEBAS.md`, por las cinco pruebas de widgets borradas).
 - **Escaneo de ramas (PLA-8, 2026-11-30)**: `tool\escaneo-ramas.ps1`, solo lectura salvo `-Limpiar`. Cuenta los worktrees y
   las ramas locales y de `origin` cuya punta entró a `develop` con un merge `--no-ff` (ancestro de `origin/develop` y fuera de
   su línea de primeros padres: una rama recién creada no cuenta), las carpetas `..\SoloKey-*` que ya no son worktree y las
