@@ -4,11 +4,23 @@
 # El umbral minimo vive en tool/coverage_min.txt (subelo al agregar tests).
 
 # Un push que solo borra ramas no comparte codigo: nada que probar (pla-8, escaneo-ramas -Limpiar).
-solo_borra=1
-while read -r _ sha _ _; do
-  case "$sha" in *[!0]*) solo_borra=0 ;; esac
+# Uno que solo cambia docs/ o archivos .md tampoco (pla-14, igual que el paths-ignore de tests.yml).
+cambiados=""
+while read -r _ sha _ remoto; do
+  case "$sha" in *[!0]*) ;; *) continue ;; esac
+  case "$remoto" in
+    *[!0]*) lista=$(git diff --name-only "$remoto" "$sha" 2>/dev/null || echo '(sin base)') ;;
+    # Rama nueva: lo que traen sus commits que no esta en ningun remoto (-m: tambien lo de los merges).
+    *) lista=$(git log -m --format= --name-only "$sha" --not --remotes) ;;
+  esac
+  cambiados="$cambiados
+$lista"
 done
-if [ "$solo_borra" = 1 ]; then exit 0; fi
+codigo=$(printf '%s\n' "$cambiados" | grep -v '^$' | grep -vE '^docs/|\.md$')
+if [ -z "$codigo" ]; then
+  echo "[pre-push] nada fuera de docs/ y .md: sin pruebas (pla-8, pla-14)."
+  exit 0
+fi
 
 min=$(cat tool/coverage_min.txt 2>/dev/null | tr -d '[:space:]')
 if [ -z "$min" ]; then min=0; fi
