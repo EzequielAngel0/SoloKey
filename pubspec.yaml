@@ -78,7 +78,7 @@ dependencies:
   workmanager: ^0.10.0
   # Arranque con Windows (lib/app/autostart.dart, pla-10: launch_at_startup fijaba win32 5).
   win32_registry: ^3.0.3
-  hotkey_manager: ^0.2.3
+  hotkey_manager: 0.4.0
   windows_single_instance: ^1.1.0
 
   # ── Captura de QR de pantalla en escritorio (TOTP) ────────────
