@@ -168,7 +168,10 @@ if (-not $m.Success) {
   if ($LASTEXITCODE -eq 0) {
     $dep.estado = 'encendidas'
     try {
-      foreach ($a in @($salidaGh | ConvertFrom-Json)) {
+      # En PowerShell 5.1 ConvertFrom-Json no desenrolla un arreglo: @(... | ConvertFrom-Json) envuelve el []
+      # y contaba una alerta vacia ("ALERTA # ():"). Guardado en una variable, @() si lo desenrolla.
+      $alertas = $salidaGh | ConvertFrom-Json
+      foreach ($a in @($alertas)) {
         $dep.abiertas += "#$($a.number) $($a.dependency.package.name) ($($a.security_advisory.severity)): $($a.security_advisory.summary)"
       }
     } catch { [void]$errores.Add("no se pudo leer la respuesta de Dependabot: $($_.Exception.Message)") }
