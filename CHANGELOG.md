@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Fuzz de los parsers de A y el CI compila los objetivos (SEG-2, cierre, 2026-11-30)**: los doce objetivos de
+  `rust/solokey-core/fuzz`, 180 s cada uno, verdes, con los nuevos de A (`importar_csv`, `importar_otpauth`, `totp_campo`,
+  `respaldo_cabecera` y `respaldo_contenido`). `respaldo_cabecera` no compilaba desde NUC-10 (`BackupFormat` sumó `Csv` y
+  `Otpauth`): ahora afirma que `parse_header` nunca los devuelve, y suma de semilla los dos respaldos reales de la v1
+  (`vectores/v1/respaldos`). El job `rust` de `tests.yml` corre `cargo check` de los objetivos para que no se vuelvan a
+  romper sin que nadie lo vea.
 - **Ajustes, respaldo, importar, archivos seguros y autocompletar con el kit (PAN-8, 2026-11-30)**: `SettingsView`
   (`settings/presentation/settings_screen.dart`) es una lista por intención: Acceso y bloqueo, Tus datos, Entre equipos,
   Apariencia, Windows o Android, Acerca de y Zona peligrosa al final; cada fila muestra su valor y abre una hoja con las

@@ -25,5 +25,7 @@ fuzz_target!(|archivo: &[u8]| {
             assert!(h.kdf.is_none());
             let _ = backup::open(archivo, b"", Some(&[7u8; 32]), 0);
         }
+        // CSV y otpauth salen del importador (NUC-10), nunca de una cabecera de respaldo.
+        BackupFormat::Csv | BackupFormat::Otpauth => panic!("parse_header devolvio {:?}", h.format),
     }
 });
