@@ -89,8 +89,8 @@ cobertura y su gate) en Podman, con la misma versión de Flutter, leída de `tes
 | El CI entero | `.\tool\ci-linux.ps1` (dice VERDE o ROJO y sale con el código del paso que falló) |
 | Otra cosa | `.\tool\ci-linux.ps1 -Comando 'flutter test test/core'` |
 | Sacar archivos | `-Salida <carpeta>`: se monta en `/out` (así salen los vectores de CAL-2) |
-| Tras subir Flutter en `tests.yml` | Nada: la imagen nueva se construye sola; la vieja se borra con `podman rmi` |
-| Borrarlo todo | `podman rmi localhost/solokey-ci-linux:<versión>; podman volume rm solokey-pub-cache` |
+| Tras subir Flutter en `tests.yml` o cambiar el `Containerfile` | Nada: la etiqueta lleva la versión y el hash del `Containerfile`, la imagen nueva se construye sola; la vieja se borra con `podman rmi` |
+| Borrarlo todo | `podman rmi localhost/solokey-ci-linux:<versión>-<hash>; podman volume rm solokey-pub-cache` |
 
 La imagen `localhost/solokey-ci-linux:<versión>` sale de `tool/ci-linux/Containerfile` (Ubuntu 24.04 y el tarball oficial de
 Flutter): `ghcr.io/cirruslabs/flutter` no publica las versiones que usamos. El árbol se copia dentro del contenedor en vez de compilar sobre el
