@@ -9,17 +9,17 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | NUC-7 | Respaldo `.skvault` en el núcleo: formato versionado con KDF acotado, lee SKVE1, SKVE2 y VGVAULT1 con vectores; el JSON no pasa por Dart | L | ☐ aprobado 2026-11-28 | [ver](#nuc-7) |
-| 2 | NUC-8 | TOTP en el núcleo: el núcleo da el código, el secreto no sale de Rust (ayuda a SEC-007); fuera el paquete `otp` | M | ☐ aprobado 2026-11-28 | [ver](#nuc-8) |
-| 3 | NUC-9 | Llaves SSH Ed25519 en el núcleo (`ed25519-dalek` + `zeroize`); fuera `cryptography`, la última cripto de Dart | M | ☐ aprobado 2026-11-28 | [ver](#nuc-9) |
-| 4 | NUC-10 | Importadores CSV y `otpauth://` en el núcleo, con límites de tamaño y fuzz; nunca un secreto en un campo en claro | L | ☐ aprobado 2026-11-28 | [ver](#nuc-10) |
-| 5 | NUC-5 | Passkeys reales (WebAuthn, proveedor de Credential Manager en Android) | XL | ⊘ después de la v2.0.0 | [`../seguridad/WEBAUTHN.md`](../seguridad/WEBAUTHN.md) |
+| 1 | NUC-8 | TOTP en el núcleo: el núcleo da el código, el secreto no sale de Rust (ayuda a SEC-007); fuera el paquete `otp` | M | ☐ aprobado 2026-11-28 | [ver](#nuc-8) |
+| 2 | NUC-9 | Llaves SSH Ed25519 en el núcleo (`ed25519-dalek` + `zeroize`); fuera `cryptography`, la última cripto de Dart | M | ☐ aprobado 2026-11-28 | [ver](#nuc-9) |
+| 3 | NUC-10 | Importadores CSV y `otpauth://` en el núcleo, con límites de tamaño y fuzz; nunca un secreto en un campo en claro | L | ☐ aprobado 2026-11-28 | [ver](#nuc-10) |
+| 4 | NUC-5 | Passkeys reales (WebAuthn, proveedor de Credential Manager en Android) | XL | ⊘ después de la v2.0.0 | [`../seguridad/WEBAUTHN.md`](../seguridad/WEBAUTHN.md) |
 
 ## Necesita de otros carriles
 
 | De | Qué | Para |
 |---|---|---|
-| D | `cargo-expand` en la etapa Rust de `solokey-build`: `rust/puente.ps1` lo instala en cada corrida | Regenerar el puente rápido |
+| D | `cargo install --locked cargo-expand --version 1.0.127` en la etapa Rust de `solokey-build`: `rust/puente.ps1` lo instala en cada corrida (la última pide rustc 1.96) | Regenerar el puente rápido |
+| C | Textos del respaldo a l10n (`VaultExportService._message`, hoy en español fijo) y mostrar `DecryptedBackup.skipped` (entradas que no se entendieron) en la hoja de importar | Respaldo en el núcleo (NUC-7) |
 | C | Tras migrar, si el almacén tiene `recovery_reset_needed` (`kRecoveryResetNeeded`), pedir generar un código nuevo (`RecoveryService.generateRecoveryCode`) y borrar la marca; textos de la migración (avance, éxito, error con la v1 intacta) | Que la bóveda migrada vuelva a tener código |
 | C | El aviso agrupado de rotación abre la app (`NotificationTapKind.openApp`): mostrar dentro, tras desbloquear, cuáles toca cambiar | Decisión del dueño 2026-11-20: el aviso de fondo no lleva nombres |
 | E | Las E2E necesitan `--dart-define=SOLOKEY_DATA_DIR` (ya en el runner, `tests.yml` y `tool/build.ps1 -E2e`); sin ella, las que borran se omiten. CAL-5 puede quitar el respaldo de la bóveda real del runner | Ya no tocan la bóveda real |
@@ -41,13 +41,6 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 
 Aprobadas por el dueño el 2026-11-28. Cada una borra
 sus pruebas Dart y el código Dart que reemplaza en su misma rama (ADR-0011), con pruebas en Rust que se ven en rojo primero.
-
-### NUC-7
-
-Hoy `lib/core/services/vault_export_service.dart` arma SKVE2 (magia, sal de 32, Argon2id 64 MiB/3/2, AES-GCM del JSON) con las
-primitivas del núcleo. Al núcleo: escribir y leer el respaldo (formato nuevo con versión y KDF en la cabecera, acotado como
-SEC-012), leer SKVE1, SKVE2 y VGVAULT1 con vectores sacados de `main`, y meter o sacar registros de la bóveda sin JSON en Dart.
-Fuzz de la cabecera del respaldo (con E, SEG-2).
 
 ### NUC-8
 

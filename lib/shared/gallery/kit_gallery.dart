@@ -210,6 +210,8 @@ class _SectionsState extends State<_Sections> {
           _Section('Confirmar', child: _Confirms()),
           _Section('Hoja inferior', child: _Sheets()),
           _Section('Ajustes', child: _Settings()),
+          _Section('Resumen de salud', child: _Health()),
+          _Section('Paleta de comandos (Ctrl K)', child: _Commands()),
           _Section('Copiado', child: _Clipboard()),
           _Section('Fuerza de la contraseña', child: _Strength()),
           _Section('Búsqueda y filtros', child: _SearchAndFilters()),
@@ -961,6 +963,189 @@ class _SettingsState extends State<_Settings> {
               onTap: () {},
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+// ── Resumen de salud (DIS-12) ───────────────────────────────────────────────
+
+class _Health extends StatefulWidget {
+  const _Health();
+
+  @override
+  State<_Health> createState() => _HealthState();
+}
+
+class _HealthState extends State<_Health> {
+  String? _filter;
+
+  HealthCount _count(String label, int n, SafetyTone tone, {IconData? icon}) =>
+      HealthCount(
+        label: label,
+        count: n,
+        tone: tone,
+        icon: icon,
+        selected: _filter == label,
+        onTap: () => setState(() => _filter = _filter == label ? null : label),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HealthSummary(
+          title: 'Salud de la bóveda',
+          score: 62,
+          scoreLabel: 'Puntaje 62 de 100',
+          verdict: 'Cambia primero las 3 comprometidas.',
+          footnote: 'Revisado hace un momento · con filtraciones (HIBP)',
+          counts: [
+            _count('Comprometidas', 3, SafetyTone.breach),
+            _count('Débiles', 5, SafetyTone.weak),
+            _count(
+              'Repetidas',
+              2,
+              SafetyTone.weak,
+              icon: Icons.content_copy_outlined,
+            ),
+            _count('Sanas', 41, SafetyTone.sound),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        const HealthSummary(
+          title: 'Salud de la bóveda',
+          score: 96,
+          scoreLabel: 'Puntaje 96 de 100',
+          verdict: 'Todo en orden.',
+          counts: [
+            HealthCount(
+              label: 'Comprometidas',
+              count: 0,
+              tone: SafetyTone.breach,
+            ),
+            HealthCount(label: 'Débiles', count: 0, tone: SafetyTone.weak),
+            HealthCount(label: 'Sanas', count: 51, tone: SafetyTone.sound),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// ── Paleta Ctrl+K (DIS-13) ──────────────────────────────────────────────────
+
+Widget _commandPanel(BuildContext context, {bool autofocus = true}) {
+  void run(String what) {
+    if (autofocus) Navigator.of(context).pop();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(what)));
+  }
+
+  return CommandPanel(
+    autofocus: autofocus,
+    hint: 'Busca una credencial o una acción',
+    clearTooltip: 'Borrar',
+    emptyTitle: 'Nada con esa búsqueda',
+    emptyMessage: 'Prueba con el sitio o el usuario.',
+    moveLabel: 'Moverse',
+    runLabel: 'Abrir',
+    closeLabel: 'Cerrar',
+    groups: [
+      CommandGroup(
+        title: 'Acciones',
+        items: [
+          CommandItem(
+            label: 'Nueva credencial',
+            icon: Icons.add,
+            shortcut: 'Ctrl N',
+            keywords: 'crear agregar new',
+            onRun: () => run('Nueva credencial'),
+          ),
+          CommandItem(
+            label: 'Generar una contraseña',
+            icon: Icons.password,
+            shortcut: 'Ctrl G',
+            keywords: 'generador generator',
+            onRun: () => run('Generador'),
+          ),
+          CommandItem(
+            label: 'Ir a Seguridad',
+            icon: Icons.shield_outlined,
+            keywords: 'auditoria audit',
+            onRun: () => run('Seguridad'),
+          ),
+          CommandItem(
+            label: 'Bloquear la bóveda',
+            icon: Icons.lock_outline,
+            shortcut: 'Ctrl L',
+            keywords: 'lock cerrar',
+            onRun: () => run('Bloquear'),
+          ),
+        ],
+      ),
+      CommandGroup(
+        title: 'Credenciales',
+        limit: 6,
+        items: [
+          for (final (name, user, type) in const [
+            ('Banco Nacional', 'ana@correo.mx', CredentialType.password),
+            ('Correo personal', 'ana@correo.mx', CredentialType.password),
+            ('GitHub', 'ana-dev', CredentialType.totp),
+            ('Servidor de casa', 'ana@192.168.1.20', CredentialType.sshKey),
+            ('Contraseña del router', 'admin', CredentialType.password),
+            (
+              'Notas del seguro médico',
+              'Póliza 4471',
+              CredentialType.secureNote,
+            ),
+            ('API de pagos', 'producción', CredentialType.apiKey),
+          ])
+            CommandItem(
+              label: name,
+              detail: user,
+              icon: credentialTypeIcon(type),
+              onRun: () => run(name),
+            ),
+        ],
+      ),
+    ],
+  );
+}
+
+class _Commands extends StatelessWidget {
+  const _Commands();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PaperButton.secondary(
+            label: 'Abrir: paleta de comandos',
+            onPressed: () =>
+                showCommandPanel<void>(context, builder: _commandPanel),
+          ),
+        ),
+        const SizedBox(height: AppSpace.lg),
+        // Tal cual, sin abrirla: se escribe y se navega con el teclado aquí
+        // mismo, con la letra de la galería.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: CommandPanel.maxWidth,
+              maxHeight: 560,
+            ),
+            child: Builder(
+              builder: (context) => _commandPanel(context, autofocus: false),
+            ),
+          ),
         ),
       ],
     );

@@ -208,8 +208,8 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i332.VaultExportService(
         gh<_i366.ICredentialRepository>(),
         gh<_i1067.IFolderRepository>(),
-        gh<_i1023.ISecurityService>(),
-        gh<_i795.SessionManager>(),
+        gh<_i93.VaultStore>(),
+        gh<_i781.RotationSchedule>(),
       ),
     );
     gh.lazySingleton<_i1009.ScheduledBackupService>(

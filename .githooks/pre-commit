@@ -24,6 +24,12 @@ if ! dart run tool/guardia_colores.dart; then
   exit 1
 fi
 
+echo "[pre-commit] guardia de contraste (DIS-14)..."
+if ! dart run tool/guardia_contraste.dart; then
+  echo "[pre-commit] BLOQUEADO: un texto de la paleta baja de AA sobre su fondo; ajusta el tono en lib/theme/app_palette.dart." >&2
+  exit 1
+fi
+
 echo "[pre-commit] flutter test..."
 if ! flutter test; then
   echo "[pre-commit] BLOQUEADO: 'flutter test' en rojo." >&2

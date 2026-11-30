@@ -3,8 +3,10 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:solokey/core/infrastructure/security/i_security_service.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:solokey/core/infrastructure/security/session_manager.dart';
+import 'package:solokey/core/infrastructure/vault/vault_store.dart';
+import 'package:solokey/core/services/rotation_schedule.dart';
 import 'package:solokey/core/services/vault_export_service.dart';
 import 'package:solokey/features/credentials/application/credential_use_cases.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
@@ -23,23 +25,17 @@ class _EmptyFolders extends FoldersNotifier {
   Future<List<Folder>> build() async => const [];
 }
 
-/// ISecurityService stub: every member throws, because the export-service seam
-/// below overrides all real crypto entry points — none of these run.
-class _NoopSecurity implements ISecurityService {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('security not used in transfer widget tests');
-}
-
 /// Seam over [VaultExportService]: captures what the screen asks it to export
 /// and returns canned results for import, so the flow is exercised end-to-end
-/// without touching `share_plus`/`file_picker` crypto or the real vault.
+/// without touching `share_plus`/`file_picker`, the core or the real vault.
 ///
 /// Zero-Print: it stores ids/passwords for assertions but never emits secrets.
 class _FakeExportService extends VaultExportService {
-  _FakeExportService()
+  _FakeExportService._(VaultStore vault)
       : super(FakeCredentialRepository(const []), FakeFolderRepository([]),
-            _NoopSecurity(), SessionManager());
+            vault, RotationSchedule(vault));
+  _FakeExportService()
+      : this._(VaultStore(SessionManager(), const FlutterSecureStorage()));
 
   // Export capture.
   int exportCalls = 0;

@@ -27,16 +27,16 @@ integración (Windows y Android, patrones anti-flaky) está en
 
 | Gate | Qué exige | Dónde |
 |---|---|---|
-| `pre-commit` | `flutter analyze` en 0, la guardia de colores (`tool/guardia_colores.dart`, DIS-8) y `flutter test` verde (solo si el commit toca `.dart`) | `.githooks/` (activar: `git config core.hooksPath .githooks`; quitan las variables `GIT_*` antes de `flutter`, ver PLA-10 en el CHANGELOG) |
+| `pre-commit` | `flutter analyze` en 0, la guardia de colores (`tool/guardia_colores.dart`, DIS-8), la de contraste (`tool/guardia_contraste.dart`, DIS-14: AA en claro y oscuro) y `flutter test` verde (solo si el commit toca `.dart`) | `.githooks/` (activar: `git config core.hooksPath .githooks`; quitan las variables `GIT_*` antes de `flutter`, ver PLA-10 en el CHANGELOG) |
 | `pre-push` | `flutter test --coverage` sobre el piso de `tool/coverage_min.txt`. Necesita el núcleo en `rust\dist` (`.\tool\build.ps1 -Nucleo -Salida rust\dist`) | `.githooks/` + `tool/check_coverage.dart` |
 | Antes de commitear Rust | `.\rust\cargo.ps1 test` verde (y `.\rust\fuzz.ps1` si tocaste algo que lee de fuera) | a mano, en Podman |
-| CI | `analyze-test-coverage` (Dart, con la guardia de colores); `rust`: `cargo test`, clippy y cobertura de líneas sobre `tool/coverage_rust_min.txt`; `e2e-windows` y `e2e-android`. En `main`, `develop` y PRs | `.github/workflows/tests.yml` (Flutter 3.50.1) |
+| CI | `analyze-test-coverage` (Dart, con las guardias de colores y de contraste); `rust`: `cargo test`, clippy y cobertura de líneas sobre `tool/coverage_rust_min.txt`; `e2e-windows` y `e2e-android`. En `main`, `develop` y PRs | `.github/workflows/tests.yml` (Flutter 3.50.1) |
 
 Los dos pisos de cobertura son **trinquetes**: se suben al cubrir más y nunca se bajan para que pase un cambio. El de Dart
 (`coverage_min.txt`) tiene una excepción del dueño (2026-11-20): la rama que mueve código a Rust y borra sus pruebas Dart
 (ADR-0011), la de C que reescribe una pantalla y borra sus pruebas de widgets, o la de B que suma una pieza al kit sin pruebas
 Dart (dueño, 2026-11-29; la cubre la E2E de la galería, CAL-1), fija el piso en lo medido, redondeado hacia abajo a un decimal, y
-lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2; PAN-1: de 60,4 a 55,6; DIS-11: de 48,9 a 48,4). Se retira cuando no queden pruebas Dart.
+lo dice en su CHANGELOG (NUC-1: de 63,4 a 63,2; PAN-1: de 60,4 a 55,6; DIS-11 y 12: de 48,9 a 48,1; NUC-7: de 48,1 a 47,2; DIS-13: de 47,2 a 46,5). Se retira cuando no queden pruebas Dart.
 El de Rust (`coverage_rust_min.txt`, CAL-5) no tiene excepción.
 
 **Runners**: el CI corre en máquinas de GitHub (`ubuntu-latest` y `windows-2022`), gratis por ser un repo público. **No hay

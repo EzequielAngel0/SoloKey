@@ -13,10 +13,10 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 |---|---|---|---|
 | 0 | Decidir DEC-1 a DEC-10 y aprobar lo de cada carril | General | ✓ 2026-11-15 |
 | 1 | Cimientos: renombrar el paquete (PLA-5) y subir dependencias (PLA-4), **sin otro carril tocando código**. En paralelo, ligera: CAL-4 ✓ y CAL-2 ✓ | D, y E | ✓ PLA-5 (2026-11-15) y PLA-4 (2026-11-19): **la fase 2 puede arrancar** |
-| 2 | Sistema de diseño (DIS-1, 2, 3, 5) + imagen de build en Podman y escaneo (PLA-3, PLA-6) | B y D | ✓ PLA-6 y PLA-3 (2026-11-19); DIS-1, 2, 3 y 5 (2026-11-20; galería: `flutter run -d windows -t lib/main_galeria.dart`) |
+| 2 | Sistema de diseño (DIS-1, 2, 3, 5) + imagen de build en Podman y escaneo (PLA-3, PLA-6) | B y D | ✓ PLA-6 y PLA-3 (2026-11-19); DIS-1, 2, 3 y 5 (2026-11-20; galería: `flutter run -d windows -t lib/main_galeria.dart`); guardia de contraste DIS-14 ✓ (2026-11-29, pre-commit y CI) |
 | 3 | Núcleo cripto en Rust (NUC-1), con la imagen de PLA-3 | A | ✓ 2026-11-20: la app usa la cripto del núcleo; antes de `flutter test`, `run` o `build`, `.\tool\build.ps1 -Nucleo -Salida rust\dist` |
-| 4 | Pantallas (PAN-10, luego PAN-1 a 9) + formato v2 y migración (NUC-2, NUC-6) + harness E2E (CAL-5 ✓ 2026-11-29; CAL-3 ✓) | C, A y E | ◐ PAN-10 y PAN-1 ✓ (2026-11-20), PAN-2 ✓ (2026-11-28), PAN-3, PAN-4 y PAN-5 ✓ (2026-11-29); NUC-2 y NUC-6 ✓ (2026-11-20: la app usa la bóveda v2 y migra la v1 al desbloquear; **no abrir un build de develop con una bóveda real**; las E2E van con `SOLOKEY_DATA_DIR`); PAN-6 a 9 (C, con el kit de DIS-2 en `lib/shared/widgets/kit/`; hoja inferior DIS-10 y filas de ajustes DIS-11 ✓ 2026-11-29) |
-| 5 | Sync v2 (NUC-3 ✓ 2026-11-20), logo (DIS-4 ✓ 2026-11-20), firma (PLA-1 ✓ 2026-11-20), 200% y fuzz (CAL-1, SEG-2 ◐; amenazas SEG-1 ✓) | A, B, D y E | ◐ NUC-3 ✓ (2026-11-20: canal Noise del núcleo; v1 y v2 no sincronizan, hay que volver a emparejar); SEG-2 ◐ (2026-11-19 y 11-28): fuzz de sync (con convergencia), recuperación, cabecera y archivo de bóveda; encontró SEC-012 (✓ arreglado por A, 2026-11-20); faltan CSV, `otpauth://` y `.skvault` (esperan a A) |
+| 4 | Pantallas (PAN-10, luego PAN-1 a 9) + formato v2 y migración (NUC-2, NUC-6) + harness E2E (CAL-5 ✓ 2026-11-29; CAL-3 ✓) | C, A y E | ◐ PAN-10 y PAN-1 ✓ (2026-11-20), PAN-2 ✓ (2026-11-28), PAN-3, PAN-4 y PAN-5 ✓ (2026-11-29); NUC-2 y NUC-6 ✓ (2026-11-20: la app usa la bóveda v2 y migra la v1 al desbloquear; **no abrir un build de develop con una bóveda real**; las E2E van con `SOLOKEY_DATA_DIR`); PAN-5 a 9 (C, con el kit de DIS-2 en `lib/shared/widgets/kit/`; hoja inferior DIS-10, filas de ajustes DIS-11, resumen de salud DIS-12 y paleta Ctrl+K DIS-13 ✓ 2026-11-29) |
+| 5 | Sync v2 (NUC-3 ✓ 2026-11-20), logo (DIS-4 ✓ 2026-11-20), firma (PLA-1 ✓ 2026-11-20), 200% y fuzz (CAL-1, SEG-2 ◐; amenazas SEG-1 ✓) | A, B, D y E | ◐ NUC-3 ✓ (2026-11-20: canal Noise del núcleo; v1 y v2 no sincronizan, hay que volver a emparejar); SEG-2 ◐ (2026-11-19 y 11-28): fuzz de sync (con convergencia), recuperación, cabecera y archivo de bóveda; encontró SEC-012 (✓ arreglado por A, 2026-11-20); `.skvault` ✓ (NUC-7, 2026-11-29: `respaldo_cabecera` y `respaldo_contenido`); faltan CSV y `otpauth://` (esperan a NUC-10 de A) |
 | 6 | v2.0.0 a `main`, con el permiso del dueño | General | ⊘ espera a 5 |
 
 **Flutter 3.50.1 desde el 2026-11-28 (PLA-10)**: el equipo y `develop` usan 3.50.1, con `material_ui` en vez de
@@ -64,8 +64,8 @@ SESION A de SoloKey (Nucleo: cripto, boveda, BD y sync en Rust). Desarrollas COM
 Worktree: git worktree add ..\SoloKey-A -b feat/a-nucleo-cripto origin/develop.
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/A.md, docs/adr/0003, 0008, 0009, 0010, 0011 y 0012,
 docs/arquitectura/ARQUITECTURA.md y docs/seguridad/SEGURIDAD.md. ListAgents y avisa que eres el carril A.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/A.md: NUC-7, NUC-8, NUC-9, NUC-10 (aprobados
-2026-11-28); NUC-5 despues de la v2.0.0.
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/A.md: NUC-8, NUC-9, NUC-10 (aprobados
+2026-11-28; NUC-7 ✓); NUC-5 despues de la v2.0.0.
 - Rust NO se instala en el host: cargo test, fuzz y builds en Podman (rust\cargo.ps1 para cargo test; clippy, .so y DLL
   con tool\build.ps1 y la imagen solokey-build de PLA-3). La DLL de Windows sale cruzada con cargo-xwin (tool\build.ps1 -Nucleo).
 - Solo crates auditados (RustCrypto, zeroize, snow); nada de cripto propia. Las pruebas unitarias viven SOLO en Rust; al
@@ -87,13 +87,14 @@ SESION B de SoloKey (Diseno, sistema visual). Desarrollas COMPLETO lo aprobado d
 Worktree: git worktree add ..\SoloKey-B -b feat/b-<algo> origin/develop.
 Carga la skill solokey (§3 gustos del dueno) y las skills interface-design, mobile-android-design y flutter-theming-apps. Lee
 docs/sesiones/README.md, docs/sesiones/B.md, docs/adr/0013 y docs/diseno/REDISENO_V2.md §3 y §4. ListAgents y avisa que eres B.
-DIS-1 a 9 estan hechos (docs/archive/sesiones/B_HECHO.md). AL EMPEZAR, pregunta al dueno (AskUserQuestion) si quieres que
+DIS-1 a 14 estan hechos (docs/archive/sesiones/B_HECHO.md). AL EMPEZAR, pregunta al dueno (AskUserQuestion) si quieres que
 propongas mejoras nuevas del sistema visual: 3 a 5, cada una comprobando que no existe; lo que elija queda aprobado en B.md.
 - Decidido, no re-preguntar: Tinta y papel, Atkinson Hyperlegible Next y Mono, claro + oscuro + sistema, sin vibraciones,
   todo liso, esquinas de 12, borde fino y sombra suave.
 - El dueno revisa en la app: deja la galeria corriendo en Windows (copia del build fuera del worktree) y dile donde abrirla.
   Letra al 200% y modo oscuro siempre. Sin pruebas unitarias ni de widgets nuevas (ADR-0011).
-Gates: flutter analyze en 0, la guardia de colores (tool/guardia_colores.dart) y flutter test en verde; antes de flutter test,
+Gates: flutter analyze en 0, las guardias de colores y de contraste (tool/guardia_colores.dart y guardia_contraste.dart) y
+flutter test en verde; antes de flutter test,
 .\tool\build.ps1 -Nucleo -Salida rust\dist. Rama corta por ID, commit de una linea sin acentos ni firma, merge --no-ff a
 develop y push; luego git -C C:\Proyectos\Flutter\SoloKey pull --ff-only origin develop (si esta en develop y limpia).
 Al cerrar cada ID: CHANGELOG [Unreleased], lo hecho a docs/archive/sesiones/B_HECHO.md y el ▶ de docs/PENDIENTES_AGENTE.md.
@@ -165,7 +166,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
-| A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | NUC-7, 8, 9 y 10 (aprobados 2026-11-28); NUC-1, 2, 3 y 6 ✓; NUC-5 después de la v2.0.0 |
+| A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | NUC-8, 9 y 10 (aprobados 2026-11-28); NUC-1, 2, 3, 6 y 7 ✓; NUC-5 después de la v2.0.0 |
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada (DIS-1 a 9 ✓); la próxima sesión propone |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-6 a PAN-9 (PAN-10 y PAN-1 a 5 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | Nada (PLA-1 ✓ 2026-11-20); PLA-7 y 8 aprobados, el dueño dice cuándo; PLA-9 y 10 en espera |

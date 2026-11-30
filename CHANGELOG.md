@@ -27,7 +27,45 @@ versión viven en la página de Releases de GitHub.
   pantalla de 320x640 del emulador del CI la fila nueva queda abajo y la lista perezosa no la construye; `_waitInList` baja la
   lista hasta verla. La edición y los nombres de carpeta se escriben con `_typeAndSubmit` (toca el campo y envía desde él: el
   teclado de Android devuelve el texto viejo si el campo pierde el foco). Verde en un AVD nuevo de Android 14 como el del CI.
-  Cobertura de Dart: de 48,4 a 46,9 (excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets borradas).
+  Cobertura de Dart: de 46,5 a 45,1 (lo medido, 45,17; excepción del dueño de `PRUEBAS.md`, por las pruebas de widgets borradas).
+- **Guardia de contraste (DIS-14, 2026-11-29)**: `tool/guardia_contraste.dart` lee los tonos de `lib/theme/app_palette.dart`
+  (claro y oscuro) y calcula el contraste WCAG de 82 pares: los tres niveles de tinta sobre las cuatro superficies, cada estado
+  sobre las superficies y su fondo, tinta sobre los fondos de aviso, la letra de cada color lleno y el foco (3:1). Sale en rojo
+  si uno baja de AA (4,5:1); `--tabla` los imprime todos. Corre en el pre-commit y en el CI, junto a la guardia de colores.
+  Encontró uno: `inkFaint` claro sobre `inset` daba 4,34:1; pasa de `#6B7078` a `#676C74` (4,60 sobre `inset`, 4,89 sobre
+  `paper`).
+- **Paleta de comandos del kit (DIS-13, 2026-11-29)**: `lib/shared/widgets/kit/command_panel.dart`, **solo la presentación**:
+  `showCommandPanel` la abre arriba y al centro (ancho máximo 640, sobre el velo, sin animación con "reducir movimiento") y
+  `CommandPanel` dibuja el campo, los `CommandGroup` (con `limit`) de `CommandItem` (icono, nombre, detalle, atajo en `KeyHint`
+  y palabras clave ocultas) y una leyenda de teclas al pie (↑ ↓, Enter, Esc, con sus textos por parámetro). Filtra sola por
+  nombre, detalle y palabras clave **sin importar mayúsculas ni acentos** (`foldForSearch`: "contrasena" encuentra
+  "Contraseña") y marca la coincidencia **con peso, no con color** (`matchSpan`); con `filter: false` filtra quien la usa, con
+  `onQueryChanged`. Teclado: flechas con `CallbackShortcuts` (la fila activa queda a la vista) y Enter por `onSubmitted`; el
+  ratón también resalta. La paleta no se cierra sola: `onRun` decide. Hoja `raised`, borde fino y sombra de lo que flota (fuera
+  del recorte). En la galería, abierta y tal cual. Sin pruebas Dart (ADR-0011): el piso de cobertura baja de 47,2 a 46,5 (lo
+  medido, 46,56; excepción de `PRUEBAS.md`).
+- **Respaldo `.skvault` en el núcleo (NUC-7, 2026-11-29)**: `rust/solokey-core/src/backup.rs` y `api/backup.rs`
+  (`backup_export`, `backup_open`, `backup_import`; lo descifrado queda en `OpenedBackup`, opaco, hasta `close`). Escribe
+  **SKVE3**: magia, KDF `1`, memoria/pasadas/hilos `u32` LE y sal de 32 como AAD del AES-GCM; parámetros acotados al leer (piso
+  64 MiB y 3, techo de SEC-012) y 64 MiB como máximo; contenido `{"formato":3,…}` con el `data` de los registros. Lee SKVE2 de
+  la v1 y SKVE1 y VGVAULT1 con la clave de la v1, que la migración ahora guarda en el registro interno `_core_v1_key` (tipo
+  `_core`: fuera de `list`/`get`, `put` y `remove` lo rechazan, la sync no lo manda y `clear` lo conserva); sin ella,
+  `FailureCode.legacyBackup`. Convierte el `Credential.toJson` de la v1 (fechas ISO-8601 sin zona con el desfase local) al
+  registro de la v2, descarta ids internos y entradas rotas (`skipped`). Importar va en una transacción con foto en el historial
+  (10 últimas) y lápidas al reemplazar; repetidos por id o SHA-256 de título y usuario. `VaultExportService` pasa solo bytes y
+  la vista previa (`DecryptedBackup.items`, `folderNames`, `close`); CSV y `otpauth://` siguen en Dart hasta NUC-10.
+  Vectores `vectores/v1/respaldos/` (SKVE1, VGVAULT1, generados en Podman por `tool/vectores_v1/respaldos_viejos.ps1`) y
+  `vectores/v2/respaldo.skvault` (SKVE3); `verificar.ps1` los relee en Python. Fuzz `respaldo_cabecera` y `respaldo_contenido`.
+  La E2E `migracion_v1_test.dart` abre los tres formatos de la v1 por la app y hace ida y vuelta de un SKVE3. Fuera
+  `test/core/vault_export_service_test.dart` (ADR-0011); piso de cobertura Dart de 48,1 a 47,2 por eso (excepción de `PRUEBAS.md`). `rust/puente.ps1` fija `cargo-expand` 1.0.127 (la última pide rustc
+  1.96).
+- **Resumen de salud del kit (DIS-12, 2026-11-29)**: `lib/shared/widgets/kit/health_summary.dart`. `HealthSummary`: el puntaje
+  en el `ScoreRing` de siempre (72, con su texto para el lector), el título, una frase de qué hacer y una nota de cuándo se
+  revisó; debajo, un `HealthCount` por estado (comprometidas, débiles, repetidas, sanas) que se toca para filtrar (el vigente con
+  borde de tinta de 2). **El color solo si hay algo que decir**: un conteo en cero va en la hoja con su icono en tinta suave; los
+  números van en tinta y monoespaciados, el icono dice el estado. Liso, sin degradados; con la letra al 150 % o más la frase baja
+  bajo el anillo y los conteos se acomodan en renglones. En la galería, con problemas y todo en orden. Sin pruebas Dart (ADR-0011): el piso de cobertura baja de 48,4 a 48,1
+  (lo medido, 48,15; excepción de `PRUEBAS.md`).
 - **Filas de ajustes del kit (DIS-11, 2026-11-29)**: `lib/shared/widgets/kit/setting_rows.dart`, con **el valor de hoy siempre a
   la vista**. `SettingGroup` (encabezado, hoja con separadores finos y nota al pie), `SettingToggle` (toda la fila cambia el
   interruptor; `MergeSemantics` para el lector), `SettingOptions<T>` (2 a 4 opciones como `FilterPill`), `SettingChoice<T>`

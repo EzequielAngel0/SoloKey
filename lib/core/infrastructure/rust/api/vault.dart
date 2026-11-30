@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 import 'error.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `closed`, `handle`, `path`, `with_vault`, `with`
+// These functions are ignored because they are not marked as `pub`: `closed`, `handle`, `is_internal`, `path`, `with_vault`, `with`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
 
 /// Si hay boveda v2 en `data_dir`.
@@ -119,7 +119,7 @@ abstract class VaultHandle implements RustOpaqueInterface {
   /// Borra sin lapida.
   Future<void> purge({required String id});
 
-  /// Inserta o reemplaza varios registros en una transaccion.
+  /// Inserta o reemplaza varios registros en una transaccion. Los internos del nucleo no se tocan desde aqui.
   Future<void> put({required List<VaultRecord> records});
 
   Future<void> putBlob({required String id, required List<int> bytes});

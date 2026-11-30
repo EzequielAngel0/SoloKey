@@ -1103,6 +1103,7 @@ version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
  "rusqlite",
+ "serde_json",
  "solokey-core",
  "tempfile",
 ]
