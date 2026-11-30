@@ -70,6 +70,8 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
   mientras no haya auditoría externa, junto al código de recuperación y en Ajustes, Tus datos, un aviso pide no hacer de
   SoloKey la única copia de lo crítico: el código, las semillas de 2FA y las llaves de recuperación (PAN-11);
   cada tres meses, al entrar, pide escribir el código de recuperación sin mostrarlo; si no coincide, ofrece generar uno
-  nuevo, y "Ahora no" lo vuelve a pedir en una semana (PAN-14).
+  nuevo, y "Ahora no" lo vuelve a pedir en una semana (PAN-14);
+  en una tableta o un plegable abierto (más de 720 de ancho) usa el diseño de escritorio, y el atrás del sistema cierra el
+  panel del formulario (PAN-15).
 - **Ideas sin aprobar** (extensión de navegador, widget de TOTP, auto-type...): [`IDEAS.md`](IDEAS.md). Una idea
   aprobada sale de ahí y entra al doc de su carril en [`../sesiones/`](../sesiones/README.md).
