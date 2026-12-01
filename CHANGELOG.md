@@ -25,7 +25,8 @@ versión viven en la página de Releases de GitHub.
   "Desbloquear la computadora" sale solo si es una. Un celular anfitrión **no** deja su clave envuelta (DUK): el desbloqueo
   por WiFi sigue siendo solo de la computadora. `ISyncService.joinedHost()` y `hasHostedPeers()`. 6 textos nuevos en es y en
   (fuera `syncMyComputer` y los tres `syncLinkComputer*`; el de ayuda decía al revés quién escanea). E2E: `vault_e2e_test`
-  (`_phoneHostFlow`: muestra su QR, otro celular del núcleo se une y sincroniza, sin desbloqueo, y al salir se cierra).
+  (`_phoneHostFlow`: muestra su QR, otro celular del núcleo se une y sincroniza, sin desbloqueo, y al salir se cierra). `sync_v2_test` en
+  Android (anfitrión celular): sin `remote_unlock_token` y `wifi_unlock` contesta `not_registered` sin soltar la clave.
 
 - **PAN-15, tableta y plegable (2026-11-30)**: `integration_test/tableta_test.dart` (solo Android) pone en el mismo emulador el
   tamaño de una tableta (1280 × 800 y girada) y de un plegable (cerrado, 701 de ancho; abierto, 841) con `tester.view`, con la

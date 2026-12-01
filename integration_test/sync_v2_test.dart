@@ -73,13 +73,18 @@ void main() {
     await until(() => events.contains('paired')); // los eventos llegan despues
     expect(events, containsAll(['pairing_token_used', 'paired']));
 
-    // El escritorio le da el token del desbloqueo por WiFi.
-    final unlockToken = await phone.control(session!);
-    expect(unlockToken['op'], 'remote_unlock_token');
-    expect((unlockToken['duk'] as String).isNotEmpty, isTrue);
+    // El escritorio le da el token del desbloqueo por WiFi; un celular anfitrion no (PAN-19: solo se desbloquea
+    // a distancia una computadora).
+    final computadora = !Platform.isAndroid;
+    Map<String, dynamic>? unlockToken;
+    if (computadora) {
+      unlockToken = await phone.control(session!);
+      expect(unlockToken['op'], 'remote_unlock_token');
+      expect((unlockToken['duk'] as String).isNotEmpty, isTrue);
+    }
 
     // Ronda que arranca el celular: cada lado recibe lo del otro.
-    await phone.round(session, phoneVault);
+    await phone.round(session!, phoneVault);
     expect(await phoneVault.get_(id: 'd1'), isNotNull);
     expect((await store.get(RecordKind.credential, 'p1'))?['title'],
         'Del celular');
@@ -93,16 +98,26 @@ void main() {
     await sync.requestApproval();
     expect((await phone.control(session))['op'], 'approval_request');
 
-    // Desbloqueo por WiFi: con el DUK, el escritorio recupera la clave de su boveda.
+    // Desbloqueo por WiFi: con el DUK, el escritorio recupera la clave de su boveda. Un celular anfitrion no
+    // guardo ninguna clave envuelta: contesta que no y no suelta nada.
     final key = await getIt<SessionManager>().keyCopy();
     phone.send(await session.sendControl(
         msg: utf8.encode(jsonEncode(
-            {'op': 'wifi_unlock', 'duk': unlockToken['duk']}))));
+            {'op': 'wifi_unlock', 'duk': unlockToken?['duk'] ?? 'AAAA'}))));
     final reply = await phone.control(session);
-    expect(reply, {'op': 'wifi_unlock_response', 'success': true});
-    await until(() => events.any((e) => e.startsWith('remote_unlock_key:')));
-    expect(events.where((e) => e.startsWith('remote_unlock_key:')).single,
-        'remote_unlock_key:${base64Encode(key!)}');
+    if (computadora) {
+      expect(reply, {'op': 'wifi_unlock_response', 'success': true});
+      await until(() => events.any((e) => e.startsWith('remote_unlock_key:')));
+      expect(events.where((e) => e.startsWith('remote_unlock_key:')).single,
+          'remote_unlock_key:${base64Encode(key!)}');
+    } else {
+      expect(reply, {
+        'op': 'wifi_unlock_response',
+        'success': false,
+        'error': 'not_registered',
+      });
+      expect(events.where((e) => e.startsWith('remote_unlock_key:')), isEmpty);
+    }
     phone.close();
 
     // Reconexion sin QR: la llave ya esta fijada.
