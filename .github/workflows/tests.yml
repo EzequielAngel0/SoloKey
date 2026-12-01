@@ -8,6 +8,11 @@ on:
   pull_request:
     paths-ignore: [ 'docs/**', '**.md' ]
 
+# PLA-16: un push nuevo a la misma rama (o a la misma PR) cancela la corrida que iba; en main no se cancela nada.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   analyze-test-coverage:
     runs-on: ubuntu-latest

@@ -12,7 +12,6 @@ Aprobado por el dueño el 2026-11-30, al cerrar la sesión de PLA-12 a 14 ([`D_H
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
 | 1 | PLA-15 | APK "SoloKey develop" (id `.develop`) que se instala junto a la app publicada sin tocar su bóveda (corte v2.0.0) | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
-| 3 | PLA-16 | El CI cancela la corrida vieja cuando llega otro push a la misma rama o PR (`concurrency`) | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
 | 4 | PLA-18 | `nsd`, `desktop_drop` y `workmanager` con el plugin de Kotlin que AGP 9 va a quitar: subirlos o reemplazarlos | M | ☐ | [PLA-15 a 18](#pla-15-a-18) |
 | 5 | PLA-9 | `flutter_secure_storage` 11 (destrabado: el celular del dueño abrió develop con la 10 el 2026-11-30) | S | ☐ | [PLA-9 y PLA-10](#pla-9-y-pla-10) |
 

@@ -567,6 +567,8 @@ versión viven en la página de Releases de GitHub.
 
 ### Cambiado
 
+- **PLA-16, el CI cancela lo viejo (2026-11-30)**: `concurrency` en `tests.yml` por flujo y rama (o número de PR) con
+  `cancel-in-progress` salvo en `main`: un push nuevo a `develop` o a una PR ya no deja correr la corrida anterior entera.
 - **PLA-17, avisos de Windows sin `local_notifier` (2026-11-30)**: `NotificationService` muestra los avisos de sync y de
   rotación en Windows con `flutter_local_notifications` (su parte de Windows ya compilaba desde PLA-10): AUMID
   `com.angelezequiel.solokey` (el del runner y del instalador), nombre "SoloKey", icono `solokey_icon.png` de los assets junto
