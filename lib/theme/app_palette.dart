@@ -175,6 +175,69 @@ class AppPalette extends ThemeExtension<AppPalette> {
     shadow: Color(0x66000000),
   );
 
+  // ── Más contraste (DIS-19) ────────────────────────────────────────────────
+  // Cuando el sistema lo pide (`MediaQuery.highContrast`: "Texto de alto
+  // contraste" en Android, "Temas de contraste" en Windows). No es otro tema:
+  // la misma paleta con la tinta suave y tenue a 7:1 (AAA) y los bordes un
+  // paso más fuertes; el contorno de los controles a 3:1 (WCAG 1.4.11). Lo
+  // demás, igual. La guardia de contraste comprueba estos mínimos.
+
+  /// [light] con más contraste.
+  static const AppPalette lightHighContrast = AppPalette(
+    paper: Color(0xFFF7F6F2),
+    sheet: Color(0xFFFFFFFF),
+    raised: Color(0xFFFFFFFF),
+    inset: Color(0xFFF1EFEA),
+    ink: Color(0xFF15171A),
+    onInk: Color(0xFFFBFAF7),
+    inkSoft: Color(0xFF4A4E55),
+    inkFaint: Color(0xFF4C5056),
+    inkGhost: Color(0xFFA3A7AD),
+    rule: Color(0xFFB6B5B1),
+    ruleSoft: Color(0xFFD0CECA),
+    ruleStrong: Color(0xFF8A8985),
+    focus: Color(0xFF15171A),
+    breach: Color(0xFFB4322A),
+    onBreach: Color(0xFFFFFFFF),
+    breachWash: Color(0xFFFBECEA),
+    weak: Color(0xFF94600F),
+    onWeak: Color(0xFFFFFFFF),
+    weakWash: Color(0xFFFAF0DF),
+    sound: Color(0xFF2A7449),
+    onSound: Color(0xFFFFFFFF),
+    soundWash: Color(0xFFE9F3ED),
+    scrim: Color(0x5215171A),
+    shadow: Color(0x1415171A),
+  );
+
+  /// [dark] con más contraste.
+  static const AppPalette darkHighContrast = AppPalette(
+    paper: Color(0xFF121316),
+    sheet: Color(0xFF1A1C20),
+    raised: Color(0xFF22252A),
+    inset: Color(0xFF0E0F12),
+    ink: Color(0xFFECEDEF),
+    onInk: Color(0xFF121316),
+    inkSoft: Color(0xFFAFB2B8),
+    inkFaint: Color(0xFFADB0B6),
+    inkGhost: Color(0xFF4F535A),
+    rule: Color(0xFF494C51),
+    ruleSoft: Color(0xFF383A3F),
+    ruleStrong: Color(0xFF6C6F75),
+    focus: Color(0xFFECEDEF),
+    breach: Color(0xFFF0625A),
+    onBreach: Color(0xFF121316),
+    breachWash: Color(0xFF2C1917),
+    weak: Color(0xFFE8B14A),
+    onWeak: Color(0xFF121316),
+    weakWash: Color(0xFF2A2317),
+    sound: Color(0xFF5CBF85),
+    onSound: Color(0xFF121316),
+    soundWash: Color(0xFF16261D),
+    scrim: Color(0x99000000),
+    shadow: Color(0x66000000),
+  );
+
   @override
   AppPalette copyWith({
     Color? paper,

@@ -194,7 +194,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-19 (dueño 2026-11-30, fuera del corte); borrar `PaperCard` cuando C cierre PAN-16 a 18 (DIS-15 a 18, 20 y alias ✓) |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada aprobado (DIS-15 a 20 y alias ✓); borrar `PaperCard` cuando C cierre PAN-16 a 18 |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-16 a 18 (primer uso, formulario, sin tarjetas en el resto; DIS-15 y 16 ya en develop) (PAN-10, PAN-1 a 9, PAN-11 a 15 y 19 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-19 "SoloKey develop" en Windows, PLA-20 aviso si se perdió la config de la 1.x, PLA-22 guardia de KGP, PLA-21 WorkManager propio (dueño 2026-12-02); PLA-15, 16, 9 y 18 (`nsd`) ✓; PLA-17 ✓ falta el dueño, con PLA-19; PLA-11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (PAN-12 de C ✓, E lo revisa); CAL-6, CAL-8 y CAL-9 (dueño 2026-11-30, fuera del corte salvo CAL-1); SEC-013 a 018 esperan carril (E.md §Necesita) (SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |

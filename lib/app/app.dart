@@ -317,20 +317,28 @@ class _AppState extends ConsumerState<App> {
           visualDensity: density,
         );
 
+    // DIS-19: each theme has a high-contrast twin; MaterialApp picks it only
+    // when the OS asks (MediaQuery.highContrast).
     final ThemeData theme;
+    final ThemeData highContrastTheme;
     ThemeData? darkTheme;
+    ThemeData? highContrastDarkTheme;
     final ThemeMode themeMode;
     switch (mode) {
       case AppThemeMode.system:
         // Let Flutter pick light/dark based on the OS brightness.
         theme = withExtras(AppTheme.light());
+        highContrastTheme = withExtras(AppTheme.light(highContrast: true));
         darkTheme = withExtras(AppTheme.dark());
+        highContrastDarkTheme = withExtras(AppTheme.dark(highContrast: true));
         themeMode = ThemeMode.system;
       case AppThemeMode.light:
         theme = withExtras(AppTheme.light());
+        highContrastTheme = withExtras(AppTheme.light(highContrast: true));
         themeMode = ThemeMode.light;
       case AppThemeMode.dark:
         theme = withExtras(AppTheme.dark());
+        highContrastTheme = withExtras(AppTheme.dark(highContrast: true));
         themeMode = ThemeMode.light;
     }
 
@@ -342,6 +350,8 @@ class _AppState extends ConsumerState<App> {
         debugShowCheckedModeBanner: false,
         theme: theme,
         darkTheme: darkTheme,
+        highContrastTheme: highContrastTheme,
+        highContrastDarkTheme: highContrastDarkTheme,
         themeMode: themeMode,
         locale: locale,
         localizationsDelegates: appLocalizationsDelegates,
