@@ -8,12 +8,11 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | DIS-18 | Secreto revelado en grupos de 4 con un espacio fino (`SecretText` y `SecretField`); lo copiado no cambia | S | ☐ (dueño 2026-11-30) | Leer y transcribir las largas (hasta 256, DIS-16) |
-| 2 | DIS-17 | Contraseña en grande: hoja con cada carácter grande y numerado; letras, números y símbolos por peso | S | ☐ (dueño 2026-11-30) | Teclearla en otro aparato; usa la hoja de DIS-10 |
-| 3 | DIS-20 | `ErrorNote` en el kit: qué pasó en palabras simples y "Volver a intentar" | S | ☐ (dueño 2026-11-30) | Fallos de sync, importación y filtraciones; C lo usa después |
-| 4 | DIS-19 | Más contraste cuando el sistema lo pide (`MediaQuery.highContrast`): tinta suave y bordes un paso más fuertes; no es otro tema | S | ☐ (dueño 2026-11-30) | La guardia de contraste suma los pares nuevos |
+| 1 | DIS-17 | Contraseña en grande: hoja con cada carácter grande y numerado; letras, números y símbolos por peso | S | ☐ (dueño 2026-11-30) | Teclearla en otro aparato; usa la hoja de DIS-10 |
+| 2 | DIS-20 | `ErrorNote` en el kit: qué pasó en palabras simples y "Volver a intentar" | S | ☐ (dueño 2026-11-30) | Fallos de sync, importación y filtraciones; C lo usa después |
+| 3 | DIS-19 | Más contraste cuando el sistema lo pide (`MediaQuery.highContrast`): tinta suave y bordes un paso más fuertes; no es otro tema | S | ☐ (dueño 2026-11-30) | La guardia de contraste suma los pares nuevos |
 
-Fuera del corte de la v2.0.0 salvo que el dueño diga otra cosa. Antes: DIS-15, DIS-16 y los alias de la v1 ✓ (2026-11-30) en
+Fuera del corte de la v2.0.0 salvo que el dueño diga otra cosa. Antes: DIS-15, DIS-16 y los alias de la v1 ✓ (2026-11-30) y DIS-18 ✓ (2026-12-02) en
 [`B_HECHO`](../archive/sesiones/B_HECHO.md). Cuando C termine PAN-16 a 18, B borra `PaperCard` (ver abajo).
 
 ## Necesita de otros carriles

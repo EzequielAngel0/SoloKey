@@ -5,48 +5,100 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/app_tokens.dart';
 import 'copy_button.dart';
 
+/// Qué es un carácter de un secreto: decide su peso al revelarlo (DIS-17 lo
+/// usa también para decirlo en voz alta).
+enum SecretCharKind {
+  letter,
+  digit,
+  symbol,
+  space;
+
+  static SecretCharKind of(int c) {
+    if (c >= 0x30 && c <= 0x39) return SecretCharKind.digit; // 0-9
+    if (c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D || c == 0xA0) {
+      return SecretCharKind.space;
+    }
+    final isLetter = (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A);
+    if (isLetter || c > 0x7F) return SecretCharKind.letter;
+    return SecretCharKind.symbol;
+  }
+
+  /// Letras normales, números más gruesos y símbolos en medio.
+  FontWeight get weight => switch (this) {
+    SecretCharKind.digit => FontWeight.w700,
+    SecretCharKind.letter => FontWeight.w400,
+    SecretCharKind.symbol || SecretCharKind.space => FontWeight.w500,
+  };
+}
+
+/// Cuántos caracteres van juntos al revelar un secreto (DIS-18).
+const int secretGroupSize = 4;
+
 /// Pesos de un secreto revelado: las letras normales, los números más
 /// gruesos y los símbolos en medio. **Otro peso, no otro color** (REDISENO_V2
 /// §3), en Atkinson Hyperlegible Mono para que l, I y 1, y 0 y O no se
 /// confundan.
-List<TextSpan> secretSpans(String value, TextStyle base) {
-  FontWeight weightOf(int c) {
-    if (c >= 0x30 && c <= 0x39) return FontWeight.w700; // 0-9
-    final isLetter = (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A);
-    if (isLetter || c > 0x7F) return FontWeight.w400;
-    return FontWeight.w500; // símbolos y espacios
-  }
+///
+/// Con [grouped] (DIS-18) se lee en grupos de [secretGroupSize] con un espacio
+/// fino entre ellos, para leerla y transcribirla. El espacio es **dibujado**
+/// (`letterSpacing` del último carácter de cada grupo), no un carácter: lo que
+/// se copia, se selecciona o lee el lector de pantalla es el secreto tal cual.
+/// Una frase con espacios no se agrupa: ya trae los suyos.
+///
+/// [textScaler] es el de la pantalla (`MediaQuery.textScalerOf`): el
+/// `letterSpacing` no crece con la letra del sistema y el hueco sí debe.
+List<TextSpan> secretSpans(
+  String value,
+  TextStyle base, {
+  bool grouped = true,
+  TextScaler textScaler = TextScaler.noScaling,
+}) {
+  final chars = value.runes.toList();
+  final group =
+      grouped &&
+      !chars.any((c) => SecretCharKind.of(c) == SecretCharKind.space);
+  // Un espacio fino tipográfico es ~1/5 de eme; en mono, junto a un carácter
+  // de 0,6 eme, se pierde: 0,35 eme se ve sin partir la palabra.
+  final fontSize = textScaler.scale(base.fontSize ?? 14);
+  final gap = (base.letterSpacing ?? 0) + fontSize * 0.35;
 
   final spans = <TextSpan>[];
   final run = StringBuffer();
-  FontWeight? current;
-  for (final c in value.runes) {
-    final w = weightOf(c);
-    if (current != null && w != current) {
-      spans.add(
-        TextSpan(
-          text: run.toString(),
-          style: base.copyWith(fontWeight: current),
-        ),
-      );
-      run.clear();
-    }
-    current = w;
-    run.writeCharCode(c);
-  }
-  if (run.isNotEmpty) {
+  FontWeight? weight;
+  var spaced = false;
+
+  void flush() {
+    if (run.isEmpty) return;
     spans.add(
       TextSpan(
         text: run.toString(),
-        style: base.copyWith(fontWeight: current),
+        style: base.copyWith(
+          fontWeight: weight,
+          letterSpacing: spaced ? gap : null,
+        ),
       ),
     );
+    run.clear();
   }
+
+  for (var i = 0; i < chars.length; i++) {
+    final w = SecretCharKind.of(chars[i]).weight;
+    final s =
+        group &&
+        i % secretGroupSize == secretGroupSize - 1 &&
+        i != chars.length - 1;
+    if (w != weight || s != spaced) flush();
+    weight = w;
+    spaced = s;
+    run.writeCharCode(chars[i]);
+  }
+  flush();
   return spans;
 }
 
-/// Controlador que dibuja el texto con los pesos de [secretSpans] cuando el
-/// campo está revelado. Oculto, Flutter pinta los puntos de siempre.
+/// Controlador que dibuja el texto con los pesos y los grupos de
+/// [secretSpans] cuando el campo está revelado. Oculto, Flutter pinta los
+/// puntos de siempre.
 class SecretTextController extends TextEditingController {
   SecretTextController({super.text});
 
@@ -63,12 +115,20 @@ class SecretTextController extends TextEditingController {
         withComposing: withComposing,
       );
     }
-    return TextSpan(style: style, children: secretSpans(text, style!));
+    return TextSpan(
+      style: style,
+      children: secretSpans(
+        text,
+        style!,
+        textScaler: MediaQuery.textScalerOf(context),
+      ),
+    );
   }
 }
 
 /// Un secreto de solo lectura (detalle de una credencial). Oculto muestra diez
-/// puntos siempre, para no delatar el largo.
+/// puntos siempre, para no delatar el largo. Revelado, en grupos de cuatro
+/// (DIS-18); seleccionar y copiar dan el secreto sin los huecos.
 class SecretText extends StatelessWidget {
   const SecretText({
     super.key,
@@ -89,7 +149,15 @@ class SecretText extends StatelessWidget {
     if (!revealed) {
       return Text('•' * 10, style: base, semanticsLabel: '');
     }
-    return SelectableText.rich(TextSpan(children: secretSpans(value, base)));
+    return SelectableText.rich(
+      TextSpan(
+        children: secretSpans(
+          value,
+          base,
+          textScaler: MediaQuery.textScalerOf(context),
+        ),
+      ),
+    );
   }
 }
 
