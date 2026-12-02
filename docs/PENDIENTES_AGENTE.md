@@ -28,7 +28,7 @@ Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice
 | Quién | Qué | Estado |
 |---|---|---|
 | B | DIS-15 sin tarjetas en el kit, DIS-16 campo de contraseña con Generar dentro (8 a 256) | ✓ (2026-11-30) |
-| C | PAN-14 ✓ practicar el código, PAN-15 ✓ tableta, PAN-16 primer uso, PAN-17 formulario, PAN-18 sin tarjetas en el resto, PAN-19 ✓ sync entre celulares, PAN-12 ✓ letra al 200 % en todo, PAN-13 ✓ lector de pantalla | ◐ (PAN-11 a 15 y 19 ✓) |
+| C | PAN-14 ✓ practicar el código, PAN-15 ✓ tableta, PAN-16 ✓ primer uso, PAN-17 formulario, PAN-18 sin tarjetas en el resto, PAN-19 ✓ sync entre celulares, PAN-12 ✓ letra al 200 % en todo, PAN-13 ✓ lector de pantalla | ◐ (PAN-11 a 16 y 19 ✓) |
 | D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto, PLA-15 ✓ APK develop aparte, PLA-17 ✓ avisos de Windows (falta que el dueño vea el aviso, con el "SoloKey develop" de Windows de PLA-19 para no tocar su bóveda real) | ✓ (2026-11-30) |
 | E | CAL-1 completo (cada pantalla al 200 % y en dos temas): C cerró PAN-12 (y PAN-13 en el mismo recorrido): E lo revisa y lo cierra | ◐ |
 | Dueño | Revisar la app en la PC y en el emulador con [`proceso/PRUEBAS_EN_DISPOSITIVOS.md`](proceso/PRUEBAS_EN_DISPOSITIVOS.md); DUE-3 (llave de firma) y DUE-7 (`.skvault`) | ☐ |
@@ -132,7 +132,7 @@ Worktree: git worktree add ..\SoloKey-C -b feat/c-<pan> origin/develop.
 Carga la skill solokey (§3) y las skills interface-design, mobile-android-design y flutter-build-responsive-layout. Lee
 docs/sesiones/README.md, docs/sesiones/C.md, docs/adr/0011 y 0013 y docs/diseno/REDISENO_V2.md §4. ListAgents y avisa que eres C.
 Antes de empezar comprueba en el ▶ que B termino DIS-1 y DIS-2; si no, no toques pantallas.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) que PAN se hace hoy, en el orden de docs/sesiones/C.md: PAN-16 a 18 (sin
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) que PAN se hace hoy, en el orden de docs/sesiones/C.md: PAN-17 y 18 (sin
 tarjetas, ADR-0014: PaperSection, SecretBlock, SecretField.onGenerate y LengthField de B). letra_200_test revisa cada pantalla al
 200 % y con las guias de accesibilidad (PAN-12 y 13): cada pantalla nueva entra ahi con RevisionLetraYTemas.revisar.
 AL TERMINAR, propon 3 a 5 mejoras de pantallas (comprobando que no existen) como ◇ en C.md y con AskUserQuestion.
@@ -195,6 +195,6 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada aprobado (DIS-15 a 20 y alias ✓); borrar `PaperCard` cuando C cierre PAN-16 a 18 |
-| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-16 a 18 (primer uso, formulario, sin tarjetas en el resto; DIS-15 y 16 ya en develop) (PAN-10, PAN-1 a 9, PAN-11 a 15 y 19 ✓) |
+| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-17 y 18 (formulario, sin tarjetas en el resto; DIS-15 y 16 ya en develop) (PAN-10, PAN-1 a 9, PAN-11 a 16 y 19 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-19 "SoloKey develop" en Windows, PLA-20 aviso si se perdió la config de la 1.x, PLA-22 guardia de KGP, PLA-21 WorkManager propio (dueño 2026-12-02); PLA-15, 16, 9 y 18 (`nsd`) ✓; PLA-17 ✓ falta el dueño, con PLA-19; PLA-11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (PAN-12 de C ✓, E lo revisa); CAL-6, CAL-8 y CAL-9 (dueño 2026-11-30, fuera del corte salvo CAL-1); SEC-013 a 018 esperan carril (E.md §Necesita) (SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |

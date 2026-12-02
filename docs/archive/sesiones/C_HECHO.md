@@ -4,6 +4,7 @@ Lo terminado del carril C (Pantallas y flujos), una o dos líneas por ID. Lo abi
 
 | ID | Qué | Cuándo |
 |---|---|---|
+| PAN-16 | Primer uso sin tarjetas: los tres pasos sobre el papel también en escritorio y el código de recuperación en `SecretBlock` (entre dos líneas, copiar a la vista). E2E: `letra_200_test` | 2026-12-02 |
 | PAN-13 | Lector de pantalla: `revisar` pasa en cada pantalla, claro y oscuro, las guías de Flutter (etiqueta en cada toque, 48 × 48 en Android, contraste AA) y el orden de lectura del desbloqueo (`support/accesibilidad.dart`) | 2026-12-02 |
 | PAN-12 | Letra al 200 % en todo: `letra_200_test` suma carpetas, formulario con error, Seguridad, Sync, respaldo, importar y archivos seguros; arreglados la cabecera de la bóveda que no cabía y el formulario que no validaba lo no construido | 2026-12-02 |
 | Pedido de General | Filtros de la bóveda en escritorio en varias líneas (en Windows no se llegaba a "Orden") y el inglés todo en americano | 2026-12-02 |

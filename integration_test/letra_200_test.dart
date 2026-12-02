@@ -92,6 +92,9 @@ void main() {
           .data!;
       final grupos = codigo.split('-');
       expect(find.text(l.singleCopyTitle), findsOneWidget);
+      // PAN-16: el codigo entre dos lineas finas, sin caja, con copiar a la vista.
+      expect(find.byType(SecretBlock), findsOneWidget);
+      expect(find.byTooltip(l.recoveryCopyCode), findsOneWidget);
       await rev.revisar(tester, 'Primer uso, paso 2');
 
       final pedido = List.generate(grupos.length, (i) => i + 1).firstWhere(

@@ -9,6 +9,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PAN-16, primer uso sin tarjetas (2026-12-02)**: `AccessLayout` pone los tres pasos directo sobre el papel también en
+  escritorio y tableta (sin el margen interior que dejaba la tarjeta, ADR-0014), y el código de recuperación de
+  `RecoveryCodeConfirm` (primer uso y tras migrar) va en `SecretBlock` de DIS-15, entre dos líneas finas con copiar a la
+  vista, con su nombre encima. E2E: `letra_200_test` comprueba el `SecretBlock` y su botón de copiar en el paso 2.
 - **PAN-13, lector de pantalla en cada pantalla del recorrido (2026-12-02)**: `RevisionLetraYTemas.revisar` pasa en claro y
   en oscuro las guías de Flutter (`integration_test/support/accesibilidad.dart`): cada toque con etiqueta
   (`labeledTapTargetGuideline`, un botón de solo icono sin `tooltip` cae), 48 × 48 en Android (la guía de Android sin lo
