@@ -69,16 +69,118 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 /// Enters [text] into the field whose [InputDecoration.labelText] equals [label]
-/// — more stable than positional finders across layout tweaks.
+/// — more stable than positional finders across layout tweaks. Goes through
+/// [escribir] (CAL-6): waits for the screen, forces the keyboard and checks it.
 Future<void> enterByLabel(
+        WidgetTester tester, String label, String text) =>
+    escribir(tester, fieldByLabel(label), text, nombre: '"$label"');
+
+/// Escribe [texto] en [campo] como una persona y comprueba que quedo (CAL-6). Todas las E2E escriben por aqui.
+///
+/// Por que no basta `tester.enterText` (rojo de `e2e-android` del 2026-11-30, run 46504392776):
+/// - Escribia con la pantalla del campo aun entrando o saliendo: una ruta que se anima hacia atras no acepta
+///   toques ni foco (`IgnorePointer` y `canRequestFocus` en falso), y el toque cae en la pantalla de abajo.
+/// - En `integration_test` no hay teclado de prueba registrado: `testTextInput.enterText` manda el texto con el
+///   cliente `-1`, que el framework (en debug) entrega a la conexion de teclado abierta, sea del campo que sea; sin
+///   conexion, se pierde. Y `showKeyboard` solo la abre si el probador cree que el campo cambio
+///   (`binding.focusedEditable`): si el foco se fue y vuelve al mismo campo, no hay conexion y el texto se pierde.
+/// Aqui se espera a que la ruta del campo este quieta y arriba, se olvida el campo anterior para forzar la
+/// conexion, se espera a que el campo tenga el foco y el teclado, y se lee lo que quedo; hasta tres intentos.
+/// Al fallar dice el largo y el estado del teclado, nunca el valor (puede ser una maestra).
+Future<void> escribir(
   WidgetTester tester,
-  String label,
-  String text,
-) async {
-  final field = fieldByLabel(label);
-  await tester.ensureVisible(field);
-  await tester.enterText(field, text);
-  await tester.pump();
+  Finder campo,
+  String texto, {
+  String nombre = 'el campo',
+}) async {
+  final uno = campo.first;
+  final editable = find
+      .descendant(of: uno, matching: find.byType(EditableText), matchRoot: true)
+      .first;
+  String leido() => tester.state<EditableTextState>(editable).textEditingValue.text;
+  for (var intento = 1; intento <= 3; intento++) {
+    await reanudarSiFuera(tester);
+    await _esperarQuieto(tester, uno, nombre);
+    if (uno.hitTestable().evaluate().isNotEmpty) {
+      await tester.tap(uno);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    tester.binding.focusedEditable = null;
+    await tester.showKeyboard(uno);
+    await _esperarTeclado(tester, editable);
+    tester.testTextInput.enterText(texto);
+    await tester.pump();
+    if (leido() == texto) return;
+    debugPrint('e2e: $nombre no tomo lo escrito (intento $intento; '
+        '${_estadoTeclado(tester, editable)}); otra vez desde cero');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+  fail('$nombre no tiene lo escrito tras 3 intentos (largo ${leido().length}, se esperaba '
+      '${texto.length}; ${_estadoTeclado(tester, editable)})\n'
+      'Visible: ${_visibleTexts(tester)}');
+}
+
+/// Si la ventana de la prueba perdio el foco del sistema (otra ventana encima), Flutter deja el foco en la
+/// raiz y lo tecleado no llega a nadie. Una persona no escribe en una ventana sin foco: se lo devuelve.
+Future<void> reanudarSiFuera(WidgetTester tester) async {
+  final estado = tester.binding.lifecycleState;
+  // null: el embebedor nunca informo uno (lo normal en estas corridas).
+  if (estado == null || estado == AppLifecycleState.resumed) return;
+  debugPrint('e2e: la ventana estaba en $estado; se le devuelve el foco');
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+/// Espera a que la ruta del campo sea la de arriba y haya terminado de entrar (falla a los 10 s diciendo
+/// que la bloquea), y despues hasta 3 s a que nada tape el campo (si sigue tapado, `showKeyboard` lo enfoca
+/// sin tocarlo, como hacia `enterText`).
+Future<void> _esperarQuieto(WidgetTester tester, Finder campo, String nombre) async {
+  String? porQue() {
+    if (campo.evaluate().isEmpty) return 'ya no esta en pantalla';
+    final ruta = ModalRoute.of(tester.element(campo));
+    if (ruta == null) return null;
+    if (!ruta.isCurrent) return 'su pantalla no es la de arriba (${ruta.settings.name})';
+    final anim = ruta.animation?.status;
+    if (anim != null && anim != AnimationStatus.completed) {
+      return 'su pantalla se esta animando ($anim)';
+    }
+    return null;
+  }
+
+  final fin = DateTime.now().add(const Duration(seconds: 10));
+  var motivo = porQue();
+  while (motivo != null && DateTime.now().isBefore(fin)) {
+    await tester.pump(const Duration(milliseconds: 100));
+    motivo = porQue();
+  }
+  if (motivo != null) {
+    fail('No se puede escribir en $nombre: $motivo\nVisible: ${_visibleTexts(tester)}');
+  }
+  try {
+    await tester.ensureVisible(campo);
+  } catch (_) {
+    // Fuera de un desplazable: ya esta donde esta.
+  }
+  final tapado = DateTime.now().add(const Duration(seconds: 3));
+  while (campo.hitTestable().evaluate().isEmpty && DateTime.now().isBefore(tapado)) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Hasta 2 s a que el campo tenga el foco. Con el foco y tras `requestKeyboard` (lo llama `showKeyboard`), la
+/// conexion de teclado abierta es la suya: es la que recibe lo que manda `testTextInput` (ver [escribir]).
+Future<void> _esperarTeclado(WidgetTester tester, Finder editable) async {
+  final fin = DateTime.now().add(const Duration(seconds: 2));
+  while (DateTime.now().isBefore(fin)) {
+    if (tester.state<EditableTextState>(editable).widget.focusNode.hasFocus) return;
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+String _estadoTeclado(WidgetTester tester, Finder editable) {
+  final e = tester.state<EditableTextState>(editable);
+  return 'foco ${e.widget.focusNode.hasFocus}, foco en ${FocusManager.instance.primaryFocus}';
 }
 
 Finder fieldByLabel(String label) => find.byWidgetPredicate(
