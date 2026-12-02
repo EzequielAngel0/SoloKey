@@ -15,6 +15,7 @@ class Notice extends StatelessWidget {
     this.tone = SafetyTone.neutral,
     this.icon,
     this.action,
+    this.announce,
   });
 
   final String title;
@@ -27,6 +28,10 @@ class Notice extends StatelessWidget {
   /// Un [PaperButton] discreto, por ejemplo "Cambiar contraseña".
   final Widget? action;
 
+  /// Si el lector de pantalla lo anuncia al aparecer. Si es `null`, solo una
+  /// brecha ([SafetyTone.breach]); [ErrorNote] lo pide siempre.
+  final bool? announce;
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -35,7 +40,7 @@ class Notice extends StatelessWidget {
 
     return Semantics(
       container: true,
-      liveRegion: tone == SafetyTone.breach,
+      liveRegion: announce ?? tone == SafetyTone.breach,
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-20, `ErrorNote` en el kit (2026-12-02)**: `kit/error_note.dart`, para lo que falló y se puede volver a intentar
+  (sincronización, importación, consulta de filtraciones). Título con qué pasó en palabras simples, mensaje con qué hacer y,
+  con `onRetry`, "Volver a intentar" (`retryLabel`) que se queda ocupado mientras corre el intento (`FutureOr`). Es un
+  `Notice` con su raya al margen, sin caja; ámbar por defecto (un intento fallido no es grave ni irreversible, ADR-0013),
+  `SafetyTone.breach` solo si lo es. `Notice.announce` (nuevo, opcional) decide si el lector lo anuncia al aparecer; si es
+  `null`, como antes (solo una brecha); `ErrorNote` lo pide siempre. Galería: "Algo falló", con los tres casos y uno sin
+  botón.
 - **DIS-17, contraseña en grande (2026-12-02)**: `showSecretLarge` (en la hoja de DIS-10) y `SecretLarge` (en línea, para el
   panel del escritorio), en `kit/secret_large.dart`. Cada carácter en `headlineLarge` mono con su número debajo y una línea
   fina de renglón; todos comparten renglón base, así una minúscula se ve más baja que la mayúscula de al lado. Grupos de 4
