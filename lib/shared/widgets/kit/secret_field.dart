@@ -34,6 +34,16 @@ enum SecretCharKind {
 /// Cuántos caracteres van juntos al revelar un secreto (DIS-18).
 const int secretGroupSize = 4;
 
+/// Si [value] se muestra en grupos: una frase con espacios ya trae los suyos.
+bool secretGroupable(String value) =>
+    !value.runes.any((c) => SecretCharKind.of(c) == SecretCharKind.space);
+
+/// El hueco entre grupos. Un espacio fino tipográfico es ~1/5 de eme; en mono,
+/// junto a un carácter de 0,6 eme, se pierde: 0,35 eme se ve sin partir la
+/// palabra. Crece con la letra del sistema.
+double secretGroupGap(TextStyle base, TextScaler textScaler) =>
+    textScaler.scale(base.fontSize ?? 14) * 0.35;
+
 /// Pesos de un secreto revelado: las letras normales, los números más
 /// gruesos y los símbolos en medio. **Otro peso, no otro color** (REDISENO_V2
 /// §3), en Atkinson Hyperlegible Mono para que l, I y 1, y 0 y O no se
@@ -43,7 +53,8 @@ const int secretGroupSize = 4;
 /// fino entre ellos, para leerla y transcribirla. El espacio es **dibujado**
 /// (`letterSpacing` del último carácter de cada grupo), no un carácter: lo que
 /// se copia, se selecciona o lee el lector de pantalla es el secreto tal cual.
-/// Una frase con espacios no se agrupa: ya trae los suyos.
+/// Una frase con espacios no se agrupa: ya trae los suyos. En un párrafo el
+/// renglón puede cortar un grupo; [SecretText] lo evita con un grupo por pieza.
 ///
 /// [textScaler] es el de la pantalla (`MediaQuery.textScalerOf`): el
 /// `letterSpacing` no crece con la letra del sistema y el hueco sí debe.
@@ -54,13 +65,8 @@ List<TextSpan> secretSpans(
   TextScaler textScaler = TextScaler.noScaling,
 }) {
   final chars = value.runes.toList();
-  final group =
-      grouped &&
-      !chars.any((c) => SecretCharKind.of(c) == SecretCharKind.space);
-  // Un espacio fino tipográfico es ~1/5 de eme; en mono, junto a un carácter
-  // de 0,6 eme, se pierde: 0,35 eme se ve sin partir la palabra.
-  final fontSize = textScaler.scale(base.fontSize ?? 14);
-  final gap = (base.letterSpacing ?? 0) + fontSize * 0.35;
+  final group = grouped && secretGroupable(value);
+  final gap = (base.letterSpacing ?? 0) + secretGroupGap(base, textScaler);
 
   final spans = <TextSpan>[];
   final run = StringBuffer();
@@ -128,7 +134,9 @@ class SecretTextController extends TextEditingController {
 
 /// Un secreto de solo lectura (detalle de una credencial). Oculto muestra diez
 /// puntos siempre, para no delatar el largo. Revelado, en grupos de cuatro
-/// (DIS-18); seleccionar y copiar dan el secreto sin los huecos.
+/// (DIS-18), un grupo por pieza de un [Wrap] para que el renglón nunca parta
+/// uno; seleccionar y copiar dan el secreto sin los huecos (la selección une
+/// las piezas sin separador) y el lector de pantalla lo lee de una vez.
 class SecretText extends StatelessWidget {
   const SecretText({
     super.key,
@@ -149,12 +157,31 @@ class SecretText extends StatelessWidget {
     if (!revealed) {
       return Text('•' * 10, style: base, semanticsLabel: '');
     }
-    return SelectableText.rich(
-      TextSpan(
-        children: secretSpans(
-          value,
-          base,
-          textScaler: MediaQuery.textScalerOf(context),
+    if (!secretGroupable(value)) {
+      return SelectableText.rich(
+        TextSpan(children: secretSpans(value, base, grouped: false)),
+      );
+    }
+    final chars = value.runes.toList();
+    return Semantics(
+      label: value,
+      child: ExcludeSemantics(
+        child: SelectionArea(
+          child: Wrap(
+            spacing: secretGroupGap(base, MediaQuery.textScalerOf(context)),
+            children: [
+              for (var g = 0; g < chars.length; g += secretGroupSize)
+                Text.rich(
+                  TextSpan(
+                    children: secretSpans(
+                      String.fromCharCodes(chars.skip(g).take(secretGroupSize)),
+                      base,
+                      grouped: false,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

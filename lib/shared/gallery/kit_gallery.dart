@@ -203,6 +203,7 @@ class _SectionsState extends State<_Sections> {
         children: const [
           // Lo que el dueño revisa en esta ronda, arriba.
           _Section('Secreto en grupos de 4 (DIS-18)', child: _Groups()),
+          _Section('Contraseña en grande (DIS-17)', child: _Large()),
           _Section('Sin tarjetas (DIS-15)', child: _NoCards()),
           _Section('Generar dentro del campo (DIS-16)', child: _Generate()),
           _Section('Color', child: _Swatches()),
@@ -1873,6 +1874,66 @@ class _GroupsState extends State<_Groups> {
             style: t.bodyMedium!.copyWith(color: same ? p.sound : p.breach),
           ),
         ],
+      ],
+    );
+  }
+}
+
+// ── Contraseña en grande (DIS-17) ───────────────────────────────────────────
+
+const _names = SecretCharNames(
+  upper: 'mayúscula',
+  lower: 'minúscula',
+  digit: 'número',
+  symbol: 'símbolo',
+  space: 'espacio',
+);
+
+/// La hoja con cada carácter grande y numerado, y la misma pieza en línea
+/// (como iría en el panel de detalle del escritorio).
+class _Large extends StatelessWidget {
+  const _Large();
+
+  static const _value = 'Tr0mpet4-Az#l 2026kQ!x9W';
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: AppSpace.md,
+          runSpacing: AppSpace.md,
+          children: [
+            PaperButton.secondary(
+              label: 'Ver en grande (24)',
+              icon: Icons.text_increase,
+              onPressed: () => showSecretLarge(
+                context,
+                value: _value,
+                names: _names,
+                title: 'Banco Nacional',
+                message: '24 caracteres. Los números van más gruesos.',
+              ),
+            ),
+            PaperButton.secondary(
+              label: 'Ver en grande (64)',
+              icon: Icons.text_increase,
+              onPressed: () => showSecretLarge(
+                context,
+                value: _GroupsState._long,
+                names: _names,
+                title: 'Wifi de la casa',
+                message: '64 caracteres.',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.lg),
+        const PaperSection(
+          title: 'En línea (panel de detalle)',
+          child: SecretLarge(value: _value, names: _names),
+        ),
       ],
     );
   }

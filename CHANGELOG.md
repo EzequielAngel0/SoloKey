@@ -9,13 +9,23 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-17, contraseña en grande (2026-12-02)**: `showSecretLarge` (en la hoja de DIS-10) y `SecretLarge` (en línea, para el
+  panel del escritorio), en `kit/secret_large.dart`. Cada carácter en `headlineLarge` mono con su número debajo y una línea
+  fina de renglón; todos comparten renglón base, así una minúscula se ve más baja que la mayúscula de al lado. Grupos de 4
+  como al revelar (DIS-18), cada grupo un `Wrap` que no se parte si cabe. Peso por tipo (`SecretCharKind`), el espacio
+  dibujado con `Icons.space_bar`. El lector dice posición, tipo y carácter ("4, mayúscula Q") con los nombres de
+  `SecretCharNames`, que el llamador trae traducidos. Galería: "Contraseña en grande", con la hoja de 24 y de 64 y la pieza en
+  línea. Falta que C ponga "Ver en grande" en el detalle (B.md §Necesita).
 - **DIS-18, secreto revelado en grupos de 4 (2026-12-02)**: `secretSpans` (y con él `SecretText` y `SecretTextController`,
   que usan el formulario, el detalle, el desbloqueo y la recuperación) deja un hueco de 0,35 eme tras cada cuarto carácter.
   El hueco es `letterSpacing` del último carácter del grupo, no un carácter: copiar, seleccionar y el lector de pantalla dan
   el secreto tal cual, y en el campo editable el cursor no se descuadra. Crece con la letra del sistema (`textScaler`, porque
   `letterSpacing` no escala solo). Una frase con espacios no se agrupa. `SecretCharKind` reúne el peso por tipo de carácter
   y `secretGroupSize` el tamaño del grupo. Galería: "Secreto en grupos de 4", con 24, 64, una frase y un campo para pegar lo
-  copiado y comprobar que sale igual.
+  copiado y comprobar que sale igual. Arreglo el mismo día: `SecretText` revelado pone un grupo por pieza de un `Wrap`
+  dentro de un `SelectionArea` (al 200 % en 360 de ancho el párrafo partía grupos): el renglón corta solo entre grupos, la
+  selección une las piezas sin separador y el lector lee el secreto de una vez (`Semantics(label:)`). El campo editable
+  conserva el hueco dibujado.
 - **PLA-15, APK "SoloKey develop" aparte (2026-11-30)**: `.\tool\build.ps1 -Develop` exporta `SOLOKEY_DEVELOP=1` y
   `build.gradle.kts` pone `applicationIdSuffix = ".develop"` y el nombre "SoloKey develop" (`manifestPlaceholders`, el
   manifiesto usa `${appLabel}` en la app y en el servicio de autofill). Sale `build\podman\SoloKey-develop.apk`, firmado con
