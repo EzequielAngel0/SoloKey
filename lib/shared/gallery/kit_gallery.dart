@@ -204,6 +204,7 @@ class _SectionsState extends State<_Sections> {
           // Lo que el dueño revisa en esta ronda, arriba.
           _Section('Secreto en grupos de 4 (DIS-18)', child: _Groups()),
           _Section('Contraseña en grande (DIS-17)', child: _Large()),
+          _Section('Algo falló (DIS-20)', child: _Errors()),
           _Section('Sin tarjetas (DIS-15)', child: _NoCards()),
           _Section('Generar dentro del campo (DIS-16)', child: _Generate()),
           _Section('Color', child: _Swatches()),
@@ -1933,6 +1934,82 @@ class _Large extends StatelessWidget {
         const PaperSection(
           title: 'En línea (panel de detalle)',
           child: SecretLarge(value: _value, names: _names),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Algo falló (DIS-20) ─────────────────────────────────────────────────────
+
+/// Los tres casos de C: la sincronización, una importación y la consulta de
+/// filtraciones. "Volver a intentar" espera 2 s y falla otra vez (o sale bien
+/// al tercer intento en la primera), para ver el botón ocupado.
+class _Errors extends StatefulWidget {
+  const _Errors();
+
+  @override
+  State<_Errors> createState() => _ErrorsState();
+}
+
+class _ErrorsState extends State<_Errors> {
+  var _syncTries = 0;
+
+  Future<void> _wait() => Future<void>.delayed(const Duration(seconds: 2));
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_syncTries < 2)
+          ErrorNote(
+            icon: Icons.sync_problem,
+            title: 'No se pudo sincronizar con tu computadora',
+            message: _syncTries == 0
+                ? 'Revisa que los dos equipos estén en la misma wifi y que '
+                      'SoloKey esté abierta en la computadora.'
+                : 'Sigue sin responder. Revisa la wifi de los dos equipos.',
+            retryLabel: 'Volver a intentar',
+            onRetry: () async {
+              await _wait();
+              setState(() => _syncTries++);
+            },
+          )
+        else
+          Notice(
+            tone: SafetyTone.sound,
+            title: 'Sincronizado hace un momento',
+            action: PaperButton.quiet(
+              label: 'Volver a ver el error',
+              onPressed: () => setState(() => _syncTries = 0),
+            ),
+          ),
+        const SizedBox(height: AppSpace.lg),
+        ErrorNote(
+          icon: Icons.file_open_outlined,
+          title: 'No se pudo leer el archivo',
+          message:
+              'No parece una exportación de otro gestor. Prueba con el '
+              'archivo CSV que te dio tu gestor anterior.',
+          retryLabel: 'Elegir otro archivo',
+          onRetry: _wait,
+        ),
+        const SizedBox(height: AppSpace.lg),
+        ErrorNote(
+          icon: Icons.cloud_off_outlined,
+          title: 'No se pudo revisar si hay filtraciones',
+          message:
+              'Hace falta internet para esta revisión. Tus contraseñas no '
+              'salen del equipo.',
+          retryLabel: 'Volver a intentar',
+          onRetry: _wait,
+        ),
+        const SizedBox(height: AppSpace.lg),
+        const ErrorNote(
+          title: 'Sin botón: no hay nada que volver a intentar',
+          message: 'La copia de seguridad está dañada y no se puede abrir.',
+          tone: SafetyTone.breach,
         ),
       ],
     );

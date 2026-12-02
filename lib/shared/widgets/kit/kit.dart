@@ -13,6 +13,7 @@ export 'bars.dart';
 export 'clipboard_notice.dart';
 export 'command_panel.dart';
 export 'copy_button.dart';
+export 'error_note.dart';
 export 'credential_row.dart';
 export 'desktop_panes.dart';
 export 'health_summary.dart';
