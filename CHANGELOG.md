@@ -9,6 +9,25 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PAN-13, lector de pantalla en cada pantalla del recorrido (2026-12-02)**: `RevisionLetraYTemas.revisar` pasa en claro y
+  en oscuro las guías de Flutter (`integration_test/support/accesibilidad.dart`): cada toque con etiqueta
+  (`labeledTapTargetGuideline`, un botón de solo icono sin `tooltip` cae), 48 × 48 en Android (la guía de Android sin lo
+  que la lista deja cortado a medias) y contraste AA (`textContrastGuideline`, solo Android: en Windows su captura sale sin
+  el texto). Las fallas se juntan y `terminar()` las dice todas al final (`letra_200_test`, `tableta_test`,
+  `migracion_v1_test`). `revisarOrdenDeLectura` comprueba con `simulatedAccessibilityTraversal` que el desbloqueo se lee
+  nombre, Windows Hello o biometría, "o escribe tu contraseña", campo, botón y "¿Olvidaste...?". Encontró en Windows que
+  `AccessLayout` envolvía las pantallas de acceso en `PaperCard`, cuyo `Semantics(container: true)` juntaba todos los
+  textos en un bloque (se leía "o escribe tu contraseña" antes que Windows Hello): ahora un `Padding`, igual a la vista.
+  Sin E2E aparte: el mismo recorrido de letra_200, así cada pantalla nueva entra en las dos revisiones.
+
+- **PAN-12, letra al 200 % en todas las pantallas (2026-12-02)**: `letra_200_test` suma el árbol de carpetas, la bóveda
+  dentro de una carpeta y su hoja, el formulario nuevo y con su error, Seguridad, Sincronización, crear respaldo, importar
+  y archivos seguros (`_restoDePantallas`), en claro y oscuro, es y en. Encontró y se arregló: la cabecera de la bóveda
+  (búsqueda, filtros, ruta de la carpeta, aviso) pasaba del alto en un celular chico y ahora se desliza sola sin dejar la
+  lista con menos de la mitad; el formulario era una `ListView` perezosa y "Crear" no validaba el título si quedaba fuera
+  de lo construido (ahora `SingleChildScrollView` + `Column`). Las E2E que buscan la lista de la bóveda toman el último
+  `Scrollable` vertical.
+
 - **SEG-3, repaso del modelo de amenazas contra la v2 (2026-11-30)**: cada fila de `docs/seguridad/AMENAZAS_V2.md` tiene
   ahora el estado en la v2 (`develop` en `db71707`) y su prueba (`cargo test`, E2E o fuzz), o ✗/◐ con su hallazgo. Seis
   hallazgos nuevos en `SEGURIDAD.md`: SEC-013 (la clave sale a Dart en la biometría, el autofill y el desbloqueo remoto, este
@@ -523,6 +542,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **Filtros de la bóveda en escritorio y el inglés mezclado (pedido de la general, capturas del dueño 2026-11-30; 2026-12-02)**:
+  la fila de pastillas se deslizaba de lado y con el ratón no se llegaba a lo que no cabía ("Order: ma..." cortada en
+  Windows); en escritorio ahora bajan a otra línea (`Wrap`) y en el celular siguen deslizándose. `app_en.arb` tenía 7
+  textos en inglés británico ("Favourites", "Organisation"...) junto a los americanos: todos en americano.
 - **`escaneo-deps` sin la alerta fantasma de Dependabot (nota de la general, 2026-11-30)**: en PowerShell 5.1
   `@($json | ConvertFrom-Json)` envuelve el `[]` en vez de desenrollarlo y contaba una alerta vacía (`ALERTA #  ():`, salida
   2 a diario). Se guarda antes en una variable. Visto con `-Forzar` en el repo real: el script viejo, 1 alerta y salida 2; el

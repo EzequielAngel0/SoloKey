@@ -145,6 +145,7 @@ void main() {
     await waitFor(tester, find.byType(SelectableText));
     expect(find.text(l.singleCopyTitle), findsOneWidget);
     await rev.revisar(tester, 'Codigo nuevo tras migrar');
+    rev.terminar();
 
     // No se llega a la boveda sin guardarlo.
     router.go(AppRoutes.home);

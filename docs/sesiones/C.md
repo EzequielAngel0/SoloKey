@@ -6,7 +6,7 @@ Reglas y plantilla: [`README.md`](README.md). Experiencia aprobada: [`../diseno/
 
 ## Aprobado, para desarrollar (en orden)
 
-PAN-10, PAN-1 a PAN-9, PAN-11, PAN-14, PAN-15 y PAN-19 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
+PAN-10, PAN-1 a PAN-9, PAN-11, PAN-12, PAN-13, PAN-14, PAN-15 y PAN-19 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
 (2026-11-20) hacerlas todas conforme B vaya terminando. **Cada PAN** rehace el flujo en móvil Y escritorio, con sus textos en español (fuente) e
 inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra las pruebas Dart viejas** de lo que reemplaza
 ([ADR-0011](../adr/0011-pruebas-e2e-principal.md)).
@@ -16,14 +16,11 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 | 3 | PAN-16 | **Primer uso sin tarjetas** ([ADR-0014](../adr/0014-sin-tarjetas.md)): los tres pasos directo sobre el papel, con las piezas de DIS-15 (hoy una tarjeta centrada en Windows) | `features/vault_access/presentation/` (primer uso) | M | ☐ (dueño 2026-11-30); DIS-15 en develop |
 | 4 | PAN-17 | **Formulario de credencial rediseñado**: sin tarjetas, Generar dentro del campo y longitud 8 a 256 (DIS-16); lo que no es de todos los días, plegado abajo | `features/credentials/presentation/` (formulario) | M | ☐ (dueño 2026-11-30); DIS-15 y 16 en develop |
 | 5 | PAN-18 | **Sin tarjetas en el resto** de las pantallas (bóveda, detalle, Seguridad, Sincronización, Ajustes, carpetas, respaldo, archivos seguros, escritorio) | las que usan `PaperCard` | L | ☐ (dueño 2026-11-30); DIS-15 en develop |
-| 7 | PAN-12 | Letra al 200 % en todas las pantallas: sumar a `letra_200_test` el formulario, Seguridad, Sincronización, carpetas, respaldo e importar y archivos seguros (hoy revisa primer uso, desbloqueo, recuperación, bóveda, detalle, Ajustes y escritorio) | `integration_test/letra_200_test.dart` y lo que desborde | M | ☐ (dueño 2026-11-30) |
-| 8 | PAN-13 | Lector de pantalla (TalkBack y Narrador): etiqueta en cada botón de solo icono, orden de lectura y tamaño de toque, con las guías de accesibilidad de Flutter (`meetsGuideline`) en la E2E; hoy ninguna E2E las revisa | pantallas de la v2 y una E2E nueva | M | ☐ (dueño 2026-11-30) |
 
 ## Pedido a C por otros carriles
 
 | De | Qué |
 |---|---|
-| General | Capturas del dueño 2026-11-30 en Windows: la pastilla "Order: ma..." sale cortada en la columna de la bóveda, e inglés mezclado ("Favourites" en el filtro, "Favorite" en el formulario, "Organisation") |
 | | Nada |
 
 ## Necesita de otros carriles

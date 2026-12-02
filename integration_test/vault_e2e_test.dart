@@ -1626,7 +1626,8 @@ Future<void> _waitInList(WidgetTester tester, String title) async {
       return;
     }
     if (list.evaluate().isEmpty) continue;
-    final position = tester.state<ScrollableState>(list.first).position;
+    // The last one: the header above it also scrolls when it does not fit (PAN-12).
+    final position = tester.state<ScrollableState>(list.last).position;
     // Down a step; from the bottom, back to the top (the row may be loading).
     position.jumpTo(
       position.pixels >= position.maxScrollExtent

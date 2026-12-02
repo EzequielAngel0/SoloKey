@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:solokey/core/infrastructure/vault/data_location.dart';
 
+import 'accesibilidad.dart';
+
 /// Shared engine for SoloKey E2E flows. See docs/proceso/PRUEBAS_INTEGRACION.md.
 ///
 /// Golden rules baked in here:
@@ -26,8 +28,10 @@ Future<void> waitFor(
     await tester.pump(step);
     if (finder.evaluate().isNotEmpty) return;
   }
-  fail('Did not appear within $timeout: $finder\n'
-      'Visible texts: ${_visibleTexts(tester)}');
+  fail(
+    'Did not appear within $timeout: $finder\n'
+    'Visible texts: ${_visibleTexts(tester)}',
+  );
 }
 
 /// Waits for ANY of [finders] and returns the index of the first that appears.
@@ -45,8 +49,10 @@ Future<int> waitForAny(
       if (finders[i].evaluate().isNotEmpty) return i;
     }
   }
-  fail('None of the finders appeared within $timeout: $finders\n'
-      'Visible texts: ${_visibleTexts(tester)}');
+  fail(
+    'None of the finders appeared within $timeout: $finders\n'
+    'Visible texts: ${_visibleTexts(tester)}',
+  );
 }
 
 /// Scrolls [finder] into view (best-effort) then taps it — guards against a tap
@@ -65,7 +71,10 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
 /// Enters [text] into the field whose [InputDecoration.labelText] equals [label]
 /// — more stable than positional finders across layout tweaks.
 Future<void> enterByLabel(
-    WidgetTester tester, String label, String text) async {
+  WidgetTester tester,
+  String label,
+  String text,
+) async {
   final field = fieldByLabel(label);
   await tester.ensureVisible(field);
   await tester.enterText(field, text);
@@ -73,10 +82,10 @@ Future<void> enterByLabel(
 }
 
 Finder fieldByLabel(String label) => find.byWidgetPredicate(
-      (w) =>
-          w is TextField &&
-          (w.decoration?.labelText == label || w.decoration?.hintText == label),
-    );
+  (w) =>
+      w is TextField &&
+      (w.decoration?.labelText == label || w.decoration?.hintText == label),
+);
 
 /// Borra la carpeta de datos AISLADA (NUC-6) para empezar con una boveda nueva. Solo actua con las dos banderas:
 /// `--dart-define=E2E_ALLOW_WIPE=1` y `--dart-define=SOLOKEY_DATA_DIR=<carpeta>` (que un release ignora). Nunca toca
@@ -84,7 +93,7 @@ Finder fieldByLabel(String label) => find.byWidgetPredicate(
 /// dentro de esa carpeta. `bool.fromEnvironment` solo acepta "true", asi que se aceptan `=1` y `=true`.
 const bool e2eWipeAllowed =
     String.fromEnvironment('E2E_ALLOW_WIPE') == '1' ||
-        String.fromEnvironment('E2E_ALLOW_WIPE') == 'true';
+    String.fromEnvironment('E2E_ALLOW_WIPE') == 'true';
 
 /// Las E2E que borran solo corren con las dos banderas.
 bool get e2eCanWipe => e2eWipeAllowed && isIsolatedDataDir;
@@ -117,6 +126,7 @@ class RevisionLetraYTemas {
 
   final void Function(FlutterErrorDetails)? _delTest;
   final List<String> _desbordes = [];
+  final List<String> _accesibilidad = [];
 
   static const escala = 2.0;
   static const idiomas = [Locale('es'), Locale('en')];
@@ -132,7 +142,9 @@ class RevisionLetraYTemas {
   }
 
   /// Toma `FlutterError.onError` (la app pone el suyo al arrancar). Llamar justo despues de `app.main`.
-  static RevisionLetraYTemas instalar(void Function(FlutterErrorDetails)? delTest) {
+  static RevisionLetraYTemas instalar(
+    void Function(FlutterErrorDetails)? delTest,
+  ) {
     final r = RevisionLetraYTemas._(delTest);
     FlutterError.onError = r._manejar;
     // Al terminar (verde o rojo) el probador exige su manejador de vuelta.
@@ -150,6 +162,14 @@ class RevisionLetraYTemas {
     _delTest?.call(d);
   }
 
+  /// Al final del recorrido: falla con todo lo de accesibilidad (PAN-13) que alguna pantalla no cumplio.
+  void terminar() {
+    if (_accesibilidad.isEmpty) return;
+    final lista = _accesibilidad.join('\n');
+    _accesibilidad.clear();
+    fail('Accesibilidad (PAN-13):\n$lista');
+  }
+
   /// Devuelve `FlutterError.onError` a la prueba (lo hace solo al terminar).
   void quitar() => FlutterError.onError = _delTest;
 
@@ -157,7 +177,7 @@ class RevisionLetraYTemas {
   void descartar() => _desbordes.clear();
 
   /// Pinta la pantalla actual en claro y oscuro, en español e inglés, con la letra al 200 %, y falla si algo
-  /// se desbordo. Comprueba que el tema, el idioma y la letra de verdad cambiaron. Deja claro y español.
+  /// se desbordo (lo de accesibilidad lo junta para [terminar]). Comprueba que el tema, el idioma y la letra de verdad cambiaron. Deja claro y español.
   Future<void> revisar(WidgetTester tester, String pantalla) async {
     final d = tester.platformDispatcher;
     for (final idioma in idiomas) {
@@ -167,18 +187,36 @@ class RevisionLetraYTemas {
         d.platformBrightnessTestValue = brillo;
         await tester.pump(const Duration(milliseconds: 300));
         await tester.pump(const Duration(milliseconds: 300));
-        final donde = '$pantalla (${brillo.name}, ${idioma.languageCode}, letra x$escala)';
+        final donde =
+            '$pantalla (${brillo.name}, ${idioma.languageCode}, letra x$escala)';
         final ctx = tester.element(find.byType(Scaffold).last);
-        expect(Theme.of(ctx).brightness, brillo, reason: '$donde: la app no cambio de tema');
-        expect(Localizations.localeOf(ctx).languageCode, idioma.languageCode,
-            reason: '$donde: la app no cambio de idioma');
-        expect(MediaQuery.textScalerOf(ctx).scale(10), closeTo(10 * escala, 0.01),
-            reason: '$donde: la letra no esta al 200 %');
+        expect(
+          Theme.of(ctx).brightness,
+          brillo,
+          reason: '$donde: la app no cambio de tema',
+        );
+        expect(
+          Localizations.localeOf(ctx).languageCode,
+          idioma.languageCode,
+          reason: '$donde: la app no cambio de idioma',
+        );
+        expect(
+          MediaQuery.textScalerOf(ctx).scale(10),
+          closeTo(10 * escala, 0.01),
+          reason: '$donde: la letra no esta al 200 %',
+        );
         if (_desbordes.isNotEmpty) {
           final lista = _desbordes.join('\n  ');
           _desbordes.clear();
           quitar();
-          fail('$donde se desborda:\n  $lista\nVisible: ${_visibleTexts(tester)}');
+          fail(
+            '$donde se desborda:\n  $lista\nVisible: ${_visibleTexts(tester)}',
+          );
+        }
+        // PAN-13: las guias de accesibilidad, en claro y en oscuro (el idioma no cambia lo que miden). Se juntan
+        // y [terminar] falla con todas, para ver el recorrido entero en una corrida.
+        if (idioma == idiomas.first) {
+          _accesibilidad.addAll(await fallasDeAccesibilidad(tester, donde));
         }
       }
     }
