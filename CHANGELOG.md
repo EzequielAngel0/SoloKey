@@ -573,6 +573,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Cambiado
 
+- **PLA-9, `flutter_secure_storage` 11 (2026-12-02)**: solo cambia el plugin de Android, que ya no lee lo que la 9 (app 1.x)
+  guardó con `EncryptedSharedPreferences`; la 10 lo migraba y el celular del dueño ya pasó por ella. `AndroidOptions` sigue con
+  `resetOnError: false` y `migrateOnAlgorithmChange: true`. Un celular que salte de la 1.x a la v2.0.0 pierde la configuración
+  de la v1: aviso para las notas en `docs/publicacion/PUBLICAR.md` §"Android desde la 1.x" (el dueño lo aceptó).
 - **PLA-18, fuera `nsd` (2026-12-02)**: el anuncio mDNS del anfitrión no lo escuchaba nadie (la app nunca llamó a
   `startDiscovery`; el celular toma IP y puerto del QR y los guarda para reconectar). Se quitan `nsd` y sus cinco paquetes de
   plataforma, el bloqueo de multicast de `SyncHostHandler` (PLA-13) y el permiso `CHANGE_WIFI_MULTICAST_STATE`; `sync_v2_test`

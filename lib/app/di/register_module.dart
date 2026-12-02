@@ -9,13 +9,11 @@ import '../../features/sync/infrastructure/sync_service.dart';
 @module
 abstract class RegisterModule {
   @lazySingleton
-  /// En Android, la v10 migra sola lo que la v9 guardó con
-  /// EncryptedSharedPreferences (la v11 ya no sabe leerlo: PLA-4).
+  /// En Android, la 11 (PLA-9) ya no lee lo que la v9 (app 1.x) guardó con
+  /// EncryptedSharedPreferences: solo lo que la 10 ya migró. El dueño eligió
+  /// subir aunque una 1.x que salte la 10 pierda la config de la v1 (2026-11-30).
   /// `resetOnError: false` porque su default borra TODO el almacén ante un
   /// error de lectura, y ahí vive la configuración de la bóveda.
-  /// NO usar `migrateWithBackup: true`: en 10.3.4 se salta la migración de
-  /// EncryptedSharedPreferences y la app arranca como bóveda nueva (probado
-  /// en el emulador el 2026-11-15).
   ///
   /// Con datos aislados (NUC-6, `SOLOKEY_DATA_DIR`, nunca en release) el almacen es un JSON en esa carpeta: las
   /// pruebas no tocan el almacen real del sistema.
