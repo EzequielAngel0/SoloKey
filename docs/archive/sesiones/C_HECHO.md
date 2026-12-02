@@ -4,6 +4,7 @@ Lo terminado del carril C (Pantallas y flujos), una o dos líneas por ID. Lo abi
 
 | ID | Qué | Cuándo |
 |---|---|---|
+| PAN-18 | Sin tarjetas en el resto: detalle, historial, archivos seguros, Sincronización, autofill y el atajo de Ajustes sin `PaperCard` (secciones y líneas finas); el aviso del escáner de QR con superficie para leerse sobre la cámara. E2E: `letra_200_test` con el historial | 2026-12-02 |
 | PAN-17 | Formulario sin tarjetas: Generar dentro del campo, largo de 8 a 256 escribible (`LengthField`), Organización como sección y "Más opciones" plegado abajo entre líneas. E2E: `vault_e2e_test` | 2026-12-02 |
 | PAN-16 | Primer uso sin tarjetas: los tres pasos sobre el papel también en escritorio y el código de recuperación en `SecretBlock` (entre dos líneas, copiar a la vista). E2E: `letra_200_test` | 2026-12-02 |
 | PAN-13 | Lector de pantalla: `revisar` pasa en cada pantalla, claro y oscuro, las guías de Flutter (etiqueta en cada toque, 48 × 48 en Android, contraste AA) y el orden de lectura del desbloqueo (`support/accesibilidad.dart`) | 2026-12-02 |

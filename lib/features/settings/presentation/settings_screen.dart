@@ -767,7 +767,8 @@ class _ShortcutCaptureState extends State<_ShortcutCapture> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          PaperCard(
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
             child: Center(
               child: Text(
                 (_captured ?? widget.current).label,

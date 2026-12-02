@@ -186,7 +186,7 @@ class _DetailView extends ConsumerWidget {
               ],
               if (c.type == CredentialType.secureNote &&
                   (c.notes ?? '').isNotEmpty) ...[
-                PaperCard(
+                PaperSection(
                   title: l.fieldNotes,
                   trailing: CopyButton(
                     tooltip: l.detailCopyField(l.fieldNotes),
@@ -204,18 +204,15 @@ class _DetailView extends ConsumerWidget {
                 const SizedBox(height: AppSpace.lg),
               ],
               if (fields.isNotEmpty)
-                PaperCard(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < fields.length; i++) ...[
-                        if (i > 0)
-                          Divider(height: 1, color: context.palette.ruleSoft),
-                        fields[i],
-                      ],
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < fields.length; i++) ...[
+                      if (i > 0)
+                        Divider(height: 1, color: context.palette.ruleSoft),
+                      fields[i],
                     ],
-                  ),
+                  ],
                 ),
               if (c.type == CredentialType.passkey) ...[
                 const SizedBox(height: AppSpace.md),
@@ -761,32 +758,32 @@ class _TotpCardState extends State<_TotpCard> {
       builder: (sheet) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
         child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpace.lg),
-                decoration: BoxDecoration(
-                  color: qr.sheet,
-                  borderRadius: AppRadius.cardAll,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpace.lg),
+              decoration: BoxDecoration(
+                color: qr.sheet,
+                borderRadius: AppRadius.cardAll,
+              ),
+              child: QrImageView(
+                data: uri,
+                size: 220,
+                backgroundColor: qr.sheet,
+                eyeStyle: QrEyeStyle(
+                  eyeShape: QrEyeShape.square,
+                  color: qr.ink,
                 ),
-                child: QrImageView(
-                  data: uri,
-                  size: 220,
-                  backgroundColor: qr.sheet,
-                  eyeStyle: QrEyeStyle(
-                    eyeShape: QrEyeShape.square,
-                    color: qr.ink,
-                  ),
-                  dataModuleStyle: QrDataModuleStyle(
-                    dataModuleShape: QrDataModuleShape.square,
-                    color: qr.ink,
-                  ),
+                dataModuleStyle: QrDataModuleStyle(
+                  dataModuleShape: QrDataModuleShape.square,
+                  color: qr.ink,
                 ),
               ),
-              const SizedBox(height: AppSpace.lg),
-              Notice(title: l.detailTotpExportQrWarning, tone: SafetyTone.weak),
-            ],
-          ),
+            ),
+            const SizedBox(height: AppSpace.lg),
+            Notice(title: l.detailTotpExportQrWarning, tone: SafetyTone.weak),
+          ],
+        ),
       ),
     );
   }
@@ -795,7 +792,7 @@ class _TotpCardState extends State<_TotpCard> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final code = _code;
-    return PaperCard(
+    return PaperSection(
       title: l.totpTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

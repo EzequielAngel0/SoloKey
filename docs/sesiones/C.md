@@ -6,14 +6,14 @@ Reglas y plantilla: [`README.md`](README.md). Experiencia aprobada: [`../diseno/
 
 ## Aprobado, para desarrollar (en orden)
 
-PAN-10, PAN-1 a PAN-9, PAN-11 a PAN-17 y PAN-19 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
+PAN-1 a PAN-19 hechos ([`C_HECHO`](../archive/sesiones/C_HECHO.md)). El resto empieza cuando B tenga DIS-1 y DIS-2; el dueño aprobó
 (2026-11-20) hacerlas todas conforme B vaya terminando. **Cada PAN** rehace el flujo en móvil Y escritorio, con sus textos en español (fuente) e
 inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra las pruebas Dart viejas** de lo que reemplaza
 ([ADR-0011](../adr/0011-pruebas-e2e-principal.md)).
 
 | # | ID | Qué | Archivos de hoy | Esf. | Estado |
 |---|---|---|---|---|---|
-| 3 | PAN-18 | **Sin tarjetas en el resto** de las pantallas (bóveda, detalle, Seguridad, Sincronización, Ajustes, carpetas, respaldo, archivos seguros, escritorio) | las que usan `PaperCard` | L | ☐ (dueño 2026-11-30); DIS-15 en develop |
+| | | Nada aprobado; lo propuesto, abajo | | | |
 
 ## Pedido a C por otros carriles
 

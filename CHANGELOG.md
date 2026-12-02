@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PAN-18, sin tarjetas en el resto de las pantallas (2026-12-02)**: ninguna pantalla usa ya `PaperCard` (B puede
+  borrarla). Detalle: notas y autenticador con `PaperSection`, los campos en filas con línea fina; historial de
+  contraseñas y archivos seguros: cada elemento en su fila, separadas por una línea fina (`_FileCard` pasa a `_FileRow`,
+  conserva su anuncio "tipo, nombre"); Sincronización: el estado y el QR sobre el papel (el QR conserva su fondo claro
+  para escanearse); autofill: los pasos sobre el papel, cada uno se anuncia de una vez (`MergeSemantics`); el atajo que se
+  graba en Ajustes, sin caja. El aviso del escáner de QR va sobre la cámara, así que lleva superficie lisa (`sheet`): sin
+  ella no se leía (ADR-0014, lo que se superpone). E2E: `letra_200_test` suma el historial de contraseñas al recorrido.
 - **PAN-17, formulario de credencial sin tarjetas (2026-12-02)**: los campos directo sobre el papel, Organización con
   `PaperSection` y "Más opciones" plegado abajo como una fila entre dos líneas finas (sin caja). "Generar" va dentro del
   campo de la contraseña (`SecretField.onGenerate`, "Generar una contraseña") y el largo es `LengthField` de DIS-16:

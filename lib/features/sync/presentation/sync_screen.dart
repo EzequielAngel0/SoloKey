@@ -131,8 +131,10 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       _say(l.syncRemoteUnlockReceived);
     } else if (event.startsWith('error:')) {
       setState(() => _syncing = false);
-      _say(_errorText(l, event.substring('error:'.length).trim()),
-          SafetyTone.breach);
+      _say(
+        _errorText(l, event.substring('error:'.length).trim()),
+        SafetyTone.breach,
+      );
     } else if (event == 'disconnected') {
       setState(() => _syncing = false);
     } else if (event == 'devices_changed' ||
@@ -150,8 +152,10 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       // Anfitrion: pide la ronda a los equipos conectados.
       final sent = await _sync.requestSyncFromDevices();
       if (!mounted) return;
-      _say(sent > 0 ? l.syncNowRequested(sent) : l.syncNowNoDevices,
-          sent > 0 ? SafetyTone.neutral : SafetyTone.weak);
+      _say(
+        sent > 0 ? l.syncNowRequested(sent) : l.syncNowNoDevices,
+        sent > 0 ? SafetyTone.neutral : SafetyTone.weak,
+      );
       return;
     }
     setState(() {
@@ -179,9 +183,9 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 
   Future<void> _scan() async {
     setState(() => _qrOpen = false);
-    final result = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-    );
+    final result = await Navigator.of(
+      context,
+    ).push<String>(MaterialPageRoute(builder: (_) => const QrScannerScreen()));
     if (result == null || result.isEmpty) return;
     await _pairing.pairWithPc(result);
     await _refreshLink();
@@ -198,8 +202,9 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       if (!await _sync.hasRemoteUnlockToken()) {
         return _say(l.syncNoToken, SafetyTone.weak);
       }
-      final ok = await getIt<BiometricAuthService>()
-          .authenticate(reason: l.syncBiometricReason);
+      final ok = await getIt<BiometricAuthService>().authenticate(
+        reason: l.syncBiometricReason,
+      );
       if (!ok) return _say(l.syncAuthCancelled);
       if (!await _sync.sendRemoteUnlockRequest()) {
         _say(l.syncCouldNotConnect, SafetyTone.breach);
@@ -247,7 +252,8 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     final status = ref.watch(syncStatusProvider);
     final pairing = ref.watch(pairingNotifierProvider);
     final paired = _paired || pairing.status == PairingStatus.paired;
-    final last = status.lastSummary ??
+    final last =
+        status.lastSummary ??
         (status.history.isNotEmpty ? status.history.first : null);
 
     final children = <Widget>[
@@ -260,11 +266,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         const SizedBox(height: AppSpace.lg),
       ],
       if (paired) ...[
-        _StatusCard(
-          last: last,
-          busy: _syncing,
-          onSync: _syncNow,
-        ),
+        _StatusCard(last: last, busy: _syncing, onSync: _syncNow),
         if (_note != null) ...[
           const SizedBox(height: AppSpace.md),
           Notice(title: _note!.text, tone: _note!.tone),
@@ -275,37 +277,40 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
           SectionLabel(l.syncLastRoundTitle),
           _LastRoundRow(
             summary: last,
-            onTap: () => _openHistory(status.history.isEmpty
-                ? [last]
-                : status.history),
+            onTap: () =>
+                _openHistory(status.history.isEmpty ? [last] : status.history),
           ),
         ],
         // Desbloquear por WiFi: solo una computadora a la que este celular se unio.
         if (!_isComputer && (_host?.computer ?? false)) ...[
           SectionLabel(l.syncUnlockTitle),
-          SettingGroup(children: [
-            SettingLink(
-              label: l.syncUnlockTitle,
-              detail: l.syncUnlockDetail,
-              icon: Icons.fingerprint,
-              value: _unlocking ? l.syncConnecting : null,
-              onTap: _unlocking ? () {} : _unlockComputer,
-            ),
-          ]),
+          SettingGroup(
+            children: [
+              SettingLink(
+                label: l.syncUnlockTitle,
+                detail: l.syncUnlockDetail,
+                icon: Icons.fingerprint,
+                value: _unlocking ? l.syncConnecting : null,
+                onTap: _unlocking ? () {} : _unlockComputer,
+              ),
+            ],
+          ),
         ],
       ],
       ..._linkSection(l, pairing, paired),
       if (paired) ...[
         SectionLabel(l.syncLinkSection),
-        SettingGroup(children: [
-          SettingLink(
-            label: l.syncRemoveLink,
-            detail: l.syncRemoveLinkDetail,
-            icon: Icons.link_off,
-            destructive: true,
-            onTap: _removeLink,
-          ),
-        ]),
+        SettingGroup(
+          children: [
+            SettingLink(
+              label: l.syncRemoveLink,
+              detail: l.syncRemoveLinkDetail,
+              icon: Icons.link_off,
+              destructive: true,
+              onTap: _removeLink,
+            ),
+          ],
+        ),
       ],
     ];
 
@@ -321,7 +326,11 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
           constraints: const BoxConstraints(maxWidth: 760),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
-                AppSpace.lg, AppSpace.md, AppSpace.lg, AppSpace.xxl),
+              AppSpace.lg,
+              AppSpace.md,
+              AppSpace.lg,
+              AppSpace.xxl,
+            ),
             children: children,
           ),
         ),
@@ -330,7 +339,10 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   }
 
   List<Widget> _linkSection(
-      AppLocalizations l, PairingState pairing, bool paired) {
+    AppLocalizations l,
+    PairingState pairing,
+    bool paired,
+  ) {
     final qrPanel = _QrPanel(
       state: pairing,
       help: _isComputer ? l.syncQrHelp : l.syncQrHelpPhone,
@@ -356,11 +368,12 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     return [
       SectionLabel(paired ? l.syncLinkAnotherDevice : l.syncLinkDeviceTitle),
       if (!paired) ...[
-        Text(l.syncLinkDeviceHelp,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium!
-                .copyWith(color: context.palette.inkSoft)),
+        Text(
+          l.syncLinkDeviceHelp,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium!.copyWith(color: context.palette.inkSoft),
+        ),
         const SizedBox(height: AppSpace.md),
       ],
       if (pairing.status == PairingStatus.failed && !_qrOpen) ...[
@@ -397,10 +410,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
             ),
         ],
       ),
-      if (_qrOpen) ...[
-        const SizedBox(height: AppSpace.lg),
-        qrPanel,
-      ],
+      if (_qrOpen) ...[const SizedBox(height: AppSpace.lg), qrPanel],
     ];
   }
 
@@ -408,7 +418,8 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   void _showQr() {
     setState(() => _qrOpen = true);
     final s = ref.read(pairingNotifierProvider);
-    final valid = s.status == PairingStatus.serverReady &&
+    final valid =
+        s.status == PairingStatus.serverReady &&
         (s.expiresAt?.isAfter(DateTime.now()) ?? false);
     if (!valid) _pairing.startDesktopServer();
   }
@@ -426,23 +437,23 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 // ── Piezas ────────────────────────────────────────────────────────────────
 
 String _errorText(AppLocalizations l, String code) => switch (code) {
-      kPeerV1Error => l.syncPeerV1,
-      kPeerOtherError => l.syncPeerOther,
-      'not_paired' => l.syncNotPairedYet,
-      'locked' => l.syncLocked,
-      'no_token' => l.syncNoToken,
-      'discovery_unavailable' => l.syncCouldNotConnect,
-      _ => l.syncErrorGeneric,
-    };
+  kPeerV1Error => l.syncPeerV1,
+  kPeerOtherError => l.syncPeerOther,
+  'not_paired' => l.syncNotPairedYet,
+  'locked' => l.syncLocked,
+  'no_token' => l.syncNoToken,
+  'discovery_unavailable' => l.syncCouldNotConnect,
+  _ => l.syncErrorGeneric,
+};
 
 String _pairingErrorText(AppLocalizations l, PairingError? e) => switch (e) {
-      PairingError.serverFailed => l.syncServerFailed,
-      PairingError.pairingFailed => l.syncPairFailedToken,
-      PairingError.badQr => l.syncBadQr,
-      PairingError.peerV1 => l.syncPeerV1,
-      PairingError.peerOther => l.syncPeerOther,
-      PairingError.connect || null => l.syncCouldNotConnect,
-    };
+  PairingError.serverFailed => l.syncServerFailed,
+  PairingError.pairingFailed => l.syncPairFailedToken,
+  PairingError.badQr => l.syncBadQr,
+  PairingError.peerV1 => l.syncPeerV1,
+  PairingError.peerOther => l.syncPeerOther,
+  PairingError.connect || null => l.syncCouldNotConnect,
+};
 
 String _relative(AppLocalizations l, DateTime t) {
   final d = DateTime.now().difference(t);
@@ -485,38 +496,36 @@ class _StatusCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final p = context.palette;
     final t = Theme.of(context).textTheme;
-    return PaperCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.link, color: p.ink),
-              const SizedBox(width: AppSpace.sm),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(l.syncLinkedTitle, style: t.titleMedium),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.link, color: p.ink),
+            const SizedBox(width: AppSpace.sm),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(l.syncLinkedTitle, style: t.titleMedium),
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Text(
-            last == null
-                ? l.syncNeverSynced
-                : l.syncLastSync(_relative(l, last!.timestamp)),
-            style: t.bodyMedium!.copyWith(color: p.inkSoft),
-          ),
-          const SizedBox(height: AppSpace.md),
-          PaperButton(
-            label: busy ? l.syncSyncing : l.syncNow,
-            icon: Icons.sync,
-            busy: busy,
-            onPressed: busy ? null : onSync,
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.xs),
+        Text(
+          last == null
+              ? l.syncNeverSynced
+              : l.syncLastSync(_relative(l, last!.timestamp)),
+          style: t.bodyMedium!.copyWith(color: p.inkSoft),
+        ),
+        const SizedBox(height: AppSpace.md),
+        PaperButton(
+          label: busy ? l.syncSyncing : l.syncNow,
+          icon: Icons.sync,
+          busy: busy,
+          onPressed: busy ? null : onSync,
+        ),
+      ],
     );
   }
 }
@@ -557,10 +566,9 @@ class _Devices extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
         child: Text(
           computer ? l.syncNoDevices : l.syncNoDevicesPhone,
-          style: Theme.of(context)
-              .textTheme
-              .bodyMedium!
-              .copyWith(color: context.palette.inkSoft),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium!.copyWith(color: context.palette.inkSoft),
         ),
       );
     }
@@ -762,60 +770,58 @@ class _QrPanelState extends State<_QrPanel> {
         const qr = AppPalette.light;
         final mm = left.inMinutes;
         final ss = (left.inSeconds % 60).toString().padLeft(2, '0');
-        return PaperCard(
-          child: Column(
-            children: [
-              Text(
-                widget.help,
-                textAlign: TextAlign.center,
-                style: t.bodyMedium!.copyWith(color: p.inkSoft),
+        return Column(
+          children: [
+            Text(
+              widget.help,
+              textAlign: TextAlign.center,
+              style: t.bodyMedium!.copyWith(color: p.inkSoft),
+            ),
+            const SizedBox(height: AppSpace.lg),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: qr.sheet,
+                borderRadius: AppRadius.cardAll,
               ),
-              const SizedBox(height: AppSpace.lg),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: qr.sheet,
-                  borderRadius: AppRadius.cardAll,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpace.lg),
-                  child: QrImageView(
-                    data: s.payload!.toQrString(),
-                    size: 220,
-                    backgroundColor: qr.sheet,
-                    eyeStyle: QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: qr.ink,
-                    ),
-                    dataModuleStyle: QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: qr.ink,
-                    ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.lg),
+                child: QrImageView(
+                  data: s.payload!.toQrString(),
+                  size: 220,
+                  backgroundColor: qr.sheet,
+                  eyeStyle: QrEyeStyle(
+                    eyeShape: QrEyeShape.square,
+                    color: qr.ink,
+                  ),
+                  dataModuleStyle: QrDataModuleStyle(
+                    dataModuleShape: QrDataModuleShape.square,
+                    color: qr.ink,
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpace.md),
-              Text(
-                l.syncQrExpiresIn('$mm:$ss'),
-                style: AppTheme.mono(t.titleMedium).copyWith(color: p.ink),
-              ),
-              const SizedBox(height: AppSpace.xs),
-              Text(
-                l.syncQrAddress(s.payload!.ip, s.payload!.port),
-                style: t.bodySmall!.copyWith(color: p.inkSoft),
-              ),
-              const SizedBox(height: AppSpace.md),
-              PaperButton.quiet(
-                label: l.syncQrNew,
-                icon: Icons.refresh,
-                onPressed: widget.onNew,
-              ),
-              Text(
-                l.syncQrReconnectNote,
-                textAlign: TextAlign.center,
-                style: t.bodySmall!.copyWith(color: p.inkSoft),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: AppSpace.md),
+            Text(
+              l.syncQrExpiresIn('$mm:$ss'),
+              style: AppTheme.mono(t.titleMedium).copyWith(color: p.ink),
+            ),
+            const SizedBox(height: AppSpace.xs),
+            Text(
+              l.syncQrAddress(s.payload!.ip, s.payload!.port),
+              style: t.bodySmall!.copyWith(color: p.inkSoft),
+            ),
+            const SizedBox(height: AppSpace.md),
+            PaperButton.quiet(
+              label: l.syncQrNew,
+              icon: Icons.refresh,
+              onPressed: widget.onNew,
+            ),
+            Text(
+              l.syncQrReconnectNote,
+              textAlign: TextAlign.center,
+              style: t.bodySmall!.copyWith(color: p.inkSoft),
+            ),
+          ],
         );
     }
   }

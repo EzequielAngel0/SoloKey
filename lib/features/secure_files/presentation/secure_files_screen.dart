@@ -428,8 +428,14 @@ class _SecureFilesScreenState extends ConsumerState<SecureFilesScreen> {
               l.secureFilesNoResults,
               style: t.bodyMedium!.copyWith(color: p.inkSoft),
             ),
-          for (final f in visible) ...[
-            _FileCard(
+          for (final (i, f) in visible.indexed) ...[
+            if (i > 0)
+              Divider(
+                height: AppSpace.xl,
+                thickness: AppDepth.hairline,
+                color: p.rule,
+              ),
+            _FileRow(
               file: f,
               folderName: f.folderId == null ? null : folderNames[f.folderId],
               busy: _busy,
@@ -438,7 +444,6 @@ class _SecureFilesScreenState extends ConsumerState<SecureFilesScreen> {
               onDelete: () => _delete(f),
               onEdit: () => _edit(f),
             ),
-            const SizedBox(height: AppSpace.md),
           ],
         ],
       ],
@@ -499,8 +504,8 @@ class _SecureFilesScreenState extends ConsumerState<SecureFilesScreen> {
   }
 }
 
-class _FileCard extends StatelessWidget {
-  const _FileCard({
+class _FileRow extends StatelessWidget {
+  const _FileRow({
     required this.file,
     required this.folderName,
     required this.busy,
@@ -535,8 +540,10 @@ class _FileCard extends StatelessWidget {
         ? l.secureFilesFileGeneric
         : l.secureFilesFileTypeLabel(file.mimeHint!.toUpperCase());
 
-    return PaperCard(
-      semanticLabel: '$typeLabel, ${file.name}',
+    // Sin caja (PAN-18); el lector dice el tipo y el nombre del archivo al entrar a la fila.
+    return Semantics(
+      container: true,
+      label: '$typeLabel, ${file.name}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
