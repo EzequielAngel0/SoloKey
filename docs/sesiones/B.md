@@ -8,11 +8,10 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | DIS-17 | Contraseña en grande: hoja con cada carácter grande y numerado; letras, números y símbolos por peso | S | ☐ (dueño 2026-11-30) | Teclearla en otro aparato; usa la hoja de DIS-10 |
-| 2 | DIS-20 | `ErrorNote` en el kit: qué pasó en palabras simples y "Volver a intentar" | S | ☐ (dueño 2026-11-30) | Fallos de sync, importación y filtraciones; C lo usa después |
-| 3 | DIS-19 | Más contraste cuando el sistema lo pide (`MediaQuery.highContrast`): tinta suave y bordes un paso más fuertes; no es otro tema | S | ☐ (dueño 2026-11-30) | La guardia de contraste suma los pares nuevos |
+| 1 | DIS-20 | `ErrorNote` en el kit: qué pasó en palabras simples y "Volver a intentar" | S | ☐ (dueño 2026-11-30) | Fallos de sync, importación y filtraciones; C lo usa después |
+| 2 | DIS-19 | Más contraste cuando el sistema lo pide (`MediaQuery.highContrast`): tinta suave y bordes un paso más fuertes; no es otro tema | S | ☐ (dueño 2026-11-30) | La guardia de contraste suma los pares nuevos |
 
-Fuera del corte de la v2.0.0 salvo que el dueño diga otra cosa. Antes: DIS-15, DIS-16 y los alias de la v1 ✓ (2026-11-30) y DIS-18 ✓ (2026-12-02) en
+Fuera del corte de la v2.0.0 salvo que el dueño diga otra cosa. Antes: DIS-15, DIS-16 y los alias de la v1 ✓ (2026-11-30), DIS-18 y 17 ✓ (2026-12-02) en
 [`B_HECHO`](../archive/sesiones/B_HECHO.md). Cuando C termine PAN-16 a 18, B borra `PaperCard` (ver abajo).
 
 ## Necesita de otros carriles
@@ -27,6 +26,7 @@ Fuera del corte de la v2.0.0 salvo que el dueño diga otra cosa. Antes: DIS-15, 
 | C | Ajustes con `SettingGroup` y sus filas (DIS-11): `SettingToggle`, `SettingOptions` (2 a 4, tema e idioma), `SettingChoice` (muchas, abre hoja) y `SettingLink`; fuera los `_ToggleTile`, `_SliderTile` y `_DataRow` a mano | Ajustes (PAN-8) |
 | C | La cabecera de la auditoría con `HealthSummary` (DIS-12): puntaje, qué hacer y conteos que filtran la lista; fuera la tarjeta con degradado de `security_audit_screen` | Seguridad (PAN-6) |
 | C | La guardia de contraste (DIS-14) falla si un tono nuevo de `app_palette.dart` no pasa AA sobre su fondo: ajustar el tono, no bajar el mínimo | Paleta |
+| C | "Ver en grande" junto a revelar y copiar en el detalle de una contraseña (y en el panel del escritorio): `showSecretLarge(context, value:, names: SecretCharNames(...), title:, message:)` o `SecretLarge` en línea; los cinco nombres (mayúscula, minúscula, número, símbolo, espacio) van al `.arb` (DIS-17) | Detalle |
 
 ## No reabre
 

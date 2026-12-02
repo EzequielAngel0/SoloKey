@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-17, contraseña en grande (2026-12-02)**: `showSecretLarge` (en la hoja de DIS-10) y `SecretLarge` (en línea, para el
+  panel del escritorio), en `kit/secret_large.dart`. Cada carácter en `headlineLarge` mono con su número debajo y una línea
+  fina de renglón; todos comparten renglón base, así una minúscula se ve más baja que la mayúscula de al lado. Grupos de 4
+  como al revelar (DIS-18), cada grupo un `Wrap` que no se parte si cabe. Peso por tipo (`SecretCharKind`), el espacio
+  dibujado con `Icons.space_bar`. El lector dice posición, tipo y carácter ("4, mayúscula Q") con los nombres de
+  `SecretCharNames`, que el llamador trae traducidos. Galería: "Contraseña en grande", con la hoja de 24 y de 64 y la pieza en
+  línea. Falta que C ponga "Ver en grande" en el detalle (B.md §Necesita).
 - **DIS-18, secreto revelado en grupos de 4 (2026-12-02)**: `secretSpans` (y con él `SecretText` y `SecretTextController`,
   que usan el formulario, el detalle, el desbloqueo y la recuperación) deja un hueco de 0,35 eme tras cada cuarto carácter.
   El hueco es `letterSpacing` del último carácter del grupo, no un carácter: copiar, seleccionar y el lector de pantalla dan
