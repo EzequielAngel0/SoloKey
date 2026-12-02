@@ -6,16 +6,21 @@ el host).
 
 ## Aprobado, para desarrollar (en orden)
 
-Aprobado por el dueño el 2026-11-30, al cerrar la sesión de PLA-12 a 14 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
-PLA-15 y PLA-17 (corte de la v2.0.0) y PLA-16 hechos el 2026-11-30; PLA-18 sin `nsd` el 2026-12-02 (`workmanager` y `desktop_drop`, en espera); PLA-9 el 2026-12-02.
+Aprobado por el dueño el 2026-12-02, al cerrar la sesión de PLA-15 a 18 y PLA-9 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
+Ninguna entra al corte de la v2.0.0 salvo que el dueño lo diga; PLA-19 va primero porque destraba la prueba de PLA-17.
 
-Nada.
+| # | ID | Qué | Esf. | Estado | Detalle |
+|---|---|---|---|---|---|
+| 1 | PLA-19 | "SoloKey develop" en Windows: instalador aparte (otro AppId, AUMID, nombre y carpeta de datos) que se instala junto a la app publicada sin tocar la bóveda real | M | ☐ | [PLA-19 a 22](#pla-19-a-22) |
+| 2 | PLA-20 | Android: al arrancar, `checkUpgradeStatus()` de `flutter_secure_storage` 11; si un salto de la 1.x a la v2.0.0 perdió la configuración, decirlo y mandar a importar el respaldo en vez de arrancar como nueva | S | ☐ | [PLA-19 a 22](#pla-19-a-22) |
+| 3 | PLA-22 | Guardia de KGP en el CI: falla si aparece un plugin nuevo que aplica el plugin de Kotlin (permitidos hoy `desktop_drop` y `workmanager_android`) | S | ☐ | [PLA-19 a 22](#pla-19-a-22) |
+| 4 | PLA-21 | Rotación con un WorkManager propio en Kotlin, sin el plugin `workmanager` (el último con KGP sin arreglo arriba, PLA-18) | M | ☐ | [PLA-19 a 22](#pla-19-a-22) |
 
 ## Hecho, falta el dueño
 
 | ID | Qué | Falta de ti | Luego el agente |
 |---|---|---|---|
-| PLA-17 | Avisos de Windows con `flutter_local_notifications`, sin `local_notifier` | Con el instalador de develop: que el aviso de sync o de rotación salga con el nombre y la S, y que tocarlo abra la app | Si algo falla, arreglarlo; si no, nada |
+| PLA-17 | Avisos de Windows con `flutter_local_notifications`, sin `local_notifier` | Ver que el aviso de sync o de rotación salga con el nombre y la S, y que tocarlo abra la app. **Con el "SoloKey develop" de Windows (PLA-19)**: el instalador de develop normal abriría tu bóveda real y la migraría a la v2 | Si algo falla, arreglarlo; si no, nada |
 
 ## Aprobado, sin desarrollar (el dueño dice cuándo)
 
@@ -27,7 +32,6 @@ Nada.
 |---|---|---|---|
 | PLA-2 | Empaquetado macOS, Linux e iOS | XL | Hardware; diferido por el dueño |
 | PLA-11 | `desktop_drop` 0.9 (API `onDrop` con `items`; el cambio está en [PLA-9 y PLA-10](#pla-9-y-pla-10)). La 0.9.2 ya no aplica el plugin de Kotlin: cierra también esa parte de PLA-18 | S | Una `file_picker` que acepte `cross_file` 0.4 (la 13.4.1 fija la 0.3) |
-| PLA-18 | `workmanager_android` aplica el plugin de Kotlin que Flutter va a dejar de compilar ([detalle](#pla-16-a-18)) | S | Una versión sin él (issue #747 abierta arriba); si Flutter lo rompe antes, WorkManager propio en Kotlin |
 
 ## Necesita de otros carriles
 
@@ -46,6 +50,23 @@ Nada.
 
 ## Detalle
 
+### PLA-19 a 22
+
+- PLA-19: lo que hoy es fijo y chocaría con la app publicada: la carpeta de datos (`data_location.dart`; `SOLOKEY_DATA_DIR`
+  no vale, solo existe fuera de release), el almacén seguro de Windows, el AUMID y el GUID del activador de PLA-17
+  (`notification_service.dart`), el nombre del `.exe` y del runner, y el `AppId` de `installer/SoloKey.iss`. Como en Android
+  (PLA-15): una bandera de build (`build_release.ps1 -Develop` o similar) y nada cambia sin ella. Probar que con las dos
+  instaladas la publicada sigue abriendo su bóveda sin tocarla (comparar hash antes y después).
+- PLA-20: `checkUpgradeStatus()` (11.2.0) informa datos perdidos por una subida directa de mayor. Se reproduce en el emulador:
+  la 1.1.0 con una bóveda de prueba y encima, sin pasar por la 10, un APK de `develop`. La pantalla o el aviso, con C (y el
+  texto en los ARB es/en). El aviso de las notas sigue en `publicacion/PUBLICAR.md` §"Android desde la 1.x".
+- PLA-21: `main.dart` registra hoy `callbackDispatcher` con el plugin (`rotationCheck` cada 24 h) y corre
+  `runBackgroundRotationCheck()` en un isolate de fondo. Un `Worker` de Kotlin puede levantar un `FlutterEngine` sin pantalla
+  con un punto de entrada de Dart, como ya hace `AutofillAuthActivity` con `autofillEntrypoint`. Al quitar el plugin, el aviso
+  de KGP queda solo con `desktop_drop` (PLA-11) y la guardia de PLA-22 se ajusta.
+- PLA-22: el aviso sale de `flutter build apk` ("plugins that apply Kotlin Gradle Plugin (KGP): ..."); comparar esa lista con
+  la permitida en el job `e2e-android`, que ya compila el APK. Ver la guardia en rojo con un plugin de más antes de mergear.
+
 ### PLA-16 a 18
 
 - PLA-16: `concurrency` por rama o PR con `cancel-in-progress`; en `main` no se cancela nada.
@@ -56,9 +77,8 @@ Nada.
   lo escuchaba nadie (nunca se llamó a `startDiscovery`; el celular toma IP y puerto del QR), y con él el bloqueo de multicast
   de PLA-13 y el permiso `CHANGE_WIFI_MULTICAST_STATE`. Quedan dos, sin arreglo en nuestras manos hoy:
   - `desktop_drop`: la 0.9.2 lo quita (PR #547 de MixinNetwork), pero subir es PLA-11 y espera a `file_picker`.
-  - `workmanager` 0.10: sin versión que lo quite. Arriba, issue #747 abierta (2026-11-25) y PR #744 cerrada sin merge. Si un
-    Flutter nuevo deja de compilar con él antes de que salga, la rotación pasa a un WorkManager propio en Kotlin (solo
-    Android, por un canal en `MainActivity.kt`).
+  - `workmanager` 0.10: sin versión que lo quite. Arriba, issue #747 abierta (2026-11-25) y PR #744 cerrada sin merge. El
+    dueño aprobó quitarlo con un WorkManager propio (PLA-21, 2026-12-02).
 
 ### PLA-9 y PLA-10
 
