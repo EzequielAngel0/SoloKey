@@ -7,13 +7,12 @@ el host).
 ## Aprobado, para desarrollar (en orden)
 
 Aprobado por el dueño el 2026-11-30, al cerrar la sesión de PLA-12 a 14 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
-**PLA-15 y PLA-17 entran al corte de la v2.0.0**; PLA-16 y 18 van después (dueño 2026-11-30).
+PLA-15 y PLA-17 (corte de la v2.0.0) y PLA-16 hechos el 2026-11-30; quedan PLA-18 y PLA-9.
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | PLA-15 | APK "SoloKey develop" (id `.develop`) que se instala junto a la app publicada sin tocar su bóveda (corte v2.0.0) | S | ☐ | [PLA-15 a 18](#pla-15-a-18) |
-| 4 | PLA-18 | `nsd`, `desktop_drop` y `workmanager` con el plugin de Kotlin que AGP 9 va a quitar: subirlos o reemplazarlos | M | ☐ | [PLA-15 a 18](#pla-15-a-18) |
-| 5 | PLA-9 | `flutter_secure_storage` 11 (destrabado: el celular del dueño abrió develop con la 10 el 2026-11-30) | S | ☐ | [PLA-9 y PLA-10](#pla-9-y-pla-10) |
+| 1 | PLA-18 | `nsd`, `desktop_drop` y `workmanager` con el plugin de Kotlin que AGP 9 va a quitar: subirlos o reemplazarlos | M | ☐ | [PLA-16 a 18](#pla-16-a-18) |
+| 2 | PLA-9 | `flutter_secure_storage` 11 (destrabado: el celular del dueño abrió develop con la 10 el 2026-11-30) | S | ☐ | [PLA-9 y PLA-10](#pla-9-y-pla-10) |
 
 ## Hecho, falta el dueño
 
@@ -49,12 +48,8 @@ Nada.
 
 ## Detalle
 
-### PLA-15 a 18
+### PLA-16 a 18
 
-- PLA-15: el 2026-11-30 se hizo a mano para el Xiaomi del dueño (`applicationId` `com.angelezequiel.solokey.develop` y
-  `android:label` "SoloKey develop", APK release arm64 de `tooluild.ps1` firmado con `firmar`). Hacerlo un parámetro de
-  `build.ps1` (o un `buildType`) sin tocar el id de release. MIUI pide "Instalar vía USB" encendido para `adb install`.
-  No destraba PLA-9: la migración que hace falta es la de la app publicada, no la de una copia aparte.
 - PLA-16: `concurrency` por rama o PR con `cancel-in-progress`; en `main` no se cancela nada.
 - PLA-17: `local_notifier` 0.1.6 fija el AUMID con su `appName` y creaba el acceso roto de PLA-12. `flutter_local_notifications`
   ya compila su parte de Windows (`flutter_local_notifications_windows`, ver PLA-10); los avisos de escritorio viven en
