@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-19, más contraste cuando el sistema lo pide (2026-12-02)**: `AppPalette.lightHighContrast` y `darkHighContrast`, la
+  misma paleta con `inkSoft` e `inkFaint` a 7:1 (AAA) sobre todos los fondos (claro `#4A4E55` y `#4C5056`; oscuro `#AFB2B8`
+  y `#ADB0B6`) y los bordes un paso más fuertes: `ruleStrong` (contorno de controles) de 1,4 a 3:1 (WCAG 1.4.11), `rule` y
+  `ruleSoft` también. No es otro tema: `AppTheme.light/dark(highContrast: true)` va en `MaterialApp.highContrastTheme` y
+  `highContrastDarkTheme` (`app.dart`, en los tres modos), que Flutter usa solo con `MediaQuery.highContrast` ("Texto de alto
+  contraste" en Android, temas de contraste en Windows). `guardia_contraste.dart` revisa las cuatro paletas y suma los
+  mínimos de más contraste: 188 pares (antes 82); roja con los tonos de antes. Galería: "Más contraste" en la barra de arriba
+  y la sección "Más contraste", normal y con más contraste lado a lado.
 - **DIS-20, `ErrorNote` en el kit (2026-12-02)**: `kit/error_note.dart`, para lo que falló y se puede volver a intentar
   (sincronización, importación, consulta de filtraciones). Título con qué pasó en palabras simples, mensaje con qué hacer y,
   con `onRetry`, "Volver a intentar" (`retryLabel`) que se queda ocupado mientras corre el intento (`FutureOr`). Es un

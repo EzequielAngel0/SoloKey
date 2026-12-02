@@ -54,11 +54,22 @@ abstract final class AppTheme {
         _ => false,
       };
 
-  static ThemeData light({bool? desktop}) =>
-      fromPalette(AppPalette.light, Brightness.light, desktop: desktop);
+  /// Con [highContrast], la paleta de más contraste (DIS-19): va en
+  /// `MaterialApp.highContrastTheme`, que Flutter usa solo si el sistema lo
+  /// pide.
+  static ThemeData light({bool? desktop, bool highContrast = false}) =>
+      fromPalette(
+        highContrast ? AppPalette.lightHighContrast : AppPalette.light,
+        Brightness.light,
+        desktop: desktop,
+      );
 
-  static ThemeData dark({bool? desktop}) =>
-      fromPalette(AppPalette.dark, Brightness.dark, desktop: desktop);
+  static ThemeData dark({bool? desktop, bool highContrast = false}) =>
+      fromPalette(
+        highContrast ? AppPalette.darkHighContrast : AppPalette.dark,
+        Brightness.dark,
+        desktop: desktop,
+      );
 
   /// Estilo monoespaciado para un secreto o un código, con cifras de ancho fijo.
   static TextStyle mono(TextStyle? base) =>

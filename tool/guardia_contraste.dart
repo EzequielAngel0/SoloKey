@@ -5,7 +5,10 @@ import 'dart:math';
 /// cada fondo donde va, en los dos temas, con el contraste WCAG AA (4.5:1).
 ///
 /// Lee los tonos de `lib/theme/app_palette.dart` (las constantes `light` y
-/// `dark`) y calcula el contraste de los pares de abajo. Sale con 1 si alguno
+/// `dark`, y sus gemelas de más contraste de DIS-19, `lightHighContrast` y
+/// `darkHighContrast`, que piden además tinta suave y tenue a 7:1 y el
+/// contorno de los controles a 3:1) y calcula el contraste de los pares de
+/// abajo. Sale con 1 si alguno
 /// baja de su mínimo; con 2 si no encuentra la paleta o le falta un rol.
 /// `inkGhost` queda fuera a propósito: es solo para deshabilitado y
 /// marcadores (no tiene que pasar AA). Los colores con transparencia (velo,
@@ -42,6 +45,17 @@ List<(String, String, double)> _pairs() => [
   for (final g in _grounds) ('focus', g, 3),
 ];
 
+/// Lo que suma la paleta de más contraste (DIS-19): tinta suave y tenue a 7:1
+/// (AAA) y el contorno de los controles a 3:1 (WCAG 1.4.11).
+List<(String, String, double)> _highContrastPairs() => [
+  for (final ink in ['inkSoft', 'inkFaint'])
+    for (final g in _grounds) (ink, g, 7),
+  for (final g in _grounds) ('ruleStrong', g, 3),
+];
+
+/// Las paletas que se revisan; las de más contraste suman sus pares.
+const _themes = ['light', 'dark', 'lightHighContrast', 'darkHighContrast'];
+
 void main(List<String> args) {
   final table = args.contains('--tabla');
   final file = File('lib/theme/app_palette.dart');
@@ -52,17 +66,23 @@ void main(List<String> args) {
   final src = file.readAsStringSync();
   var failures = 0;
   var checked = 0;
-  for (final theme in ['light', 'dark']) {
+  for (final theme in _themes) {
     final colors = _palette(src, theme);
     if (colors.isEmpty) {
       stderr.writeln('[contraste] no encuentro la paleta "$theme"');
       exit(2);
     }
-    for (final (fg, bg, min) in _pairs()) {
+    final pairs = [
+      ..._pairs(),
+      if (theme.endsWith('HighContrast')) ..._highContrastPairs(),
+    ];
+    for (final (fg, bg, min) in pairs) {
       final a = colors[fg];
       final b = colors[bg];
       if (a == null || b == null) {
-        stderr.writeln('[contraste] a "$theme" le falta ${a == null ? fg : bg}');
+        stderr.writeln(
+          '[contraste] a "$theme" le falta ${a == null ? fg : bg}',
+        );
         exit(2);
       }
       checked++;
@@ -85,7 +105,10 @@ void main(List<String> args) {
     );
     exit(1);
   }
-  stdout.writeln('[contraste] VERDE: $checked pares en claro y oscuro pasan AA.');
+  stdout.writeln(
+    '[contraste] VERDE: $checked pares en claro y oscuro, normal y con más '
+    'contraste, pasan su mínimo.',
+  );
 }
 
 /// Los roles opacos de `static const AppPalette <name> = AppPalette(...)`.

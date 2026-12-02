@@ -34,6 +34,7 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
   double _scale = 2;
   _Platform _platform = _Platform.desktop;
   bool _still = false;
+  bool _contrast = false;
 
   @override
   Widget build(BuildContext context) {
@@ -42,8 +43,14 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
       title: 'SoloKey · Galería',
       debugShowCheckedModeBanner: false,
       themeMode: _mode,
-      theme: AppTheme.light(desktop: desktop),
-      darkTheme: AppTheme.dark(desktop: desktop),
+      theme: AppTheme.light(desktop: desktop, highContrast: _contrast),
+      darkTheme: AppTheme.dark(desktop: desktop, highContrast: _contrast),
+      // Si el sistema pide más contraste, como en la app (DIS-19).
+      highContrastTheme: AppTheme.light(desktop: desktop, highContrast: true),
+      highContrastDarkTheme: AppTheme.dark(
+        desktop: desktop,
+        highContrast: true,
+      ),
       // El teclado seguro y las piezas de la v1 leen sus textos de aquí.
       locale: const Locale('es'),
       localizationsDelegates: appLocalizationsDelegates,
@@ -64,6 +71,8 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
                     platform: _platform,
                     still: _still,
                     onStill: (v) => setState(() => _still = v),
+                    contrast: _contrast,
+                    onContrast: (v) => setState(() => _contrast = v),
                     onMode: (m) => setState(() => _mode = m),
                     onScale: (s) => setState(() => _scale = s),
                     onPlatform: (p) => setState(() => _platform = p),
@@ -73,6 +82,7 @@ class _KitGalleryAppState extends State<KitGalleryApp> {
                       data: mq.copyWith(
                         textScaler: TextScaler.linear(_scale),
                         disableAnimations: _still || mq.disableAnimations,
+                        highContrast: _contrast || mq.highContrast,
                       ),
                       child: const _Sections(),
                     ),
@@ -95,6 +105,8 @@ class _Controls extends StatelessWidget {
     required this.platform,
     required this.still,
     required this.onStill,
+    required this.contrast,
+    required this.onContrast,
     required this.onMode,
     required this.onScale,
     required this.onPlatform,
@@ -107,6 +119,10 @@ class _Controls extends StatelessWidget {
   /// Como si el sistema pidiera reducir movimiento (DIS-9).
   final bool still;
   final ValueChanged<bool> onStill;
+
+  /// Como si el sistema pidiera más contraste (DIS-19).
+  final bool contrast;
+  final ValueChanged<bool> onContrast;
   final ValueChanged<ThemeMode> onMode;
   final ValueChanged<double> onScale;
   final ValueChanged<_Platform> onPlatform;
@@ -170,6 +186,15 @@ class _Controls extends StatelessWidget {
             selected: {still},
             onSelectionChanged: (s) => onStill(s.first),
           ),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: false, label: Text('Contraste normal')),
+              ButtonSegment(value: true, label: Text('Más contraste')),
+            ],
+            selected: {contrast},
+            onSelectionChanged: (s) => onContrast(s.first),
+          ),
         ],
       ),
     );
@@ -205,6 +230,7 @@ class _SectionsState extends State<_Sections> {
           _Section('Secreto en grupos de 4 (DIS-18)', child: _Groups()),
           _Section('Contraseña en grande (DIS-17)', child: _Large()),
           _Section('Algo falló (DIS-20)', child: _Errors()),
+          _Section('Más contraste (DIS-19)', child: _Contrast()),
           _Section('Sin tarjetas (DIS-15)', child: _NoCards()),
           _Section('Generar dentro del campo (DIS-16)', child: _Generate()),
           _Section('Color', child: _Swatches()),
@@ -2012,6 +2038,86 @@ class _ErrorsState extends State<_Errors> {
           tone: SafetyTone.breach,
         ),
       ],
+    );
+  }
+}
+
+// ── Más contraste (DIS-19) ──────────────────────────────────────────────────
+
+/// Lo mismo con la paleta normal y con la de más contraste, lado a lado, en el
+/// tema de ahora. En la app no hay botón: lo pide el sistema.
+class _Contrast extends StatelessWidget {
+  const _Contrast();
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final desktop = Theme.of(context).visualDensity != VisualDensity.standard;
+    ThemeData theme(bool hc) => dark
+        ? AppTheme.dark(desktop: desktop, highContrast: hc)
+        : AppTheme.light(desktop: desktop, highContrast: hc);
+    return Wrap(
+      spacing: AppSpace.xl,
+      runSpacing: AppSpace.xl,
+      children: [
+        for (final hc in [false, true])
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Theme(
+              data: theme(hc),
+              child: _ContrastSample(title: hc ? 'Más contraste' : 'Normal'),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ContrastSample extends StatelessWidget {
+  const _ContrastSample({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
+    return ColoredBox(
+      color: p.paper,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PaperSection(
+              title: title,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Banco Nacional', style: t.titleMedium),
+                  Text(
+                    'angel.ezequiel (tinta suave)',
+                    style: t.bodyMedium!.copyWith(color: p.inkSoft),
+                  ),
+                  Text(
+                    'Cambiada hace 3 meses (tinta tenue)',
+                    style: t.bodySmall!.copyWith(color: p.inkFaint),
+                  ),
+                  Divider(height: AppSpace.xl, color: p.rule),
+                  const TextField(
+                    decoration: InputDecoration(
+                      labelText: 'Usuario',
+                      hintText: 'nombre@correo.com',
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.md),
+                  PaperButton.secondary(label: 'Importar', onPressed: () {}),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
