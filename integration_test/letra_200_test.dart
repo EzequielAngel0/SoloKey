@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,9 +12,14 @@ import 'package:solokey/features/autofill/presentation/quick_fill_screen.dart';
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
+import 'package:solokey/features/credentials/presentation/credential_form_screen.dart';
 import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
 import 'package:solokey/features/folders/application/folders_provider.dart';
+import 'package:solokey/features/vault_transfer/presentation/backup_flow_screen.dart';
+import 'package:solokey/features/vault_transfer/presentation/import_flow_screen.dart';
+import 'package:solokey/features/secure_files/presentation/secure_files_screen.dart';
 import 'package:solokey/features/settings/presentation/settings_screen.dart';
+import 'package:solokey/features/sync/presentation/sync_screen.dart';
 import 'package:solokey/features/vault_access/application/recovery_practice.dart';
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
 import 'package:solokey/features/vault_access/presentation/recovery_practice_screen.dart';
@@ -25,6 +32,7 @@ import 'package:solokey/shared/widgets/kit/kit.dart';
 
 import 'package:solokey/main.dart' as app;
 
+import 'support/accesibilidad.dart';
 import 'support/e2e_helpers.dart';
 
 /// CAL-1: las pantallas de la v2 con la letra del sistema al 200 %, en claro y oscuro y en español e inglés,
@@ -111,6 +119,19 @@ void main() {
       await waitFor(tester, find.byType(UnlockScreen));
       l = AppLocalizations.of(tester.element(find.byType(UnlockScreen)));
       await rev.revisar(tester, 'Desbloqueo');
+      // PAN-13: el lector de pantalla dice el nombre, la biometria o Windows Hello si hay (y despues "o escribe tu
+      // contrasena"), el campo, el boton y la salida si se olvido.
+      final conBio = find.text(l.unlockOrUseMasterPassword).evaluate().isNotEmpty;
+      await revisarOrdenDeLectura(tester, 'Desbloqueo', [
+        'SoloKey',
+        if (conBio) ...[
+          Platform.isWindows ? l.unlockWithWindowsHello : l.unlockWithBiometrics,
+          l.unlockOrUseMasterPassword,
+        ],
+        l.unlockMasterPasswordHint,
+        l.unlockButton,
+        l.unlockForgotPassword,
+      ]);
 
       await _escribir(tester, l.unlockMasterPasswordHint, '${maestra}x');
       await _tocar(tester, l.unlockButton);
@@ -226,6 +247,9 @@ void main() {
       await _irA(tester, l.navVault);
       await waitFor(tester, find.byType(VaultList).hitTestable());
 
+      // --- PAN-12: el resto de las pantallas de la v2 ---
+      await _restoDePantallas(tester, rev, l);
+
       // --- El escritorio (PAN-9): la paleta, la hoja de atajos, la barra plegada y Quick-Fill ---
       if (find.byType(NavItem).evaluate().isNotEmpty) {
         final paleta = find.byType(CommandPanel);
@@ -264,10 +288,76 @@ void main() {
         await waitFor(tester, find.byType(QuickFillScreen));
         await rev.revisar(tester, 'Quick-Fill');
       }
+      rev.terminar();
     },
     // Solo con datos aislados y el permiso explicito de borrar.
     skip: !e2eCanWipe,
   );
+}
+
+/// PAN-12: carpetas, el formulario (con su error), Seguridad, y lo que se abre desde Ajustes (Sincronizacion,
+/// crear respaldo, importar y archivos seguros), cada una al 200 %, claro y oscuro, es y en. Vuelve a la boveda.
+Future<void> _restoDePantallas(
+  WidgetTester tester,
+  RevisionLetraYTemas rev,
+  AppLocalizations l,
+) async {
+  final escritorio = find.byType(NavItem).evaluate().isNotEmpty;
+  const carpeta = 'Cuentas del trabajo y de la familia extendida';
+
+  // Carpetas: el arbol, la boveda dentro de una (con su ruta) y la hoja de administrarla.
+  await tapVisible(tester, find.text(l.vaultFilterFolder));
+  await waitFor(tester, find.text(carpeta));
+  await rev.revisar(tester, 'Arbol de carpetas');
+  await tapVisible(tester, find.text(carpeta).last);
+  await waitFor(tester, find.text(l.vaultManageFolder));
+  await rev.revisar(tester, 'Boveda dentro de una carpeta');
+  await tapVisible(tester, find.text(l.vaultManageFolder));
+  await waitFor(tester, find.byType(PaperSheet));
+  await rev.revisar(tester, 'Administrar la carpeta');
+  await tester.binding.handlePopRoute();
+  await _esperarQueSeVaya(tester, find.byType(PaperSheet));
+  await tapVisible(tester, find.widgetWithText(TextButton, l.navVault));
+  await _esperarQueSeVaya(tester, find.text(l.vaultManageFolder));
+
+  // El formulario de una nueva y "Crear" sin titulo: el error a la vista.
+  if (escritorio) {
+    await tapVisible(tester, find.byTooltip(l.desktopNewCredentialTooltip));
+  } else {
+    GoRouter.of(tester.element(find.byType(VaultList)))
+        .push(AppRoutes.credentialCreate);
+  }
+  await waitFor(tester, find.byType(CredentialFormScreen));
+  await rev.revisar(tester, 'Formulario nuevo');
+  await _cerrarTeclado(tester);
+  await tapVisible(tester, find.text(l.formCreateCredential));
+  await waitFor(tester, find.text(l.formFieldRequired));
+  await rev.revisar(tester, 'Formulario con error');
+  await tester.binding.handlePopRoute(); // vacio: se cierra sin preguntar
+  await _esperarQueSeVaya(tester, find.byType(CredentialFormScreen));
+
+  // Seguridad, con lo que el sembrado deja para revisar.
+  await _irA(tester, l.navSecurity);
+  await tester.pump(const Duration(milliseconds: 500));
+  await rev.revisar(tester, 'Seguridad');
+  await _irA(tester, l.navVault);
+  await waitFor(tester, find.byType(VaultList).hitTestable());
+
+  // Lo que se abre desde Ajustes (las mismas rutas que sus filas).
+  for (final (ruta, pantalla, nombre) in [
+    (AppRoutes.sync, find.byType(SyncScreen), 'Sincronizacion'),
+    (AppRoutes.backup, find.byType(BackupFlowScreen), 'Crear respaldo'),
+    (AppRoutes.importData, find.byType(ImportFlowScreen), 'Importar'),
+    (AppRoutes.secureFiles, find.byType(SecureFilesScreen), 'Archivos seguros'),
+  ]) {
+    GoRouter.of(tester.element(find.byType(VaultList))).push(ruta);
+    await waitFor(tester, pantalla);
+    await tester.pump(const Duration(milliseconds: 500));
+    await rev.revisar(tester, nombre);
+    await tester.binding.handlePopRoute();
+    await _esperarQueSeVaya(tester, pantalla);
+    await waitFor(tester, find.byType(VaultList).hitTestable());
+  }
 }
 
 /// Va a una seccion por la barra de abajo (celular) o la lateral (escritorio).
@@ -370,8 +460,8 @@ Future<void> _tocarElemento(WidgetTester tester, Finder f) async {
   var desplazo = 'sin desplazar';
   // La lista es perezosa: al 200 % en el celular lo de abajo no esta construido hasta que se desplaza.
   if (f.evaluate().isEmpty) {
-    // La lista de registros es el Scrollable vertical (ListView, o ReorderableListView con el orden
-    // a mano); el primero de VaultList es la fila horizontal de filtros.
+    // La lista de registros es el ultimo Scrollable vertical (ListView, o ReorderableListView con el
+    // orden a mano); antes van la cabecera que se desliza si no cabe y la fila horizontal de filtros.
     final lista = find
         .descendant(
           of: find.byType(VaultList),
@@ -381,7 +471,7 @@ Future<void> _tocarElemento(WidgetTester tester, Finder f) async {
                 axisDirectionToAxis(w.axisDirection) == Axis.vertical,
           ),
         )
-        .first;
+        .last;
     // Sin gestos: se mueve la posicion de arriba hacia abajo hasta que la fila se construya.
     final pos = tester.state<ScrollableState>(lista).position;
     pos.jumpTo(pos.minScrollExtent);

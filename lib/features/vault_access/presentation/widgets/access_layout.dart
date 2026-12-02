@@ -5,8 +5,7 @@ import '../../../../shared/widgets/kit/kit.dart';
 /// Marco de las pantallas de acceso (primer uso, desbloqueo, recuperación).
 ///
 /// Celular: el contenido a lo ancho, sobre el papel. Escritorio o tableta
-/// (ancho de 600 o más): centrado sobre una hoja ([PaperCard]) con un ancho de
-/// lectura. Siempre desplazable, para que aguante la letra al 200 %.
+/// (ancho de 600 o más): centrado, con más margen y un ancho de lectura. Siempre desplazable, para que aguante la letra al 200 %.
 class AccessLayout extends StatelessWidget {
   const AccessLayout({super.key, required this.children, this.appBar});
 
@@ -39,8 +38,11 @@ class AccessLayout extends StatelessWidget {
                     ),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: _maxWidth),
+                      // Sin PaperCard (ya no pinta caja, ADR-0014): su contenedor de semántica juntaba todos los
+                      // textos en un solo bloque y el lector leía "o escribe tu contraseña" antes que Windows
+                      // Hello (PAN-13).
                       child: wide
-                          ? PaperCard(
+                          ? Padding(
                               padding: const EdgeInsets.all(AppSpace.xl),
                               child: column,
                             )

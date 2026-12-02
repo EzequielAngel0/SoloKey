@@ -666,55 +666,60 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
-              child: ListView(
+              // Todos los campos construidos (no una lista perezosa): con la letra al 200 % en un celular chico el
+              // título quedaba fuera de lo construido y "Crear" no lo validaba (PAN-12).
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpace.lg,
                   AppSpace.lg,
                   AppSpace.lg,
                   AppSpace.xxl,
                 ),
-                children: [
-                  _typeChooser(l),
-                  const SizedBox(height: AppSpace.lg),
-                  PaperCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextFormField(
-                          controller: _titleCtrl,
-                          decoration: InputDecoration(
-                            labelText: l.formTitleLabel,
-                            hintText: _titleHint(l),
-                          ),
-                          validator: _required,
-                          textCapitalization: TextCapitalization.sentences,
-                        ),
-                        ..._typeFields(l),
-                      ],
-                    ),
-                  ),
-                  if (_type != CredentialType.secureNote) ...[
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _typeChooser(l),
                     const SizedBox(height: AppSpace.lg),
                     PaperCard(
-                      child: TextFormField(
-                        controller: _notesCtrl,
-                        minLines: 2,
-                        maxLines: 6,
-                        decoration: InputDecoration(
-                          labelText: l.formNotesLabel,
-                          hintText: l.formNotesHint,
-                          alignLabelWithHint: true,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            controller: _titleCtrl,
+                            decoration: InputDecoration(
+                              labelText: l.formTitleLabel,
+                              hintText: _titleHint(l),
+                            ),
+                            validator: _required,
+                            textCapitalization: TextCapitalization.sentences,
+                          ),
+                          ..._typeFields(l),
+                        ],
                       ),
                     ),
-                  ],
-                  const SizedBox(height: AppSpace.lg),
-                  _organize(l),
-                  if (_type != CredentialType.passkey) ...[
+                    if (_type != CredentialType.secureNote) ...[
+                      const SizedBox(height: AppSpace.lg),
+                      PaperCard(
+                        child: TextFormField(
+                          controller: _notesCtrl,
+                          minLines: 2,
+                          maxLines: 6,
+                          decoration: InputDecoration(
+                            labelText: l.formNotesLabel,
+                            hintText: l.formNotesHint,
+                            alignLabelWithHint: true,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: AppSpace.lg),
-                    _moreOptions(l),
+                    _organize(l),
+                    if (_type != CredentialType.passkey) ...[
+                      const SizedBox(height: AppSpace.lg),
+                      _moreOptions(l),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

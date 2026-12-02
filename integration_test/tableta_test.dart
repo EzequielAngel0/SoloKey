@@ -148,6 +148,7 @@ void main() {
       expect(find.text(titulos.first), findsWidgets,
           reason: 'abrir el plegable no pierde la bóveda ni la sesión');
       await rev.revisar(tester, 'Plegable abierto: bóveda');
+      rev.terminar();
     },
     // Solo Android, con datos aislados y el permiso explícito de borrar.
     skip: !e2eCanWipe || !Platform.isAndroid,

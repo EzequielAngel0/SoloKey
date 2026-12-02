@@ -200,10 +200,7 @@ class _VaultListState extends ConsumerState<VaultList> {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final s in VaultSort.values)
-              RadioListTile<VaultSort>(
-                value: s,
-                title: Text(_sortLong(s, l)),
-              ),
+              RadioListTile<VaultSort>(value: s, title: Text(_sortLong(s, l))),
           ],
         ),
       ),
@@ -304,158 +301,196 @@ class _VaultListState extends ConsumerState<VaultList> {
     // Lo marcado que ya no existe (se borró aquí o por sync) no se mueve.
     picking?.retainWhere((id) => everything.any((c) => c.id == id));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            AppSpace.md,
-            AppSpace.lg,
-            AppSpace.xs,
-          ),
-          child: SearchField(
-            hint: l.homeSearchHint,
-            clearTooltip: l.commonClear,
-            controller: _search,
-            focusNode: widget.searchFocus,
-            shortcutHint: widget.searchShortcut,
-            onChanged: _onSearch,
-          ),
-        ),
-        if (picking != null)
-          _PickBar(
-            count: picking.length,
-            onAll: () => setState(() => picking.addAll(shown.map((c) => c.id))),
-            onCancel: _stopPicking,
-            onMove: picking.isEmpty ? null : _movePicked,
-          )
-        else
-          Semantics(
-            container: true,
-            label: l.vaultFiltersLabel,
+    // Con la letra al 200 % en un celular chico, la cabecera (búsqueda, filtros, ruta de la carpeta, aviso) puede
+    // pasar de la pantalla: se desliza sola, sin dejar la lista con menos de la mitad (PAN-12).
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight * 0.5),
             child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final pill in pills) ...[
-                    pill,
-                    const SizedBox(width: AppSpace.sm),
-                  ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.lg,
+                      AppSpace.md,
+                      AppSpace.lg,
+                      AppSpace.xs,
+                    ),
+                    child: SearchField(
+                      hint: l.homeSearchHint,
+                      clearTooltip: l.commonClear,
+                      controller: _search,
+                      focusNode: widget.searchFocus,
+                      shortcutHint: widget.searchShortcut,
+                      onChanged: _onSearch,
+                    ),
+                  ),
+                  if (picking != null)
+                    _PickBar(
+                      count: picking.length,
+                      onAll: () => setState(
+                        () => picking.addAll(shown.map((c) => c.id)),
+                      ),
+                      onCancel: _stopPicking,
+                      onMove: picking.isEmpty ? null : _movePicked,
+                    )
+                  else
+                    Semantics(
+                      container: true,
+                      label: l.vaultFiltersLabel,
+                      // Con el ratón una fila que se desliza de lado deja fuera lo que no cabe (la pastilla del orden salía
+                      // cortada en Windows): en escritorio bajan a otra línea; en el celular se deslizan con el dedo.
+                      child: _wrapPills
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpace.lg,
+                              ),
+                              child: Wrap(
+                                spacing: AppSpace.sm,
+                                children: pills,
+                              ),
+                            )
+                          : SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpace.lg,
+                              ),
+                              child: Row(
+                                children: [
+                                  for (final pill in pills) ...[
+                                    pill,
+                                    const SizedBox(width: AppSpace.sm),
+                                  ],
+                                ],
+                              ),
+                            ),
+                    ),
+                  if (folder != null)
+                    _FolderPath(
+                      folder: folder,
+                      folders: folders,
+                      onSelect: _setFolder,
+                      onManage: () =>
+                          showFolderManageSheet(context, ref, folder),
+                    ),
+                  if (health.isNotEmpty && filter != VaultFilter.hidden)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.lg,
+                        AppSpace.sm,
+                        AppSpace.lg,
+                        0,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Tooltip(
+                          message: l.vaultReviewOpen,
+                          child: Semantics(
+                            button: true,
+                            hint: l.vaultReviewOpen,
+                            child: InkWell(
+                              onTap: widget.onOpenSecurity,
+                              borderRadius: AppRadius.pillAll,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minHeight: AppSpace.touch,
+                                ),
+                                child: Center(
+                                  widthFactor: 1,
+                                  child: StatePill(
+                                    label: l.vaultReviewCount(health.length),
+                                    tone: SafetyTone.weak,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (reorder)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.lg,
+                        AppSpace.sm,
+                        AppSpace.lg,
+                        0,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.drag_handle, size: 18, color: p.inkSoft),
+                          const SizedBox(width: AppSpace.sm),
+                          Expanded(
+                            child: Text(
+                              l.homeReorderHint,
+                              style: Theme.of(context).textTheme.bodyMedium!
+                                  .copyWith(color: p.inkSoft),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: AppSpace.sm),
                 ],
               ),
             ),
           ),
-        if (folder != null)
-          _FolderPath(
-            folder: folder,
-            folders: folders,
-            onSelect: _setFolder,
-            onManage: () => showFolderManageSheet(context, ref, folder),
-          ),
-        if (health.isNotEmpty && filter != VaultFilter.hidden)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.lg,
-              AppSpace.sm,
-              AppSpace.lg,
-              0,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Tooltip(
-                message: l.vaultReviewOpen,
-                child: Semantics(
-                  button: true,
-                  hint: l.vaultReviewOpen,
-                  child: InkWell(
-                    onTap: widget.onOpenSecurity,
-                    borderRadius: AppRadius.pillAll,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: AppSpace.touch,
+          Divider(height: 1, color: p.rule),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                await ref.read(credentialsNotifierProvider.notifier).refresh();
+                await ref.read(foldersNotifierProvider.notifier).refresh();
+              },
+              child: async.isLoading && !async.hasValue
+                  ? const Center(child: CircularProgressIndicator())
+                  : async.hasError
+                  ? _scrollable(
+                      EmptyNote(
+                        icon: Icons.error_outline,
+                        title: l.homeLoadError('${async.error}'),
                       ),
-                      child: Center(
-                        widthFactor: 1,
-                        child: StatePill(
-                          label: l.vaultReviewCount(health.length),
-                          tone: SafetyTone.weak,
-                        ),
+                    )
+                  : shown.isEmpty
+                  ? _scrollable(_empty(l, filter, folder, everything.isEmpty))
+                  : reorder && picking == null
+                  ? _reorderList(shown)
+                  : ListView.separated(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpace.sm,
+                        AppSpace.sm,
+                        AppSpace.sm,
+                        widget.bottomPadding,
+                      ),
+                      itemCount: shown.length,
+                      separatorBuilder: (_, _) => Divider(
+                        height: 1,
+                        indent: AppSpace.md + 40 + AppSpace.md,
+                        color: p.ruleSoft,
+                      ),
+                      itemBuilder: (context, i) => KeyedSubtree(
+                        key: _rowKeys.putIfAbsent(shown[i].id, GlobalKey.new),
+                        child: _row(shown[i], l, health),
                       ),
                     ),
-                  ),
-                ),
-              ),
             ),
           ),
-        if (reorder)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.lg,
-              AppSpace.sm,
-              AppSpace.lg,
-              0,
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.drag_handle, size: 18, color: p.inkSoft),
-                const SizedBox(width: AppSpace.sm),
-                Expanded(
-                  child: Text(
-                    l.homeReorderHint,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium!.copyWith(color: p.inkSoft),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: AppSpace.sm),
-        Divider(height: 1, color: p.rule),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () async {
-              await ref.read(credentialsNotifierProvider.notifier).refresh();
-              await ref.read(foldersNotifierProvider.notifier).refresh();
-            },
-            child: async.isLoading && !async.hasValue
-                ? const Center(child: CircularProgressIndicator())
-                : async.hasError
-                ? _scrollable(
-                    EmptyNote(
-                      icon: Icons.error_outline,
-                      title: l.homeLoadError('${async.error}'),
-                    ),
-                  )
-                : shown.isEmpty
-                ? _scrollable(_empty(l, filter, folder, everything.isEmpty))
-                : reorder && picking == null
-                ? _reorderList(shown)
-                : ListView.separated(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpace.sm,
-                      AppSpace.sm,
-                      AppSpace.sm,
-                      widget.bottomPadding,
-                    ),
-                    itemCount: shown.length,
-                    separatorBuilder: (_, _) => Divider(
-                      height: 1,
-                      indent: AppSpace.md + 40 + AppSpace.md,
-                      color: p.ruleSoft,
-                    ),
-                    itemBuilder: (context, i) => KeyedSubtree(
-                      key: _rowKeys.putIfAbsent(shown[i].id, GlobalKey.new),
-                      child: _row(shown[i], l, health),
-                    ),
-                  ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+
+  /// Escritorio: sin dedo para deslizar la fila de filtros.
+  bool get _wrapPills => switch (Theme.of(context).platform) {
+    TargetPlatform.windows ||
+    TargetPlatform.linux ||
+    TargetPlatform.macOS => true,
+    _ => false,
+  };
 
   /// Envuelve un vacío para que "jalar para refrescar" funcione igual.
   Widget _scrollable(Widget child) => LayoutBuilder(
