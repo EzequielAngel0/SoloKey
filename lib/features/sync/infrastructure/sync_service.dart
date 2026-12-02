@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:nsd/nsd.dart' as nsd;
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
 import 'package:shelf_web_socket/shelf_web_socket.dart';
@@ -49,8 +48,8 @@ class SyncService implements ISyncService {
   final ISecurityService _securityService;
   final SessionManager _sessionManager;
 
-  static const String _serviceType = '_solokey-sync._tcp';
-  // PLA-13: con un celular de anfitrion, Android mantiene el multicast, el Wi-Fi y la pantalla
+  // Sin mDNS (PLA-18): el celular toma IP y puerto del QR; el anuncio con `nsd` no lo escuchaba nadie.
+  // PLA-13: con un celular de anfitrion, Android mantiene el Wi-Fi y la pantalla
   // mientras el servidor corre (android/.../SyncHostHandler.kt).
   static const MethodChannel _hostChannel = MethodChannel('com.solokey/sync_host');
   static const String _kDeviceIdName = 'solokey_device_id';
@@ -76,7 +75,6 @@ class SyncService implements ISyncService {
 
   // Escritorio
   HttpServer? _server;
-  nsd.Registration? _registration;
   // Token del QR: un solo emparejamiento y caduca a los [kPairingTokenLife] (AMENAZAS_V2).
   String? _pairingToken;
   DateTime? _pairingTokenExpires;
@@ -107,7 +105,6 @@ class SyncService implements ISyncService {
 
   // Celular
   _Link? _client;
-  nsd.Discovery? _discovery;
   Timer? _heartbeatTimer;
   Timer? _autoSyncTimer;
   bool _autoReconnect = false;
@@ -144,16 +141,6 @@ class SyncService implements ISyncService {
     _server = await shelf_io.serve(app.call, '0.0.0.0', port);
     await _holdHost(true);
 
-    // mDNS es opcional (en Windows sin Bonjour falla): el QR ya lleva IP y puerto.
-    try {
-      _registration = await nsd.register(
-        nsd.Service(name: 'SoloKey Secure Desktop', type: _serviceType, port: port),
-      );
-    } catch (e) {
-      _registration = null;
-      debugPrint('[SyncService] mDNS no disponible (el QR sigue funcionando): $e');
-    }
-
     _serverEventController.add('server_started');
     return PairingPayload(
       ip: ip,
@@ -166,13 +153,6 @@ class SyncService implements ISyncService {
   @override
   Future<void> stopServer() async {
     _serverEventController.add('server_stopped');
-    final reg = _registration;
-    if (reg != null) {
-      try {
-        await nsd.unregister(reg);
-      } catch (_) {}
-    }
-    _registration = null;
     await _server?.close(force: true);
     _server = null;
     await _holdHost(false);
@@ -376,39 +356,6 @@ class SyncService implements ISyncService {
   // ───────────────────────────────────────────────────────────────────────────
   // CELULAR
   // ───────────────────────────────────────────────────────────────────────────
-
-  Future<void> startDiscovery(
-      void Function(PairingPayload) onDeviceFound) async {
-    if (_discovery != null) await stopDiscovery();
-    try {
-      _discovery = await nsd.startDiscovery(_serviceType);
-    } catch (e) {
-      _discovery = null;
-      _clientEventController.add('error: discovery_unavailable');
-      return;
-    }
-    _discovery!.addListener(() {
-      for (final service in _discovery!.services) {
-        final addresses = service.addresses;
-        final port = service.port;
-        if (addresses != null && addresses.isNotEmpty && port != null) {
-          onDeviceFound(PairingPayload(
-            ip: addresses.first.address,
-            port: port,
-            pairingToken: '', // el token y la llave solo van en el QR
-            desktopPublicKey: '',
-          ));
-        }
-      }
-    });
-  }
-
-  Future<void> stopDiscovery() async {
-    if (_discovery != null) {
-      await nsd.stopDiscovery(_discovery!);
-      _discovery = null;
-    }
-  }
 
   @override
   Future<bool> pairWithDesktop(PairingPayload payload) async {
@@ -1006,7 +953,6 @@ class SyncService implements ISyncService {
   Future<void> dispose() async {
     stopAutoReconnect();
     await stopServer();
-    await stopDiscovery();
     await _closeClient();
     _peers.clear();
     await _serverEventController.close();

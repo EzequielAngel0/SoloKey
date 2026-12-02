@@ -10,7 +10,6 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * PLA-13: el celular como anfitrion de la sync. Mientras el servidor corre:
- * - bloqueo de multicast: el Wi-Fi no descarta las preguntas mDNS que llegan al celular;
  * - bloqueo de Wi-Fi: la radio no entra en ahorro de energia y no se cortan las conexiones;
  * - pantalla encendida: si se apaga, Android pausa la app y el servidor deja de contestar.
  * Lo pide `SyncService.startServer` y lo suelta `stopServer` (canal `com.solokey/sync_host`).
@@ -19,10 +18,6 @@ class SyncHostHandler private constructor(private val activity: Activity) {
 
     private val wifi =
         activity.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-
-    private val multicastLock = wifi.createMulticastLock("SoloKey:syncHost").apply {
-        setReferenceCounted(false)
-    }
 
     // LOW_LATENCY (Android 10+) solo actua con la app al frente y la pantalla encendida, justo el caso.
     @Suppress("DEPRECATION")
@@ -36,22 +31,19 @@ class SyncHostHandler private constructor(private val activity: Activity) {
 
     fun hold() {
         if (held) return
-        multicastLock.acquire()
         wifiLock.acquire()
         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         held = true
     }
 
     fun release() {
-        if (multicastLock.isHeld) multicastLock.release()
         if (wifiLock.isHeld) wifiLock.release()
         activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         held = false
     }
 
-    // Para la E2E: los dos bloqueos y la pantalla, tal como los ve el sistema.
+    // Para la E2E: el bloqueo de Wi-Fi y la pantalla, tal como los ve el sistema.
     private fun state(): Map<String, Boolean> = mapOf(
-        "multicast" to multicastLock.isHeld,
         "wifi" to wifiLock.isHeld,
         "screen" to ((activity.window.attributes.flags and
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0),
