@@ -2859,6 +2859,12 @@ abstract class AppLocalizations {
   /// **'Generar'**
   String get formGenerate;
 
+  /// No description provided for @formGenerateTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar una contraseña'**
+  String get formGenerateTooltip;
+
   /// No description provided for @formTypeLabel.
   ///
   /// In es, this message translates to:
@@ -3351,11 +3357,17 @@ abstract class AppLocalizations {
   /// **'Regenerar'**
   String get genRegenerate;
 
-  /// No description provided for @genLength.
+  /// No description provided for @genLengthLabel.
   ///
   /// In es, this message translates to:
-  /// **'Longitud: {n}'**
-  String genLength(int n);
+  /// **'Largo'**
+  String get genLengthLabel;
+
+  /// No description provided for @genLengthHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Desliza de 8 a 64 o escribe hasta 256'**
+  String get genLengthHint;
 
   /// No description provided for @genGeneratedPassword.
   ///

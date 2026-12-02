@@ -1515,6 +1515,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formGenerate => 'Generate';
 
   @override
+  String get formGenerateTooltip => 'Generate a password';
+
+  @override
   String get formTypeLabel => 'Type';
 
   @override
@@ -1865,9 +1868,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get genRegenerate => 'Regenerate';
 
   @override
-  String genLength(int n) {
-    return 'Length: $n';
-  }
+  String get genLengthLabel => 'Length';
+
+  @override
+  String get genLengthHint => 'Slide from 8 to 64 or type up to 256';
 
   @override
   String get genGeneratedPassword => 'Generated password';

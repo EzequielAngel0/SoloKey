@@ -477,12 +477,30 @@ Future<void> _formFlow(
   expect(pill(l.typePasskey), findsNothing);
   await enterByLabel(tester, l.formTitleLabel, 'Correo');
   await enterByLabel(tester, l.formUserEmailLabel, 'yo@example.com');
-  await _tapTarget(tester, inForm(find.text(l.formGenerate)));
-  final generated = tester
-      .widget<TextField>(fieldByLabel(l.fieldPassword))
-      .controller!
-      .text;
-  expect(generated.length, 16, reason: 'default length, filled at once');
+  // PAN-17: "Generate" inside the field, what is not everyday folded below.
+  expect(inForm(find.text(l.formGenerate)), findsNothing);
+  expect(inForm(find.text(l.formCustomFieldsTitle)), findsNothing);
+  expect(inForm(find.text(l.formMoreOptions)), findsOneWidget);
+  String password() =>
+      tester.widget<TextField>(fieldByLabel(l.fieldPassword)).controller!.text;
+  await _tapTarget(tester, inForm(find.byTooltip(l.formGenerateTooltip)));
+  expect(password().length, 16, reason: 'default length, filled at once');
+  // The exact length is typed, up to 256; while the field holds what was
+  // generated, it generates again with it.
+  final length = inForm(
+    find.descendant(
+      of: find.byType(LengthField),
+      matching: find.byType(TextField),
+    ),
+  );
+  await tester.ensureVisible(length);
+  await tester.enterText(length, '200');
+  await tester.pump();
+  expect(password().length, 200, reason: 'typed length, past the slider');
+  await tester.enterText(length, '16');
+  await tester.pump();
+  final generated = password();
+  expect(generated.length, 16);
   expect(inForm(find.text(l.strengthStrong)), findsOneWidget);
   expect(
     tester

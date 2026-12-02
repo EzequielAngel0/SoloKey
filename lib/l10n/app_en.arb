@@ -491,6 +491,7 @@
   "formPasteApplied": "Authenticator filled from the clipboard",
   "formPasteNoOtpauth": "The clipboard has no authenticator link (otpauth://)",
   "formGenerate": "Generate",
+  "formGenerateTooltip": "Generate a password",
   "formTypeLabel": "Type",
   "formFavorite": "Favorite",
   "formMoreOptions": "More options",
@@ -577,7 +578,8 @@
   "typeSelPasskey": "Passkey",
 
   "genRegenerate": "Regenerate",
-  "genLength": "Length: {n}",
+  "genLengthLabel": "Length",
+  "genLengthHint": "Slide from 8 to 64 or type up to 256",
   "genGeneratedPassword": "Generated password",
   "genUseAndCopy": "Use & copy",
 

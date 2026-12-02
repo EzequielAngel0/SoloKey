@@ -48,8 +48,9 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
   inferior Bóveda · Seguridad · Ajustes y sin pestaña de Favoritas (PAN-2);
   detalle de cada tipo con lo más usado arriba (el código TOTP se copia sin huella; los secretos se revelan y copian con huella
   y se ocultan solos a los 30 s) y las acciones como botones a la vista (PAN-3);
-  formulario de crear y editar con el tipo en pastillas, "Generar" bajo la contraseña, los botones de QR a la vista y lo poco
-  usado plegado en "Más opciones" (PAN-4);
+  formulario de crear y editar con el tipo en pastillas, "Generar" dentro del campo de la contraseña con el largo de 8 a 256
+  (deslizador hasta 64 y el número escribible), los botones de QR a la vista y lo poco usado plegado abajo en "Más
+  opciones", todo sin tarjetas (PAN-4, PAN-17);
   carpetas como filtro de la bóveda: se administran desde una hoja junto a su ruta, se eligen varias credenciales para
   moverlas juntas y en Windows el árbol va en la barra lateral, donde se arrastra una credencial para moverla (PAN-5);
   Seguridad abre en el resumen de salud y la lista por estado (comprometidas, débiles, repetidas, por cambiar): cada conteo

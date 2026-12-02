@@ -574,6 +574,7 @@
   "formPasteApplied": "Autenticador rellenado desde el portapapeles",
   "formPasteNoOtpauth": "El portapapeles no tiene un enlace de autenticador (otpauth://)",
   "formGenerate": "Generar",
+  "formGenerateTooltip": "Generar una contraseña",
   "formTypeLabel": "Tipo",
   "formFavorite": "Favorita",
   "formMoreOptions": "Más opciones",
@@ -682,10 +683,8 @@
   "typeSelPasskey": "Passkey",
 
   "genRegenerate": "Regenerar",
-  "genLength": "Longitud: {n}",
-  "@genLength": {
-    "placeholders": { "n": { "type": "int" } }
-  },
+  "genLengthLabel": "Largo",
+  "genLengthHint": "Desliza de 8 a 64 o escribe hasta 256",
   "genGeneratedPassword": "Contraseña generada",
   "genUseAndCopy": "Usar y Copiar",
 

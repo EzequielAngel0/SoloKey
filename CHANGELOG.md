@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PAN-17, formulario de credencial sin tarjetas (2026-12-02)**: los campos directo sobre el papel, Organización con
+  `PaperSection` y "Más opciones" plegado abajo como una fila entre dos líneas finas (sin caja). "Generar" va dentro del
+  campo de la contraseña (`SecretField.onGenerate`, "Generar una contraseña") y el largo es `LengthField` de DIS-16:
+  deslizador de 8 a 64 y el número escribible hasta 256. `PasswordGeneratorPanel` llama a `generate()` por `GlobalKey`
+  y, con `showButton` (el generador de Seguridad), sigue con su botón; los dos usan el largo nuevo. Textos `genLengthLabel`,
+  `genLengthHint` y `formGenerateTooltip` en es y en; fuera `genLength`. E2E: `vault_e2e_test` genera desde el campo,
+  escribe 200 en el largo (se regenera con 200) y comprueba "Más opciones" plegado.
 - **PAN-16, primer uso sin tarjetas (2026-12-02)**: `AccessLayout` pone los tres pasos directo sobre el papel también en
   escritorio y tableta (sin el margen interior que dejaba la tarjeta, ADR-0014), y el código de recuperación de
   `RecoveryCodeConfirm` (primer uso y tras migrar) va en `SecretBlock` de DIS-15, entre dos líneas finas con copiar a la
