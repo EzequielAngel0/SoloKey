@@ -22,8 +22,7 @@
 
 ## 1. B2 — Emparejamiento inicial por QR (regresión)
 
-- [ ] PC: abrir **Sincronizar** → debe aparecer el **QR** (aunque el mDNS no
-      esté disponible: el fallo de Bonjour ya no bloquea el QR).
+- [ ] PC: abrir **Sincronizar** → debe aparecer el **QR**.
 - [ ] Verificar que la IP mostrada bajo el QR es la del adaptador Wi-Fi/Ethernet
       real (no una IP de VPN/WSL/VirtualBox). Si hay varias, elegir la correcta.
 - [ ] Celular: **Sincronizar → Escanear QR** → escanear → debe quedar

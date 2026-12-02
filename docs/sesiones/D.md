@@ -7,12 +7,11 @@ el host).
 ## Aprobado, para desarrollar (en orden)
 
 Aprobado por el dueño el 2026-11-30, al cerrar la sesión de PLA-12 a 14 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
-PLA-15 y PLA-17 (corte de la v2.0.0) y PLA-16 hechos el 2026-11-30; quedan PLA-18 y PLA-9.
+PLA-15 y PLA-17 (corte de la v2.0.0) y PLA-16 hechos el 2026-11-30; PLA-18 sin `nsd` el 2026-12-02 (`workmanager` y `desktop_drop`, en espera); queda PLA-9.
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | PLA-18 | `nsd`, `desktop_drop` y `workmanager` con el plugin de Kotlin que AGP 9 va a quitar: subirlos o reemplazarlos | M | ☐ | [PLA-16 a 18](#pla-16-a-18) |
-| 2 | PLA-9 | `flutter_secure_storage` 11 (destrabado: el celular del dueño abrió develop con la 10 el 2026-11-30) | S | ☐ | [PLA-9 y PLA-10](#pla-9-y-pla-10) |
+| 1 | PLA-9 | `flutter_secure_storage` 11 (destrabado: el celular del dueño abrió develop con la 10 el 2026-11-30) | S | ☐ | [PLA-9 y PLA-10](#pla-9-y-pla-10) |
 
 ## Hecho, falta el dueño
 
@@ -29,7 +28,8 @@ Nada.
 | ID | Qué | Esf. | Lo destraba |
 |---|---|---|---|
 | PLA-2 | Empaquetado macOS, Linux e iOS | XL | Hardware; diferido por el dueño |
-| PLA-11 | `desktop_drop` 0.9 (API `onDrop` con `items`; el cambio está en [PLA-9 y PLA-10](#pla-9-y-pla-10)) | S | Una `file_picker` que acepte `cross_file` 0.4 (la 13.4.1 fija la 0.3) |
+| PLA-11 | `desktop_drop` 0.9 (API `onDrop` con `items`; el cambio está en [PLA-9 y PLA-10](#pla-9-y-pla-10)). La 0.9.2 ya no aplica el plugin de Kotlin: cierra también esa parte de PLA-18 | S | Una `file_picker` que acepte `cross_file` 0.4 (la 13.4.1 fija la 0.3) |
+| PLA-18 | `workmanager_android` aplica el plugin de Kotlin que Flutter va a dejar de compilar ([detalle](#pla-16-a-18)) | S | Una versión sin él (issue #747 abierta arriba); si Flutter lo rompe antes, WorkManager propio en Kotlin |
 
 ## Necesita de otros carriles
 
@@ -54,8 +54,13 @@ Nada.
 - PLA-17: `local_notifier` 0.1.6 fija el AUMID con su `appName` y creaba el acceso roto de PLA-12. `flutter_local_notifications`
   ya compila su parte de Windows (`flutter_local_notifications_windows`, ver PLA-10); los avisos de escritorio viven en
   `lib/core/services/notification_service.dart`. Probar el aviso y su icono con el instalador.
-- PLA-18: el aviso sale en cada build de Android con AGP 9 (PLA-10). Mirar si hay versión nueva de cada uno; si no, issue arriba
-  o reemplazo (sync de C para `nsd`, rotación para `workmanager`).
+- PLA-18: el aviso de KGP sale en cada build de Android con AGP 9 (PLA-10). `nsd` se quitó el 2026-12-02: el anuncio mDNS no
+  lo escuchaba nadie (nunca se llamó a `startDiscovery`; el celular toma IP y puerto del QR), y con él el bloqueo de multicast
+  de PLA-13 y el permiso `CHANGE_WIFI_MULTICAST_STATE`. Quedan dos, sin arreglo en nuestras manos hoy:
+  - `desktop_drop`: la 0.9.2 lo quita (PR #547 de MixinNetwork), pero subir es PLA-11 y espera a `file_picker`.
+  - `workmanager` 0.10: sin versión que lo quite. Arriba, issue #747 abierta (2026-11-25) y PR #744 cerrada sin merge. Si un
+    Flutter nuevo deja de compilar con él antes de que salga, la rotación pasa a un WorkManager propio en Kotlin (solo
+    Android, por un canal en `MainActivity.kt`).
 
 ### PLA-9 y PLA-10
 

@@ -573,6 +573,11 @@ versión viven en la página de Releases de GitHub.
 
 ### Cambiado
 
+- **PLA-18, fuera `nsd` (2026-12-02)**: el anuncio mDNS del anfitrión no lo escuchaba nadie (la app nunca llamó a
+  `startDiscovery`; el celular toma IP y puerto del QR y los guarda para reconectar). Se quitan `nsd` y sus cinco paquetes de
+  plataforma, el bloqueo de multicast de `SyncHostHandler` (PLA-13) y el permiso `CHANGE_WIFI_MULTICAST_STATE`; `sync_v2_test`
+  espera `{wifi, screen}`. El aviso de AGP 9 ya no nombra `nsd_android`; quedan `desktop_drop` (con PLA-11) y `workmanager`
+  (sin versión arriba), en espera en `docs/sesiones/D.md`.
 - **PLA-16, el CI cancela lo viejo (2026-11-30)**: `concurrency` en `tests.yml` por flujo y rama (o número de PR) con
   `cancel-in-progress` salvo en `main`: un push nuevo a `develop` o a una PR ya no deja correr la corrida anterior entera.
 - **PLA-17, avisos de Windows sin `local_notifier` (2026-11-30)**: `NotificationService` muestra los avisos de sync y de

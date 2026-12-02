@@ -125,7 +125,7 @@ código para lo que no es TOTP, el doble cifrado y las lápidas; fuzz `totp_camp
 |---|---|
 | Emparejar | El escritorio levanta un servidor WebSocket (Shelf) desde el puerto 8283 y muestra el QR v2 `{v:2, ip, port, token, pub}`: su llave estática Noise y un token de **un uso que caduca a los 10 min** (otro celular, QR nuevo). Un celular también puede ser anfitrión de otro celular (PAN-19), solo mientras tiene Sincronización abierta |
 | Canal | Noise IK del núcleo (§5.1): el celular manda `{id, name, kind, token}` cifrado (`kind`: `computer` o `phone`, PAN-19) en el primer mensaje; el escritorio fija la llave del celular (`solokey_sync2_peers`) y el celular la del escritorio (`solokey_sync2_desktop`). La identidad de cada equipo vive en `solokey_sync2_identity` |
-| Transporte | `ws://` binario en la LAN con **todo el canal cifrado**; en claro solo el saludo `SKS2` y el descubrimiento. Por conexión, una cola (`_Link.serial`) mantiene el orden de las tramas |
+| Transporte | `ws://` binario en la LAN con **todo el canal cifrado**; en claro solo el saludo `SKS2`. Sin mDNS: IP y puerto salen del QR y se guardan para reconectar (PLA-18). Por conexión, una cola (`_Link.serial`) mantiene el orden de las tramas |
 | Reconectar | Sin QR: el mismo IK con la llave ya fijada; latido de 20 s y reconexión automática |
 | Mensajes | Byte 0 = delta del núcleo, 1 = control JSON (`remote_unlock_token`, `approval_request`, `sync_request`, `wifi_unlock`, `ping`...). Cualquiera arranca una ronda (`SyncSession.start`); el otro contesta solo (`onFrame` + `process`). Un par v1 recibe el aviso y no se mezcla nada |
 | Desbloqueo remoto | El escritorio guarda su clave envuelta con un token (DUK) que tiene el celular; el celular lo manda por el canal (`wifi_unlock`) y el escritorio abre con `vaultOpenWithKey`. La contraseña nunca viaja. Solo un anfitrión computadora registra el DUK (PAN-19) |
@@ -136,7 +136,7 @@ Una v1 y una v2 no sincronizan: hay que actualizar los dos y volver a emparejar.
 ### 5.1 Núcleo de la sync (Rust, NUC-3)
 
 `rust/solokey-core/src/sync/` ([ADR-0010](../adr/0010-sync-v2-canal-cifrado.md)), **sin E/S**: Flutter mueve los bytes (WebSocket
-binario, descubrimiento, QR) y guarda la identidad del equipo y las llaves fijadas de sus pares en el almacén seguro.
+binario y QR) y guarda la identidad del equipo y las llaves fijadas de sus pares en el almacén seguro.
 
 | Pieza | Cómo |
 |---|---|
@@ -152,7 +152,7 @@ binario, descubrimiento, QR) y guarda la identidad del equipo y las llaves fijad
 
 | Plataforma | Qué tiene propio |
 |---|---|
-| Android | Autofill del sistema (`AutofillService`, canal `com.solokey/autofill`), `FLAG_SECURE`, WorkManager para la rotación, cámara para QR, anfitrión de la sync (`SyncHostHandler`, canal `com.solokey/sync_host`: multicast, Wi-Fi y pantalla encendida mientras el servidor corre, PLA-13) |
+| Android | Autofill del sistema (`AutofillService`, canal `com.solokey/autofill`), `FLAG_SECURE`, WorkManager para la rotación, cámara para QR, anfitrión de la sync (`SyncHostHandler`, canal `com.solokey/sync_host`: Wi-Fi y pantalla encendida mientras el servidor corre, PLA-13) |
 | Windows | Instancia única, ventana y bandeja sobre `nativeapi` (`lib/app/desktop_window.dart`), autoarranque (`lib/app/autostart.dart`), Windows Hello, atajos globales, barra lateral y teclado del escritorio (`lib/core/presentation/layouts/desktop_main_layout.dart`: los `AppShortcut` en un `Focus.onKeyEvent`, flechas y Esc), paleta Ctrl+K y Quick-Fill por portapapeles (la misma paleta, `command_palette.dart`), captura de QR de la pantalla, instalador Inno Setup |
 | macOS, Linux, iOS | Sin empaquetar (PLA-2); guía de iOS en [`../publicacion/IOS.md`](../publicacion/IOS.md) |
 
