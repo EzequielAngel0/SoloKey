@@ -116,6 +116,7 @@ imagen si falta, copia el árbol dentro del contenedor (como `ci-linux.ps1`) y d
 | Para | Comando |
 |---|---|
 | APK release | `.\tool\build.ps1` → `build\podman\app-release.apk` |
+| APK "SoloKey develop" (PLA-15) | `.\tool\build.ps1 -Develop` → `build\podman\SoloKey-develop.apk`: id `com.angelezequiel.solokey.develop` y ese nombre, con su propia bóveda; se instala junto a la app publicada sin tocarla (firmado como el release). Gradle lo toma de `SOLOKEY_DEVELOP=1` |
 | Entregable de Android | `.\build_release.ps1 -Target android [-Aab] [-Obfuscate]` (usa `tool\build.ps1`; Windows e Inno siguen en el host) |
 | Otra cosa | `.\tool\build.ps1 -Comando '<bash>'`; lo que se copie a `$SALIDA` sale en `build\podman\` (o en `-Salida <carpeta>`) |
 | E2E de Android | `.\tool\build.ps1 -E2e`: `integration_test/` en un emulador **nuevo dentro del contenedor** (KVM de la VM de Podman), el mismo que usa el job `e2e-android` del CI. Nace vacío y muere con el contenedor: no toca el emulador ni el celular del host. Corre un archivo por vez e instala antes con `adb install -g` (`flutter test` la desinstala al acabar cada archivo). Con `SOLOKEY_DATA_DIR` la app ya no pide el permiso de notificaciones (PAN-6), así que su diálogo no tapa la prueba aunque falte `-g`. Si falla, deja el logcat en `build\podman\logcat.txt`. `-Pruebas integration_test/<archivo>.dart` corre solo ese (PLA-13). `tableta_test` (PAN-15, solo Android) pone tamaños de tableta y plegable en ese mismo emulador con `tester.view` |

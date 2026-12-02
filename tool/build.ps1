@@ -41,6 +41,11 @@
   de rotacion debug -> release (solokey.lineage). Si ya existe, no hace nada: regenerarla dejaria los
   celulares sin poder actualizar. El duenio respalda la carpeta entera, fuera del equipo y del repo.
 
+.PARAMETER Develop
+  APK "SoloKey develop" (PLA-15): id com.angelezequiel.solokey.develop y ese nombre, con su propia
+  boveda; se instala junto a la app publicada sin tocarla. Sale firmado como el release, en
+  <Salida>\SoloKey-develop.apk. Con -Comando, solo exporta SOLOKEY_DEVELOP=1 para Gradle.
+
 .PARAMETER Salida
   Carpeta del host montada con escritura en /out. Por defecto build\podman del repo.
 
@@ -57,6 +62,7 @@
   .\tool\build.ps1
   .\tool\build.ps1 -Nucleo
   .\tool\build.ps1 -E2e
+  .\tool\build.ps1 -Develop
   .\tool\build.ps1 -Comando 'flutter build apk --debug && cp build/app/outputs/flutter-apk/*.apk $SALIDA/'
 #>
 [CmdletBinding()]
@@ -66,11 +72,13 @@ param(
   [switch]$E2e,
   [string]$Pruebas = 'integration_test/*_test.dart',
   [switch]$GenerarLlave,
+  [switch]$Develop,
   [string]$Salida = '',
   [switch]$Reconstruir
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Develop -and ($Nucleo -or $E2e -or $GenerarLlave)) { throw '-Develop solo va con el APK (o con -Comando).' }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $yml = Get-Content -LiteralPath (Join-Path $repo '.github\workflows\tests.yml') -Raw
 $ver = ([regex]::Match($yml, "flutter-version:\s*'([^']+)'")).Groups[1].Value
@@ -147,6 +155,8 @@ if [ "$fallo" -ne 0 ]; then adb logcat -d > "$SALIDA/logcat.txt"; echo "logcat d
   # Va dentro de bash: solo rutas y comodines.
   if ($Pruebas -notmatch '^[A-Za-z0-9_./* -]+$') { throw "-Pruebas no valido: $Pruebas" }
   $Comando = $Comando.Replace('__PRUEBAS__', $Pruebas)
+} elseif ($Develop -and -not $Comando) {
+  $Comando = 'flutter build apk --release && cp build/app/outputs/flutter-apk/app-release.apk "$SALIDA/SoloKey-develop.apk" && firmar "$SALIDA/SoloKey-develop.apk"'
 } elseif (-not $Comando) {
   $Comando = 'flutter build apk --release && cp build/app/outputs/flutter-apk/app-release.apk "$SALIDA/" && firmar "$SALIDA/app-release.apk"'
 }
@@ -154,6 +164,7 @@ if [ "$fallo" -ne 0 ]; then adb logcat -d > "$SALIDA/logcat.txt"; echo "logcat d
 $funciones = @'
 APKSIGNER="$(ls -d /opt/android-sdk/build-tools/*/ | sort -V | tail -1)apksigner"
 if [ -f /firma/key.properties ]; then export SOLOKEY_KEY_PROPERTIES=/firma/key.properties; fi
+__DEVELOP__
 # firmar <apk>: re-firma en su lugar con la debug (v1/v2) y la de release con su rotacion (v3).
 firmar() {
   if [ ! -f /firma/key.properties ]; then echo "[firma] AVISO: sin llave de release, $(basename "$1") queda con la llave debug"; return 0; fi
@@ -165,6 +176,11 @@ firmar() {
   echo "[firma] $(basename "$1"): debug para Android 8 o menos, release con rotacion para Android 9+"
 }
 '@
+
+# PLA-15: build.gradle.kts lee SOLOKEY_DEVELOP para el id .develop y el nombre "SoloKey develop".
+$exportDevelop = ''
+if ($Develop) { $exportDevelop = 'export SOLOKEY_DEVELOP=1' }
+$funciones = $funciones.Replace('__DEVELOP__', $exportDevelop)
 
 if ($GenerarLlave) {
   $bash = "set -eo pipefail`n$funciones`n$Comando`n"

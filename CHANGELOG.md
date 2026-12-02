@@ -9,6 +9,11 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-15, APK "SoloKey develop" aparte (2026-11-30)**: `.\tool\build.ps1 -Develop` exporta `SOLOKEY_DEVELOP=1` y
+  `build.gradle.kts` pone `applicationIdSuffix = ".develop"` y el nombre "SoloKey develop" (`manifestPlaceholders`, el
+  manifiesto usa `${appLabel}` en la app y en el servicio de autofill). Sale `build\podman\SoloKey-develop.apk`, firmado con
+  `firmar` como el release: se instala junto a la app publicada, con su propia bóveda, sin tocarla. Sin la variable, todo
+  igual que antes.
 - **SEG-3, repaso del modelo de amenazas contra la v2 (2026-11-30)**: cada fila de `docs/seguridad/AMENAZAS_V2.md` tiene
   ahora el estado en la v2 (`develop` en `db71707`) y su prueba (`cargo test`, E2E o fuzz), o ✗/◐ con su hallazgo. Seis
   hallazgos nuevos en `SEGURIDAD.md`: SEC-013 (la clave sale a Dart en la biometría, el autofill y el desbloqueo remoto, este

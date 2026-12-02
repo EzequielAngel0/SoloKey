@@ -33,8 +33,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // APK "SoloKey develop" (PLA-15): con SOLOKEY_DEVELOP=1 (tool/build.ps1 -Develop) sale otra app, id .develop y su
+    // propia boveda, que se instala junto a la publicada. Sin la variable, el id y el nombre de siempre.
+    val develop = System.getenv("SOLOKEY_DEVELOP") == "1"
+
     defaultConfig {
         applicationId = "com.angelezequiel.solokey"
+        if (develop) applicationIdSuffix = ".develop"
+        manifestPlaceholders["appLabel"] = if (develop) "SoloKey develop" else "SoloKey"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
