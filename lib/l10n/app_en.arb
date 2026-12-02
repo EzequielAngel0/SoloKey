@@ -192,7 +192,7 @@
   "navSettings": "Settings",
   "navCredentials": "Credentials",
   "navFolders": "Folders",
-  "navFavorites": "Favourites",
+  "navFavorites": "Favorites",
   "navVault": "Vault",
   "navSecurity": "Security",
 
@@ -240,8 +240,8 @@
   "commonErrorDetail": "Error: {msg}",
 
   "detailNotFound": "Credential not found",
-  "detailRemoveFavorite": "Remove from favourites",
-  "detailAddFavorite": "Add to favourites",
+  "detailRemoveFavorite": "Remove from favorites",
+  "detailAddFavorite": "Add to favorites",
   "detailViewHistory": "View password history",
   "detailDeleteTitle": "Delete credential",
   "detailDeleteBody": "Delete \"{title}\"? This action cannot be undone.",
@@ -294,7 +294,7 @@
   "totpClipboardLabel": "Verification code",
   "totpInvalid": "Invalid",
 
-  "a11yFavorite": "Favourite",
+  "a11yFavorite": "Favorite",
   "a11yDoubleEncrypted": "Double-encrypted",
 
   "historyTitle": "History",
@@ -427,7 +427,7 @@
   "formSecureContentHint": "Write your private note here…",
   "formNotesHint": "Optional — add context or reminders",
   "formContentRequired": "Content is required",
-  "formSectionOrganization": "Organisation",
+  "formSectionOrganization": "Organization",
   "formFolderLabel": "Folder",
   "formMainVault": "Main vault",
   "formHintPassword": "e.g. Netflix, GitHub, Gmail",
@@ -562,7 +562,7 @@
   "folderSelectTitle": "Select folder",
   "folderNewRootShort": "New root",
   "folderNoneMainVault": "None (Main vault)",
-  "favoriteToggleLabel": "Mark as favourite",
+  "favoriteToggleLabel": "Mark as favorite",
 
   "commonEdit": "Edit",
   "cardCopyUser": "Copy username",
@@ -696,7 +696,7 @@
   "secureFilesNoResults": "No results for your search",
   "secureFilesMove": "Move to folder",
   "secureFilesMoveTitle": "Move to folder",
-  "secureFilesFavorite": "Favourite",
+  "secureFilesFavorite": "Favorite",
   "secureFilesDropHint": "Drop the files here to keep them encrypted",
   "secureFilesAddedCount": "Added {count} file(s)",
   "secureFilesTooLarge": "\"{name}\" exceeds the {limit} limit and was skipped",

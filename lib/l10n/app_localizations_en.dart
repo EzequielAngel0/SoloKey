@@ -625,7 +625,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navFolders => 'Folders';
 
   @override
-  String get navFavorites => 'Favourites';
+  String get navFavorites => 'Favorites';
 
   @override
   String get navVault => 'Vault';
@@ -754,10 +754,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailNotFound => 'Credential not found';
 
   @override
-  String get detailRemoveFavorite => 'Remove from favourites';
+  String get detailRemoveFavorite => 'Remove from favorites';
 
   @override
-  String get detailAddFavorite => 'Add to favourites';
+  String get detailAddFavorite => 'Add to favorites';
 
   @override
   String get detailViewHistory => 'View password history';
@@ -915,7 +915,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totpInvalid => 'Invalid';
 
   @override
-  String get a11yFavorite => 'Favourite';
+  String get a11yFavorite => 'Favorite';
 
   @override
   String get a11yDoubleEncrypted => 'Double-encrypted';
@@ -1314,7 +1314,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formContentRequired => 'Content is required';
 
   @override
-  String get formSectionOrganization => 'Organisation';
+  String get formSectionOrganization => 'Organization';
 
   @override
   String get formFolderLabel => 'Folder';
@@ -1829,7 +1829,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folderNoneMainVault => 'None (Main vault)';
 
   @override
-  String get favoriteToggleLabel => 'Mark as favourite';
+  String get favoriteToggleLabel => 'Mark as favorite';
 
   @override
   String get commonEdit => 'Edit';
@@ -2265,7 +2265,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get secureFilesMoveTitle => 'Move to folder';
 
   @override
-  String get secureFilesFavorite => 'Favourite';
+  String get secureFilesFavorite => 'Favorite';
 
   @override
   String get secureFilesDropHint =>
