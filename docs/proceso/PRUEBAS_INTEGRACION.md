@@ -95,6 +95,7 @@ backup antes y restaura después** (snapshot con hash → tests → restore en `
 ```powershell
 .\run_integration_tests.ps1                 # app_boot + migracion_v1 + vault_e2e ×2 (anti-flaky), con backup/restore
 .\run_integration_tests.ps1 -SkipDestructive # app_boot + migracion_v1 (solo la carpeta aislada)
+.\run_integration_tests.ps1 -Solo vault_e2e_test.dart -Veces 5  # un archivo N veces seguidas (cazar un flake, CAL-6)
 ```
 
 El script cierra cualquier `SoloKey.exe` abierto, snapshotea `vault_guard_db.sqlite`
@@ -185,12 +186,15 @@ unlock, biometría vs. contraseña) y devuelve el índice del que apareció.
     await tester.tap(finder);
   }
   ```
-- **Volver a escribir en un campo ya usado: tócalo antes** (CAL-1, 2026-11-29). `enterText` solo pide el
-  teclado si el probador cree que el campo no tiene el foco; si un paso intermedio se lo quitó
-  (`FocusManager.instance.primaryFocus?.unfocus()` antes de tocar un botón), el texto no llega a ningún
-  campo y la prueba falla más adelante con un error que no apunta ahí. `tester.tap(campo)` antes de
-  `enterText`, y comprobar `controller.text` después (sin imprimirlo si es un secreto). Así lo hace
-  `_escribir` en `integration_test/letra_200_test.dart`.
+- **Escribir siempre con `escribir` (o `enterByLabel`) de `support/e2e_helpers.dart`, nunca con `enterText`**
+  (CAL-6, 2026-11-30). En `integration_test` no hay teclado de prueba registrado: `enterText` manda el texto con el
+  cliente `-1`, que el framework entrega a la conexión de teclado abierta, sea del campo que sea, y sin conexión se
+  pierde. `showKeyboard` solo la abre si el probador cree que el campo cambió (`binding.focusedEditable`): al volver
+  al mismo campo tras perder el foco, el texto no llega (comprobado en Windows con una prueba temporal: la forma
+  vieja pierde la segunda escritura). Tampoco sirve escribir mientras la pantalla del campo entra o sale: la ruta
+  que se anima hacia atrás no acepta toques ni foco y el toque cae en la de abajo (rojo de `e2e-android` del
+  2026-11-30). `escribir` espera la ruta quieta y arriba, fuerza la conexión, comprueba lo que quedó (hasta tres
+  intentos) y al fallar dice el largo, nunca el valor.
 - **En el celular, la letra grande deja filas sin construir** (CAL-1, 2026-11-30). Al 200 % solo caben dos o
   tres filas y la lista es perezosa: `find.text` no ve las de abajo, y `ensureVisible` tampoco, porque la fila no
   existe. `scrollUntilVisible` sobre el primer `Scrollable` tampoco sirve: suele ser la fila horizontal de filtros

@@ -579,6 +579,16 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **CAL-6, el flake de escribir en las E2E (2026-12-02)**: en `integration_test` no hay teclado de prueba registrado y
+  `enterText` manda el texto con el cliente `-1`, que el framework entrega a la conexión de teclado abierta; sin conexión
+  (el foco se fue y volvió al mismo campo, y `showKeyboard` no la reabre porque `binding.focusedEditable` no cambió) o con
+  la pantalla del campo aún animándose (no acepta toques ni foco), el texto se perdía (rojo de `e2e-android`, run
+  46504392776). `escribir` (`support/e2e_helpers.dart`) espera la ruta quieta y arriba, olvida el campo anterior para
+  forzar la conexión, espera el foco, escribe y comprueba lo que quedó, hasta tres intentos; al fallar dice el largo y el
+  foco, nunca el valor. `enterByLabel`, `_type` de `vault_e2e` y las búsquedas y la paleta pasan por ahí.
+  `reanudarSiFuera` sale a `e2e_helpers`. `run_integration_tests.ps1 -Solo <archivo> -Veces N` corre un archivo N veces
+  y dice cuántas verdes. Rojo visto con una prueba temporal en Windows (la forma vieja pierde la segunda escritura, la
+  nueva no); `vault_e2e` 5 de 5 en Windows (develop sin el cambio, 3 de 3 esa mañana) y 5 de 5 en Android (emulador de Podman).
 - **Filtros de la bóveda en escritorio y el inglés mezclado (pedido de la general, capturas del dueño 2026-11-30; 2026-12-02)**:
   la fila de pastillas se deslizaba de lado y con el ratón no se llegaba a lo que no cabía ("Order: ma..." cortada en
   Windows); en escritorio ahora bajan a otra línea (`Wrap`) y en el celular siguen deslizándose. `app_en.arb` tenía 7

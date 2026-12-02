@@ -37,6 +37,13 @@
 .PARAMETER SkipDestructive
   Corre solo app_boot_test.dart (no toca el vault). Seguro en cualquier equipo.
 
+.PARAMETER Solo
+  Corre solo ese archivo de integration_test (por ejemplo vault_e2e_test.dart), con datos aislados y las banderas de
+  las E2E que borran. Con -Veces lo repite y dice cuantas salieron verdes (CAL-6: medir un flake).
+
+.PARAMETER Veces
+  Cuantas veces correr -Solo (por defecto 1). Corre todas aunque una falle.
+
 .PARAMETER KeepBackup
   No borra el directorio de backup al terminar (por defecto se conserva igual;
   este switch existe para dejarlo explicito).
@@ -44,10 +51,13 @@
 .EXAMPLE
   .\run_integration_tests.ps1
   .\run_integration_tests.ps1 -SkipDestructive
+  .\run_integration_tests.ps1 -Solo vault_e2e_test.dart -Veces 5
 #>
 [CmdletBinding()]
 param(
   [switch]$SkipDestructive,
+  [string]$Solo,
+  [int]$Veces = 1,
   [switch]$KeepBackup
 )
 
@@ -88,6 +98,20 @@ $failed = $false
 $restoreErrors = @('no se llego a restaurar')
 try {
   Push-Location $repo
+  if ($Solo) {
+    $archivo = 'integration_test/' + (Split-Path -Leaf $Solo)
+    if (-not (Test-Path -LiteralPath (Join-Path $repo $archivo))) { throw "No existe $archivo" }
+    $verdes = 0
+    for ($i = 1; $i -le $Veces; $i++) {
+      Stop-SoloKey
+      Write-Host "[test] $archivo (corrida $i/$Veces)" -ForegroundColor Cyan
+      & flutter test $archivo -d windows `
+          --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso" `
+          "--dart-define=SOLOKEY_V1_VECTORS=$(Join-Path $repo 'vectores\v1')"
+      if ($LASTEXITCODE -eq 0) { $verdes++ } else { $failed = $true }
+    }
+    Write-Host "[test] $archivo`: $verdes de $Veces verdes" -ForegroundColor Cyan
+  } else {
   Write-Host "[test] app_boot_test.dart (no destructivo)" -ForegroundColor Cyan
   & flutter test integration_test/app_boot_test.dart -d windows "--dart-define=SOLOKEY_DATA_DIR=$iso"
   if ($LASTEXITCODE -ne 0) { $failed = $true }
@@ -119,6 +143,7 @@ try {
           --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso"
       if ($LASTEXITCODE -ne 0) { $failed = $true; break }
     }
+  }
   }
 }
 finally {

@@ -255,7 +255,8 @@ void main() {
         final paleta = find.byType(CommandPanel);
         await _conCtrl(tester, LogicalKeyboardKey.keyK);
         await waitFor(tester, paleta);
-        await tester.enterText(
+        await escribir(
+          tester,
           find.descendant(of: paleta, matching: find.byType(TextField)),
           'Banco',
         );
@@ -518,18 +519,9 @@ Future<void> _esperarQueSeVaya(WidgetTester tester, Finder f) async {
   fail('Sigue en pantalla tras 10 s: $f');
 }
 
-/// Toca el campo y escribe, como una persona. `enterText` solo pide el teclado si el probador cree que el
-/// campo no tiene el foco: si otro paso se lo quito (`unfocus` antes de tocar un boton), lo escrito no llega
-/// a ningun campo. Tocarlo antes lo enfoca de verdad.
-Future<void> _escribir(WidgetTester tester, String label, String texto) async {
-  final campo = fieldByLabel(label);
-  await tester.ensureVisible(campo);
-  await tester.tap(campo);
-  await tester.pump(const Duration(milliseconds: 100));
-  await tester.enterText(campo, texto);
-  await tester.pump();
-  _esperaTexto(tester, label, texto);
-}
+/// Escribe como una persona y comprueba que quedo, sin imprimir el valor (`escribir`, CAL-6).
+Future<void> _escribir(WidgetTester tester, String label, String texto) =>
+    enterByLabel(tester, label, texto);
 
 /// Falla si el campo [label] no tiene [texto] (sin imprimir lo que tiene: es una maestra).
 void _esperaTexto(WidgetTester tester, String label, String texto) {

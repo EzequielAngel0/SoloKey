@@ -193,14 +193,8 @@ Future<List<String>> _sembrar(WidgetTester tester) async {
   return [for (final r in registros) r.title];
 }
 
-Future<void> _escribir(WidgetTester tester, String label, String texto) async {
-  final campo = fieldByLabel(label);
-  await tester.ensureVisible(campo);
-  await tester.tap(campo);
-  await tester.pump(const Duration(milliseconds: 100));
-  await tester.enterText(campo, texto);
-  await tester.pump();
-}
+Future<void> _escribir(WidgetTester tester, String label, String texto) =>
+    enterByLabel(tester, label, texto);
 
 Future<void> _tocar(WidgetTester tester, String texto) async {
   FocusManager.instance.primaryFocus?.unfocus();

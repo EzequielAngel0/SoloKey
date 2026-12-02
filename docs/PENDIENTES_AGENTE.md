@@ -32,7 +32,7 @@ Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice
 | D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto, PLA-15 ✓ APK develop aparte, PLA-17 ✓ avisos de Windows (falta que el dueño vea el aviso, con el "SoloKey develop" de Windows de PLA-19 para no tocar su bóveda real) | ✓ (2026-11-30) |
 | E | CAL-1 completo (cada pantalla al 200 % y en dos temas): C cerró PAN-12 (y PAN-13 en el mismo recorrido): E lo revisa y lo cierra | ◐ |
 | Dueño | Revisar la app en la PC y en el emulador con [`proceso/PRUEBAS_EN_DISPOSITIVOS.md`](proceso/PRUEBAS_EN_DISPOSITIVOS.md); DUE-3 (llave de firma) y DUE-7 (`.skvault`) | ☐ |
-| General | PR `develop` → `main`, `.uild_release.ps1` y [`publicacion/PUBLICAR.md`](publicacion/PUBLICAR.md), con su permiso | ⊘ |
+| General | PR `develop` → `main`, `.\build_release.ps1` y [`publicacion/PUBLICAR.md`](publicacion/PUBLICAR.md), con su permiso | ⊘ |
 
 
 **Flutter 3.50.1 desde el 2026-11-28 (PLA-10)**: el equipo y `develop` usan 3.50.1, con `material_ui` en vez de
@@ -175,7 +175,7 @@ SESION E de SoloKey (Calidad y seguridad). Desarrollas COMPLETO lo aprobado de t
 Worktree: git worktree add ..\SoloKey-E -b test/e-<id> origin/develop.
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/E.md, docs/seguridad/AMENAZAS_V2.md, docs/adr/0011 y 0012,
 docs/proceso/PRUEBAS.md y PRUEBAS_INTEGRACION.md. ListAgents y avisa que eres el carril E.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) que se hace hoy, en el orden de docs/sesiones/E.md: CAL-6 (flake de
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) que se hace hoy, en el orden de docs/sesiones/E.md: CAL-6 ✓ (flake de
 escribir en vault_e2e), CAL-8 (E2E de portapapeles y bloqueo) y CAL-9 (canario
 de secretos en los logs). CAL-1: si C cerro PAN-12, revisa que letra_200_test cubra cada pantalla y cierralo.
 AL TERMINAR, propon 3 a 5 mejoras (comprobando que no existen) como ◇ en E.md y con AskUserQuestion.
@@ -197,4 +197,4 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada aprobado (DIS-15 a 20 y alias ✓); borrar `PaperCard` cuando C cierre PAN-16 a 18 |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-16 a 18 (primer uso, formulario, sin tarjetas en el resto; DIS-15 y 16 ya en develop) (PAN-10, PAN-1 a 9, PAN-11 a 15 y 19 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-19 "SoloKey develop" en Windows, PLA-20 aviso si se perdió la config de la 1.x, PLA-22 guardia de KGP, PLA-21 WorkManager propio (dueño 2026-12-02); PLA-15, 16, 9 y 18 (`nsd`) ✓; PLA-17 ✓ falta el dueño, con PLA-19; PLA-11 en espera |
-| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (PAN-12 de C ✓, E lo revisa); CAL-6, CAL-8 y CAL-9 (dueño 2026-11-30, fuera del corte salvo CAL-1); SEC-013 a 018 esperan carril (E.md §Necesita) (SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |
+| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (PAN-12 de C ✓, E lo revisa); CAL-8 y CAL-9 (dueño 2026-11-30, fuera del corte salvo CAL-1); SEC-013 a 018 esperan carril (E.md §Necesita) (CAL-6 ✓ 2026-12-02, SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |

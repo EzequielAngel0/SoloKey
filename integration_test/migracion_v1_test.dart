@@ -87,18 +87,9 @@ void main() {
     }
     final master = boveda['masterPassword'] as String;
 
-    // Se toca el campo antes de escribir: tras un intento, enterText escribiria a la nada.
+    // `enterByLabel` toca el campo, fuerza el teclado y comprueba lo escrito sin imprimirlo (CAL-6).
     Future<void> desbloquear(String clave) async {
-      final campo = fieldByLabel(l.unlockMasterPasswordHint);
-      await tapVisible(tester, campo);
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.enterText(campo, clave);
-      await tester.pump();
-      expect(
-        tester.widget<TextField>(campo).controller?.text == clave,
-        isTrue,
-        reason: 'la maestra no entro al campo',
-      );
+      await enterByLabel(tester, l.unlockMasterPasswordHint, clave);
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump(const Duration(milliseconds: 300));
       await tapVisible(tester, find.text(l.unlockButton).last);
@@ -162,8 +153,7 @@ void main() {
     );
     final groupField = fieldByLabel(l.setupCodeConfirmLabel(asked));
     Future<void> grupo(String texto) async {
-      await tapVisible(tester, groupField);
-      await tester.enterText(groupField, texto);
+      await escribir(tester, groupField, texto);
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump(const Duration(milliseconds: 200));
     }
