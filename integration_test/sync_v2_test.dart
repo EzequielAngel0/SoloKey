@@ -51,11 +51,11 @@ void main() {
     addTearDown(sub.cancel);
     final qr = await sync.startServer();
     addTearDown(sync.stopServer);
-    // PLA-13: un celular de anfitrion mantiene el multicast, el Wi-Fi y la pantalla mientras sirve.
+    // PLA-13: un celular de anfitrion mantiene el Wi-Fi y la pantalla mientras sirve.
     const host = MethodChannel('com.solokey/sync_host');
     if (Platform.isAndroid) {
       expect(await host.invokeMapMethod<String, bool>('state'),
-          {'multicast': true, 'wifi': true, 'screen': true});
+          {'wifi': true, 'screen': true});
     }
     final phoneVault = await peerVault('p1', 'Del celular');
     final phoneId = await core.syncGenerateIdentity();
@@ -144,11 +144,11 @@ void main() {
     await until(() => events.contains('error: $kPeerV1Error'));
     expect(events, contains('error: $kPeerV1Error'));
 
-    // Al cerrar el servidor, Android suelta los tres.
+    // Al cerrar el servidor, Android suelta los dos.
     await sync.stopServer();
     if (Platform.isAndroid) {
       expect(await host.invokeMapMethod<String, bool>('state'),
-          {'multicast': false, 'wifi': false, 'screen': false});
+          {'wifi': false, 'screen': false});
     }
   }, skip: !e2eCanWipe);
 

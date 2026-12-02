@@ -9,9 +9,7 @@
     <!-- Post notifications (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Sync en la LAN (PLA-13): mDNS de nsd (sin este permiso startDiscovery falla) y, con el celular
-         de anfitrion, los bloqueos de multicast y de Wi-Fi de SyncHostHandler. -->
-    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- Sync en la LAN (PLA-13): con el celular de anfitrion, el bloqueo de Wi-Fi de SyncHostHandler. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application

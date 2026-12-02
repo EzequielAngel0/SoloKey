@@ -17,7 +17,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val AUTOFILL_CHANNEL  = "com.solokey/autofill_settings"
     private var syncHost: SyncHostHandler? = null
 
-    // Si la actividad se cierra con el servidor abierto, no se quedan tomados el Wi-Fi ni el multicast.
+    // Si la actividad se cierra con el servidor abierto, no se quedan tomados el Wi-Fi ni la pantalla.
     override fun onDestroy() {
         syncHost?.release()
         super.onDestroy()

@@ -9,7 +9,7 @@ import 'sync_events_source.dart';
 ///
 /// Extracting it is a TEST SEAM only — it does not change the P2P E2EE protocol
 /// or the pairing behavior. It lets a test inject a fake instead of the real
-/// socket/mDNS/crypto stack that the concrete class carries.
+/// socket/crypto stack that the concrete class carries.
 ///
 /// Extends [SyncEventsSource] (the narrow read-only view the Riverpod status
 /// layer already consumes) and adds the imperative members the pairing screen
