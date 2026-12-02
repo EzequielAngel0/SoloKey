@@ -33,6 +33,14 @@ repo**: vive en `%USERPROFILE%\SoloKey-firma\` y el dueño guarda el respaldo de
   la app (no dejar que Play genere otra), para que los APK de fuera de la tienda y los de Play sigan siendo la misma app.
 - Comprobar un APK: `apksigner verify --print-certs -v` dentro de la imagen `solokey-build`: v3 con `fe207fbb…` y v2 con `cc9e1130…`.
 
+## Android desde la 1.x (PLA-9)
+
+La v2.0.0 usa `flutter_secure_storage` 11, que ya no lee lo que la 1.x (la 9) guardó con `EncryptedSharedPreferences`: solo la
+10 lo migraba, y ningún build publicado la llevó. Un celular que pase de la 1.x directo a la v2.0.0 pierde lo que la v1 tenía en
+el almacén seguro, que es donde vive la configuración de la bóveda. El dueño lo aceptó el 2026-11-30 (su celular ya migró con
+un build de `develop`). **En las notas de la v2.0.0, para Android: exportar un respaldo desde la 1.x antes de actualizar.**
+Windows no cambia (DPAPI, sin migración).
+
 ## 🚀 1. Requisitos Técnicos y de Compilación (Release Builds)
 
 ### 🤖 Android (Google Play Console)

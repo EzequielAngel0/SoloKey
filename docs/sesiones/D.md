@@ -7,11 +7,9 @@ el host).
 ## Aprobado, para desarrollar (en orden)
 
 Aprobado por el dueño el 2026-11-30, al cerrar la sesión de PLA-12 a 14 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
-PLA-15 y PLA-17 (corte de la v2.0.0) y PLA-16 hechos el 2026-11-30; PLA-18 sin `nsd` el 2026-12-02 (`workmanager` y `desktop_drop`, en espera); queda PLA-9.
+PLA-15 y PLA-17 (corte de la v2.0.0) y PLA-16 hechos el 2026-11-30; PLA-18 sin `nsd` el 2026-12-02 (`workmanager` y `desktop_drop`, en espera); PLA-9 el 2026-12-02.
 
-| # | ID | Qué | Esf. | Estado | Detalle |
-|---|---|---|---|---|---|
-| 1 | PLA-9 | `flutter_secure_storage` 11 (destrabado: el celular del dueño abrió develop con la 10 el 2026-11-30) | S | ☐ | [PLA-9 y PLA-10](#pla-9-y-pla-10) |
+Nada.
 
 ## Hecho, falta el dueño
 
@@ -66,7 +64,8 @@ Nada.
 
 - Lo que quedó fuera de PLA-4 (hecho el 2026-11-19, ver `../archive/sesiones/D_HECHO.md`). `drift`, `cryptography` y `shelf*`
   se van con el núcleo Rust: subirlos solo si lo exige otra dependencia.
-- PLA-9: con la 10 instalada, la 11 solo cambia el plugin de Android; probar la subida 9 → 10 → 11 en el emulador antes de mergear.
+- PLA-9, hecho el 2026-12-02: la 11 ya no lee lo que la 1.x guardó en Android; aviso para las notas de la v2.0.0 en
+  [`publicacion/PUBLICAR.md`](../publicacion/PUBLICAR.md) §"Android desde la 1.x".
 - PLA-10, hecho el 2026-11-28 y 29 ([`../archive/sesiones/D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
 - PLA-11: en `secure_files_screen.dart`, `onDragDone` → `onDrop(DropDetails)` con `items.whereType<DropFileItem>()` y
   `item.file`, `onDragEntered/Exited` → `onEnter/onLeave()` y `acceptedKinds: {DropItemKind.file}`; los bytes se leen dentro de
