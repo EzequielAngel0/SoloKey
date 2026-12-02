@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-18, secreto revelado en grupos de 4 (2026-12-02)**: `secretSpans` (y con él `SecretText` y `SecretTextController`,
+  que usan el formulario, el detalle, el desbloqueo y la recuperación) deja un hueco de 0,35 eme tras cada cuarto carácter.
+  El hueco es `letterSpacing` del último carácter del grupo, no un carácter: copiar, seleccionar y el lector de pantalla dan
+  el secreto tal cual, y en el campo editable el cursor no se descuadra. Crece con la letra del sistema (`textScaler`, porque
+  `letterSpacing` no escala solo). Una frase con espacios no se agrupa. `SecretCharKind` reúne el peso por tipo de carácter
+  y `secretGroupSize` el tamaño del grupo. Galería: "Secreto en grupos de 4", con 24, 64, una frase y un campo para pegar lo
+  copiado y comprobar que sale igual.
 - **PLA-15, APK "SoloKey develop" aparte (2026-11-30)**: `.\tool\build.ps1 -Develop` exporta `SOLOKEY_DEVELOP=1` y
   `build.gradle.kts` pone `applicationIdSuffix = ".develop"` y el nombre "SoloKey develop" (`manifestPlaceholders`, el
   manifiesto usa `${appLabel}` en la app y en el servicio de autofill). Sale `build\podman\SoloKey-develop.apk`, firmado con

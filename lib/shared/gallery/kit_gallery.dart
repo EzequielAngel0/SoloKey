@@ -202,6 +202,7 @@ class _SectionsState extends State<_Sections> {
         padding: const EdgeInsets.all(AppSpace.xl),
         children: const [
           // Lo que el dueño revisa en esta ronda, arriba.
+          _Section('Secreto en grupos de 4 (DIS-18)', child: _Groups()),
           _Section('Sin tarjetas (DIS-15)', child: _NoCards()),
           _Section('Generar dentro del campo (DIS-16)', child: _Generate()),
           _Section('Color', child: _Swatches()),
@@ -1782,6 +1783,97 @@ class _LogoGround extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ── Grupos de cuatro (DIS-18) ───────────────────────────────────────────────
+
+/// El secreto revelado en grupos de cuatro, de 24, de 64 y una frase (que no
+/// se agrupa). Copiar y pegar abajo comprueba que lo copiado no trae huecos.
+class _Groups extends StatefulWidget {
+  const _Groups();
+
+  @override
+  State<_Groups> createState() => _GroupsState();
+}
+
+class _GroupsState extends State<_Groups> {
+  static const _short = 'Tr0mpet4-Az#l_2026kQ!x9W';
+  static const _long =
+      'h7#Qe2!vLp9@Xr4^Tz8&Mb3*Ns6%Kd1+Wf5=Gj0~Yc2?Ua7Io9lO0Il1|S5s8B3e';
+  static const _phrase = 'caballo bateria grapa correcta';
+  final _field = SecretTextController(text: _short);
+  final _paste = TextEditingController();
+  String? _copied;
+
+  @override
+  void initState() {
+    super.initState();
+    _paste.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _field.dispose();
+    _paste.dispose();
+    super.dispose();
+  }
+
+  Future<bool> _copy(String v) async {
+    await Clipboard.setData(ClipboardData(text: v));
+    setState(() => _copied = v);
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final p = context.palette;
+    Widget sample(String title, String value) => PaperSection(
+      title: title,
+      trailing: CopyButton(tooltip: 'Copiar', onCopy: () => _copy(value)),
+      child: SecretText(value: value, revealed: true, style: t.titleLarge),
+    );
+
+    final pasted = _paste.text;
+    final same = _copied != null && pasted == _copied;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        sample('24 caracteres', _short),
+        const SizedBox(height: AppSpace.lg),
+        sample('64 caracteres', _long),
+        const SizedBox(height: AppSpace.lg),
+        sample('Una frase: no se agrupa, ya trae sus espacios', _phrase),
+        const SizedBox(height: AppSpace.lg),
+        SecretField(
+          controller: _field,
+          label: 'Campo (toca el ojo para verla agrupada)',
+          revealTooltip: 'Mostrar contraseña',
+          hideTooltip: 'Ocultar contraseña',
+          copyTooltip: 'Copiar contraseña',
+          onCopy: () => _copy(_field.text),
+        ),
+        const SizedBox(height: AppSpace.lg),
+        TextField(
+          controller: _paste,
+          style: AppTheme.mono(t.bodyLarge),
+          decoration: const InputDecoration(
+            labelText: 'Pega aquí lo copiado',
+            helperText: 'Debe quedar igual, sin espacios entre los grupos.',
+          ),
+        ),
+        if (pasted.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.sm),
+          Text(
+            same
+                ? 'Igual a lo copiado: ${pasted.length} caracteres, sin huecos.'
+                : 'No es igual a lo último que copiaste.',
+            style: t.bodyMedium!.copyWith(color: same ? p.sound : p.breach),
+          ),
+        ],
+      ],
     );
   }
 }
