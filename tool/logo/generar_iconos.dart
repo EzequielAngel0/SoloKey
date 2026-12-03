@@ -8,6 +8,7 @@
 //   assets/logo/solokey_icon.png         icono 1024 (Android antiguo)
 //   assets/logo/SoloKey.png              el mismo (bandeja fuera de Windows)
 //   assets/logo/solokey_adaptive_fg.png  frente del adaptativo de Android
+//   assets/logo/solokey_adaptive_mono.png  capa monocroma (Android 13+, DIS-24)
 //   assets/logo/SoloKey.ico              bandeja y ventana de Windows
 //   windows/runner/resources/app_icon.ico  .exe e instalador
 import 'dart:io';
@@ -98,6 +99,19 @@ void main() {
       ),
     );
     File('assets/logo/solokey_adaptive_fg.png').writeAsBytesSync(fg);
+
+    // Monocromo (DIS-24): con los iconos con tema de Android 13+ el sistema
+    // pinta solo la silueta (el canal alfa) con los tonos del fondo de
+    // pantalla. La misma S y el mismo tamaño que el frente, en un solo color
+    // liso; tinta para que se vea en una vista previa sobre blanco.
+    final mono = await _render(
+      tester,
+      1024,
+      Center(
+        child: SoloKeyMark(size: 1024 * 0.46, color: AppPalette.light.ink),
+      ),
+    );
+    File('assets/logo/solokey_adaptive_mono.png').writeAsBytesSync(mono);
 
     final frames = <int, Uint8List>{
       for (final px in _icoSizes)

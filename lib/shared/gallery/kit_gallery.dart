@@ -1916,12 +1916,21 @@ const _names = SecretCharNames(
   space: 'espacio',
 );
 
+final _groups = SecretGroupLabels(
+  open: 'De a un grupo',
+  previous: 'Anterior',
+  next: 'Siguiente',
+  done: 'Listo',
+  close: 'Cerrar',
+  position: (g, n) => 'Grupo $g de $n',
+);
+
 /// La hoja con cada carácter grande y numerado, y la misma pieza en línea
 /// (como iría en el panel de detalle del escritorio).
 class _Large extends StatelessWidget {
   const _Large();
 
-  static const _value = 'Tr0mpet4-Az#l 2026kQ!x9W';
+  static const _value = 'Tr0mPet4-Az#l 2026kO!xSW';
 
   @override
   Widget build(BuildContext context) {
@@ -1939,8 +1948,11 @@ class _Large extends StatelessWidget {
                 context,
                 value: _value,
                 names: _names,
+                groups: _groups,
                 title: 'Banco Nacional',
-                message: '24 caracteres. Los números van más gruesos.',
+                message:
+                    '24 caracteres. Los números van más gruesos; la flecha marca '
+                    'las mayúsculas que se parecen a su minúscula.',
               ),
             ),
             PaperButton.secondary(
@@ -1950,6 +1962,7 @@ class _Large extends StatelessWidget {
                 context,
                 value: _GroupsState._long,
                 names: _names,
+                groups: _groups,
                 title: 'Wifi de la casa',
                 message: '64 caracteres.',
               ),

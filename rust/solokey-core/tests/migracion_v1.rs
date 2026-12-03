@@ -226,6 +226,31 @@ fn migra_todo_y_descifra_igual() {
 }
 
 #[test]
+fn la_copia_no_lleva_el_codigo_de_recuperacion_viejo() {
+    // SEC-016: el codigo de la v1 abre `recovery_encrypted_master`; la copia previa no lo guarda, aunque
+    // quien llama lo pase (ni otras llaves fuera de la lista de lo no secreto, como la de la biometria).
+    let e = escena();
+    let mut almacen = e.almacen.clone();
+    almacen.insert("bio_master_key".into(), "secreto".into());
+    almacen.insert("security_settings".into(), "{}".into());
+    let rep = migrate(&e.src, &e.mkc, &almacen, &e.password, &e.dest, &e.backup).unwrap();
+    assert!(
+        rep.v1_had_recovery,
+        "la app sigue sabiendo que habia codigo"
+    );
+
+    let json = fs::read_to_string(e.backup.join("almacen_seguro.json")).unwrap();
+    let copia: BTreeMap<String, String> = serde_json::from_str(&json).unwrap();
+    let llaves: Vec<&str> = copia.keys().map(String::as_str).collect();
+    assert_eq!(
+        llaves,
+        ["master_key_config", "security_settings", "vault_metadata"]
+    );
+    assert!(!json.contains(&almacen["recovery_encrypted_master"]));
+    assert!(!json.contains(&almacen["recovery_key_hash"]));
+}
+
+#[test]
 fn maestra_equivocada_no_toca_nada() {
     let d = vectores();
     let e = escena();

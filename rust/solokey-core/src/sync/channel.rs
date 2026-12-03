@@ -124,9 +124,9 @@ impl Initiator {
     ) -> Result<(Initiator, Vec<u8>), CoreError> {
         let mut hs = builder()
             .local_private_key(local_secret)
-            .remote_public_key(remote_public)
-            .prologue(PROLOGUE)
-            .build_initiator()
+            .and_then(|b| b.remote_public_key(remote_public))
+            .and_then(|b| b.prologue(PROLOGUE))
+            .and_then(|b| b.build_initiator())
             .map_err(noise)?;
         let mut buf = vec![0u8; NOISE_MAX];
         let n = hs.write_message(payload, &mut buf).map_err(noise)?;
@@ -157,8 +157,8 @@ impl PendingResponder {
         let body = unframe(frame)?;
         let mut hs = builder()
             .local_private_key(local_secret)
-            .prologue(PROLOGUE)
-            .build_responder()
+            .and_then(|b| b.prologue(PROLOGUE))
+            .and_then(|b| b.build_responder())
             .map_err(noise)?;
         let mut buf = Zeroizing::new(vec![0u8; NOISE_MAX]);
         let n = hs.read_message(body, &mut buf).map_err(noise)?;

@@ -12,8 +12,8 @@ versión viven en la página de Releases de GitHub.
 - **SEC-016, lo de C: la copia de la v1 a la vista y un botón para borrarla (2026-12-02)**: tras migrar, la bóveda
   avisa que quedó una copia de la versión anterior ("Ver en Ajustes", una vez: `v1_copy_notice_seen`) y Ajustes, arriba
   de todo, dice la ruta, que se abre con la maestra y el código de recuperación de ese día, y la borra con confirmación
-  (`VaultStore.v1Copies` y `deleteV1Copies`, prefijo `kV1BackupPrefix`; `v1CopyProvider`). Falta lo de A: sacar el código
-  de recuperación viejo de la copia. E2E: `migracion_v1_test` ve el aviso, va a Ajustes, borra la copia y comprueba que la
+  (`VaultStore.v1Copies` y `deleteV1Copies`, prefijo `kV1BackupPrefix`; `v1CopyProvider`). Con lo de A (la copia ya sin el
+  código viejo), SEC-016 queda cerrado. E2E: `migracion_v1_test` ve el aviso, va a Ajustes, borra la copia y comprueba que la
   bóveda sigue igual, con la letra al 200 % en los dos temas e idiomas.
 - **PAN-18, sin tarjetas en el resto de las pantallas (2026-12-02)**: ninguna pantalla usa ya `PaperCard` (B puede
   borrarla). Detalle: notas y autenticador con `PaperSection`, los campos en filas con línea fina; historial de
@@ -33,6 +33,35 @@ versión viven en la página de Releases de GitHub.
   escritorio y tableta (sin el margen interior que dejaba la tarjeta, ADR-0014), y el código de recuperación de
   `RecoveryCodeConfirm` (primer uso y tras migrar) va en `SecretBlock` de DIS-15, entre dos líneas finas con copiar a la
   vista, con su nombre encima. E2E: `letra_200_test` comprueba el `SecretBlock` y su botón de copiar en el paso 2.
+
+- **DIS-24, capa monocroma del icono de Android (2026-12-02)**: `tool/logo/generar_iconos.dart` escribe también
+  `assets/logo/solokey_adaptive_mono.png`, la S plana en un solo color (tinta) sobre transparente, con la misma silueta
+  (canal alfa idéntico) y tamaño que el frente del adaptativo, para los iconos con tema de Android 13+. Los demás iconos
+  salen iguales byte a byte. Falta que D la conecte (`adaptive_icon_monochrome` en `pubspec.yaml` y
+  `dart run flutter_launcher_icons`, que suma `<monochrome>` a `mipmap-anydpi-v26/ic_launcher.xml`).
+
+- **DIS-23, guardia de daltonismo (2026-12-02)**: `tool/guardia_contraste.dart` simula protanopia, deuteranopia y
+  tritanopia (matrices de Machado 2009, severidad total, sobre RGB lineal) y exige que `breach`, `weak` y `sound` se
+  separen entre sí al menos 10 (CIEDE2000), en las cuatro paletas: 36 pares más (224 en total). Roja con los tonos de
+  antes: en claro, rojo y ámbar daban 3,3 con deuteranopia (iguales) y rojo y verde 9,9 con protanopia; en oscuro, rojo
+  y verde 10,0. Tonos nuevos, elegidos por el dueño (el ajuste más chico que pasa AA y daltonismo): `breach` claro
+  `#B4322A` a `#942822` (ladrillo más hondo) y `sound` oscuro `#5CBF85` a `#5FC288`, también en las de más contraste;
+  peor par ahora 10,2. Corre en el pre-commit y el CI como antes; `--tabla` imprime también estos pares.
+
+- **DIS-22, contraseña en grande de a un grupo (2026-12-02)**: `showSecretGroups` y `SecretGroups` en
+  `kit/secret_large.dart`, a pantalla completa (ruta `fullscreenDialog`, fundido de `AppMotion`, nada si se pide reducir
+  movimiento): un grupo de 4 caracteres tan grandes como quepan (a lo ancho y a lo alto, tope de 240, sin escalar otra vez
+  con la letra del sistema), cada uno con su número y la flecha de Mayús de DIS-21, "Grupo 3 de 6" que el lector anuncia
+  al cambiar, y "Anterior" y "Siguiente" grandes (en el último, "Listo" cierra); lado a lado, o uno sobre otro si con la
+  letra grande no caben sin partir palabras. En escritorio, flechas izquierda y derecha y Esc. `showSecretLarge(groups:)`
+  pone arriba de la hoja el botón que la abre; textos por `SecretGroupLabels`. Galería: los dos "Ver en grande".
+
+- **DIS-21, marca de mayúscula en la contraseña en grande (2026-12-02)**: en `SecretLarge` (y la hoja de `showSecretLarge`)
+  las mayúsculas que en grande se confunden con su minúscula (C, O, S, U, V, W, X, Z, K y P; `marksUpper`) llevan la
+  flecha hueca de la tecla Mayús junto a su número de posición, en tinta suave y sin color; elegida por el dueño entre
+  tres (raya sobre la letra o "MAY" arriba). Dibujada con `CustomPaint` (la mono no trae el carácter), crece con la letra
+  y no cambia el alto de la celda. El lector ya decía "mayúscula". Galería: la de 24 lleva P, O, S y W junto a k y x.
+
 - **PAN-13, lector de pantalla en cada pantalla del recorrido (2026-12-02)**: `RevisionLetraYTemas.revisar` pasa en claro y
   en oscuro las guías de Flutter (`integration_test/support/accesibilidad.dart`): cada toque con etiqueta
   (`labeledTapTargetGuideline`, un botón de solo icono sin `tooltip` cae), 48 × 48 en Android (la guía de Android sin lo
@@ -777,6 +806,21 @@ versión viven en la página de Releases de GitHub.
   `spec/`, `architecture/` y el informe de marzo (absorbidos); el resto se renombra por carpetas en español. El archivo pasa a
   `archive/v1/` con nombres en mayúsculas; ADR 0004 a 0007 (Flutter único, SQLite, sync P2P, calidad y CI); `.gitignore` limpio;
   emulador, celular y runners en `proceso/PRUEBAS.md`.
+
+### Seguridad
+
+- **`snow` 0.9.6 a 0.10.2, RUSTSEC-2026-0626 (2026-12-02)**: al fallar un mensaje del saludo, 0.9.6 no restauraba el
+  `CipherState` (DoS con un saludo manipulado sin autenticar y, si se reintentaba el cifrado, fuga de la llave pública
+  sellada). La sync no reintenta: `Initiator::finish` y `PendingResponder::accept` consumen el `HandshakeState` y lo
+  sueltan con el error. Fijada a `=0.10.2` (la aprobada) y sin funciones por defecto: solo ChaChaPoly, SHA-256 y
+  Curve25519 (fuera `ring`, `p256`, `blake3` y `aes-gcm` 0.11, que 0.10 trae por defecto). En 0.10 los métodos del
+  `Builder` devuelven `Result` (`sync/channel.rs`). El canal es el mismo Noise IK: un equipo con 0.9.6 y otro con 0.10.2
+  se entienden. Lock del fuzz al día.
+- **SEC-016, la copia de la migración sin el código de recuperación viejo (2026-12-02)**: `migrate_v1::backup` solo
+  escribe en `almacen_seguro.json` las llaves de `V1_BACKUP_KEYS` (`master_key_config`, `vault_metadata`,
+  `security_settings`); `recovery_encrypted_master` y `recovery_key_hash` (con el código de la v1 abrían la copia) y
+  cualquier otra quedan fuera aunque Dart las pase. `v1_had_recovery` se sigue calculando con lo que entra, así que la
+  app aún pide el código nuevo. Prueba `la_copia_no_lleva_el_codigo_de_recuperacion_viejo` (`tests/migracion_v1.rs`).
 
 ## [1.1.0] — 2026-07-18
 
