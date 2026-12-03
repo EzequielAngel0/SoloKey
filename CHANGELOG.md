@@ -661,6 +661,9 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **El canario no veía `intentos_test` (2026-12-03)**: entró con un `flutter test` suelto en el runner y sin `tee` en
+  `e2e-windows`; ahora pasa por `Invoke-E2e` y por `e2e-windows.log` como las demás. La regla queda en `PRUEBAS.md`.
+
 - **CAL-6, el flake de escribir en las E2E (2026-12-02)**: en `integration_test` no hay teclado de prueba registrado y
   `enterText` manda el texto con el cliente `-1`, que el framework entrega a la conexión de teclado abierta; sin conexión
   (el foco se fue y volvió al mismo campo, y `showKeyboard` no la reabre porque `binding.focusedEditable` no cambió) o con
