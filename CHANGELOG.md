@@ -9,6 +9,18 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-19, "SoloKey develop" en Windows junto a la app publicada (2026-12-03)**: `.\build_release.ps1 -Target inno
+  -Develop` saca `SoloKey-develop-<ver>-setup.exe`, otra app que se instala al lado de la publicada sin tocar su bóveda.
+  Con `SOLOKEY_DEVELOP=1` (entorno, para CMake) y `--dart-define=SOLOKEY_DEVELOP=1` (`lib/app/develop_build.dart`) cambian
+  el `.exe` (`SoloKey-develop.exe`), el `ProductName` de `Runner.rc` (de él salen la carpeta de datos y el almacén seguro:
+  `%APPDATA%\<CompanyName>\SoloKey develop`), el AUMID (`com.angelezequiel.solokey.develop`) y el activador de los avisos,
+  el título, la credencial de Windows Hello, el candado de instancia única, la entrada de arranque con Windows, el `AppId`
+  del instalador y la regla de firewall. Develop no busca la BD de la v1 en Documentos (la de la app publicada): nunca la
+  migra. Sin la bandera nada cambia. `build_release.ps1` borra la carpeta `Release` antes de compilar (si no, un instalador
+  se llevaría el `.exe` del otro) y `windows/CMakeLists.txt` recalcula el destino del `install` al cambiar el nombre.
+  Verificado: con las dos instaladas, hashes de la bóveda real (`%APPDATA%\...\SoloKey` y la BD de la v1) y registro de la
+  publicada iguales antes y después de abrir develop; el dueño abrió su app como siempre.
+
 - **CAL-1 cerrado, letra al 200 % en cada pantalla (2026-12-03)**: E revisó `letra_200_test.dart` tras PAN-12 de C: pasa
   por 31 pantallas con `RevisionLetraYTemas` (letra x2, claro y oscuro, español e inglés, datos largos), del primer uso a
   Sincronización, respaldo, importar y archivos seguros. Sus estados de error quedan propuestos en `docs/sesiones/E.md`.
@@ -664,6 +676,13 @@ versión viven en la página de Releases de GitHub.
   que falló.
 
 ### Arreglado
+
+- **PLA-17, el aviso de Windows en el idioma de la app y que abra la app al tocarlo (2026-12-03)**: el texto seguía el idioma
+  de Windows; ahora el de Ajustes (`lib/l10n/load_app_l10n.dart`, el mismo cargador que usa SEC-010; con "Sistema", el de
+  Windows). Tocar un aviso con la app cerrada no hacía nada: el instalador registra el `.exe` como servidor COM del
+  activador (`HKCU\Software\Classes\CLSID\{guid}\LocalServer32`, se borra al desinstalar). Las E2E usan otro AUMID y otro
+  GUID, para no dejar el registro de la app instalada apuntando a un build de prueba. Verificado con "SoloKey develop"
+  (PLA-19): el dueño tocó un aviso con la app cerrada y se abrió.
 
 - **El canario no veía `intentos_test` (2026-12-03)**: entró con un `flutter test` suelto en el runner y sin `tee` en
   `e2e-windows`; ahora pasa por `Invoke-E2e` y por `e2e-windows.log` como las demás. La regla queda en `PRUEBAS.md`.
