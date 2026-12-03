@@ -13,7 +13,7 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 
 | # | ID | Qué | Archivos de hoy | Esf. | Estado |
 |---|---|---|---|---|---|
-| 1 | SEC-013, SEC-010 y SEC-015 | Cambiar las llamadas a la API nueva del núcleo: biometría, autofill y desbloqueo remoto sin la clave en Dart; contador de intentos sin `brute_force_guard.dart` | `vault_access`, `autofill`, `sync` | M | ☐ (dueño 2026-12-02, entra al corte); tras A |
+| 1 | SEC-013, SEC-010 y SEC-015 | Cambiar las llamadas a la API nueva del núcleo: biometría, autofill y desbloqueo remoto sin la clave en Dart; contador de intentos sin `brute_force_guard.dart` | `vault_access`, `autofill`, `sync` | M | ◐ SEC-015 ✓ y SEC-013 punto 2 ✓ (2026-12-03); falta lo que sigue a SEC-010 de D: quitar el `_localAuth.authenticate` de `unlock_screen` y el mensaje si encender la biometría falla |
 | 2 | SEC-007 | Revelar, copiar y el QR de exportar piden el secreto al núcleo en el momento y lo sueltan al ocultar; ningún secreto en el estado de Riverpod | detalle, formulario, exportar | M | ☐ (dueño 2026-12-02, entra al corte); tras A |
 
 ## Pedido a C por otros carriles
@@ -21,7 +21,7 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 | De | Qué |
 |---|---|
 | A | **SEC-013 y SEC-010** (2026-12-02): la DEK ya no llega a Dart. A dejó hecho lo mínimo para que compile y funcione: `unlock_screen` escucha `remote_unlocked` (ya sin clave) y llama a `completeRemoteUnlock()`; Ajustes llama a `VaultStore.enableBiometrics()` y `disableBiometrics()`. Para C: (1) cuando D cambie `BiometricKeyStore.unprotect()` por la llave del sistema, ese método **ya muestra el aviso de la biometría**: quitar el `_localAuth.authenticate` de `unlock_screen` antes de `unlockWithBiometrics` (si no, se pide dos veces); (2) ✓ (C, 2026-12-03) los emparejamientos hechos antes de esto contestan `not_registered` al desbloqueo por WiFi: el celular dice que hay que volver a vincular; (3) en builds de develop la biometría se reactiva sola al abrir una vez con la maestra |
-| A | **SEC-015** (2026-12-03), acordado con C: A hizo el cableado mínimo. `UnlockVaultUseCase.execute` ya no usa `BruteForceGuard` (borrado): `lockedOut` del núcleo → `VaultLockedOutException`, y el borrado tras N fallos lee `VaultStore.attempts()`. `unlock_screen._refreshLockout` lee `VaultStore.attempts()` (`failed`, `freeLeft`, `lockoutRemainingMs`). Sin textos ni diseño nuevos. Para C: revisar; si la pantalla quiere decir que el plazo vuelve a empezar al reiniciar la app (reloj monótono), es texto suyo. E2E: `intentos_test` |
+| A | **SEC-015** (2026-12-03), acordado con C: A hizo el cableado mínimo. `UnlockVaultUseCase.execute` ya no usa `BruteForceGuard` (borrado): `lockedOut` del núcleo → `VaultLockedOutException`, y el borrado tras N fallos lee `VaultStore.attempts()`. `unlock_screen._refreshLockout` lee `VaultStore.attempts()` (`failed`, `freeLeft`, `lockoutRemainingMs`). Sin textos ni diseño nuevos. Para C: revisar; si la pantalla quiere decir que el plazo vuelve a empezar al reiniciar la app (reloj monótono), es texto suyo. E2E: `intentos_test`. ✓ (C, 2026-12-03): revisado, y el aviso lo dice |
 
 ## Necesita de otros carriles
 

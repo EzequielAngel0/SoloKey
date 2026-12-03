@@ -9,6 +9,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-015, lo de C: la espera dice que reiniciar no la acorta (2026-12-03)**: revisado el cableado mínimo de A
+  (`unlock_screen` lee `VaultStore.attempts()`); el aviso "Demasiados intentos" suma "Si cierras SoloKey, la espera vuelve a
+  empezar" (`unlockLockoutRestarts`, es y en), porque el núcleo mide el plazo con reloj monótono. E2E: `intentos_test`
+  abre la pantalla de desbloqueo real con el plazo puesto y busca el aviso.
 - **SEC-013, lo de C: el celular dice cuándo hay que volver a vincular (2026-12-03)**: si la computadora contesta
   `not_registered` al desbloqueo por WiFi (emparejada antes de SEC-013, ya no guarda con qué abrir), Sincronización dice
   "La computadora ya no reconoce este celular para desbloquearla. Quita el vínculo y vuelve a vincular con la computadora

@@ -4,6 +4,7 @@ Lo terminado del carril C (Pantallas y flujos), una o dos líneas por ID. Lo abi
 
 | ID | Qué | Cuándo |
 |---|---|---|
+| SEC-015 (lo de C) | Revisado el cableado de A; el aviso de demasiados intentos dice que cerrar la app vuelve a empezar la espera. E2E: `intentos_test` con la pantalla real | 2026-12-03 |
 | SEC-013 (pedido de A, punto 2) | El celular dice que hay que volver a vincular cuando la computadora ya no lo reconoce para desbloquearla (`not_registered`), y que escribas la maestra si falla otra cosa. E2E: `vault_e2e_test` en Android | 2026-12-03 |
 | SEC-018 (lo de C) | `CaptureShield` saca la ventana de Windows de las capturas mientras un secreto está en claro: detalle, `SecretField` con el ojo abierto, código de recuperación, contraseña en grande y QR del autenticador; se suelta al ocultar o cerrar. E2E: `vault_e2e_test` (revelar, ocultar, cambiar de entrada, QR) | 2026-12-03 |
 | SEC-016 (lo de C) | Tras migrar, la bóveda avisa una vez de la copia de la v1 y Ajustes dice dónde está y la borra con confirmación. E2E: `migracion_v1_test` (Windows) | 2026-12-02 |
