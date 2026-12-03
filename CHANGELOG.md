@@ -845,6 +845,18 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **SEC-007 parte 1, los secretos salen del núcleo solo al pedirlos (2026-12-03)**: módulos `secrets.rs` y
+  `password_audit.rs`. `VaultHandle.list_redacted`/`get_redacted` dan cada registro `credential` e `history` con sus
+  secretos en `null` y las rutas en `_secrets` (`password`, el cuerpo de la nota segura, `sshKeyMetadata.privateKey`,
+  `sshKeyMetadata.passphrase`, `customFields.N` si `isSecret`; decisión del dueño sobre las notas). `secret(id, ruta)`
+  da uno solo al revelar o copiar. `put` con un registro redactado copia los secretos guardados (ocultar, reordenar o
+  mover no los borra); para borrar uno se quita de `_secrets`; la marca nunca se guarda. `password_checks` porta tal
+  cual las dos reglas de débil y reusada (auditoría y lista) y HIBP va por prefijo (`hibp_prefix` y `hibp_count`, SHA-1
+  de RustCrypto) sin que la contraseña llegue a Dart. En Dart: `Credential.redactedSecrets`, `hasPassword`,
+  `hasSecret(SecretPath...)`, el DTO lee y escribe la marca, `VaultStore`/`ICredentialRepository.revealSecret`, y la
+  versión del historial de una credencial redactada sale de lo guardado. Todavía nadie lee lo redactado: C adapta sus
+  pantallas y la parte 2 voltea `getAll`. E2E `secretos_test`.
+
 - **SEC-017, los datos de Android no se copian a la nube ni a otro equipo (2026-12-03)**: Android 12+ copia los datos
   de la app de un equipo a otro aunque `allowBackup="false"`. El manifiesto apunta ahora a `android:dataExtractionRules`
   (`res/xml/data_extraction_rules.xml`), que excluye los nueve dominios (`root`, `file`, `database`, `sharedpref`,

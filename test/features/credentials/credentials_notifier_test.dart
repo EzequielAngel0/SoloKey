@@ -92,6 +92,9 @@ class _SpyCredentialRepository implements ICredentialRepository {
 
   @override
   Future<List<PasswordHistory>> getPasswordHistory(String id) async => const [];
+
+  @override
+  Future<String?> revealSecret(String id, String path) async => null;
 }
 
 ProviderContainer _containerFor(ICredentialRepository repo) {

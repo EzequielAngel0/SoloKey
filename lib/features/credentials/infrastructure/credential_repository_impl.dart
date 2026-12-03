@@ -57,10 +57,12 @@ class CredentialRepositoryImpl implements ICredentialRepository {
   @override
   Future<void> save(Credential credential) async {
     await _put([credential]);
+    // Redactada (SEC-007): la version del historial sale de lo guardado, con los secretos que puso el nucleo.
+    final full = credential.isRedacted ? await getById(credential.id) : credential;
     final historyId = const Uuid().v4();
     await _vault.put(RecordKind.history, {
       historyId: {
-        ...CredentialDto.toPayload(credential).toJson(),
+        ...CredentialDto.toPayload(full ?? credential).toJson(),
         'id': historyId,
         'credentialId': credential.id,
         'createdAt': DateTime.now().millisecondsSinceEpoch,
@@ -74,6 +76,10 @@ class CredentialRepositoryImpl implements ICredentialRepository {
 
   @override
   Future<void> update(Credential credential) => save(credential);
+
+  @override
+  Future<String?> revealSecret(String id, String path) =>
+      _vault.revealSecret(id, path);
 
   @override
   Future<void> delete(String id) async {

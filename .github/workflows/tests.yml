@@ -130,6 +130,10 @@ jobs:
         shell: bash
         run: flutter test integration_test/intentos_test.dart -d windows --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
 
+      - name: E2E secretos_test (SEC-007, la lista sin secretos y escribirla no los borra)
+        shell: bash
+        run: flutter test integration_test/secretos_test.dart -d windows --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
       - name: E2E migracion_v1_test (boveda de prueba de vectores/v1)
         shell: bash
         run: flutter test integration_test/migracion_v1_test.dart -d windows --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" "--dart-define=SOLOKEY_V1_VECTORS=${{ github.workspace }}\vectores\v1" 2>&1 | tee -a e2e-windows.log

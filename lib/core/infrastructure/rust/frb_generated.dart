@@ -71,7 +71,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => -21454243;
+  int get rustContentHash => -1629760597;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -155,7 +155,23 @@ abstract class RustLibApi extends BaseApi {
     required String id,
   });
 
+  Future<VaultRecord?> crateApiVaultVaultHandleGetRedacted({
+    required VaultHandle that,
+    required String id,
+  });
+
   Future<bool> crateApiVaultVaultHandleHasRecovery({required VaultHandle that});
+
+  Future<int> crateApiVaultVaultHandleHibpCount({
+    required VaultHandle that,
+    required String id,
+    required String rangeBody,
+  });
+
+  Future<String?> crateApiVaultVaultHandleHibpPrefix({
+    required VaultHandle that,
+    required String id,
+  });
 
   Future<bool> crateApiVaultVaultHandleIsOpen({required VaultHandle that});
 
@@ -163,6 +179,15 @@ abstract class RustLibApi extends BaseApi {
     required VaultHandle that,
     String? kind,
     required bool includeDeleted,
+  });
+
+  Future<List<VaultRecord>> crateApiVaultVaultHandleListRedacted({
+    required VaultHandle that,
+    String? kind,
+  });
+
+  Future<List<PasswordCheck>> crateApiVaultVaultHandlePasswordChecks({
+    required VaultHandle that,
   });
 
   Future<void> crateApiVaultVaultHandlePurge({
@@ -193,6 +218,12 @@ abstract class RustLibApi extends BaseApi {
 
   Future<String> crateApiVaultVaultHandleResetRecovery({
     required VaultHandle that,
+  });
+
+  Future<String?> crateApiVaultVaultHandleSecret({
+    required VaultHandle that,
+    required String id,
+    required String path,
   });
 
   Future<String> crateApiVaultVaultHandleVaultId({required VaultHandle that});
@@ -1044,6 +1075,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<VaultRecord?> crateApiVaultVaultHandleGetRedacted({
+    required VaultHandle that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 19,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_vault_record,
+          decodeErrorData: sse_decode_core_failure,
+        ),
+        constMeta: kCrateApiVaultVaultHandleGetRedactedConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiVaultVaultHandleGetRedactedConstMeta =>
+      const TaskConstMeta(
+        debugName: "VaultHandle_get_redacted",
+        argNames: ["that", "id"],
+      );
+
+  @override
   Future<bool> crateApiVaultVaultHandleHasRecovery({
     required VaultHandle that,
   }) {
@@ -1058,7 +1127,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 20,
             port: port_,
           );
         },
@@ -1080,6 +1149,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<int> crateApiVaultVaultHandleHibpCount({
+    required VaultHandle that,
+    required String id,
+    required String rangeBody,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(rangeBody, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 21,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_32,
+          decodeErrorData: sse_decode_core_failure,
+        ),
+        constMeta: kCrateApiVaultVaultHandleHibpCountConstMeta,
+        argValues: [that, id, rangeBody],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiVaultVaultHandleHibpCountConstMeta =>
+      const TaskConstMeta(
+        debugName: "VaultHandle_hibp_count",
+        argNames: ["that", "id", "rangeBody"],
+      );
+
+  @override
+  Future<String?> crateApiVaultVaultHandleHibpPrefix({
+    required VaultHandle that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 22,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: sse_decode_core_failure,
+        ),
+        constMeta: kCrateApiVaultVaultHandleHibpPrefixConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiVaultVaultHandleHibpPrefixConstMeta =>
+      const TaskConstMeta(
+        debugName: "VaultHandle_hibp_prefix",
+        argNames: ["that", "id"],
+      );
+
+  @override
   Future<bool> crateApiVaultVaultHandleIsOpen({required VaultHandle that}) {
     return handler.executeNormal(
       NormalTask(
@@ -1092,7 +1239,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 23,
             port: port_,
           );
         },
@@ -1129,7 +1276,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1151,6 +1298,80 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<VaultRecord>> crateApiVaultVaultHandleListRedacted({
+    required VaultHandle that,
+    String? kind,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle(
+            that,
+            serializer,
+          );
+          sse_encode_opt_String(kind, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 25,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_vault_record,
+          decodeErrorData: sse_decode_core_failure,
+        ),
+        constMeta: kCrateApiVaultVaultHandleListRedactedConstMeta,
+        argValues: [that, kind],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiVaultVaultHandleListRedactedConstMeta =>
+      const TaskConstMeta(
+        debugName: "VaultHandle_list_redacted",
+        argNames: ["that", "kind"],
+      );
+
+  @override
+  Future<List<PasswordCheck>> crateApiVaultVaultHandlePasswordChecks({
+    required VaultHandle that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 26,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_password_check,
+          decodeErrorData: sse_decode_core_failure,
+        ),
+        constMeta: kCrateApiVaultVaultHandlePasswordChecksConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiVaultVaultHandlePasswordChecksConstMeta =>
+      const TaskConstMeta(
+        debugName: "VaultHandle_password_checks",
+        argNames: ["that"],
+      );
+
+  @override
   Future<void> crateApiVaultVaultHandlePurge({
     required VaultHandle that,
     required String id,
@@ -1167,7 +1388,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1205,7 +1426,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1245,7 +1466,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1285,7 +1506,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1321,7 +1542,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1357,7 +1578,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1379,6 +1600,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<String?> crateApiVaultVaultHandleSecret({
+    required VaultHandle that,
+    required String id,
+    required String path,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVaultHandle(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 33,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: sse_decode_core_failure,
+        ),
+        constMeta: kCrateApiVaultVaultHandleSecretConstMeta,
+        argValues: [that, id, path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiVaultVaultHandleSecretConstMeta =>
+      const TaskConstMeta(
+        debugName: "VaultHandle_secret",
+        argNames: ["that", "id", "path"],
+      );
+
+  @override
   Future<String> crateApiVaultVaultHandleVaultId({required VaultHandle that}) {
     return handler.executeNormal(
       NormalTask(
@@ -1391,7 +1652,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1429,7 +1690,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1471,7 +1732,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1519,7 +1780,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 37,
             port: port_,
           );
         },
@@ -1560,7 +1821,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1592,7 +1853,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 39,
             port: port_,
           );
         },
@@ -1627,7 +1888,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1665,7 +1926,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 41,
             port: port_,
           );
         },
@@ -1699,7 +1960,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1726,7 +1987,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 43,
             port: port_,
           );
         },
@@ -1765,7 +2026,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 44,
             port: port_,
           );
         },
@@ -1809,7 +2070,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 45,
             port: port_,
           );
         },
@@ -1852,7 +2113,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_otpauth_link,
@@ -1878,7 +2139,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 41,
+            funcId: 47,
             port: port_,
           );
         },
@@ -1906,7 +2167,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 42,
+            funcId: 48,
             port: port_,
           );
         },
@@ -1936,7 +2197,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 49,
             port: port_,
           );
         },
@@ -1970,7 +2231,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 50,
             port: port_,
           );
         },
@@ -1998,7 +2259,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_prim_u_8_loose(frame, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sync_peer_version,
@@ -2020,7 +2281,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_u_8,
@@ -2046,7 +2307,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 53,
             port: port_,
           );
         },
@@ -2080,7 +2341,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 48,
+            funcId: 54,
             port: port_,
           );
         },
@@ -2121,7 +2382,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 49,
+            funcId: 55,
             port: port_,
           );
         },
@@ -2151,7 +2412,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 50,
+            funcId: 56,
             port: port_,
           );
         },
@@ -2183,7 +2444,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 51,
+            funcId: 57,
             port: port_,
           );
         },
@@ -2220,7 +2481,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 52,
+            funcId: 58,
             port: port_,
           );
         },
@@ -2254,7 +2515,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 53,
+            funcId: 59,
             port: port_,
           );
         },
@@ -2293,7 +2554,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 54,
+            funcId: 60,
             port: port_,
           );
         },
@@ -2333,7 +2594,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 55,
+            funcId: 61,
             port: port_,
           );
         },
@@ -2364,7 +2625,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 56,
+            funcId: 62,
             port: port_,
           );
         },
@@ -2392,7 +2653,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 57,
+            funcId: 63,
             port: port_,
           );
         },
@@ -2424,7 +2685,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 58,
+            funcId: 64,
             port: port_,
           );
         },
@@ -2758,6 +3019,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PasswordStrength dco_decode_box_autoadd_password_strength(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_password_strength(raw);
+  }
+
+  @protected
   TotpNow dco_decode_box_autoadd_totp_now(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_totp_now(raw);
@@ -2894,6 +3161,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<PasswordCheck> dco_decode_list_password_check(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_password_check).toList();
+  }
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as List<int>;
@@ -2947,6 +3220,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PasswordStrength? dco_decode_opt_box_autoadd_password_strength(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_password_strength(raw);
+  }
+
+  @protected
   TotpNow? dco_decode_opt_box_autoadd_totp_now(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_totp_now(raw);
@@ -2982,6 +3261,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       field: dco_decode_String(arr[2]),
       standard: dco_decode_bool(arr[3]),
     );
+  }
+
+  @protected
+  PasswordCheck dco_decode_password_check(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return PasswordCheck(
+      id: dco_decode_String(arr[0]),
+      audit: dco_decode_opt_box_autoadd_password_strength(arr[1]),
+      auditReused: dco_decode_bool(arr[2]),
+      weak: dco_decode_bool(arr[3]),
+      reused: dco_decode_bool(arr[4]),
+    );
+  }
+
+  @protected
+  PasswordStrength dco_decode_password_strength(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return PasswordStrength.values[raw as int];
   }
 
   @protected
@@ -3496,6 +3796,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PasswordStrength sse_decode_box_autoadd_password_strength(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_password_strength(deserializer));
+  }
+
+  @protected
   TotpNow sse_decode_box_autoadd_totp_now(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_totp_now(deserializer));
@@ -3656,6 +3964,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<PasswordCheck> sse_decode_list_password_check(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    final len_ = sse_decode_i_32(deserializer);
+    final ans_ = <PasswordCheck>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_password_check(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     final len_ = sse_decode_i_32(deserializer);
@@ -3741,6 +4063,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PasswordStrength? sse_decode_opt_box_autoadd_password_strength(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_password_strength(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   TotpNow? sse_decode_opt_box_autoadd_totp_now(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -3799,6 +4134,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       field: var_field,
       standard: var_standard,
     );
+  }
+
+  @protected
+  PasswordCheck sse_decode_password_check(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    final var_id = sse_decode_String(deserializer);
+    final var_audit = sse_decode_opt_box_autoadd_password_strength(
+      deserializer,
+    );
+    final var_auditReused = sse_decode_bool(deserializer);
+    final var_weak = sse_decode_bool(deserializer);
+    final var_reused = sse_decode_bool(deserializer);
+    return PasswordCheck(
+      id: var_id,
+      audit: var_audit,
+      auditReused: var_auditReused,
+      weak: var_weak,
+      reused: var_reused,
+    );
+  }
+
+  @protected
+  PasswordStrength sse_decode_password_strength(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    final inner = sse_decode_i_32(deserializer);
+    return PasswordStrength.values[inner];
   }
 
   @protected
@@ -4283,6 +4644,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_password_strength(
+    PasswordStrength self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_password_strength(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_totp_now(TotpNow self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_totp_now(self, serializer);
@@ -4427,6 +4797,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_password_check(
+    List<PasswordCheck> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_password_check(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_loose(
     List<int> self,
     SseSerializer serializer,
@@ -4511,6 +4893,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_password_strength(
+    PasswordStrength? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_password_strength(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_totp_now(
     TotpNow? self,
     SseSerializer serializer,
@@ -4569,6 +4964,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.account, serializer);
     sse_encode_String(self.field, serializer);
     sse_encode_bool(self.standard, serializer);
+  }
+
+  @protected
+  void sse_encode_password_check(PasswordCheck self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_opt_box_autoadd_password_strength(self.audit, serializer);
+    sse_encode_bool(self.auditReused, serializer);
+    sse_encode_bool(self.weak, serializer);
+    sse_encode_bool(self.reused, serializer);
+  }
+
+  @protected
+  void sse_encode_password_strength(
+    PasswordStrength self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -4897,8 +5311,24 @@ class VaultHandleImpl extends RustOpaque implements VaultHandle {
   Future<Uint8List?> getBlob({required String id}) =>
       RustLib.instance.api.crateApiVaultVaultHandleGetBlob(that: this, id: id);
 
+  /// Como `get`, redactado (SEC-007).
+  Future<VaultRecord?> getRedacted({required String id}) => RustLib.instance.api
+      .crateApiVaultVaultHandleGetRedacted(that: this, id: id);
+
   Future<bool> hasRecovery() =>
       RustLib.instance.api.crateApiVaultVaultHandleHasRecovery(that: this);
+
+  /// Cuantas veces esta la contrasena de `id` en el cuerpo de `range/<prefijo>` que bajo Dart (SEC-007).
+  Future<int> hibpCount({required String id, required String rangeBody}) =>
+      RustLib.instance.api.crateApiVaultVaultHandleHibpCount(
+        that: this,
+        id: id,
+        rangeBody: rangeBody,
+      );
+
+  /// Prefijo (5 hex) para preguntar a HIBP por la contrasena de `id`; `None` si no tiene (SEC-007).
+  Future<String?> hibpPrefix({required String id}) => RustLib.instance.api
+      .crateApiVaultVaultHandleHibpPrefix(that: this, id: id);
 
   Future<bool> isOpen() =>
       RustLib.instance.api.crateApiVaultVaultHandleIsOpen(that: this);
@@ -4912,11 +5342,20 @@ class VaultHandleImpl extends RustOpaque implements VaultHandle {
     includeDeleted: includeDeleted,
   );
 
+  /// Como `list`, pero con los secretos en `null` y sus rutas en `_secrets` (SEC-007): lo que pide la lista.
+  Future<List<VaultRecord>> listRedacted({String? kind}) => RustLib.instance.api
+      .crateApiVaultVaultHandleListRedacted(that: this, kind: kind);
+
+  /// Debil y reusada de cada credencial con contrasena, sin las contrasenas (SEC-007).
+  Future<List<PasswordCheck>> passwordChecks() =>
+      RustLib.instance.api.crateApiVaultVaultHandlePasswordChecks(that: this);
+
   /// Borra sin lapida.
   Future<void> purge({required String id}) =>
       RustLib.instance.api.crateApiVaultVaultHandlePurge(that: this, id: id);
 
   /// Inserta o reemplaza varios registros en una transaccion. Los internos del nucleo no se tocan desde aqui.
+  /// Un registro redactado (con `_secrets`, de `list_redacted`) conserva los secretos guardados (SEC-007).
   Future<void> put({required List<VaultRecord> records}) => RustLib.instance.api
       .crateApiVaultVaultHandlePut(that: this, records: records);
 
@@ -4941,6 +5380,14 @@ class VaultHandleImpl extends RustOpaque implements VaultHandle {
   /// Codigo de recuperacion nuevo (invalida el anterior). Mostrarlo una vez.
   Future<String> resetRecovery() =>
       RustLib.instance.api.crateApiVaultVaultHandleResetRecovery(that: this);
+
+  /// Un secreto del registro `id` en el momento de revelar o copiar (SEC-007): `password`, `notes` (nota
+  /// segura), `sshKeyMetadata.privateKey`, `sshKeyMetadata.passphrase` o `customFields.N`. `None` si esta
+  /// vacio o no hay registro; `Format` si la ruta no es un secreto.
+  Future<String?> secret({required String id, required String path}) => RustLib
+      .instance
+      .api
+      .crateApiVaultVaultHandleSecret(that: this, id: id, path: path);
 
   Future<String> vaultId() =>
       RustLib.instance.api.crateApiVaultVaultHandleVaultId(that: this);
