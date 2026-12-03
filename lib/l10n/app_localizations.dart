@@ -387,6 +387,12 @@ abstract class AppLocalizations {
   /// **'Demasiados intentos. Reintenta en {time}.'**
   String unlockTooManyAttempts(String time);
 
+  /// No description provided for @unlockLockoutRestarts.
+  ///
+  /// In es, this message translates to:
+  /// **'Si cierras SoloKey, la espera vuelve a empezar.'**
+  String get unlockLockoutRestarts;
+
   /// No description provided for @unlockRemoteFailed.
   ///
   /// In es, this message translates to:

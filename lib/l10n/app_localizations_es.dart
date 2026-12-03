@@ -171,6 +171,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get unlockLockoutRestarts =>
+      'Si cierras SoloKey, la espera vuelve a empezar.';
+
+  @override
   String unlockRemoteFailed(String msg) {
     return 'Desbloqueo remoto fallido: $msg';
   }

@@ -55,6 +55,7 @@
   "unlockForgotPassword": "¿Olvidaste tu contraseña maestra?",
   "unlockFromMobile": "Desbloqueando desde dispositivo móvil…",
   "unlockTooManyAttempts": "Demasiados intentos. Reintenta en {time}.",
+  "unlockLockoutRestarts": "Si cierras SoloKey, la espera vuelve a empezar.",
   "@unlockTooManyAttempts": {
     "placeholders": { "time": { "type": "String" } }
   },

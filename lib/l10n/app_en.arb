@@ -50,6 +50,7 @@
   "unlockForgotPassword": "Forgot your master password?",
   "unlockFromMobile": "Unlocking from mobile device…",
   "unlockTooManyAttempts": "Too many attempts. Retry in {time}.",
+  "unlockLockoutRestarts": "If you close SoloKey, the wait starts over.",
   "unlockRemoteFailed": "Remote unlock failed: {msg}",
   "unlockRemoteError": "Remote unlock error",
   "unlockBiometricReason": "Unlock your vault",
