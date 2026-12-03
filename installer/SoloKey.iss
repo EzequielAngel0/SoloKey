@@ -18,13 +18,29 @@
   #define SourceDir SourcePath + "\..\build\windows\x64\runner\Release"
 #endif
 
-#define MyAppName "SoloKey"
 #define MyAppPublisher "Angel Ezequiel Barbosa Lomeli"
-#define MyAppExeName "SoloKey.exe"
-#define MyAppId "com.angelezequiel.solokey"
+; "SoloKey develop" (PLA-19, /DDevelop, build_release.ps1 -Develop): otra app que se instala junto a la publicada.
+; Todo lo que la identifica cambia: AppId, nombre, .exe, AUMID y activador (los mismos que main.cpp y
+; notification_service.dart con SOLOKEY_DEVELOP).
+; El activador COM de los avisos (PLA-17) es _kWindowsActivatorGuid de lib/core/services/notification_service.dart.
+#ifdef Develop
+  #define MyAppGuid "F43A42B0-839B-4E74-B1AC-4001F14CFB5D"
+  #define MyAppName "SoloKey develop"
+  #define MyAppExeName "SoloKey-develop.exe"
+  #define MyAppId "com.angelezequiel.solokey.develop"
+  #define MyActivatorGuid "7eab4bfc-b0ce-486b-8a1e-33e7aabef124"
+  #define MyOutputName "SoloKey-develop-" + MyAppVersion + "-setup"
+#else
+  #define MyAppGuid "8570E795-279E-4AB7-89D1-3427F181D82F"
+  #define MyAppName "SoloKey"
+  #define MyAppExeName "SoloKey.exe"
+  #define MyAppId "com.angelezequiel.solokey"
+  #define MyActivatorGuid "83b37c09-441c-4fac-a098-7efee4487cb0"
+  #define MyOutputName "SoloKey-" + MyAppVersion + "-setup"
+#endif
 
 [Setup]
-AppId={{8570E795-279E-4AB7-89D1-3427F181D82F}
+AppId={{{#MyAppGuid}}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -34,7 +50,7 @@ DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 OutputDir={#SourcePath}\..\dist
-OutputBaseFilename=SoloKey-{#MyAppVersion}-setup
+OutputBaseFilename={#MyOutputName}
 SetupIconFile={#SourcePath}\..\windows\runner\resources\app_icon.ico
 Compression=lzma2
 SolidCompression=yes
@@ -77,6 +93,10 @@ Type: files; Name: "{userprograms}\{#MyAppName}.lnk"
 [Registry]
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#MyAppId}"; Flags: uninsdeletekey dontcreatekey
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\{#MyAppId}"; Flags: uninsdeletekey dontcreatekey
+; Tocar un aviso con la app cerrada: Windows arranca el .exe como servidor COM del activador (el mismo GUID que
+; _kWindowsActivatorGuid de notification_service.dart) y la app, al iniciar, recibe el toque.
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#MyActivatorGuid}}"; ValueType: string; ValueName: ""; ValueData: "{#MyAppName}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#MyActivatorGuid}}\LocalServer32"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"""; Flags: uninsdeletekey
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppId}"
@@ -154,7 +174,7 @@ var
   ResultCode: Integer;
 begin
   ShellExec('runas', ExpandConstant('{sys}\netsh.exe'),
-    ExpandConstant('advfirewall firewall add rule name="SoloKey Sync" dir=in action=allow program="{app}\{#MyAppExeName}" enable=yes profile=private,domain'),
+    ExpandConstant('advfirewall firewall add rule name="{#MyAppName} Sync" dir=in action=allow program="{app}\{#MyAppExeName}" enable=yes profile=private,domain'),
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
@@ -171,6 +191,6 @@ var
 begin
   if CurUninstallStep = usUninstall then
     ShellExec('runas', ExpandConstant('{sys}\netsh.exe'),
-      'advfirewall firewall delete rule name="SoloKey Sync"',
+      ExpandConstant('advfirewall firewall delete rule name="{#MyAppName} Sync"'),
       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;

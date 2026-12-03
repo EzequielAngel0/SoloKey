@@ -7,21 +7,18 @@ el host).
 ## Aprobado, para desarrollar (en orden)
 
 Aprobado por el dueño el 2026-12-02, al cerrar la sesión de PLA-15 a 18 y PLA-9 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
-Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); las PLA-19 a 22 no entran salvo que el dueño lo
-diga, y PLA-19 va antes que las otras porque destraba la prueba de PLA-17.
+Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); PLA-19 ✓ (2026-12-03); las PLA-20 a 22 no entran
+salvo que el dueño lo diga.
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 5 | PLA-19 | "SoloKey develop" en Windows: instalador aparte (otro AppId, AUMID, nombre y carpeta de datos) que se instala junto a la app publicada sin tocar la bóveda real | M | ☐ | [PLA-19 a 22](#pla-19-a-22) |
-| 6 | PLA-20 | Android: al arrancar, `checkUpgradeStatus()` de `flutter_secure_storage` 11; si un salto de la 1.x a la v2.0.0 perdió la configuración, decirlo y mandar a importar el respaldo en vez de arrancar como nueva | S | ☐ | [PLA-19 a 22](#pla-19-a-22) |
-| 7 | PLA-22 | Guardia de KGP en el CI: falla si aparece un plugin nuevo que aplica el plugin de Kotlin (permitidos hoy `desktop_drop` y `workmanager_android`) | S | ☐ | [PLA-19 a 22](#pla-19-a-22) |
-| 8 | PLA-21 | Rotación con un WorkManager propio en Kotlin, sin el plugin `workmanager` (el último con KGP sin arreglo arriba, PLA-18) | M | ☐ | [PLA-19 a 22](#pla-19-a-22) |
+| 6 | PLA-20 | Android: al arrancar, `checkUpgradeStatus()` de `flutter_secure_storage` 11; si un salto de la 1.x a la v2.0.0 perdió la configuración, decirlo y mandar a importar el respaldo en vez de arrancar como nueva | S | ☐ | [PLA-20 a 22](#pla-20-a-22) |
+| 7 | PLA-22 | Guardia de KGP en el CI: falla si aparece un plugin nuevo que aplica el plugin de Kotlin (permitidos hoy `desktop_drop` y `workmanager_android`) | S | ☐ | [PLA-20 a 22](#pla-20-a-22) |
+| 8 | PLA-21 | Rotación con un WorkManager propio en Kotlin, sin el plugin `workmanager` (el último con KGP sin arreglo arriba, PLA-18) | M | ☐ | [PLA-20 a 22](#pla-20-a-22) |
 
 ## Hecho, falta el dueño
 
-| ID | Qué | Falta de ti | Luego el agente |
-|---|---|---|---|
-| PLA-17 | Avisos de Windows con `flutter_local_notifications`, sin `local_notifier` | Ver que el aviso de sync o de rotación salga con el nombre y la S, y que tocarlo abra la app. **Con el "SoloKey develop" de Windows (PLA-19)**: el instalador de develop normal abriría tu bóveda real y la migraría a la v2 | Si algo falla, arreglarlo; si no, nada |
+Nada.
 
 ## Aprobado, sin desarrollar (el dueño dice cuándo)
 
@@ -51,13 +48,8 @@ Nada.
 
 ## Detalle
 
-### PLA-19 a 22
+### PLA-20 a 22
 
-- PLA-19: lo que hoy es fijo y chocaría con la app publicada: la carpeta de datos (`data_location.dart`; `SOLOKEY_DATA_DIR`
-  no vale, solo existe fuera de release), el almacén seguro de Windows, el AUMID y el GUID del activador de PLA-17
-  (`notification_service.dart`), el nombre del `.exe` y del runner, y el `AppId` de `installer/SoloKey.iss`. Como en Android
-  (PLA-15): una bandera de build (`build_release.ps1 -Develop` o similar) y nada cambia sin ella. Probar que con las dos
-  instaladas la publicada sigue abriendo su bóveda sin tocarla (comparar hash antes y después).
 - PLA-20: `checkUpgradeStatus()` (11.2.0) informa datos perdidos por una subida directa de mayor. Se reproduce en el emulador:
   la 1.1.0 con una bóveda de prueba y encima, sin pasar por la 10, un APK de `develop`. La pantalla o el aviso, con C (y el
   texto en los ARB es/en). El aviso de las notas sigue en `publicacion/PUBLICAR.md` §"Android desde la 1.x".

@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 import '../../../l10n/load_app_l10n.dart';
 import '../vault/data_location.dart';
 import 'system_biometric_key.dart';
+import '../../../app/develop_build.dart';
 
 /// Guarda la llave de 32 bytes que abre la envoltura biometrica de la boveda (SEC-010). La DEK no pasa por Dart
 /// (SEC-013): el nucleo la envuelve con esta llave (`VaultStore.wrapKey`) y la envoltura va aparte, en
@@ -41,8 +42,9 @@ class BiometricKeyStore {
   static bool get _useSystem =>
       SystemBiometricKey.supported && (!isIsolatedDataDir || _forceSystem);
 
-  /// Nombre de la credencial de Windows Hello: las E2E no tocan la de la app instalada.
-  static String get _name => isIsolatedDataDir ? 'SoloKey e2e' : 'SoloKey';
+  /// Nombre de la credencial de Windows Hello: las E2E y "SoloKey develop" (PLA-19) no tocan la de la app instalada
+  /// (sellar la reemplaza).
+  static String get _name => isIsolatedDataDir ? 'SoloKey e2e' : kAppName;
 
   Future<void> protect(Uint8List key) async {
     if (!_useSystem) {

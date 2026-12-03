@@ -2,11 +2,13 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:win32_registry/win32_registry.dart';
+import 'develop_build.dart';
 
 /// Arranque con Windows: el valor "SoloKey" en HKCU\...\Run, como lo dejaba launch_at_startup en la
-/// v1 (mismo nombre, asi el toggle de Ajustes sigue apagando lo que ya estaba puesto). pla-10.
+/// v1 (mismo nombre, asi el toggle de Ajustes sigue apagando lo que ya estaba puesto). pla-10. "SoloKey develop" (PLA-19)
+/// usa el suyo: no apaga ni reescribe el de la app publicada.
 abstract final class Autostart {
-  static const _name = 'SoloKey';
+  static const _name = kAppName;
   static const _run = r'Software\Microsoft\Windows\CurrentVersion\Run';
   // El Administrador de tareas guarda aqui si el usuario lo apago: 2 en el primer byte = activado.
   static const _approved = r'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run';

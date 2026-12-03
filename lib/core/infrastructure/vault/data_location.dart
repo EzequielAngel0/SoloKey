@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import '../../../app/develop_build.dart';
 
 /// Directorio de datos aislado para las pruebas (NUC-6): `--dart-define=SOLOKEY_DATA_DIR=<ruta>`. Una ruta relativa
 /// cuelga del directorio de soporte de la app (sirve igual en Android y en Windows).
@@ -56,8 +57,10 @@ Future<DataLocation> resolveDataLocation() async {
       v1SecureFiles: p.join(dir.path, 'secure_files'),
     );
   }
-  final docs = await getApplicationDocumentsDirectory();
   if (!support.existsSync()) support.createSync(recursive: true);
+  // "SoloKey develop" (PLA-19): su soporte ya es otro (ProductName), pero en Windows Documentos es el de la persona y
+  // ahi esta la BD de la v1 de la app publicada: develop nunca la migra, la busca en su propia carpeta.
+  final docs = kDevelopBuild ? support : await getApplicationDocumentsDirectory();
   return DataLocation(
     dataDir: support.path,
     v1Db: p.join(docs.path, 'vault_guard_db.sqlite'),

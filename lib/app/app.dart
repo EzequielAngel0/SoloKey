@@ -25,6 +25,7 @@ import '../theme/reduce_motion.dart';
 import '../theme/ui_density.dart';
 import 'desktop_window.dart';
 import 'di/injection.dart';
+import 'develop_build.dart';
 
 class App extends ConsumerStatefulWidget {
   const App({super.key});
@@ -346,7 +347,7 @@ class _AppState extends ConsumerState<App> {
       // Reset inactivity timer on any pointer event (tap, scroll, drag).
       onPointerDown: (_) => _onUserActivity(),
       child: MaterialApp.router(
-        title: 'SoloKey',
+        title: kAppName,
         debugShowCheckedModeBanner: false,
         theme: theme,
         darkTheme: darkTheme,
