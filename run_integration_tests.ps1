@@ -148,9 +148,7 @@ try {
 
   Stop-SoloKey
   Write-Host "[test] intentos_test.dart (SEC-015, solo la carpeta aislada)" -ForegroundColor Cyan
-  & flutter test integration_test/intentos_test.dart -d windows `
-      --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso"
-  if ($LASTEXITCODE -ne 0) { $failed = $true }
+  if ((Invoke-E2e integration_test/intentos_test.dart @('--dart-define=E2E_ALLOW_WIPE=1', $aislado)) -ne 0) { $failed = $true }
 
   if (-not $SkipDestructive) {
     Stop-SoloKey
