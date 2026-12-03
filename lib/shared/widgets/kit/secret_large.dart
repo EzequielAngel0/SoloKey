@@ -62,7 +62,8 @@ Future<void> showSecretLarge(
 /// entero. Letras, números y símbolos por **peso**, no por color
 /// ([SecretCharKind]); el espacio se dibuja para que no se pierda. Todos los
 /// caracteres comparten renglón base, así una minúscula se ve más baja que la
-/// mayúscula de al lado.
+/// mayúscula de al lado; las mayúsculas que igual se confunden (C, O, S...)
+/// llevan además la flecha de Mayús junto a su número (DIS-21).
 ///
 /// Se puede poner tal cual en un panel de escritorio.
 class SecretLarge extends StatelessWidget {
@@ -91,6 +92,13 @@ class SecretLarge extends StatelessWidget {
     );
   }
 }
+
+/// Mayúsculas que en grande se confunden con su minúscula: solo la altura las
+/// distingue (DIS-21). Llevan la flecha de Mayús junto a su número.
+const _lookAlikeUpper = 'COSUVWXZKP';
+
+/// Si [c] lleva la marca de mayúscula en [SecretLarge].
+bool marksUpper(int c) => _lookAlikeUpper.codeUnits.contains(c);
 
 class _Cell extends StatelessWidget {
   const _Cell({required this.index, required this.char, required this.names});
@@ -141,9 +149,25 @@ class _Cell extends StatelessWidget {
                 )
               else
                 Text(glyph, style: big),
-              Text(
-                '$index',
-                style: AppTheme.mono(t.labelMedium).copyWith(color: p.inkFaint),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (marksUpper(char)) ...[
+                    _ShiftMark(
+                      size: MediaQuery.textScalerOf(
+                        context,
+                      ).scale(t.labelMedium?.fontSize ?? 12),
+                      color: p.inkSoft,
+                    ),
+                    const SizedBox(width: 2),
+                  ],
+                  Text(
+                    '$index',
+                    style: AppTheme.mono(
+                      t.labelMedium,
+                    ).copyWith(color: p.inkFaint),
+                  ),
+                ],
               ),
             ],
           ),
@@ -151,4 +175,53 @@ class _Cell extends StatelessWidget {
       ),
     );
   }
+}
+
+/// La flecha hueca de la tecla Mayús, dibujada para que tenga el trazo de la
+/// letra a cualquier tamaño (la fuente mono no trae el carácter).
+class _ShiftMark extends StatelessWidget {
+  const _ShiftMark({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size(size * 0.8, size), painter: _ShiftPainter(color));
+}
+
+class _ShiftPainter extends CustomPainter {
+  const _ShiftPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.height * 0.11;
+    final w = size.width - stroke;
+    final h = size.height * 0.78 - stroke;
+    final o = Offset(stroke / 2, size.height * 0.11 + stroke / 2);
+    const pts = [
+      (.5, 0.0),
+      (1.0, .5),
+      (.74, .5),
+      (.74, 1.0),
+      (.26, 1.0),
+      (.26, .5),
+      (0.0, .5),
+    ];
+    final path = Path()
+      ..addPolygon([for (final (x, y) in pts) o + Offset(w * x, h * y)], true);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ShiftPainter old) => old.color != color;
 }

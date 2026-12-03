@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-21, marca de mayúscula en la contraseña en grande (2026-12-02)**: en `SecretLarge` (y la hoja de `showSecretLarge`)
+  las mayúsculas que en grande se confunden con su minúscula (C, O, S, U, V, W, X, Z, K y P; `marksUpper`) llevan la
+  flecha hueca de la tecla Mayús junto a su número de posición, en tinta suave y sin color; elegida por el dueño entre
+  tres (raya sobre la letra o "MAY" arriba). Dibujada con `CustomPaint` (la mono no trae el carácter), crece con la letra
+  y no cambia el alto de la celda. El lector ya decía "mayúscula". Galería: la de 24 lleva P, O, S y W junto a k y x.
+
 - **PAN-13, lector de pantalla en cada pantalla del recorrido (2026-12-02)**: `RevisionLetraYTemas.revisar` pasa en claro y
   en oscuro las guías de Flutter (`integration_test/support/accesibilidad.dart`): cada toque con etiqueta
   (`labeledTapTargetGuideline`, un botón de solo icono sin `tooltip` cae), 48 × 48 en Android (la guía de Android sin lo

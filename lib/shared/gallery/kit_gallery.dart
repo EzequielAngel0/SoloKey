@@ -1921,7 +1921,7 @@ const _names = SecretCharNames(
 class _Large extends StatelessWidget {
   const _Large();
 
-  static const _value = 'Tr0mpet4-Az#l 2026kQ!x9W';
+  static const _value = 'Tr0mPet4-Az#l 2026kO!xSW';
 
   @override
   Widget build(BuildContext context) {
@@ -1940,7 +1940,9 @@ class _Large extends StatelessWidget {
                 value: _value,
                 names: _names,
                 title: 'Banco Nacional',
-                message: '24 caracteres. Los números van más gruesos.',
+                message:
+                    '24 caracteres. Los números van más gruesos; la flecha marca '
+                    'las mayúsculas que se parecen a su minúscula.',
               ),
             ),
             PaperButton.secondary(
