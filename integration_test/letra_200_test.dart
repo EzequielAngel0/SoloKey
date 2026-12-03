@@ -35,6 +35,7 @@ import 'package:solokey/main.dart' as app;
 
 import 'support/accesibilidad.dart';
 import 'support/e2e_helpers.dart';
+import 'support/secretos_e2e.dart';
 
 /// CAL-1: las pantallas de la v2 con la letra del sistema al 200 %, en claro y oscuro y en español e inglés,
 /// con lo largo que pueden mostrar (errores, avisos, el codigo de recuperacion), sin desbordes.
@@ -50,7 +51,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   // Larga a proposito (dato largo en el campo) y cumple las reglas de la maestra.
-  const maestra = 'Una-contrasena-maestra-larga#2026-para-letra-grande';
+  const maestra = maestraLetra200;
 
   testWidgets(
     'acceso al 200 % en claro y oscuro, es y en, sin desbordes',
@@ -156,7 +157,7 @@ void main() {
       await waitFor(tester, find.byType(RecoveryScreen));
       await rev.revisar(tester, 'Recuperacion, paso 1');
 
-      await _escribir(tester, l.recoveryCodeTitle, 'AAAA-BBBB-CCCC');
+      await _escribir(tester, l.recoveryCodeTitle, codigoRecuperacionMal);
       await _tocar(tester, l.recoveryVerifyButton);
       await waitForAny(tester, [
         find.text(l.recoveryWrongCode),
@@ -198,7 +199,7 @@ void main() {
       );
       await _esperarQueSeVaya(tester, find.byType(UnlockScreen));
       await rev.revisar(tester, 'Practicar el codigo');
-      await _escribir(tester, l.recoveryCodeTitle, 'AAAA-BBBB-CCCC');
+      await _escribir(tester, l.recoveryCodeTitle, codigoRecuperacionMal);
       await _tocar(tester, l.recoveryPracticeCheck);
       await waitFor(
         tester,
@@ -419,7 +420,7 @@ Future<List<String>> _sembrarDatosLargos(WidgetTester tester) async {
       customFields: const [
         CustomField(
           label: 'Numero de cliente del banco',
-          value: '0012345678901234',
+          value: numeroCliente,
         ),
       ],
       isFavorite: true,
@@ -431,7 +432,7 @@ Future<List<String>> _sembrarDatosLargos(WidgetTester tester) async {
       type: CredentialType.totp,
       title: 'Cuenta de desarrollo con verificacion en dos pasos',
       username: 'usuario-con-nombre-largo-de-desarrollo',
-      password: 'JBSWY3DPEHPK3PXP', // semilla publica del RFC
+      password: semillaTotp, // semilla publica del RFC
       createdAt: ahora,
       updatedAt: ahora,
     ),
@@ -440,7 +441,7 @@ Future<List<String>> _sembrarDatosLargos(WidgetTester tester) async {
       type: CredentialType.sshKey,
       title: 'Servidor de produccion de la base de datos principal',
       sshKeyMetadata: const SshKeyMetadata(
-        privateKey: 'l200-private-key',
+        privateKey: llavePrivadaLetra200,
         publicKey:
             'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL200l200l200l200l200l200l200l200l200l200 '
             'equipo-de-operaciones@servidor-de-produccion.example.com',

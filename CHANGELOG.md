@@ -9,6 +9,17 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **CAL-9, canario de secretos en los logs de las E2E (2026-12-02)**: `tool/canario.dart` lee los secretos de
+  `integration_test/support/secretos_e2e.dart` (un `const` por línea; las E2E los usan de ahí) y las maestras de
+  `vectores/v1/vectores.json`, y los busca en los logs tal cual, escapados en JSON y, con acentos, por su tramo ASCII más
+  largo (la ñ mal decodificada no lo esconde); lee UTF-8 y UTF-16 (el `Tee-Object` de PowerShell 5.1). Si sale alguno:
+  salida 1 con nombre, archivo y línea, nunca el valor. Corre al final de `run_integration_tests.ps1` (que ahora guarda
+  la salida en `%TEMP%\solokey-e2e-<fecha>.log`), de `tool\build.ps1 -E2e` (logcat de cada archivo y salida de
+  `flutter test`, siempre en `<Salida>`; el código de `flutter test` ya no se pierde tras el `tee`) y de los jobs
+  `e2e-windows` (los pasos van en bash con `tee`) y `e2e-android` (el código pasa por `rc.txt`: el runner usa `sh` sin
+  pipefail). Rojo visto con un `debugPrint` de la maestra en `main`: en Windows marca `maestraVaultE2e` en su línea; en
+  Android (emulador de Podman) en la salida de `flutter test` (el logcat no trae los `debugPrint` de Dart; queda para lo nativo y el núcleo).
+
 - **SEC-011 y SEC-018, lo copiado como sensible y la ventana de Windows fuera de las capturas (2026-12-02)**: todo lo que
   copia `ClipboardService` pasa por `SensitiveClipboard` (`lib/app/sensitive_clipboard.dart`, canal `com.solokey/clipboard`):
   en Android 13+ con `ClipDescription.EXTRA_IS_SENSITIVE` (`SensitiveClipboardHandler.kt`, sin vista previa del texto) y en
