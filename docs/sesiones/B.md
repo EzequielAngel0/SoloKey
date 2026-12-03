@@ -6,8 +6,16 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 ## Aprobado, para desarrollar (en orden)
 
-Nada. Lo último: DIS-15, DIS-16 y los alias de la v1 ✓ (2026-11-30); DIS-18, 17, 20 y 19 ✓ (2026-12-02), en
-[`B_HECHO`](../archive/sesiones/B_HECHO.md). Cuando C termine PAN-16 a 18, B borra `PaperCard` (ver abajo).
+| # | ID | Qué | Esf. | Estado | Detalle |
+|---|---|---|---|---|---|
+| 1 | DIS-21 | Contraseña en grande: marca de mayúscula en las letras que se parecen en los dos tamaños (c o s u v w x z k p) | S | ☐ (dueño 2026-12-02) | Ver abajo |
+| 2 | DIS-22 | Contraseña en grande "de a un grupo": 4 caracteres enormes y "Siguiente" | S | ☐ (dueño 2026-12-02) | Ver abajo |
+| 3 | DIS-23 | Guardia de daltonismo: rojo, ámbar y verde se distinguen en los tres tipos | S | ☐ (dueño 2026-12-02) | Ver abajo |
+| 4 | DIS-24 | Icono monocromo de Android 13+ (iconos con tema) | S | ☐ (dueño 2026-12-02) | Ver abajo |
+
+Fuera del corte de la v2.0.0 salvo que el dueño diga otra cosa. Lo último: DIS-15, DIS-16 y los alias de la v1 ✓
+(2026-11-30); DIS-18, 17, 20 y 19 ✓ (2026-12-02), en [`B_HECHO`](../archive/sesiones/B_HECHO.md). Cuando C termine PAN-18,
+B borra `PaperCard` (PAN-16 y 17 ya no la usan, 2026-12-02; ver abajo).
 
 ## Necesita de otros carriles
 
@@ -37,3 +45,25 @@ Nada. Lo último: DIS-15, DIS-16 y los alias de la v1 ✓ (2026-11-30); DIS-18, 
 Tokens vigentes: `lib/theme/app_palette.dart` (color) y `lib/theme/app_tokens.dart` (espacio, esquinas, sombra, movimiento).
 Componentes: `lib/shared/widgets/kit/` (un import, `kit.dart`; textos por parámetro). Galería para afinarlos en la app:
 `flutter run -d windows -t lib/main_galeria.dart` (solo debug). Lo hecho: [`../archive/sesiones/B_HECHO.md`](../archive/sesiones/B_HECHO.md).
+Para dejarla corriendo al dueño: `flutter build windows --debug -t lib/main_galeria.dart`, copiar `build\windows\x64\runner\Debug`
+a `%USERPROFILE%\SoloKey-galeria-B` y renombrar el `.exe` a `Galeria-B.exe` (el runner de integración cierra todo lo que se
+llame "SoloKey").
+
+### DIS-21
+Hoy, en `SecretLarge`, la mayúscula de c, o, s, u, v, w, x, z, k y p solo se nota por la altura junto a sus vecinas. Una marca
+fina (una rayita sobre la celda o "MAY" pequeño en tinta suave) solo en esas letras, sin color; el lector ya dice "mayúscula".
+Comprobado el 2026-12-02: `secret_large.dart` no marca nada.
+
+### DIS-22
+Para teclearla en la tele o la consola desde el sillón: en la hoja de DIS-17, un modo con un solo grupo de 4 a pantalla
+completa, "Anterior" y "Siguiente" grandes (y flechas en escritorio) y "grupo 3 de 16" a la vista. Comprobado: no existe.
+
+### DIS-23
+`guardia_contraste.dart` solo mide claro contra oscuro. Sumar la simulación de protanopia, deuteranopia y tritanopia (matrices
+de Machado 2009) y exigir que `breach`, `weak` y `sound` se separen entre sí sobre `paper`, en las cuatro paletas. El icono del
+estado ya va siempre; esto es la red. Comprobado: nada en `tool/` ni `lib/` mide daltonismo.
+
+### DIS-24
+`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` no tiene capa `<monochrome>`: con los iconos con tema de Android
+13+ SoloKey sale tal cual. Generar la S plana en un color con `tool/logo/generar_iconos.dart` (DIS-4) y sumarla. Toca
+`android/` (de D): B genera el recurso y avisa a D. Comprobado el 2026-12-02.

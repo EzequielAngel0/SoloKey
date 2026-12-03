@@ -22,7 +22,7 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 
 ### Corte de la v2.0.0 (dueño 2026-11-30)
 
-**Cuando todo esto esté ✓, conviene publicar la v2.0.0.** Lo que no está aquí va después (NUC-5 con CXF, PLA-2, PLA-11, PLA-19 a 22, DIS-17 a 20).
+**Cuando todo esto esté ✓, conviene publicar la v2.0.0.** Lo que no está aquí va después (NUC-5 con CXF, PLA-2, PLA-11, PLA-19 a 22, DIS-21 a 24; DIS-17 a 20 ✓ 2026-12-02).
 Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice.
 
 | Quién | Qué | Estado |
@@ -101,16 +101,16 @@ docs/arquitectura/ARQUITECTURA.md y docs/seguridad/SEGURIDAD.md. Quita tu worktr
 Resumen AL FINAL, con el CI terminado.
 ```
 
-### B · Diseño (DIS-17 a 20)
+### B · Diseño (DIS-21 a 24)
 
 ```text
 SESION B de SoloKey (Diseno, sistema visual). Desarrollas COMPLETO lo aprobado de tu carril y nada de otro.
 Worktree: git worktree add ..\SoloKey-B -b feat/b-<algo> origin/develop.
 Carga la skill solokey (§3 gustos del dueno) y las skills interface-design, mobile-android-design y flutter-theming-apps. Lee
 docs/sesiones/README.md, docs/sesiones/B.md, docs/adr/0013 y docs/diseno/REDISENO_V2.md §3 y §4. ListAgents y avisa que eres B.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/B.md: DIS-18 (grupos de 4 al revelar), DIS-17
-(contrasena en grande), DIS-20 (ErrorNote) y DIS-19 (mas contraste si el sistema lo pide). Si C ya cerro PAN-16 a 18 y PaperCard
-no tiene uso, borrala del kit. AL TERMINAR,
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/B.md: DIS-21 (marca de mayuscula en la
+contrasena en grande), DIS-22 (de a un grupo), DIS-23 (guardia de daltonismo) y DIS-24 (icono monocromo de Android). Si C ya
+cerro PAN-18 y PaperCard no tiene uso, borrala del kit. Galeria para el dueno: receta en B.md §Detalle. AL TERMINAR,
 propon 3 a 5 mejoras (cada una comprobando que no existe) con AskUserQuestion; lo que elija queda aprobado en B.md.
 - Decidido, no re-preguntar: Tinta y papel, Atkinson Hyperlegible Next y Mono, claro + oscuro + sistema, sin vibraciones,
   todo liso, esquinas de 12, borde fino y sombra suave, sin tarjetas con la forma "Titulo y linea" (ADR-0014, DIS-15).
@@ -194,7 +194,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | Nada aprobado (DIS-15 a 20 y alias ✓); borrar `PaperCard` cuando C cierre PAN-16 a 18 |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-21 a 24 (dueño 2026-12-02, fuera del corte); borrar `PaperCard` cuando C cierre PAN-18 (DIS-15 a 20 y alias ✓) |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-16 a 18 (primer uso, formulario, sin tarjetas en el resto; DIS-15 y 16 ya en develop) (PAN-10, PAN-1 a 9, PAN-11 a 15 y 19 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-19 "SoloKey develop" en Windows, PLA-20 aviso si se perdió la config de la 1.x, PLA-22 guardia de KGP, PLA-21 WorkManager propio (dueño 2026-12-02); PLA-15, 16, 9 y 18 (`nsd`) ✓; PLA-17 ✓ falta el dueño, con PLA-19; PLA-11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (PAN-12 de C ✓, E lo revisa); CAL-8 y CAL-9 (dueño 2026-11-30, fuera del corte salvo CAL-1); SEC-013 a 018 esperan carril (E.md §Necesita) (CAL-6 ✓ 2026-12-02, SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |
