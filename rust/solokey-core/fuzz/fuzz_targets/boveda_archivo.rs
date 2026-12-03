@@ -13,12 +13,13 @@ use std::path::PathBuf;
 
 use libfuzzer_sys::fuzz_target;
 use solokey_core::crypto::KdfParams;
-use solokey_core::vault::{vault_path, Record, Vault};
+use solokey_core::vault::{vault_path, Record, Vault, WrapPurpose};
 
 struct Base {
     _dir: tempfile::TempDir,
     archivo: Vec<u8>,
-    clave: Vec<u8>,
+    /// Envoltura de la biometria y su llave: abrir sin Argon2id en cada entrada.
+    clave: (Vec<u8>, Vec<u8>),
     registros: BTreeMap<String, Record>,
     contenidos: BTreeMap<String, Vec<u8>>,
     trabajo: PathBuf,
@@ -49,7 +50,8 @@ fn base() -> Base {
     for (id, b) in &contenidos {
         v.put_blob(id, b).expect("put_blob");
     }
-    let clave = v.key_copy().to_vec();
+    let (envuelta, llave) = v.wrap_key(WrapPurpose::Biometric).expect("wrap_key");
+    let clave = (envuelta, llave.to_vec());
     drop(v);
     let archivo = std::fs::read(&ruta).expect("leer la boveda");
     let trabajo = vault_path(&dir.path().join("trabajo"));
@@ -91,7 +93,9 @@ fuzz_target!(|entrada: &[u8]| {
         }
         std::fs::write(&base.trabajo, &archivo).expect("escribir");
 
-        let Ok(mut v) = Vault::open_with_key(&base.trabajo, &base.clave) else {
+        let Ok(mut v) =
+            Vault::open_wrapped(&base.trabajo, WrapPurpose::Biometric, &base.clave.0, &base.clave.1)
+        else {
             return;
         };
         for r in v.list(None, true) {

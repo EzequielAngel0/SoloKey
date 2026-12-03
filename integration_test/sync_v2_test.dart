@@ -98,25 +98,35 @@ void main() {
     await sync.requestApproval();
     expect((await phone.control(session))['op'], 'approval_request');
 
-    // Desbloqueo por WiFi: con el DUK, el escritorio recupera la clave de su boveda. Un celular anfitrion no
-    // guardo ninguna clave envuelta: contesta que no y no suelta nada.
-    final key = await getIt<SessionManager>().keyCopy();
-    phone.send(await session.sendControl(
-        msg: utf8.encode(jsonEncode(
-            {'op': 'wifi_unlock', 'duk': unlockToken?['duk'] ?? 'AAAA'}))));
-    final reply = await phone.control(session);
+    // Desbloqueo por WiFi (SEC-013): con la boveda bloqueada, el nucleo del escritorio la abre con el DUK; la
+    // clave no pasa por Dart y el evento no lleva nada. Un DUK equivocado no abre. Un celular anfitrion no guardo
+    // ninguna envoltura: contesta que no y no abre.
+    getIt<SessionManager>().lock();
+    Future<Map<String, dynamic>> wifiUnlock(String duk) async {
+      phone.send(await session.sendControl(
+          msg: utf8.encode(jsonEncode({'op': 'wifi_unlock', 'duk': duk}))));
+      return phone.control(session);
+    }
+
     if (computadora) {
-      expect(reply, {'op': 'wifi_unlock_response', 'success': true});
-      await until(() => events.any((e) => e.startsWith('remote_unlock_key:')));
-      expect(events.where((e) => e.startsWith('remote_unlock_key:')).single,
-          'remote_unlock_key:${base64Encode(key!)}');
+      final otro = base64Encode(List<int>.filled(32, 7));
+      expect((await wifiUnlock(otro))['success'], isFalse);
+      expect(getIt<SessionManager>().hasActiveKey, isFalse);
+      expect(await wifiUnlock(unlockToken!['duk'] as String),
+          {'op': 'wifi_unlock_response', 'success': true});
+      await until(() => events.contains('remote_unlocked'));
+      expect(getIt<SessionManager>().hasActiveKey, isTrue);
+      expect((await store.get(RecordKind.credential, 'p1'))?['title'],
+          'Del celular');
+      expect(events.where((e) => e.contains('key')), isEmpty);
     } else {
-      expect(reply, {
+      expect(await wifiUnlock('AAAA'), {
         'op': 'wifi_unlock_response',
         'success': false,
         'error': 'not_registered',
       });
-      expect(events.where((e) => e.startsWith('remote_unlock_key:')), isEmpty);
+      expect(getIt<SessionManager>().hasActiveKey, isFalse);
+      expect(events, isNot(contains('remote_unlocked')));
     }
     phone.close();
 

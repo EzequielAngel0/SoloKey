@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +21,7 @@ class _FakeUnlockUseCase implements UnlockVaultUseCase {
       throw UnimplementedError('not used');
 
   @override
-  Future<VaultSession> executeWithRawKey(Uint8List keyBytes) =>
+  Future<VaultSession> completeRemoteUnlock() =>
       throw UnimplementedError('not used');
 
   @override

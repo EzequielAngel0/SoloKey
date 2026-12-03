@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -15,14 +14,13 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/presentation/shortcuts/app_shortcuts.dart';
 import '../../credentials/presentation/widgets/command_palette.dart';
 import '../../../core/infrastructure/security/app_lifecycle_observer.dart';
-import '../../../core/infrastructure/security/session_manager.dart';
+import '../../../core/infrastructure/vault/vault_store.dart';
 import '../../../core/services/scheduled_backup_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/language_mode.dart';
 import '../../../router/app_router.dart';
 import '../../../shared/widgets/kit/kit.dart';
 import '../../../shared/widgets/single_copy_notice.dart';
-import '../../vault_access/application/setup_vault_use_case.dart';
 import '../../vault_access/application/vault_state_provider.dart';
 import '../domain/entities/app_security_settings.dart';
 import '../domain/repositories/i_settings_repository.dart';
@@ -48,13 +46,11 @@ class SettingsNotifier extends _$SettingsNotifier {
     // ── Side-effect: Biometric key persistence ────────────────────────────
     if (previous != null &&
         previous.biometricEnabled != settings.biometricEnabled) {
-      final storage = getIt<FlutterSecureStorage>();
+      // SEC-010 y 013: el nucleo envuelve la clave; Dart solo guarda la envoltura.
       if (settings.biometricEnabled) {
-        // Guarda la clave de la boveda abierta para los desbloqueos biometricos.
-        await storeBiometricKey(getIt<SessionManager>(), storage);
+        await getIt<VaultStore>().enableBiometrics();
       } else {
-        // Wipe the stored biometric key
-        await storage.delete(key: 'bio_master_key');
+        await getIt<VaultStore>().disableBiometrics();
       }
     }
 

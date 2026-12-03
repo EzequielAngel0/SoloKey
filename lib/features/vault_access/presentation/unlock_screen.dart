@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,11 +119,10 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
       _remoteUnlockSub = syncService.serverEvents.listen((event) {
         if (!mounted) return;
 
-        // WiFi-unlock: the desktop already decrypted its master key from the
-        // phone's DUK and emits it (base64) here — never a password.
-        if (event.startsWith('remote_unlock_key:')) {
-          final keyB64 = event.replaceFirst('remote_unlock_key:', '');
-          _handleRemoteUnlock(keyB64);
+        // WiFi-unlock: el nucleo ya abrio la boveda con el DUK del celular
+        // (SEC-013); aqui no llega ni la clave ni la contrasena.
+        if (event == 'remote_unlocked') {
+          _handleRemoteUnlock();
         }
       });
     } catch (_) {
@@ -132,17 +130,14 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
     }
   }
 
-  /// Handles the remote unlock with the raw master key (base64) decrypted from
-  /// the phone's DUK. The key buffer is zeroed right after the use case stores it.
-  Future<void> _handleRemoteUnlock(String keyB64) async {
+  /// Termina el desbloqueo remoto: la boveda ya esta abierta en el nucleo.
+  Future<void> _handleRemoteUnlock() async {
     if (_isRemoteUnlocking || !mounted) return;
 
     setState(() => _isRemoteUnlocking = true);
 
     try {
-      final key = Uint8List.fromList(base64Decode(keyB64));
-      await ref.read(vaultNotifierProvider.notifier).unlockWithRawKey(key);
-      key.fillRange(0, key.length, 0);
+      await ref.read(vaultNotifierProvider.notifier).completeRemoteUnlock();
 
       if (!mounted) return;
 
@@ -301,7 +296,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
 
   /// Escritorio: pide al celular vinculado que apruebe abrir esta computadora.
   /// El celular muestra una notificación; al aprobar manda su llave por el
-  /// canal cifrado y `remote_unlock_key:` desbloquea aquí.
+  /// canal cifrado, el núcleo abre la bóveda y `remote_unlocked` termina aquí.
   Future<void> _requestPhoneApproval() async {
     final l10n = AppLocalizations.of(context);
     try {

@@ -41,7 +41,7 @@ final class VaultNotifierProvider
   }
 }
 
-String _$vaultNotifierHash() => r'8e60e3a56051f751df05ca4b598e1b2aa0ddd1d1';
+String _$vaultNotifierHash() => r'd186785c74c567d994de94573363d8551b4cfe68';
 
 abstract class _$VaultNotifier extends $Notifier<VaultState> {
   VaultState build();

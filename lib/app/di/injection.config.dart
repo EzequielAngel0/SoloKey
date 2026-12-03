@@ -17,6 +17,7 @@ import 'package:injectable/injectable.dart' as _i526;
 import '../../core/infrastructure/clipboard/clipboard_service.dart' as _i885;
 import '../../core/infrastructure/security/app_lifecycle_observer.dart'
     as _i301;
+import '../../core/infrastructure/security/biometric_key_store.dart' as _i857;
 import '../../core/infrastructure/security/double_envelope_service.dart'
     as _i971;
 import '../../core/infrastructure/security/i_security_service.dart' as _i1023;
@@ -88,6 +89,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i479.AutofillSettingsService>(
       () => _i479.AutofillSettingsService(),
     );
+    gh.lazySingleton<_i857.BiometricKeyStore>(
+      () => _i857.BiometricKeyStore(gh<_i558.FlutterSecureStorage>()),
+    );
     gh.lazySingleton<_i714.BruteForceGuard>(
       () => _i714.BruteForceGuard(gh<_i558.FlutterSecureStorage>()),
     );
@@ -101,32 +105,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i93.VaultStore(
         gh<_i795.SessionManager>(),
         gh<_i558.FlutterSecureStorage>(),
-      ),
-    );
-    gh.lazySingleton<_i1067.IFolderRepository>(
-      () => _i759.FolderRepositoryImpl(gh<_i93.VaultStore>()),
-    );
-    gh.lazySingleton<_i971.DoubleEnvelopeService>(
-      () => _i971.DoubleEnvelopeService(
-        gh<_i1023.ISecurityService>(),
-        gh<_i558.FlutterSecureStorage>(),
-      ),
-    );
-    gh.lazySingleton<_i885.ClipboardService>(
-      () => _i885.ClipboardService(gh<_i657.ISettingsRepository>()),
-    );
-    gh.lazySingleton<_i706.SyncService>(
-      () => _i706.SyncService(
-        gh<_i558.FlutterSecureStorage>(),
-        gh<_i93.VaultStore>(),
-        gh<_i1023.ISecurityService>(),
-        gh<_i795.SessionManager>(),
-      ),
-    );
-    gh.lazySingleton<_i301.AppLifecycleObserver>(
-      () => _i301.AppLifecycleObserver(
-        gh<_i795.SessionManager>(),
-        gh<_i657.ISettingsRepository>(),
+        gh<_i857.BiometricKeyStore>(),
       ),
     );
     gh.lazySingleton<_i781.RotationSchedule>(
@@ -155,8 +134,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i366.ICategoryRepository>(
       () => _i316.CategoryRepositoryImpl(gh<_i93.VaultStore>()),
     );
-    gh.lazySingleton<_i1055.ISyncService>(
-      () => registerModule.syncService(gh<_i706.SyncService>()),
+    gh.lazySingleton<_i1067.IFolderRepository>(
+      () => _i759.FolderRepositoryImpl(gh<_i93.VaultStore>()),
+    );
+    gh.lazySingleton<_i971.DoubleEnvelopeService>(
+      () => _i971.DoubleEnvelopeService(
+        gh<_i1023.ISecurityService>(),
+        gh<_i558.FlutterSecureStorage>(),
+      ),
+    );
+    gh.lazySingleton<_i885.ClipboardService>(
+      () => _i885.ClipboardService(gh<_i657.ISettingsRepository>()),
     );
     gh.lazySingleton<_i1069.RecoveryPractice>(
       () => _i1069.RecoveryPractice(
@@ -168,6 +156,30 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i316.CredentialRepositoryImpl(
         gh<_i93.VaultStore>(),
         gh<_i781.RotationSchedule>(),
+      ),
+    );
+    gh.lazySingleton<_i155.UnlockVaultUseCase>(
+      () => _i155.UnlockVaultUseCase(
+        gh<_i93.VaultStore>(),
+        gh<_i657.ISettingsRepository>(),
+        gh<_i795.SessionManager>(),
+        gh<_i714.BruteForceGuard>(),
+        gh<_i1.WipeVaultUseCase>(),
+        gh<_i781.RotationSchedule>(),
+        gh<_i1069.RecoveryPractice>(),
+      ),
+    );
+    gh.lazySingleton<_i706.SyncService>(
+      () => _i706.SyncService(
+        gh<_i558.FlutterSecureStorage>(),
+        gh<_i93.VaultStore>(),
+        gh<_i795.SessionManager>(),
+      ),
+    );
+    gh.lazySingleton<_i301.AppLifecycleObserver>(
+      () => _i301.AppLifecycleObserver(
+        gh<_i795.SessionManager>(),
+        gh<_i657.ISettingsRepository>(),
       ),
     );
     gh.lazySingleton<_i472.GetCredentialsUseCase>(
@@ -196,6 +208,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i781.RotationSchedule>(),
       ),
     );
+    gh.lazySingleton<_i229.SetupVaultUseCase>(
+      () => _i229.SetupVaultUseCase(
+        gh<_i93.VaultStore>(),
+        gh<_i657.ISettingsRepository>(),
+        gh<_i1069.RecoveryPractice>(),
+      ),
+    );
     gh.lazySingleton<_i1009.ScheduledBackupService>(
       () => _i1009.ScheduledBackupService(
         gh<_i332.VaultExportService>(),
@@ -204,26 +223,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i795.SessionManager>(),
       ),
     );
-    gh.lazySingleton<_i155.UnlockVaultUseCase>(
-      () => _i155.UnlockVaultUseCase(
-        gh<_i93.VaultStore>(),
-        gh<_i657.ISettingsRepository>(),
-        gh<_i795.SessionManager>(),
-        gh<_i714.BruteForceGuard>(),
-        gh<_i1.WipeVaultUseCase>(),
-        gh<_i558.FlutterSecureStorage>(),
-        gh<_i781.RotationSchedule>(),
-        gh<_i1069.RecoveryPractice>(),
-      ),
-    );
-    gh.lazySingleton<_i229.SetupVaultUseCase>(
-      () => _i229.SetupVaultUseCase(
-        gh<_i93.VaultStore>(),
-        gh<_i657.ISettingsRepository>(),
-        gh<_i795.SessionManager>(),
-        gh<_i558.FlutterSecureStorage>(),
-        gh<_i1069.RecoveryPractice>(),
-      ),
+    gh.lazySingleton<_i1055.ISyncService>(
+      () => registerModule.syncService(gh<_i706.SyncService>()),
     );
     return this;
   }

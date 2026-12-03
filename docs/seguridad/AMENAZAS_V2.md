@@ -35,7 +35,7 @@ Las pruebas de Rust están en `rust/solokey-core/` (`src/**` y `tests/**`); las 
 
 | Amenaza | Requisito | v2 | Prueba | Carril |
 |---|---|---|---|---|
-| Volcado de memoria con la bóveda abierta lee la clave o la maestra | La maestra entra al núcleo como bytes y se borra tras el KDF; la clave vive solo en Rust y se borra al bloquear; Flutter nunca la recibe | ◐ Núcleo: `Zeroizing` en maestra, código y clave; `close` suelta todo. Pero la clave sale a Dart: `keyCopy` para la biometría y el autofill, y el desbloqueo remoto la envuelve en Dart y la pasa en base64 por un `Stream` de texto (**SEC-013**). La maestra tecleada sigue siendo `String` (SEC-003) | `vault.rs` `crea_escribe_cierra_y_reabre` | A (+ C) |
+| Volcado de memoria con la bóveda abierta lee la clave o la maestra | La maestra entra al núcleo como bytes y se borra tras el KDF; la clave vive solo en Rust y se borra al bloquear; Flutter nunca la recibe | ◐ Núcleo: `Zeroizing` en maestra, código y clave; `close` suelta todo. La clave ya no sale a Dart (**SEC-013** ✓ 2026-12-02): biometría, autofill y desbloqueo remoto abren con envolturas del núcleo. La maestra tecleada sigue siendo `String` (SEC-003) | `vault.rs` `crea_escribe_cierra_y_reabre` y `la_envoltura_solo_abre_su_uso_y_su_boveda` | A (+ C) |
 | Un secreto revelado queda en el árbol de widgets o en el estado | Revelar pide el valor al núcleo y lo suelta al ocultar; nada de secretos en el estado de Riverpod | ✗ `list` del núcleo devuelve el registro entero y `credentialsNotifierProvider` guarda todas las contraseñas en claro mientras la bóveda está abierta (SEC-007) | ninguna | A + C |
 | Archivo de intercambio, volcado de error o `Debug` con secretos | Bloques con secretos no paginables (`mlock`/`VirtualLock`, sin fallar si no se puede); ningún secreto en errores ni en `Debug` de Rust | ✗ Sin `mlock`; `Record`, `VaultRecord`, `SshKeyPair` y `OtpauthLink` derivan `Debug` con el secreto dentro (**SEC-014**). Hoy nada los imprime | ninguna | A |
 
@@ -47,7 +47,7 @@ Las pruebas de Rust están en `rust/solokey-core/` (`src/**` y `tests/**`); las 
 | Robo del archivo: se ve qué hay y cuándo cambió | Solo id y versión en claro (ADR-0009) | ✓ | `vault.rs` `en_disco_no_hay_nada_en_claro` | A |
 | Manipular la BD (cambiar filas, mover un blob a otro registro) | AES-GCM con el id como AAD | ✓ (que falten filas no se detecta) | `vault.rs` `filas_intercambiadas_no_se_abren`; fuzz `boveda_archivo` | A + E |
 | Restos de la v1 tras migrar | La copia previa queda cifrada como estaba; la v1 se borra solo cuando el usuario lo confirma y se dice dónde queda la copia | ✗ La migración borra la v1 sola y deja `respaldo-v1-<fecha>` en la carpeta de datos sin decirlo ni dejar borrarlo; la copia llevaba `recovery_encrypted_master` (el **código de la v1** abría los secretos de ese día): ya no (A, 2026-12-02); falta el aviso y el botón (**SEC-016**, C) | `tests/migracion_v1.rs` (la copia, no el aviso) | A + C |
-| Clave de la biometría legible sin biometría | Envolverla con una llave del sistema que exija la biometría (Keystore, Windows Hello) | ✗ `bio_master_key` sigue en base64 en el almacén seguro; también la lee el autofill (SEC-010) | ninguna | A + D |
+| Clave de la biometría legible sin biometría | Envolverla con una llave del sistema que exija la biometría (Keystore, Windows Hello) | ◐ Ya no se guarda la DEK sino una envoltura del núcleo (`bio_wrapped`) y su llave en `BiometricKeyStore` (A, 2026-12-02); falta que D la proteja con la llave del sistema (SEC-010) | `biometria_test.dart` | A + D |
 | Respaldos del sistema se llevan la bóveda | `allowBackup="false"` | ◐ Cubre la nube, pero con `targetSdk` 36 Android 12+ copia los datos de equipo a equipo igual: falta `dataExtractionRules` (**SEC-017**) | ninguna | D |
 
 ### Portapapeles y pantalla
@@ -67,7 +67,7 @@ Las pruebas de Rust están en `rust/solokey-core/` (`src/**` y `tests/**`); las 
 | Emparejamiento interceptado | Token de un uso que caduca, cifrado a la llave del QR | ◐ Un uso y token malo ✓; los 10 min de caducidad no tienen prueba | `sync_v2_test.dart` (token malo y reusado) | A + E |
 | Repetir o reordenar mensajes viejos | Contador por sesión; un registro viejo no pisa uno nuevo | ✓ | `sync` `trama_alterada_o_repetida_se_rechaza`, `lww_reglas`; fuzz `sync_converge` | A + E |
 | Mezclar v1 y v2 | Versión en el primer mensaje; v1 se rechaza claro | ✓ | `sync` `version_del_otro`; `sync_v2_test.dart` (aviso de la v1) | A + C |
-| Desbloqueo remoto: la clave viaja | Envuelta, dentro de Noise, y la pide el celular a sabiendas | ◐ Lo inicia el celular con huella y solo hacia una computadora (PAN-19); la envoltura pasa por Dart (SEC-013); sin E2E del desbloqueo | `sync_v2_test.dart` (solo el token) | A + C |
+| Desbloqueo remoto: la clave viaja | Envuelta, dentro de Noise, y la pide el celular a sabiendas | ✓ Lo inicia el celular con huella y solo hacia una computadora (PAN-19); el núcleo envuelve y abre, la clave no pasa por Dart (SEC-013, 2026-12-02) | `sync_v2_test.dart` (un DUK equivocado no abre, el bueno sí) | A + C |
 | Mensaje enorme o malformado tumba al otro | Tamaño máximo antes de descifrar; parsers con fuzz | ✓ Tope de 256 MiB por mensaje, tras el saludo | `sync` `mensajes_raros_se_rechazan`; fuzz `sync_trama` y `sync_mensaje` | A + E |
 
 ### Migración v1 a v2

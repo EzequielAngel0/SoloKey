@@ -17,6 +17,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
+import 'vault.dart';
 
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustLibApiImplPlatform({
@@ -308,6 +309,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   VaultState dco_decode_vault_state(dynamic raw);
 
   @protected
+  WrapPurpose dco_decode_wrap_purpose(dynamic raw);
+
+  @protected
+  WrappedKey dco_decode_wrapped_key(dynamic raw);
+
+  @protected
   OpenedBackup
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOpenedBackup(
     SseDeserializer deserializer,
@@ -585,6 +592,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   VaultState sse_decode_vault_state(SseDeserializer deserializer);
+
+  @protected
+  WrapPurpose sse_decode_wrap_purpose(SseDeserializer deserializer);
+
+  @protected
+  WrappedKey sse_decode_wrapped_key(SseDeserializer deserializer);
 
   @protected
   void
@@ -933,6 +946,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_vault_state(VaultState self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_wrap_purpose(WrapPurpose self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_wrapped_key(WrappedKey self, SseSerializer serializer);
 }
 
 // Section: wire_class

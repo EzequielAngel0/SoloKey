@@ -1,7 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../core/infrastructure/rust/api/error.dart';
@@ -13,7 +9,6 @@ import '../../credentials/infrastructure/credential_dto.dart';
 import '../../settings/domain/repositories/i_settings_repository.dart';
 import '../domain/entities/vault_session.dart';
 import 'recovery_practice.dart';
-import 'setup_vault_use_case.dart';
 import 'vault_exceptions.dart';
 import 'wipe_vault_use_case.dart';
 
@@ -26,7 +21,6 @@ class UnlockVaultUseCase {
     this._session,
     this._guard,
     this._wipe,
-    this._storage,
     this._rotation,
     this._practice,
   );
@@ -36,7 +30,6 @@ class UnlockVaultUseCase {
   final SessionManager _session;
   final BruteForceGuard _guard;
   final WipeVaultUseCase _wipe;
-  final FlutterSecureStorage _storage;
   final RotationSchedule _rotation;
   final RecoveryPractice _practice;
 
@@ -70,9 +63,9 @@ class UnlockVaultUseCase {
 
     await _guard.recordSuccess();
     if (settings.biometricEnabled) {
-      await storeBiometricKey(_session, _storage);
+      await _vault.enableBiometrics();
     } else {
-      await _storage.delete(key: 'bio_master_key');
+      await _vault.disableBiometrics();
     }
     await _afterOpen();
     return VaultSession.unlocked(autoLockMinutes: settings.autoLockMinutes);
@@ -85,30 +78,18 @@ class UnlockVaultUseCase {
     final settings = await _settingsRepo.getSettings();
     if (!settings.biometricEnabled) throw StateError('Biometría desactivada');
 
-    final keyBase64 = await _storage.read(key: 'bio_master_key');
-    if (keyBase64 == null) throw StateError('Llave biométrica no encontrada');
-
-    final key = base64Decode(keyBase64);
-    try {
-      await _vault.openWithKey(key);
-    } finally {
-      key.fillRange(0, key.length, 0);
+    // SEC-010 y 013: el nucleo abre con la envoltura; la DEK no pasa por Dart.
+    if (!await _vault.openWithBiometrics()) {
+      throw StateError('Llave biométrica no encontrada');
     }
     await _afterOpen();
     return VaultSession.unlocked(autoLockMinutes: settings.autoLockMinutes);
   }
 
-  /// Abre con la clave de la boveda en bruto (desbloqueo remoto por WiFi, que la desenvuelve con su token).
-  /// El nucleo la comprueba contra la cabecera.
-  Future<VaultSession> executeWithRawKey(Uint8List keyBytes) async {
-    try {
-      await _vault.openWithKey(keyBytes);
-    } on CoreFailure {
-      throw ArgumentError('Invalid master key');
-    } finally {
-      keyBytes.fillRange(0, keyBytes.length, 0);
-    }
-
+  /// Termina el desbloqueo remoto por WiFi: la sync ya abrio la boveda en el nucleo con el DUK del celular
+  /// (SEC-013, evento `remote_unlocked`); la clave no pasa por aqui.
+  Future<VaultSession> completeRemoteUnlock() async {
+    if (!_session.hasActiveKey) throw StateError('Vault is locked');
     await _guard.recordSuccess();
     await _afterOpen();
     final settings = await _settingsRepo.getSettings();
