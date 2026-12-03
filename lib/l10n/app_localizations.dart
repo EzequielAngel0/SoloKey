@@ -1101,6 +1101,12 @@ abstract class AppLocalizations {
   /// **'Es la llave de tu bóveda. Elige una que recuerdes: en el siguiente paso te damos un código por si algún día la olvidas.'**
   String get setupSubtitle;
 
+  /// No description provided for @setupV1ConfigLost.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer la configuración de la versión anterior. Crea una bóveda nueva e importa el respaldo que exportaste desde la 1.x.'**
+  String get setupV1ConfigLost;
+
   /// No description provided for @setupMinChars.
   ///
   /// In es, this message translates to:

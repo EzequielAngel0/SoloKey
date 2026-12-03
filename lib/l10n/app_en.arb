@@ -175,6 +175,7 @@
   "splashTagline": "Your secure vault",
 
   "setupSubtitle": "It's the key to your vault. Pick one you'll remember: in the next step you get a code in case you ever forget it.",
+  "setupV1ConfigLost": "The settings from the previous version could not be read. Create a new vault and import the backup you exported from 1.x.",
   "setupMinChars": "At least 12 characters",
   "setupConfirmLabel": "Confirm password",
   "setupPasswordsMismatch": "Passwords do not match",

@@ -24,7 +24,9 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _navigate() async {
-    final initialized = await getIt<VaultStore>().exists();
+    final store = getIt<VaultStore>();
+    await store.checkV1ConfigLost(); // PLA-20
+    final initialized = await store.exists();
     if (!mounted) return;
     context.go(initialized ? AppRoutes.unlock : AppRoutes.setup);
   }

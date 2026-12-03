@@ -216,6 +216,7 @@
   "splashTagline": "Tu bóveda segura",
 
   "setupSubtitle": "Es la llave de tu bóveda. Elige una que recuerdes: en el siguiente paso te damos un código por si algún día la olvidas.",
+  "setupV1ConfigLost": "No se pudo leer la configuración de la versión anterior. Crea una bóveda nueva e importa el respaldo que exportaste desde la 1.x.",
   "setupMinChars": "Mínimo 12 caracteres",
   "setupConfirmLabel": "Confirmar contraseña",
   "setupPasswordsMismatch": "Las contraseñas no coinciden",

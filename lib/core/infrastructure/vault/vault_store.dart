@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path/path.dart' as p;
@@ -60,6 +61,12 @@ const String _kBioWrapped = 'bio_wrapped';
 /// Lo que guardaba la DEK en claro antes de SEC-013 (builds de develop): se borra al activar o apagar la biometria.
 const String _kLegacyBioKey = 'bio_master_key';
 
+/// PLA-20: un celular que salta de la 1.x (flutter_secure_storage 9 con EncryptedSharedPreferences) a la v2.0.0 (la
+/// 11) sin pasar por un build con la 10 pierde la configuracion de la v1: la BD sigue, pero sin su config la app va a
+/// Primer uso. Lo marca [VaultStore.checkV1ConfigLost] en el arranque y Primer uso lo dice. Las pruebas lo encienden a
+/// mano (letra_200_test).
+final ValueNotifier<bool> v1ConfigLost = ValueNotifier<bool>(false);
+
 /// La boveda v2 del nucleo Rust (NUC-2): abrirla, migrar la v1 una vez y leer o escribir registros.
 /// El handle abierto vive en [SessionManager]; bloquear lo cierra.
 @lazySingleton
@@ -78,6 +85,19 @@ class VaultStore {
       _location ??= await resolveDataLocation();
 
   bool get isOpen => _session.hasActiveKey;
+
+  /// PLA-20: en Android, si el almacen seguro no pudo leer lo que dejo la 1.x, enciende [v1ConfigLost]. Solo lee
+  /// (`checkUpgradeStatus` no escribe ni borra); nunca lo apaga, y si falla no dice nada.
+  Future<void> checkV1ConfigLost() async {
+    if (!Platform.isAndroid || isIsolatedDataDir) return;
+    try {
+      if ((await _storage.checkUpgradeStatus()).hasDataLoss) {
+        v1ConfigLost.value = true;
+      }
+    } catch (_) {
+      // Sin aviso: no es motivo para no arrancar.
+    }
+  }
 
   /// Hay boveda: la v2, o una v1 que se migra al desbloquear.
   Future<bool> exists() async {
