@@ -25,8 +25,9 @@ abstract final class RecordKind {
 const core.KdfConfig kVaultKdf =
     core.KdfConfig(memoryKib: 65536, iterations: 3, parallelism: 4);
 
-/// Lo que queda del almacen seguro de la v1 en la copia previa (nada secreto: ni la clave de la biometria ni la
-/// contrasena de los respaldos programados ni las llaves de sync).
+/// Lo que se pasa al nucleo del almacen seguro de la v1 (nada secreto: ni la clave de la biometria ni la
+/// contrasena de los respaldos programados ni las llaves de sync). Los dos de recuperacion solo le dicen que
+/// habia codigo: el nucleo NO los copia (SEC-016, `V1_BACKUP_KEYS` en `migrate_v1.rs`).
 const List<String> _v1BackupKeys = [
   AppConstants.kMasterKeyConfig,
   AppConstants.kVaultMetadata,

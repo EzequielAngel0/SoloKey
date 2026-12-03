@@ -2,8 +2,8 @@
 //!
 //! Orden (si algo falla antes del ultimo paso, la v1 queda tal cual y no hay boveda v2):
 //! 1. Verificar la maestra contra `verificationData` de la v1 (con su doble UTF-8).
-//! 2. Copiar la v1 entera a `backup_dir` (BD, diarios, `secure_files/` y lo no secreto del almacen seguro) y
-//!    comprobar la copia por hash.
+//! 2. Copiar la v1 entera a `backup_dir` (BD, diarios, `secure_files/` y lo no secreto del almacen seguro,
+//!    [`V1_BACKUP_KEYS`]) y comprobar la copia por hash.
 //! 3. Leer la COPIA y escribir la v2 en un archivo temporal, con una DEK nueva.
 //! 4. Reabrir la v2 con la maestra y comprobar que cada registro y cada archivo descifra igual que en la v1.
 //! 5. Renombrar el temporal a la ruta final y, solo entonces, borrar los originales de la v1 (la copia se queda).
@@ -26,6 +26,11 @@ use crate::vault::{self, Record, Vault};
 
 /// Version de esquema de drift que sabe leer la migracion (la de la v1.1.0).
 pub const V1_SCHEMA_VERSION: i64 = 10;
+
+/// Lo unico del almacen seguro de la v1 que va a la copia previa (SEC-016). Fuera queda todo lo que abre algo:
+/// `recovery_encrypted_master` y `recovery_key_hash` (el codigo de la v1 descifraria la copia), `bio_master_key`,
+/// las llaves de sync y lo que no se conozca.
+pub const V1_BACKUP_KEYS: [&str; 3] = ["master_key_config", "vault_metadata", "security_settings"];
 
 /// Donde esta la v1 en disco.
 #[derive(Debug, Clone)]
@@ -125,7 +130,12 @@ fn backup(
             }
         }
     }
-    let json = serde_json::to_string_pretty(secure_storage).map_err(|_| CoreError::Format)?;
+    let kept: BTreeMap<&str, &str> = secure_storage
+        .iter()
+        .filter(|(k, _)| V1_BACKUP_KEYS.contains(&k.as_str()))
+        .map(|(k, v)| (k.as_str(), v.as_str()))
+        .collect();
+    let json = serde_json::to_string_pretty(&kept).map_err(|_| CoreError::Format)?;
     fs::write(backup_dir.join("almacen_seguro.json"), json).map_err(io)?;
     Ok(db_copy)
 }
@@ -339,8 +349,8 @@ fn verify(v: &Vault, exp: &Expected) -> Result<(), CoreError> {
 /// Migra la v1 a una boveda v2 en `dest`.
 ///
 /// - `master_key_config_json`: el valor `master_key_config` del almacen seguro de la v1.
-/// - `secure_storage_backup`: lo NO secreto del almacen seguro que va a la copia (nunca `bio_master_key` ni llaves
-///   de sync). Si trae `recovery_encrypted_master`, el informe marca `v1_had_recovery`. Lo elige quien llama.
+/// - `secure_storage_backup`: entradas del almacen seguro de la v1. A la copia solo van las de [`V1_BACKUP_KEYS`];
+///   si trae `recovery_encrypted_master`, el informe marca `v1_had_recovery` (pero no se copia, SEC-016).
 pub fn migrate(
     src: &V1Location,
     master_key_config_json: &str,

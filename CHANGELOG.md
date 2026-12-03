@@ -754,6 +754,14 @@ versión viven en la página de Releases de GitHub.
   `archive/v1/` con nombres en mayúsculas; ADR 0004 a 0007 (Flutter único, SQLite, sync P2P, calidad y CI); `.gitignore` limpio;
   emulador, celular y runners en `proceso/PRUEBAS.md`.
 
+### Seguridad
+
+- **SEC-016, la copia de la migración sin el código de recuperación viejo (2026-12-02)**: `migrate_v1::backup` solo
+  escribe en `almacen_seguro.json` las llaves de `V1_BACKUP_KEYS` (`master_key_config`, `vault_metadata`,
+  `security_settings`); `recovery_encrypted_master` y `recovery_key_hash` (con el código de la v1 abrían la copia) y
+  cualquier otra quedan fuera aunque Dart las pase. `v1_had_recovery` se sigue calculando con lo que entra, así que la
+  app aún pide el código nuevo. Prueba `la_copia_no_lleva_el_codigo_de_recuperacion_viejo` (`tests/migracion_v1.rs`).
+
 ## [1.1.0] — 2026-07-18
 
 ### Añadido
