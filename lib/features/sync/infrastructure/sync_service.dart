@@ -17,7 +17,7 @@ import '../../../core/domain/crypto_utils.dart';
 import '../../../core/infrastructure/rust/api/error.dart';
 import '../../../core/infrastructure/rust/api/sync.dart' as core;
 import '../../../core/infrastructure/rust/api/vault.dart' as core;
-import '../../../core/infrastructure/security/i_security_service.dart';
+import '../../../core/infrastructure/rust/vault.dart' as core show WrapPurpose;
 import '../../../core/infrastructure/security/session_manager.dart';
 import '../../../core/infrastructure/vault/vault_store.dart';
 import '../../../l10n/app_localizations.dart';
@@ -40,12 +40,10 @@ import '../domain/sync_summary.dart';
 /// Todo lo de una conexion pasa en orden por [_Link.serial]: el canal Noise exige ese orden.
 @lazySingleton
 class SyncService implements ISyncService {
-  SyncService(
-      this._storage, this._vault, this._securityService, this._sessionManager);
+  SyncService(this._storage, this._vault, this._sessionManager);
 
   final FlutterSecureStorage _storage;
   final VaultStore _vault;
-  final ISecurityService _securityService;
   final SessionManager _sessionManager;
 
   // Sin mDNS (PLA-18): el celular toma IP y puerto del QR; el anuncio con `nsd` no lo escuchaba nadie.
@@ -59,8 +57,10 @@ class SyncService implements ISyncService {
   static const String _kPeers = 'solokey_sync2_peers';
   // Celular: el escritorio emparejado, {ip, port, pub, name}.
   static const String _kDesktop = 'solokey_sync2_desktop';
-  // Desbloqueo por WiFi: el escritorio guarda su clave envuelta con un token (DUK) que solo tiene el celular.
-  static const String _kWrappedKeyName = 'solokey_remote_unlock_wrapped';
+  // Desbloqueo por WiFi: el escritorio guarda su clave envuelta POR EL NUCLEO con un token (DUK) que solo tiene el
+  // celular (SEC-013). El nombre viejo envolvia la clave en Dart: se borra al registrar.
+  static const String _kWrappedKeyName = 'solokey_remote_unlock_core';
+  static const String _kLegacyWrappedKeyName = 'solokey_remote_unlock_wrapped';
   static const String _kRemoteUnlockToken = 'solokey_remote_unlock_token';
   // Historial de las ultimas rondas aplicadas en ESTE equipo (titulos y contadores, nunca secretos).
   static const String _kSyncHistoryName = 'solokey_sync_history';
@@ -315,19 +315,17 @@ class SyncService implements ISyncService {
     return sent;
   }
 
-  /// Envuelve la clave de la boveda con un DUK nuevo y guarda solo lo envuelto; el DUK va al celular. Null si la
-  /// boveda esta bloqueada.
+  /// El nucleo envuelve la clave de la boveda con un DUK nuevo (SEC-013): aqui solo se guarda lo envuelto y el DUK
+  /// va al celular. Null si la boveda esta bloqueada.
   Future<String?> _registerRemoteUnlock() async {
-    final key = await _sessionManager.keyCopy();
-    if (key == null) return null;
-    final duk = _cryptoRandomBytes(32);
+    if (!_sessionManager.hasActiveKey) return null;
+    final w = await _vault.wrapKey(core.WrapPurpose.remoteUnlock);
     try {
-      final wrapped = await _securityService.encrypt(key, duk);
-      await _storage.write(key: _kWrappedKeyName, value: base64Encode(wrapped));
-      return base64Encode(duk);
+      await _storage.write(key: _kWrappedKeyName, value: base64Encode(w.wrapped));
+      await _storage.delete(key: _kLegacyWrappedKeyName);
+      return base64Encode(w.key);
     } finally {
-      zeroBuffer(key);
-      zeroBuffer(duk);
+      zeroBuffer(w.key);
     }
   }
 
@@ -339,17 +337,22 @@ class SyncService implements ISyncService {
           {'op': 'wifi_unlock_response', 'success': false, 'error': 'not_registered'});
       return;
     }
+    // SEC-013: el nucleo abre con el DUK; la clave no pasa por Dart. La pantalla de desbloqueo solo termina.
+    Uint8List? duk;
     try {
-      final duk = base64Decode(dukB64);
-      final key = await _securityService.decrypt(base64Decode(wrappedB64), duk);
-      zeroBuffer(duk);
-      _serverEventController.add('remote_unlock_key:${base64Encode(key)}');
-      zeroBuffer(key);
+      duk = base64Decode(dukB64);
+      if (!_sessionManager.hasActiveKey) {
+        await _vault.openWrapped(
+            core.WrapPurpose.remoteUnlock, base64Decode(wrappedB64), duk);
+        _serverEventController.add('remote_unlocked');
+      }
       await _sendControl(link, {'op': 'wifi_unlock_response', 'success': true});
     } catch (e) {
       debugPrint('[SyncService] desbloqueo por WiFi: $e');
       await _sendControl(link,
           {'op': 'wifi_unlock_response', 'success': false, 'error': 'server_error'});
+    } finally {
+      if (duk != null) zeroBuffer(duk);
     }
   }
 

@@ -9,6 +9,8 @@ import '../../constants/app_constants.dart';
 import '../rust/api/error.dart';
 import '../rust/api/totp.dart' as core_totp;
 import '../rust/api/vault.dart' as core;
+import '../rust/vault.dart' as core show WrapPurpose;
+import '../security/biometric_key_store.dart';
 import '../security/session_manager.dart';
 import 'data_location.dart';
 
@@ -51,14 +53,21 @@ const List<String> _v1ObsoleteKeys = [
 /// La v1 tenia codigo de recuperacion y ya no sirve: la interfaz pide generar uno nuevo (C).
 const String kRecoveryResetNeeded = 'recovery_reset_needed';
 
+/// La DEK envuelta para la biometria (SEC-010 y 013). Sola no abre nada: falta la llave de [BiometricKeyStore].
+const String _kBioWrapped = 'bio_wrapped';
+
+/// Lo que guardaba la DEK en claro antes de SEC-013 (builds de develop): se borra al activar o apagar la biometria.
+const String _kLegacyBioKey = 'bio_master_key';
+
 /// La boveda v2 del nucleo Rust (NUC-2): abrirla, migrar la v1 una vez y leer o escribir registros.
 /// El handle abierto vive en [SessionManager]; bloquear lo cierra.
 @lazySingleton
 class VaultStore {
-  VaultStore(this._session, this._storage);
+  VaultStore(this._session, this._storage, this._bio);
 
   final SessionManager _session;
   final FlutterSecureStorage _storage;
+  final BiometricKeyStore _bio;
 
   DataLocation? _location;
   String? _createdRecoveryCode;
@@ -166,12 +175,55 @@ class VaultStore {
     return summary;
   }
 
-  /// Abre con la clave guardada tras la biometria (la de [SessionManager.keyCopy]).
-  Future<void> openWithKey(Uint8List key) async {
+  /// Envuelve la DEK de la boveda abierta con una llave nueva (SEC-013): la DEK no sale del nucleo. Quien la
+  /// recibe guarda `wrapped` y pone a cero `key` tras entregarla (al SO o al otro equipo).
+  Future<core.WrappedKey> wrapKey(core.WrapPurpose purpose) =>
+      _session.handle.wrapKey(purpose: purpose);
+
+  /// Abre con una envoltura de [wrapKey]. [CoreFailure] con [FailureCode.wrongPassword] si no corresponde. No pone
+  /// a cero `key`: lo hace quien la tiene.
+  Future<void> openWrapped(
+      core.WrapPurpose purpose, Uint8List wrapped, Uint8List key) async {
     final loc = await location();
-    final handle = await core.vaultOpenWithKey(dataDir: loc.dataDir, key: key);
+    final handle = await core.vaultOpenWrapped(
+        dataDir: loc.dataDir, purpose: purpose, wrapped: wrapped, key: key);
     _session.attach(handle);
     await _readRecoveryFlag();
+  }
+
+  /// Activa la biometria con la boveda abierta (SEC-010): la llave va a [BiometricKeyStore] y la envoltura al
+  /// almacen seguro. Con la boveda bloqueada no hace nada.
+  Future<void> enableBiometrics() async {
+    if (!isOpen) return;
+    final w = await wrapKey(core.WrapPurpose.biometric);
+    try {
+      await _storage.write(key: _kBioWrapped, value: base64Encode(w.wrapped));
+      await _bio.protect(w.key);
+      await _storage.delete(key: _kLegacyBioKey);
+    } finally {
+      w.key.fillRange(0, w.key.length, 0);
+    }
+  }
+
+  /// Apaga la biometria: borra la llave y la envoltura.
+  Future<void> disableBiometrics() async {
+    await _bio.clear();
+    await _storage.delete(key: _kBioWrapped);
+    await _storage.delete(key: _kLegacyBioKey);
+  }
+
+  /// Abre con la biometria. False si no esta activada o se cancelo; [CoreFailure] si la llave no abre.
+  Future<bool> openWithBiometrics() async {
+    final wrapped = await _storage.read(key: _kBioWrapped);
+    if (wrapped == null || wrapped.isEmpty) return false;
+    final key = await _bio.unprotect();
+    if (key == null) return false;
+    try {
+      await openWrapped(core.WrapPurpose.biometric, base64Decode(wrapped), key);
+      return true;
+    } finally {
+      key.fillRange(0, key.length, 0);
+    }
   }
 
   /// Si el codigo de recuperacion sirve, sin cambiar nada.

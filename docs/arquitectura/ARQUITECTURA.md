@@ -45,7 +45,7 @@ Reglas: modelos inmutables (freezed); un caso de uso por acción; los widgets no
 | Puente | `SecurityServiceImpl` llama al núcleo por `flutter_rust_bridge` 2 (NUC-1); corre en el pool de hilos del puente y la interfaz no se bloquea. Lo carga `initRustCore()` desde `configureDependencies` | `security_service_impl.dart`, `rust_core.dart`, `lib/core/infrastructure/rust/` (generado) |
 | Librerías nativas | `solokey_core.dll` (cruzada con `cargo-xwin`) y `libsolokey_core.so` por ABI (`cargo-ndk`) en `rust/dist/`, sin versionar: `.\tool\build.ps1 -Nucleo -Salida rust\dist`. CMake copia la DLL junto al `.exe` y Gradle toma `jniLibs/`; los dos fallan con un aviso si falta. El puente se regenera con `.\rust\puente.ps1` | `windows/CMakeLists.txt`, `android/app/build.gradle.kts` |
 | Verificar la maestra | La clave de la bóveda (DEK) va envuelta con la de la maestra: si no abre, la maestra es incorrecta. Ni la contraseña ni su hash se guardan | Núcleo: `vault.rs` (§4.1) |
-| Clave en RAM | Vive en el núcleo (`Zeroizing`); `SessionManager` guarda solo el `VaultHandle` y bloquear lo cierra (el núcleo pone a cero la clave y el índice). `keyCopy()` da una copia solo para guardar la de la biometría y se borra tras usarse | `session_manager.dart`, `vault_store.dart` |
+| Clave en RAM | Vive en el núcleo (`Zeroizing`) y no sale (SEC-013); `SessionManager` guarda solo el `VaultHandle` y bloquear lo cierra (el núcleo pone a cero la clave y el índice). Biometría y desbloqueo por WiFi usan envolturas (§4.1) | `session_manager.dart`, `vault_store.dart` |
 | Importar de otro gestor | El núcleo lee el CSV (Chrome, Bitwarden, Firefox, genérico) y el texto con `otpauth://` (`importer.rs`, límites de tamaño) y los deja en el mismo objeto que un respaldo: vista previa y `backup_import` (NUC-10). El formulario lee el QR con `otpauth_parse` | Núcleo; `vault_export_service.dart` (`openImport`) |
 | TOTP y SSH | El núcleo da el código TOTP desde el registro (`totp.rs`, §4.1) y genera los pares Ed25519 en formato OpenSSH (`ssh.rs`, `ed25519-dalek`). Desde NUC-9 Dart no tiene cripto propia: ni `cryptography` ni `otp` | Núcleo; `vault_store.dart`, `ssh_key_generator_service.dart` |
 | Doble sobre | Registros marcados se cifran otra vez con su propio Argon2id + AES-GCM; revelar pide re-autenticación | `double_envelope_service.dart` |
@@ -61,7 +61,7 @@ Por qué estos parámetros: [ADR-0003](../adr/0003-cifrado-de-la-boveda.md).
 | Credenciales, carpetas, categorías, historial | Registros de la bóveda v2 (§4.1) por `VaultStore` y los repositorios | Todo cifrado con la DEK; en claro solo id y versión |
 | Archivos seguros | `blobs` de la bóveda, con el mismo id que su registro | Cifrados con la DEK; la vista previa solo en RAM |
 | Agenda de rotación | `rotacion.json` en el directorio de datos (`rotation_schedule.dart`) | Sin secretos: id, vencimiento y último aviso; la lee el aviso de fondo sin la maestra |
-| Ajustes y llaves | `flutter_secure_storage` (Keystore en Android, DPAPI en Windows) | Ajustes de seguridad, clave de la biometría (la DEK, SEC-010), `K_sync` de cada par |
+| Ajustes y llaves | `flutter_secure_storage` (Keystore en Android, DPAPI en Windows) | Ajustes de seguridad, envoltura de la biometría (`bio_wrapped`) y su llave en `BiometricKeyStore` (provisional hasta la llave del sistema de D, SEC-010), envoltura del desbloqueo por WiFi, `K_sync` de cada par |
 
 Directorio de datos (`data_location.dart`): el de soporte de la app. Con `--dart-define=SOLOKEY_DATA_DIR=<ruta>` (NUC-6; relativa =
 bajo el soporte; un release lo ignora) todo va a esa carpeta, también la v1 a migrar y un almacén en archivo (`FileSecureStorage`
@@ -80,7 +80,8 @@ NUC-2 por `VaultStore` (`lib/core/infrastructure/vault/`); el handle abierto viv
 | Pieza | Cómo |
 |---|---|
 | Archivo | `solokey.vault` (SQLite por `rusqlite`) en el directorio de datos que pasa Flutter; `application_id` `SKV2`, `user_version` 2 |
-| `header` (una fila, en claro) | Versión del formato, id de la bóveda, Argon2id y sus parámetros, sal, y la **DEK** (32 bytes aleatorios) envuelta dos veces: `key_by_master` (clave de la maestra) y `key_by_recovery` (código), más `key_check` para abrir con la DEK (biometría) |
+| `header` (una fila, en claro) | Versión del formato, id de la bóveda, Argon2id y sus parámetros, sal, y la **DEK** (32 bytes aleatorios) envuelta dos veces: `key_by_master` (clave de la maestra) y `key_by_recovery` (código), más `key_check` que comprueba la DEK al abrir con una envoltura |
+| Envolturas fuera de la cabecera (SEC-013) | `wrap_key(uso)` envuelve la DEK con una llave nueva de 32 bytes (AAD `solokey:v2:dek:bio` o `duk` + id de la bóveda) y devuelve envoltura y llave; `vault_open_wrapped` abre con las dos. Biometría y autofill (`bio`: la llave a `BiometricKeyStore`) y desbloqueo por WiFi (`duk`: la llave al celular). La DEK no cruza el puente |
 | `records` | En claro solo `id` y `version` (del sobre, hoy 1). El resto es un sobre JSON `{kind, updatedAt, deleted, data}` con AES-256-GCM y la DEK; el AAD lleva versión e id, así que una fila copiada en otra no abre |
 | `blobs` | Contenido de los archivos seguros, cifrado con la DEK y atado a su id |
 | Tipos (`kind`) | `credential`, `folder`, `category`, `history`, `file`; los que empiezan por `_` son locales del equipo y la sync no los manda |
@@ -128,7 +129,7 @@ código para lo que no es TOTP, el doble cifrado y las lápidas; fuzz `totp_camp
 | Transporte | `ws://` binario en la LAN con **todo el canal cifrado**; en claro solo el saludo `SKS2`. Sin mDNS: IP y puerto salen del QR y se guardan para reconectar (PLA-18). Por conexión, una cola (`_Link.serial`) mantiene el orden de las tramas |
 | Reconectar | Sin QR: el mismo IK con la llave ya fijada; latido de 20 s y reconexión automática |
 | Mensajes | Byte 0 = delta del núcleo, 1 = control JSON (`remote_unlock_token`, `approval_request`, `sync_request`, `wifi_unlock`, `ping`...). Cualquiera arranca una ronda (`SyncSession.start`); el otro contesta solo (`onFrame` + `process`). Un par v1 recibe el aviso y no se mezcla nada |
-| Desbloqueo remoto | El escritorio guarda su clave envuelta con un token (DUK) que tiene el celular; el celular lo manda por el canal (`wifi_unlock`) y el escritorio abre con `vaultOpenWithKey`. La contraseña nunca viaja. Solo un anfitrión computadora registra el DUK (PAN-19) |
+| Desbloqueo remoto | El núcleo del escritorio envuelve su clave con un DUK (`wrap_key`, uso `duk`) que va al celular; el celular lo manda por el canal (`wifi_unlock`) y `SyncService` abre en el núcleo con `vault_open_wrapped` y emite `remote_unlocked` (sin clave). Ni la contraseña ni la clave pasan por Dart. Solo un anfitrión computadora registra el DUK (PAN-19) |
 
 Diseño original con diagramas: [`SYNC_P2P.md`](SYNC_P2P.md) (plan de junio de la v1; donde difiera, manda esta tabla).
 Una v1 y una v2 no sincronizan: hay que actualizar los dos y volver a emparejar. Por qué así: [ADR-0006](../adr/0006-sync-p2p-en-la-lan.md).

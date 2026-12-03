@@ -15,6 +15,8 @@ use crate::crypto::KdfParams;
 use crate::error::CoreError;
 use crate::migrate_v1::{self, V1Location};
 use crate::vault::{self, Record, Vault};
+// Un solo enum para el nucleo y el puente: con dos del mismo nombre, el generador elige uno al azar.
+pub use crate::vault::WrapPurpose;
 
 /// Un registro de la boveda. `data` es el JSON de la entidad.
 #[derive(Debug, Clone)]
@@ -95,6 +97,13 @@ pub struct VaultHandle {
     inner: Mutex<Option<Vault>>,
 }
 
+/// La DEK envuelta y la llave que la abre. Dart guarda `wrapped`, entrega `key` (al SO o al celular) y la pone a
+/// cero.
+pub struct WrappedKey {
+    pub wrapped: Vec<u8>,
+    pub key: Vec<u8>,
+}
+
 /// Una boveda recien creada y su codigo de recuperacion (mostrarlo una vez).
 #[frb(non_opaque)]
 pub struct CreatedVault {
@@ -149,10 +158,20 @@ pub fn vault_open(data_dir: String, password: Vec<u8>) -> Result<VaultHandle, Co
     Ok(handle(Vault::open(&path(&data_dir), &password)?))
 }
 
-/// Abre con la clave guardada tras la biometria.
-pub fn vault_open_with_key(data_dir: String, key: Vec<u8>) -> Result<VaultHandle, CoreFailure> {
+/// Abre con una envoltura de `VaultHandle::wrap_key` (biometria o desbloqueo remoto). La DEK no cruza el puente.
+pub fn vault_open_wrapped(
+    data_dir: String,
+    purpose: WrapPurpose,
+    wrapped: Vec<u8>,
+    key: Vec<u8>,
+) -> Result<VaultHandle, CoreFailure> {
     let key = Zeroizing::new(key);
-    Ok(handle(Vault::open_with_key(&path(&data_dir), &key)?))
+    Ok(handle(Vault::open_wrapped(
+        &path(&data_dir),
+        purpose,
+        &wrapped,
+        &key,
+    )?))
 }
 
 /// Abre con el codigo de recuperacion y pone una maestra nueva.
@@ -330,9 +349,15 @@ impl VaultHandle {
         self.with(|v| Ok(v.header().vault_id.clone()))
     }
 
-    /// Copia de la clave de la boveda, para guardarla tras la biometria. Quien la recibe la borra.
-    pub fn key_copy(&self) -> Result<Vec<u8>, CoreFailure> {
-        self.with(|v| Ok(v.key_copy().to_vec()))
+    /// Envuelve la DEK con una llave nueva para `purpose` (SEC-013): la DEK no sale del nucleo.
+    pub fn wrap_key(&self, purpose: WrapPurpose) -> Result<WrappedKey, CoreFailure> {
+        self.with(|v| {
+            let (wrapped, key) = v.wrap_key(purpose)?;
+            Ok(WrappedKey {
+                wrapped,
+                key: key.to_vec(),
+            })
+        })
     }
 
     pub(crate) fn with_vault<T>(

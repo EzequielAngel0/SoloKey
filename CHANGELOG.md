@@ -770,6 +770,20 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **SEC-013 y SEC-010 (parte de A), la clave de la bóveda ya no sale del núcleo (2026-12-02)**: fuera
+  `VaultHandle.key_copy`, `vault_open_with_key` y `SessionManager.keyCopy`. El núcleo envuelve la DEK con una llave
+  nueva de 32 bytes por uso (`VaultHandle.wrap_key(WrapPurpose)`, AAD `solokey:v2:dek:bio|duk:<vault_id>`) y abre con
+  `vault_open_wrapped`: una envoltura de la biometría no abre como desbloqueo remoto ni en otra bóveda.
+  **Biometría y autofill**: `VaultStore.enableBiometrics` guarda la envoltura (`bio_wrapped`) y entrega la llave a
+  `BiometricKeyStore` (`protect`, `unprotect`, `clear`), que D cambia por la llave del sistema con biometría (SEC-010);
+  hasta entonces va en el almacén seguro. `bio_master_key` (la DEK en base64) se borra. **Desbloqueo por WiFi**: el
+  escritorio guarda la envoltura (`solokey_remote_unlock_core`) y el DUK va al celular; al recibirlo, `SyncService`
+  abre en el núcleo y emite `remote_unlocked`, sin clave (antes `remote_unlock_key:<base64>`, un `String` que no se
+  borra); la pantalla solo termina (`completeRemoteUnlock`). Los emparejamientos anteriores contestan `not_registered`
+  hasta volver a emparejar. Pruebas: `la_envoltura_solo_abre_su_uso_y_su_boveda` y
+  `cambiar_maestra_y_abrir_con_envoltura` (`vault.rs`, rojo con el mismo AAD para los dos usos), E2E nueva
+  `biometria_test` y `sync_v2_test` (bloquea, un DUK equivocado no abre, el bueno sí). El fuzz `boveda_archivo` abre
+  con la envoltura.
 - **`snow` 0.9.6 a 0.10.2, RUSTSEC-2026-0626 (2026-12-02)**: al fallar un mensaje del saludo, 0.9.6 no restauraba el
   `CipherState` (DoS con un saludo manipulado sin autenticar y, si se reintentaba el cifrado, fuga de la llave pública
   sellada). La sync no reintenta: `Initiator::finish` y `PendingResponder::accept` consumen el `HandshakeState` y lo

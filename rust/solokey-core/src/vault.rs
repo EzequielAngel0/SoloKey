@@ -147,6 +147,25 @@ pub struct Vault {
 fn aad_dek(vault_id: &str, by: &str) -> Vec<u8> {
     format!("solokey:v2:dek:{by}:{vault_id}").into_bytes()
 }
+/// Para que se entrega la DEK envuelta fuera de la cabecera (SEC-010 y SEC-013). Cada uso tiene su AAD: una
+/// envoltura de la biometria no abre como desbloqueo remoto, ni en otra boveda.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WrapPurpose {
+    /// La llave la guarda el SO detras de la biometria (Android y Windows; tambien el autofill).
+    Biometric,
+    /// La llave (DUK) la tiene el celular emparejado; abre el escritorio por la sync.
+    RemoteUnlock,
+}
+
+impl WrapPurpose {
+    fn tag(self) -> &'static str {
+        match self {
+            WrapPurpose::Biometric => "bio",
+            WrapPurpose::RemoteUnlock => "duk",
+        }
+    }
+}
+
 fn aad_check(vault_id: &str) -> Vec<u8> {
     format!("solokey:v2:check:{vault_id}").into_bytes()
 }
@@ -407,9 +426,31 @@ impl Vault {
         Self::finish_open(path, conn, header, to_key(&dek)?)
     }
 
-    /// Abre con la DEK (la que guarda la biometria). `WrongPassword` si no es la de esta boveda.
-    pub fn open_with_key(path: &Path, key: &[u8]) -> Result<Vault, CoreError> {
+    /// Abre con una envoltura de [`Vault::wrap_key`]. `WrongPassword` si la llave, el uso o la boveda no
+    /// corresponden.
+    pub fn open_wrapped(
+        path: &Path,
+        purpose: WrapPurpose,
+        wrapped: &[u8],
+        wrapping_key: &[u8],
+    ) -> Result<Vault, CoreError> {
         let (conn, header) = Self::connect(path)?;
+        let dek = crypto::decrypt_with_aad(
+            wrapped,
+            wrapping_key,
+            &aad_dek(&header.vault_id, purpose.tag()),
+        )
+        .map_err(|_| CoreError::WrongPassword)?;
+        Self::open_checked(path, conn, header, &dek)
+    }
+
+    /// Termina de abrir con la DEK ya desenvuelta, comprobandola contra `key_check`.
+    fn open_checked(
+        path: &Path,
+        conn: Connection,
+        header: Header,
+        key: &[u8],
+    ) -> Result<Vault, CoreError> {
         let check: Vec<u8> =
             conn.query_row("SELECT key_check FROM header WHERE id = 1", [], |r| {
                 r.get(0)
@@ -500,9 +541,16 @@ impl Vault {
         &self.path
     }
 
-    /// Copia de la DEK, para guardarla tras la biometria. Quien la recibe la borra.
-    pub fn key_copy(&self) -> SecretKey {
-        Zeroizing::new(*self.key)
+    /// Envuelve la DEK con una llave nueva de 32 bytes (SEC-013): la DEK no sale del nucleo. Devuelve lo envuelto y
+    /// la llave; la llave la guarda el SO tras la biometria o el celular (DUK), y lo envuelto el equipo.
+    pub fn wrap_key(&self, purpose: WrapPurpose) -> Result<(Vec<u8>, SecretKey), CoreError> {
+        let wk = crypto::generate_key();
+        let wrapped = crypto::encrypt_with_aad(
+            self.key.as_ref(),
+            wk.as_ref(),
+            &aad_dek(&self.header.vault_id, purpose.tag()),
+        )?;
+        Ok((wrapped, wk))
     }
 
     /// Registros, en orden de id. `kind = None` trae todos; las lapidas solo con `include_deleted`.
@@ -849,11 +897,11 @@ mod tests {
     }
 
     #[test]
-    fn cambiar_maestra_y_abrir_con_clave() {
+    fn cambiar_maestra_y_abrir_con_envoltura() {
         let (_d, p) = tmp();
         let (mut v, _) = Vault::create(&p, b"vieja", fast()).unwrap();
         v.put(rec("a", "credential", 1, "{}")).unwrap();
-        let key = v.key_copy();
+        let (wrapped, wk) = v.wrap_key(WrapPurpose::Biometric).unwrap();
         v.change_password(b"nueva", fast()).unwrap();
         drop(v);
         assert_eq!(
@@ -864,15 +912,68 @@ mod tests {
             Vault::open(&p, b"nueva").unwrap().list(None, false).len(),
             1
         );
+        // La envoltura sigue abriendo: cambiar la maestra no cambia la DEK.
         assert_eq!(
-            Vault::open_with_key(&p, key.as_ref())
+            Vault::open_wrapped(&p, WrapPurpose::Biometric, &wrapped, wk.as_ref())
                 .unwrap()
                 .list(None, false)
                 .len(),
             1
         );
         assert_eq!(
-            Vault::open_with_key(&p, &[7u8; 32]).err(),
+            Vault::open_wrapped(&p, WrapPurpose::Biometric, &wrapped, &[7u8; 32]).err(),
+            Some(CoreError::WrongPassword)
+        );
+    }
+
+    /// SEC-013: la DEK no sale del nucleo; se entrega envuelta con una llave nueva por uso, atada a la boveda.
+    #[test]
+    fn la_envoltura_solo_abre_su_uso_y_su_boveda() {
+        let (_d, p) = tmp();
+        let (mut v, _) = Vault::create(&p, b"m", fast()).unwrap();
+        v.put(rec("a", "credential", 1, "{}")).unwrap();
+        let (bio, kb) = v.wrap_key(WrapPurpose::Biometric).unwrap();
+        let (duk_w, duk) = v.wrap_key(WrapPurpose::RemoteUnlock).unwrap();
+        // Ni la llave ni lo envuelto contienen la DEK en claro, y cada llamada da una llave nueva.
+        let dek: &[u8] = v.key.as_ref();
+        for b in [&bio[..], &duk_w[..], kb.as_ref(), duk.as_ref()] {
+            assert!(!b.windows(dek.len()).any(|w| w == dek));
+        }
+        assert_ne!(kb.as_ref(), duk.as_ref());
+        drop(v);
+
+        assert_eq!(
+            Vault::open_wrapped(&p, WrapPurpose::RemoteUnlock, &duk_w, duk.as_ref())
+                .unwrap()
+                .list(None, false)
+                .len(),
+            1
+        );
+        // La de la biometria no sirve como desbloqueo remoto ni al reves.
+        assert_eq!(
+            Vault::open_wrapped(&p, WrapPurpose::RemoteUnlock, &bio, kb.as_ref()).err(),
+            Some(CoreError::WrongPassword)
+        );
+        assert_eq!(
+            Vault::open_wrapped(&p, WrapPurpose::Biometric, &duk_w, duk.as_ref()).err(),
+            Some(CoreError::WrongPassword)
+        );
+        // Ni en otra boveda, ni con una llave corta o lo envuelto alterado.
+        let (_d2, p2) = tmp();
+        drop(Vault::create(&p2, b"m", fast()).unwrap());
+        assert_eq!(
+            Vault::open_wrapped(&p2, WrapPurpose::Biometric, &bio, kb.as_ref()).err(),
+            Some(CoreError::WrongPassword)
+        );
+        assert_eq!(
+            Vault::open_wrapped(&p, WrapPurpose::Biometric, &bio, &kb[..16]).err(),
+            Some(CoreError::WrongPassword)
+        );
+        let mut roto = bio.clone();
+        let n = roto.len() - 1;
+        roto[n] ^= 1;
+        assert_eq!(
+            Vault::open_wrapped(&p, WrapPurpose::Biometric, &roto, kb.as_ref()).err(),
             Some(CoreError::WrongPassword)
         );
     }

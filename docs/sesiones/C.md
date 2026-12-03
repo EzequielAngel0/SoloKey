@@ -25,7 +25,7 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 
 | De | Qué |
 |---|---|
-| | Nada |
+| A | **SEC-013 y SEC-010** (2026-12-02): la DEK ya no llega a Dart. A dejó hecho lo mínimo para que compile y funcione: `unlock_screen` escucha `remote_unlocked` (ya sin clave) y llama a `completeRemoteUnlock()`; Ajustes llama a `VaultStore.enableBiometrics()` y `disableBiometrics()`. Para C: (1) cuando D cambie `BiometricKeyStore.unprotect()` por la llave del sistema, ese método **ya muestra el aviso de la biometría**: quitar el `_localAuth.authenticate` de `unlock_screen` antes de `unlockWithBiometrics` (si no, se pide dos veces); (2) los emparejamientos hechos antes de esto contestan `not_registered` al desbloqueo por WiFi (hay que volver a emparejar): que el celular lo diga claro; (3) en builds de develop la biometría se reactiva sola al abrir una vez con la maestra |
 
 ## Necesita de otros carriles
 

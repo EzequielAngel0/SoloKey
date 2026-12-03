@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -105,12 +104,12 @@ class VaultNotifier extends _$VaultNotifier {
     }
   }
 
-  /// Unlocks with a raw master key obtained via WiFi remote-unlock (DUK).
-  Future<void> unlockWithRawKey(Uint8List key) async {
+  /// La sync ya abrio la boveda con el DUK del celular (WiFi remote-unlock, SEC-013): solo termina el desbloqueo.
+  Future<void> completeRemoteUnlock() async {
     state = const VaultState.loading();
     try {
       final useCase = ref.read(unlockVaultUseCaseProvider);
-      final session = await useCase.executeWithRawKey(key);
+      final session = await useCase.completeRemoteUnlock();
       state = VaultState.unlocked(session);
     } catch (e) {
       state = const VaultState.error(kind: VaultErrorKind.remoteFailed);

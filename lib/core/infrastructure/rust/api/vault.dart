@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import '../vault.dart';
 import 'error.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -34,12 +35,16 @@ Future<VaultHandle> vaultOpen({
   password: password,
 );
 
-/// Abre con la clave guardada tras la biometria.
-Future<VaultHandle> vaultOpenWithKey({
+/// Abre con una envoltura de `VaultHandle::wrap_key` (biometria o desbloqueo remoto). La DEK no cruza el puente.
+Future<VaultHandle> vaultOpenWrapped({
   required String dataDir,
+  required WrapPurpose purpose,
+  required List<int> wrapped,
   required List<int> key,
-}) => RustLib.instance.api.crateApiVaultVaultOpenWithKey(
+}) => RustLib.instance.api.crateApiVaultVaultOpenWrapped(
   dataDir: dataDir,
+  purpose: purpose,
+  wrapped: wrapped,
   key: key,
 );
 
@@ -111,9 +116,6 @@ abstract class VaultHandle implements RustOpaqueInterface {
 
   Future<bool> isOpen();
 
-  /// Copia de la clave de la boveda, para guardarla tras la biometria. Quien la recibe la borra.
-  Future<Uint8List> keyCopy();
-
   Future<List<VaultRecord>> list({String? kind, required bool includeDeleted});
 
   /// Borra sin lapida.
@@ -133,6 +135,9 @@ abstract class VaultHandle implements RustOpaqueInterface {
   Future<String> resetRecovery();
 
   Future<String> vaultId();
+
+  /// Envuelve la DEK con una llave nueva para `purpose` (SEC-013): la DEK no sale del nucleo.
+  Future<WrappedKey> wrapKey({required WrapPurpose purpose});
 }
 
 /// Una boveda recien creada y su codigo de recuperacion (mostrarlo una vez).
@@ -267,4 +272,24 @@ enum VaultState {
 
   /// Hay boveda v2.
   present,
+}
+
+/// La DEK envuelta y la llave que la abre. Dart guarda `wrapped`, entrega `key` (al SO o al celular) y la pone a
+/// cero.
+class WrappedKey {
+  final Uint8List wrapped;
+  final Uint8List key;
+
+  const WrappedKey({required this.wrapped, required this.key});
+
+  @override
+  int get hashCode => wrapped.hashCode ^ key.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WrappedKey &&
+          runtimeType == other.runtimeType &&
+          wrapped == other.wrapped &&
+          key == other.key;
 }
