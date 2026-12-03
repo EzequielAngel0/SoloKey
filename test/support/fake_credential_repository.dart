@@ -58,6 +58,14 @@ class FakeCredentialRepository implements ICredentialRepository {
       [];
 
   @override
+  Future<String?> revealSecret(String id, String path) async {
+    for (final c in credentials) {
+      if (c.id == id) return c.loadedSecret(path);
+    }
+    return null;
+  }
+
+  @override
   Future<void> setHidden(String id, bool hidden) async {}
 
   @override

@@ -8,8 +8,8 @@ import '../vault.dart';
 import 'error.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `closed`, `handle`, `is_internal`, `path`, `with_vault`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `closed`, `handle`, `is_internal`, `parse`, `path`, `redacted`, `with_vault`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
 
 /// Si hay boveda v2 en `data_dir`.
 Future<VaultState> vaultState({required String dataDir}) =>
@@ -116,16 +116,32 @@ abstract class VaultHandle implements RustOpaqueInterface {
 
   Future<Uint8List?> getBlob({required String id});
 
+  /// Como `get`, redactado (SEC-007).
+  Future<VaultRecord?> getRedacted({required String id});
+
   Future<bool> hasRecovery();
+
+  /// Cuantas veces esta la contrasena de `id` en el cuerpo de `range/<prefijo>` que bajo Dart (SEC-007).
+  Future<int> hibpCount({required String id, required String rangeBody});
+
+  /// Prefijo (5 hex) para preguntar a HIBP por la contrasena de `id`; `None` si no tiene (SEC-007).
+  Future<String?> hibpPrefix({required String id});
 
   Future<bool> isOpen();
 
   Future<List<VaultRecord>> list({String? kind, required bool includeDeleted});
 
+  /// Como `list`, pero con los secretos en `null` y sus rutas en `_secrets` (SEC-007): lo que pide la lista.
+  Future<List<VaultRecord>> listRedacted({String? kind});
+
+  /// Debil y reusada de cada credencial con contrasena, sin las contrasenas (SEC-007).
+  Future<List<PasswordCheck>> passwordChecks();
+
   /// Borra sin lapida.
   Future<void> purge({required String id});
 
   /// Inserta o reemplaza varios registros en una transaccion. Los internos del nucleo no se tocan desde aqui.
+  /// Un registro redactado (con `_secrets`, de `list_redacted`) conserva los secretos guardados (SEC-007).
   Future<void> put({required List<VaultRecord> records});
 
   Future<void> putBlob({required String id, required List<int> bytes});
@@ -137,6 +153,11 @@ abstract class VaultHandle implements RustOpaqueInterface {
 
   /// Codigo de recuperacion nuevo (invalida el anterior). Mostrarlo una vez.
   Future<String> resetRecovery();
+
+  /// Un secreto del registro `id` en el momento de revelar o copiar (SEC-007): `password`, `notes` (nota
+  /// segura), `sshKeyMetadata.privateKey`, `sshKeyMetadata.passphrase` o `customFields.N`. `None` si esta
+  /// vacio o no hay registro; `Format` si la ruta no es un secreto.
+  Future<String?> secret({required String id, required String path});
 
   Future<String> vaultId();
 
@@ -232,6 +253,53 @@ class MigrationSummary {
           v1HadRecovery == other.v1HadRecovery &&
           backupDir == other.backupDir;
 }
+
+/// Lo que se sabe de la contrasena de una credencial, sin la contrasena (SEC-007). Ver `password_audit.rs`.
+class PasswordCheck {
+  final String id;
+
+  /// Reglas de la auditoria; `None` si el tipo no se audita (nota, TOTP, passkey, SSH).
+  final PasswordStrength? audit;
+
+  /// Reusada segun la auditoria (contra todas las credenciales).
+  final bool auditReused;
+
+  /// Debil segun la salud de la lista (solo `password` y `apiKey`).
+  final bool weak;
+
+  /// Reusada segun la salud de la lista.
+  final bool reused;
+
+  const PasswordCheck({
+    required this.id,
+    this.audit,
+    required this.auditReused,
+    required this.weak,
+    required this.reused,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      audit.hashCode ^
+      auditReused.hashCode ^
+      weak.hashCode ^
+      reused.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PasswordCheck &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          audit == other.audit &&
+          auditReused == other.auditReused &&
+          weak == other.weak &&
+          reused == other.reused;
+}
+
+/// Reglas de la auditoria para una contrasena (SEC-007; las de `security_audit_service.dart`).
+enum PasswordStrength { ok, tooShort, lettersOnly, numbersOnly }
 
 /// Intentos fallidos de la maestra (SEC-015): la cuenta y el plazo viven en el nucleo, con reloj monotono.
 class VaultAttempts {

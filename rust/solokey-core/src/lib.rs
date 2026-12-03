@@ -10,6 +10,8 @@ pub mod crypto;
 pub mod error;
 pub mod importer;
 pub mod migrate_v1;
+pub mod password_audit;
+pub mod secrets;
 pub mod ssh;
 pub mod sync;
 pub mod totp;

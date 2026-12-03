@@ -70,8 +70,23 @@ abstract class SshKeyMetadata with _$SshKeyMetadata {
       _$SshKeyMetadataFromJson(json);
 }
 
+/// Rutas de los secretos de una credencial en el nucleo (SEC-007): lo que se pide con `revealSecret`.
+abstract final class SecretPath {
+  static const password = 'password';
+
+  /// El cuerpo de una nota segura (en los demas tipos las notas no son secreto).
+  static const notes = 'notes';
+  static const sshPrivateKey = 'sshKeyMetadata.privateKey';
+  static const sshPassphrase = 'sshKeyMetadata.passphrase';
+
+  /// El valor del campo propio [index] (solo si `isSecret`).
+  static String customField(int index) => 'customFields.$index';
+}
+
 @freezed
 abstract class Credential with _$Credential {
+  const Credential._();
+
   const factory Credential({
     required String id,
     required CredentialType type,
@@ -102,7 +117,40 @@ abstract class Credential with _$Credential {
     int? customRotationDays,
     /// Last time a rotation notification was shown for this credential.
     DateTime? lastRotationPromptedAt,
+
+    /// SEC-007: secretos que existen en la boveda pero no vinieron (registro redactado): su valor esta vacio
+    /// aqui y se pide con `revealSecret`. Al guardar, los que sigan vacios se conservan; para borrar uno, quitarlo
+    /// de aqui. Ver [SecretPath].
+    @JsonKey(includeFromJson: false, includeToJson: false)
+    @Default(<String>{})
+    Set<String> redactedSecrets,
   }) = _Credential;
+
+  /// Hay secreto en [path] ([SecretPath]), cargado o solo anotado.
+  bool hasSecret(String path) =>
+      redactedSecrets.contains(path) || (loadedSecret(path)?.isNotEmpty ?? false);
+
+  bool get hasPassword => hasSecret(SecretPath.password);
+  bool get hasSshPrivateKey => hasSecret(SecretPath.sshPrivateKey);
+  bool get hasSshPassphrase => hasSecret(SecretPath.sshPassphrase);
+
+  /// Vino del nucleo sin algun secreto.
+  bool get isRedacted => redactedSecrets.isNotEmpty;
+
+  String? _customSecret(String path) {
+    final f = customFields.elementAtOrNull(int.tryParse(path.substring(13)) ?? -1);
+    return f != null && f.isSecret ? f.value : null;
+  }
+
+  /// El valor de [path] que trae este objeto (vacio si vino redactado).
+  String? loadedSecret(String path) => switch (path) {
+        SecretPath.password => password,
+        SecretPath.notes => notes,
+        SecretPath.sshPrivateKey => sshKeyMetadata?.privateKey,
+        SecretPath.sshPassphrase => sshKeyMetadata?.passphrase,
+        _ when path.startsWith('customFields.') => _customSecret(path),
+        _ => null,
+      };
 
   factory Credential.fromJson(Map<String, dynamic> json) =>
       _$CredentialFromJson(json);

@@ -876,7 +876,10 @@ mixin _$Credential {
 /// 'semiAnnually', or 'custom'.
  String get rotationInterval;/// Custom rotation period in days (used when rotationInterval == 'custom').
  int? get customRotationDays;/// Last time a rotation notification was shown for this credential.
- DateTime? get lastRotationPromptedAt;
+ DateTime? get lastRotationPromptedAt;/// SEC-007: secretos que existen en la boveda pero no vinieron (registro redactado): su valor esta vacio
+/// aqui y se pide con `revealSecret`. Al guardar, los que sigan vacios se conservan; para borrar uno, quitarlo
+/// de aqui. Ver [SecretPath].
+@JsonKey(includeFromJson: false, includeToJson: false) Set<String> get redactedSecrets;
 /// Create a copy of Credential
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -890,20 +893,20 @@ $CredentialCopyWith<Credential> get copyWith => _$CredentialCopyWithImpl<Credent
 @override
 bool operator ==(Object other) {
   final _this = this as Credential;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Credential&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.website, _this.website) || other.website == _this.website)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&const DeepCollectionEquality().equals(other.customFields, _this.customFields)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.isFavorite, _this.isFavorite) || other.isFavorite == _this.isFavorite)&&(identical(other.isDoubleEncrypted, _this.isDoubleEncrypted) || other.isDoubleEncrypted == _this.isDoubleEncrypted)&&(identical(other.isHidden, _this.isHidden) || other.isHidden == _this.isHidden)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.passkeyMetadata, _this.passkeyMetadata) || other.passkeyMetadata == _this.passkeyMetadata)&&(identical(other.sshKeyMetadata, _this.sshKeyMetadata) || other.sshKeyMetadata == _this.sshKeyMetadata)&&(identical(other.rotationInterval, _this.rotationInterval) || other.rotationInterval == _this.rotationInterval)&&(identical(other.customRotationDays, _this.customRotationDays) || other.customRotationDays == _this.customRotationDays)&&(identical(other.lastRotationPromptedAt, _this.lastRotationPromptedAt) || other.lastRotationPromptedAt == _this.lastRotationPromptedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Credential&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.website, _this.website) || other.website == _this.website)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&const DeepCollectionEquality().equals(other.customFields, _this.customFields)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.folderId, _this.folderId) || other.folderId == _this.folderId)&&(identical(other.isFavorite, _this.isFavorite) || other.isFavorite == _this.isFavorite)&&(identical(other.isDoubleEncrypted, _this.isDoubleEncrypted) || other.isDoubleEncrypted == _this.isDoubleEncrypted)&&(identical(other.isHidden, _this.isHidden) || other.isHidden == _this.isHidden)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.passkeyMetadata, _this.passkeyMetadata) || other.passkeyMetadata == _this.passkeyMetadata)&&(identical(other.sshKeyMetadata, _this.sshKeyMetadata) || other.sshKeyMetadata == _this.sshKeyMetadata)&&(identical(other.rotationInterval, _this.rotationInterval) || other.rotationInterval == _this.rotationInterval)&&(identical(other.customRotationDays, _this.customRotationDays) || other.customRotationDays == _this.customRotationDays)&&(identical(other.lastRotationPromptedAt, _this.lastRotationPromptedAt) || other.lastRotationPromptedAt == _this.lastRotationPromptedAt)&&const DeepCollectionEquality().equals(other.redactedSecrets, _this.redactedSecrets));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Credential;
-  return Object.hashAll([runtimeType,_this.id,_this.type,_this.title,_this.username,_this.password,_this.website,_this.notes,const DeepCollectionEquality().hash(_this.customFields),_this.categoryId,_this.folderId,_this.isFavorite,_this.isDoubleEncrypted,_this.isHidden,_this.sortOrder,_this.createdAt,_this.updatedAt,_this.passkeyMetadata,_this.sshKeyMetadata,_this.rotationInterval,_this.customRotationDays,_this.lastRotationPromptedAt]);
+  return Object.hashAll([runtimeType,_this.id,_this.type,_this.title,_this.username,_this.password,_this.website,_this.notes,const DeepCollectionEquality().hash(_this.customFields),_this.categoryId,_this.folderId,_this.isFavorite,_this.isDoubleEncrypted,_this.isHidden,_this.sortOrder,_this.createdAt,_this.updatedAt,_this.passkeyMetadata,_this.sshKeyMetadata,_this.rotationInterval,_this.customRotationDays,_this.lastRotationPromptedAt,const DeepCollectionEquality().hash(_this.redactedSecrets)]);
 }
 
 @override
 String toString() {
   final _this = this as Credential;
-  return 'Credential(id: ${_this.id}, type: ${_this.type}, title: ${_this.title}, username: ${_this.username}, password: ${_this.password}, website: ${_this.website}, notes: ${_this.notes}, customFields: ${_this.customFields}, categoryId: ${_this.categoryId}, folderId: ${_this.folderId}, isFavorite: ${_this.isFavorite}, isDoubleEncrypted: ${_this.isDoubleEncrypted}, isHidden: ${_this.isHidden}, sortOrder: ${_this.sortOrder}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, passkeyMetadata: ${_this.passkeyMetadata}, sshKeyMetadata: ${_this.sshKeyMetadata}, rotationInterval: ${_this.rotationInterval}, customRotationDays: ${_this.customRotationDays}, lastRotationPromptedAt: ${_this.lastRotationPromptedAt})';
+  return 'Credential(id: ${_this.id}, type: ${_this.type}, title: ${_this.title}, username: ${_this.username}, password: ${_this.password}, website: ${_this.website}, notes: ${_this.notes}, customFields: ${_this.customFields}, categoryId: ${_this.categoryId}, folderId: ${_this.folderId}, isFavorite: ${_this.isFavorite}, isDoubleEncrypted: ${_this.isDoubleEncrypted}, isHidden: ${_this.isHidden}, sortOrder: ${_this.sortOrder}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, passkeyMetadata: ${_this.passkeyMetadata}, sshKeyMetadata: ${_this.sshKeyMetadata}, rotationInterval: ${_this.rotationInterval}, customRotationDays: ${_this.customRotationDays}, lastRotationPromptedAt: ${_this.lastRotationPromptedAt}, redactedSecrets: ${_this.redactedSecrets})';
 }
 
 
@@ -914,7 +917,7 @@ abstract mixin class $CredentialCopyWith<$Res>  {
   factory $CredentialCopyWith(Credential value, $Res Function(Credential) _then) = _$CredentialCopyWithImpl;
 @useResult
 $Res call({
- String id, CredentialType type, String title, String? username, String? password, String? website, String? notes, List<CustomField> customFields, String? categoryId, String? folderId, bool isFavorite, bool isDoubleEncrypted, bool isHidden, int sortOrder, DateTime createdAt, DateTime updatedAt, PasskeyMetadata? passkeyMetadata, SshKeyMetadata? sshKeyMetadata, String rotationInterval, int? customRotationDays, DateTime? lastRotationPromptedAt
+ String id, CredentialType type, String title, String? username, String? password, String? website, String? notes, List<CustomField> customFields, String? categoryId, String? folderId, bool isFavorite, bool isDoubleEncrypted, bool isHidden, int sortOrder, DateTime createdAt, DateTime updatedAt, PasskeyMetadata? passkeyMetadata, SshKeyMetadata? sshKeyMetadata, String rotationInterval, int? customRotationDays, DateTime? lastRotationPromptedAt,@JsonKey(includeFromJson: false, includeToJson: false) Set<String> redactedSecrets
 });
 
 
@@ -931,7 +934,7 @@ class _$CredentialCopyWithImpl<$Res>
 
 /// Create a copy of Credential
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? title = null,Object? username = freezed,Object? password = freezed,Object? website = freezed,Object? notes = freezed,Object? customFields = null,Object? categoryId = freezed,Object? folderId = freezed,Object? isFavorite = null,Object? isDoubleEncrypted = null,Object? isHidden = null,Object? sortOrder = null,Object? createdAt = null,Object? updatedAt = null,Object? passkeyMetadata = freezed,Object? sshKeyMetadata = freezed,Object? rotationInterval = null,Object? customRotationDays = freezed,Object? lastRotationPromptedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? title = null,Object? username = freezed,Object? password = freezed,Object? website = freezed,Object? notes = freezed,Object? customFields = null,Object? categoryId = freezed,Object? folderId = freezed,Object? isFavorite = null,Object? isDoubleEncrypted = null,Object? isHidden = null,Object? sortOrder = null,Object? createdAt = null,Object? updatedAt = null,Object? passkeyMetadata = freezed,Object? sshKeyMetadata = freezed,Object? rotationInterval = null,Object? customRotationDays = freezed,Object? lastRotationPromptedAt = freezed,Object? redactedSecrets = null,}) {
   return _then(Credential(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -954,7 +957,8 @@ as PasskeyMetadata?,sshKeyMetadata: freezed == sshKeyMetadata ? _self.sshKeyMeta
 as SshKeyMetadata?,rotationInterval: null == rotationInterval ? _self.rotationInterval : rotationInterval // ignore: cast_nullable_to_non_nullable
 as String,customRotationDays: freezed == customRotationDays ? _self.customRotationDays : customRotationDays // ignore: cast_nullable_to_non_nullable
 as int?,lastRotationPromptedAt: freezed == lastRotationPromptedAt ? _self.lastRotationPromptedAt : lastRotationPromptedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,redactedSecrets: null == redactedSecrets ? _self.redactedSecrets : redactedSecrets // ignore: cast_nullable_to_non_nullable
+as Set<String>,
   ));
 }
 /// Create a copy of Credential
@@ -1063,10 +1067,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  CredentialType type,  String title,  String? username,  String? password,  String? website,  String? notes,  List<CustomField> customFields,  String? categoryId,  String? folderId,  bool isFavorite,  bool isDoubleEncrypted,  bool isHidden,  int sortOrder,  DateTime createdAt,  DateTime updatedAt,  PasskeyMetadata? passkeyMetadata,  SshKeyMetadata? sshKeyMetadata,  String rotationInterval,  int? customRotationDays,  DateTime? lastRotationPromptedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  CredentialType type,  String title,  String? username,  String? password,  String? website,  String? notes,  List<CustomField> customFields,  String? categoryId,  String? folderId,  bool isFavorite,  bool isDoubleEncrypted,  bool isHidden,  int sortOrder,  DateTime createdAt,  DateTime updatedAt,  PasskeyMetadata? passkeyMetadata,  SshKeyMetadata? sshKeyMetadata,  String rotationInterval,  int? customRotationDays,  DateTime? lastRotationPromptedAt, @JsonKey(includeFromJson: false, includeToJson: false)  Set<String> redactedSecrets)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Credential() when $default != null:
-return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_that.website,_that.notes,_that.customFields,_that.categoryId,_that.folderId,_that.isFavorite,_that.isDoubleEncrypted,_that.isHidden,_that.sortOrder,_that.createdAt,_that.updatedAt,_that.passkeyMetadata,_that.sshKeyMetadata,_that.rotationInterval,_that.customRotationDays,_that.lastRotationPromptedAt);case _:
+return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_that.website,_that.notes,_that.customFields,_that.categoryId,_that.folderId,_that.isFavorite,_that.isDoubleEncrypted,_that.isHidden,_that.sortOrder,_that.createdAt,_that.updatedAt,_that.passkeyMetadata,_that.sshKeyMetadata,_that.rotationInterval,_that.customRotationDays,_that.lastRotationPromptedAt,_that.redactedSecrets);case _:
   return orElse();
 
 }
@@ -1084,10 +1088,10 @@ return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  CredentialType type,  String title,  String? username,  String? password,  String? website,  String? notes,  List<CustomField> customFields,  String? categoryId,  String? folderId,  bool isFavorite,  bool isDoubleEncrypted,  bool isHidden,  int sortOrder,  DateTime createdAt,  DateTime updatedAt,  PasskeyMetadata? passkeyMetadata,  SshKeyMetadata? sshKeyMetadata,  String rotationInterval,  int? customRotationDays,  DateTime? lastRotationPromptedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  CredentialType type,  String title,  String? username,  String? password,  String? website,  String? notes,  List<CustomField> customFields,  String? categoryId,  String? folderId,  bool isFavorite,  bool isDoubleEncrypted,  bool isHidden,  int sortOrder,  DateTime createdAt,  DateTime updatedAt,  PasskeyMetadata? passkeyMetadata,  SshKeyMetadata? sshKeyMetadata,  String rotationInterval,  int? customRotationDays,  DateTime? lastRotationPromptedAt, @JsonKey(includeFromJson: false, includeToJson: false)  Set<String> redactedSecrets)  $default,) {final _that = this;
 switch (_that) {
 case _Credential():
-return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_that.website,_that.notes,_that.customFields,_that.categoryId,_that.folderId,_that.isFavorite,_that.isDoubleEncrypted,_that.isHidden,_that.sortOrder,_that.createdAt,_that.updatedAt,_that.passkeyMetadata,_that.sshKeyMetadata,_that.rotationInterval,_that.customRotationDays,_that.lastRotationPromptedAt);case _:
+return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_that.website,_that.notes,_that.customFields,_that.categoryId,_that.folderId,_that.isFavorite,_that.isDoubleEncrypted,_that.isHidden,_that.sortOrder,_that.createdAt,_that.updatedAt,_that.passkeyMetadata,_that.sshKeyMetadata,_that.rotationInterval,_that.customRotationDays,_that.lastRotationPromptedAt,_that.redactedSecrets);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1104,10 +1108,10 @@ return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  CredentialType type,  String title,  String? username,  String? password,  String? website,  String? notes,  List<CustomField> customFields,  String? categoryId,  String? folderId,  bool isFavorite,  bool isDoubleEncrypted,  bool isHidden,  int sortOrder,  DateTime createdAt,  DateTime updatedAt,  PasskeyMetadata? passkeyMetadata,  SshKeyMetadata? sshKeyMetadata,  String rotationInterval,  int? customRotationDays,  DateTime? lastRotationPromptedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  CredentialType type,  String title,  String? username,  String? password,  String? website,  String? notes,  List<CustomField> customFields,  String? categoryId,  String? folderId,  bool isFavorite,  bool isDoubleEncrypted,  bool isHidden,  int sortOrder,  DateTime createdAt,  DateTime updatedAt,  PasskeyMetadata? passkeyMetadata,  SshKeyMetadata? sshKeyMetadata,  String rotationInterval,  int? customRotationDays,  DateTime? lastRotationPromptedAt, @JsonKey(includeFromJson: false, includeToJson: false)  Set<String> redactedSecrets)?  $default,) {final _that = this;
 switch (_that) {
 case _Credential() when $default != null:
-return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_that.website,_that.notes,_that.customFields,_that.categoryId,_that.folderId,_that.isFavorite,_that.isDoubleEncrypted,_that.isHidden,_that.sortOrder,_that.createdAt,_that.updatedAt,_that.passkeyMetadata,_that.sshKeyMetadata,_that.rotationInterval,_that.customRotationDays,_that.lastRotationPromptedAt);case _:
+return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_that.website,_that.notes,_that.customFields,_that.categoryId,_that.folderId,_that.isFavorite,_that.isDoubleEncrypted,_that.isHidden,_that.sortOrder,_that.createdAt,_that.updatedAt,_that.passkeyMetadata,_that.sshKeyMetadata,_that.rotationInterval,_that.customRotationDays,_that.lastRotationPromptedAt,_that.redactedSecrets);case _:
   return null;
 
 }
@@ -1118,8 +1122,8 @@ return $default(_that.id,_that.type,_that.title,_that.username,_that.password,_t
 /// @nodoc
 @JsonSerializable()
 
-class _Credential implements Credential {
-  const _Credential({required this.id, required this.type, required this.title, this.username, this.password, this.website, this.notes,  List<CustomField> customFields = const [], this.categoryId, this.folderId, this.isFavorite = false, this.isDoubleEncrypted = false, this.isHidden = false, this.sortOrder = 0, required this.createdAt, required this.updatedAt, this.passkeyMetadata, this.sshKeyMetadata, this.rotationInterval = 'none', this.customRotationDays, this.lastRotationPromptedAt}): _customFields = customFields;
+class _Credential extends Credential {
+  const _Credential({required this.id, required this.type, required this.title, this.username, this.password, this.website, this.notes,  List<CustomField> customFields = const [], this.categoryId, this.folderId, this.isFavorite = false, this.isDoubleEncrypted = false, this.isHidden = false, this.sortOrder = 0, required this.createdAt, required this.updatedAt, this.passkeyMetadata, this.sshKeyMetadata, this.rotationInterval = 'none', this.customRotationDays, this.lastRotationPromptedAt, @JsonKey(includeFromJson: false, includeToJson: false)  Set<String> redactedSecrets = const <String>{}}): _customFields = customFields,_redactedSecrets = redactedSecrets,super._();
   factory _Credential.fromJson(Map<String, dynamic> json) => _$CredentialFromJson(json);
 
 @override final  String id;
@@ -1157,6 +1161,19 @@ class _Credential implements Credential {
 @override final  int? customRotationDays;
 /// Last time a rotation notification was shown for this credential.
 @override final  DateTime? lastRotationPromptedAt;
+/// SEC-007: secretos que existen en la boveda pero no vinieron (registro redactado): su valor esta vacio
+/// aqui y se pide con `revealSecret`. Al guardar, los que sigan vacios se conservan; para borrar uno, quitarlo
+/// de aqui. Ver [SecretPath].
+ final  Set<String> _redactedSecrets;
+/// SEC-007: secretos que existen en la boveda pero no vinieron (registro redactado): su valor esta vacio
+/// aqui y se pide con `revealSecret`. Al guardar, los que sigan vacios se conservan; para borrar uno, quitarlo
+/// de aqui. Ver [SecretPath].
+@override@JsonKey(includeFromJson: false, includeToJson: false) Set<String> get redactedSecrets {
+  if (_redactedSecrets is EqualUnmodifiableSetView) return _redactedSecrets;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_redactedSecrets);
+}
+
 
 /// Create a copy of Credential
 /// with the given fields replaced by the non-null parameter values.
@@ -1171,18 +1188,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Credential&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.website, website) || other.website == website)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.customFields, _customFields)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.isFavorite, isFavorite) || other.isFavorite == isFavorite)&&(identical(other.isDoubleEncrypted, isDoubleEncrypted) || other.isDoubleEncrypted == isDoubleEncrypted)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.passkeyMetadata, passkeyMetadata) || other.passkeyMetadata == passkeyMetadata)&&(identical(other.sshKeyMetadata, sshKeyMetadata) || other.sshKeyMetadata == sshKeyMetadata)&&(identical(other.rotationInterval, rotationInterval) || other.rotationInterval == rotationInterval)&&(identical(other.customRotationDays, customRotationDays) || other.customRotationDays == customRotationDays)&&(identical(other.lastRotationPromptedAt, lastRotationPromptedAt) || other.lastRotationPromptedAt == lastRotationPromptedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Credential&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.title, title) || other.title == title)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.website, website) || other.website == website)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.customFields, _customFields)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.folderId, folderId) || other.folderId == folderId)&&(identical(other.isFavorite, isFavorite) || other.isFavorite == isFavorite)&&(identical(other.isDoubleEncrypted, isDoubleEncrypted) || other.isDoubleEncrypted == isDoubleEncrypted)&&(identical(other.isHidden, isHidden) || other.isHidden == isHidden)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.passkeyMetadata, passkeyMetadata) || other.passkeyMetadata == passkeyMetadata)&&(identical(other.sshKeyMetadata, sshKeyMetadata) || other.sshKeyMetadata == sshKeyMetadata)&&(identical(other.rotationInterval, rotationInterval) || other.rotationInterval == rotationInterval)&&(identical(other.customRotationDays, customRotationDays) || other.customRotationDays == customRotationDays)&&(identical(other.lastRotationPromptedAt, lastRotationPromptedAt) || other.lastRotationPromptedAt == lastRotationPromptedAt)&&const DeepCollectionEquality().equals(other.redactedSecrets, _redactedSecrets));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,id,type,title,username,password,website,notes,const DeepCollectionEquality().hash(_customFields),categoryId,folderId,isFavorite,isDoubleEncrypted,isHidden,sortOrder,createdAt,updatedAt,passkeyMetadata,sshKeyMetadata,rotationInterval,customRotationDays,lastRotationPromptedAt]);
+    return Object.hashAll([runtimeType,id,type,title,username,password,website,notes,const DeepCollectionEquality().hash(_customFields),categoryId,folderId,isFavorite,isDoubleEncrypted,isHidden,sortOrder,createdAt,updatedAt,passkeyMetadata,sshKeyMetadata,rotationInterval,customRotationDays,lastRotationPromptedAt,const DeepCollectionEquality().hash(_redactedSecrets)]);
 }
 
 @override
 String toString() {
-    return 'Credential(id: $id, type: $type, title: $title, username: $username, password: $password, website: $website, notes: $notes, customFields: $customFields, categoryId: $categoryId, folderId: $folderId, isFavorite: $isFavorite, isDoubleEncrypted: $isDoubleEncrypted, isHidden: $isHidden, sortOrder: $sortOrder, createdAt: $createdAt, updatedAt: $updatedAt, passkeyMetadata: $passkeyMetadata, sshKeyMetadata: $sshKeyMetadata, rotationInterval: $rotationInterval, customRotationDays: $customRotationDays, lastRotationPromptedAt: $lastRotationPromptedAt)';
+    return 'Credential(id: $id, type: $type, title: $title, username: $username, password: $password, website: $website, notes: $notes, customFields: $customFields, categoryId: $categoryId, folderId: $folderId, isFavorite: $isFavorite, isDoubleEncrypted: $isDoubleEncrypted, isHidden: $isHidden, sortOrder: $sortOrder, createdAt: $createdAt, updatedAt: $updatedAt, passkeyMetadata: $passkeyMetadata, sshKeyMetadata: $sshKeyMetadata, rotationInterval: $rotationInterval, customRotationDays: $customRotationDays, lastRotationPromptedAt: $lastRotationPromptedAt, redactedSecrets: $redactedSecrets)';
 }
 
 
@@ -1193,7 +1210,7 @@ abstract mixin class _$CredentialCopyWith<$Res> implements $CredentialCopyWith<$
   factory _$CredentialCopyWith(_Credential value, $Res Function(_Credential) _then) = __$CredentialCopyWithImpl;
 @override @useResult
 $Res call({
- String id, CredentialType type, String title, String? username, String? password, String? website, String? notes, List<CustomField> customFields, String? categoryId, String? folderId, bool isFavorite, bool isDoubleEncrypted, bool isHidden, int sortOrder, DateTime createdAt, DateTime updatedAt, PasskeyMetadata? passkeyMetadata, SshKeyMetadata? sshKeyMetadata, String rotationInterval, int? customRotationDays, DateTime? lastRotationPromptedAt
+ String id, CredentialType type, String title, String? username, String? password, String? website, String? notes, List<CustomField> customFields, String? categoryId, String? folderId, bool isFavorite, bool isDoubleEncrypted, bool isHidden, int sortOrder, DateTime createdAt, DateTime updatedAt, PasskeyMetadata? passkeyMetadata, SshKeyMetadata? sshKeyMetadata, String rotationInterval, int? customRotationDays, DateTime? lastRotationPromptedAt,@JsonKey(includeFromJson: false, includeToJson: false) Set<String> redactedSecrets
 });
 
 
@@ -1210,7 +1227,7 @@ class __$CredentialCopyWithImpl<$Res>
 
 /// Create a copy of Credential
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? title = null,Object? username = freezed,Object? password = freezed,Object? website = freezed,Object? notes = freezed,Object? customFields = null,Object? categoryId = freezed,Object? folderId = freezed,Object? isFavorite = null,Object? isDoubleEncrypted = null,Object? isHidden = null,Object? sortOrder = null,Object? createdAt = null,Object? updatedAt = null,Object? passkeyMetadata = freezed,Object? sshKeyMetadata = freezed,Object? rotationInterval = null,Object? customRotationDays = freezed,Object? lastRotationPromptedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? title = null,Object? username = freezed,Object? password = freezed,Object? website = freezed,Object? notes = freezed,Object? customFields = null,Object? categoryId = freezed,Object? folderId = freezed,Object? isFavorite = null,Object? isDoubleEncrypted = null,Object? isHidden = null,Object? sortOrder = null,Object? createdAt = null,Object? updatedAt = null,Object? passkeyMetadata = freezed,Object? sshKeyMetadata = freezed,Object? rotationInterval = null,Object? customRotationDays = freezed,Object? lastRotationPromptedAt = freezed,Object? redactedSecrets = null,}) {
   return _then(_Credential(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -1233,7 +1250,8 @@ as PasskeyMetadata?,sshKeyMetadata: freezed == sshKeyMetadata ? _self.sshKeyMeta
 as SshKeyMetadata?,rotationInterval: null == rotationInterval ? _self.rotationInterval : rotationInterval // ignore: cast_nullable_to_non_nullable
 as String,customRotationDays: freezed == customRotationDays ? _self.customRotationDays : customRotationDays // ignore: cast_nullable_to_non_nullable
 as int?,lastRotationPromptedAt: freezed == lastRotationPromptedAt ? _self.lastRotationPromptedAt : lastRotationPromptedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,redactedSecrets: null == redactedSecrets ? _self._redactedSecrets : redactedSecrets // ignore: cast_nullable_to_non_nullable
+as Set<String>,
   ));
 }
 

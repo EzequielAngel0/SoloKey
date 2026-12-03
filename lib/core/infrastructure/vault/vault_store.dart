@@ -329,6 +329,35 @@ class VaultStore {
     return jsonDecode(r.data) as Map<String, dynamic>;
   }
 
+  /// Como [list], sin secretos (SEC-007): cada secreto presente va `null` y su ruta en `_secrets`. Escribirlo de
+  /// vuelta con [put] conserva los secretos guardados.
+  Future<List<Map<String, dynamic>>> listRedacted(String kind) async {
+    final records = await _handle.listRedacted(kind: kind);
+    return [for (final r in records) jsonDecode(r.data) as Map<String, dynamic>];
+  }
+
+  /// Como [get], sin secretos (SEC-007).
+  Future<Map<String, dynamic>?> getRedacted(String kind, String id) async {
+    final r = await _handle.getRedacted(id: id);
+    if (r == null || r.deleted || r.kind != kind) return null;
+    return jsonDecode(r.data) as Map<String, dynamic>;
+  }
+
+  /// Un secreto del registro [id] al revelar o copiar (SEC-007); [path] es un `SecretPath`. null si esta vacio
+  /// o no hay registro.
+  Future<String?> revealSecret(String id, String path) =>
+      _handle.secret(id: id, path: path);
+
+  /// Debil y reusada de cada credencial con contrasena, calculado en el nucleo (SEC-007).
+  Future<List<core.PasswordCheck>> passwordChecks() => _handle.passwordChecks();
+
+  /// Prefijo de 5 hex para preguntar a HIBP por la contrasena de [id]; null si no tiene (SEC-007).
+  Future<String?> hibpPrefix(String id) => _handle.hibpPrefix(id: id);
+
+  /// Veces que la contrasena de [id] sale en el cuerpo de `range/<prefijo>` de HIBP (SEC-007).
+  Future<int> hibpCount(String id, String rangeBody) =>
+      _handle.hibpCount(id: id, rangeBody: rangeBody);
+
   /// Inserta o reemplaza en una transaccion. `updatedAt` (LWW de la sync) es ahora.
   Future<void> put(String kind, Map<String, Map<String, dynamic>> byId) async {
     if (byId.isEmpty) return;

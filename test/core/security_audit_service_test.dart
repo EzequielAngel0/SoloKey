@@ -36,6 +36,9 @@ class FakeCredentialRepository implements ICredentialRepository {
   Future<List<PasswordHistory>> getPasswordHistory(String credentialId) async => [];
 
   @override
+  Future<String?> revealSecret(String id, String path) async => null;
+
+  @override
   Future<void> setHidden(String id, bool hidden) async {}
 
   @override

@@ -178,6 +178,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OtpauthLink dco_decode_box_autoadd_otpauth_link(dynamic raw);
 
   @protected
+  PasswordStrength dco_decode_box_autoadd_password_strength(dynamic raw);
+
+  @protected
   TotpNow dco_decode_box_autoadd_totp_now(dynamic raw);
 
   @protected
@@ -226,6 +229,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Uint8List> dco_decode_list_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<PasswordCheck> dco_decode_list_password_check(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
   @protected
@@ -247,6 +253,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OtpauthLink? dco_decode_opt_box_autoadd_otpauth_link(dynamic raw);
 
   @protected
+  PasswordStrength? dco_decode_opt_box_autoadd_password_strength(dynamic raw);
+
+  @protected
   TotpNow? dco_decode_opt_box_autoadd_totp_now(dynamic raw);
 
   @protected
@@ -260,6 +269,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OtpauthLink dco_decode_otpauth_link(dynamic raw);
+
+  @protected
+  PasswordCheck dco_decode_password_check(dynamic raw);
+
+  @protected
+  PasswordStrength dco_decode_password_strength(dynamic raw);
 
   @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
@@ -455,6 +470,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OtpauthLink sse_decode_box_autoadd_otpauth_link(SseDeserializer deserializer);
 
   @protected
+  PasswordStrength sse_decode_box_autoadd_password_strength(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TotpNow sse_decode_box_autoadd_totp_now(SseDeserializer deserializer);
 
   @protected
@@ -509,6 +529,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<PasswordCheck> sse_decode_list_password_check(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
   @protected
@@ -534,6 +559,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PasswordStrength? sse_decode_opt_box_autoadd_password_strength(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TotpNow? sse_decode_opt_box_autoadd_totp_now(SseDeserializer deserializer);
 
   @protected
@@ -549,6 +579,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OtpauthLink sse_decode_otpauth_link(SseDeserializer deserializer);
+
+  @protected
+  PasswordCheck sse_decode_password_check(SseDeserializer deserializer);
+
+  @protected
+  PasswordStrength sse_decode_password_strength(SseDeserializer deserializer);
 
   @protected
   (String, String) sse_decode_record_string_string(
@@ -778,6 +814,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_password_strength(
+    PasswordStrength self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_totp_now(TotpNow self, SseSerializer serializer);
 
   @protected
@@ -844,6 +886,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_password_check(
+    List<PasswordCheck> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
@@ -880,6 +928,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_password_strength(
+    PasswordStrength? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_totp_now(
     TotpNow? self,
     SseSerializer serializer,
@@ -902,6 +956,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_otpauth_link(OtpauthLink self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_password_check(PasswordCheck self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_password_strength(
+    PasswordStrength self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_record_string_string(
