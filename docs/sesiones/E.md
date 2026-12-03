@@ -17,13 +17,13 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 ## Necesita de otros carriles
 
 Del repaso de amenazas (SEG-3, 2026-11-30); el detalle y el arreglo de cada uno, en
-[`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 y la fila de [`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md). **SEC-010, 011 y
+[`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 y la fila de [`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md). **SEC-007, 010, 011 y
 013 a 018 aprobados por el dueño el 2026-12-02 y dentro del corte de la v2.0.0**: ya están, con su orden, en
 [`A.md`](A.md), [`C.md`](C.md) y [`D.md`](D.md). E revisa cada uno al cerrarse (su prueba en rojo primero).
 
 | De | Qué | Para |
 |---|---|---|
-| A + C | SEC-007 (sin aprobar): el núcleo da el secreto al revelar o copiar y la lista solo lleva lo que se ve | Sin contraseñas en el estado de Riverpod |
+| | Nada pendiente de aprobar | |
 
 ## Propuestas de la sesión (◇)
 
