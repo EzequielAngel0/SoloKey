@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-010, lo de C: un solo aviso de biometría y Ajustes dice por qué no se encendió (2026-12-03)**: con la llave del
+  sistema de D, abrir ya muestra el aviso de la biometría; el desbloqueo deja de pedirla antes (`_localAuth.authenticate`
+  solo queda donde no hay llave del sistema), así que se pide una vez. Cancelar el aviso, o una llave que el sistema
+  invalidó, deja la pantalla de desbloqueo sin error (`BiometricCancelledException`). Si encender la biometría en Ajustes
+  falla, el interruptor vuelve a apagado y lo dice: sin huella ni bloqueo de pantalla (celular), sin Windows Hello
+  (computadora) o "No se activó. Vuelve a intentarlo"; cancelar no dice nada. Textos en es y en. E2E:
+  `biometria_aviso_test` con la llave real en el emulador sin huella ni PIN (`tool/probar-aviso-biometria.sh`).
 - **SEC-015, lo de C: la espera dice que reiniciar no la acorta (2026-12-03)**: revisado el cableado mínimo de A
   (`unlock_screen` lee `VaultStore.attempts()`); el aviso "Demasiados intentos" suma "Si cierras SoloKey, la espera vuelve a
   empezar" (`unlockLockoutRestarts`, es y en), porque el núcleo mide el plazo con reloj monótono. E2E: `intentos_test`
