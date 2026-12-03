@@ -72,6 +72,16 @@ IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
 #define VERSION_AS_STRING "1.0.0"
 #endif
 
+// "SoloKey develop" (PLA-19): ProductName decide la carpeta de datos y el almacen seguro de Windows
+// (%APPDATA%\<CompanyName>\<ProductName>), asi que develop no ve la boveda de la app publicada.
+#ifdef SOLOKEY_DEVELOP
+#define APP_NAME "SoloKey develop"
+#define APP_EXE "SoloKey-develop.exe"
+#else
+#define APP_NAME "SoloKey"
+#define APP_EXE "SoloKey.exe"
+#endif
+
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION VERSION_AS_NUMBER
  PRODUCTVERSION VERSION_AS_NUMBER
@@ -90,12 +100,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Angel Ezequiel Barbosa Lomeli" "\0"
-            VALUE "FileDescription", "SoloKey" "\0"
+            VALUE "FileDescription", APP_NAME "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "SoloKey" "\0"
+            VALUE "InternalName", APP_NAME "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 Angel Ezequiel Barbosa Lomeli. All rights reserved." "\0"
-            VALUE "OriginalFilename", "SoloKey.exe" "\0"
-            VALUE "ProductName", "SoloKey" "\0"
+            VALUE "OriginalFilename", APP_EXE "\0"
+            VALUE "ProductName", APP_NAME "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

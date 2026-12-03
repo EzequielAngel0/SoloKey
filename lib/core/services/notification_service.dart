@@ -13,6 +13,7 @@ import '../../l10n/load_app_l10n.dart';
 import '../infrastructure/vault/data_location.dart';
 import 'notification_navigation.dart';
 import 'rotation_schedule.dart';
+import '../../app/develop_build.dart';
 
 // ── Notification copy & channel constants ─────────────────────────────────────
 
@@ -34,11 +35,17 @@ bool get _isWindows => !kIsWeb && Platform.isWindows;
 // aviso con la app cerrada la abre.
 // Con datos aislados (E2E, nunca en release) van otro AUMID y otro GUID: el plugin reescribe su registro en
 // cada arranque y una prueba no debe dejar el de la app instalada apuntando al icono de un build de prueba.
-String get _kWindowsAumid =>
-    isIsolatedDataDir ? 'com.angelezequiel.solokey.e2e' : 'com.angelezequiel.solokey';
+// "SoloKey develop" (PLA-19) lleva los suyos, los mismos que main.cpp e installer/SoloKey.iss con /DDevelop.
+String get _kWindowsAumid => isIsolatedDataDir
+    ? 'com.angelezequiel.solokey.e2e'
+    : kDevelopBuild
+        ? 'com.angelezequiel.solokey.develop'
+        : 'com.angelezequiel.solokey';
 String get _kWindowsActivatorGuid => isIsolatedDataDir
     ? 'c0a1e2e5-7d3b-4c8e-9f21-5b6a0d4e2e2e'
-    : '83b37c09-441c-4fac-a098-7efee4487cb0';
+    : kDevelopBuild
+        ? '7eab4bfc-b0ce-486b-8a1e-33e7aabef124'
+        : '83b37c09-441c-4fac-a098-7efee4487cb0';
 
 /// Icono del aviso en Windows: el logo que va en los assets, junto al .exe.
 String? _windowsIconPath() {
@@ -281,7 +288,7 @@ class NotificationService {
         await _plugin.initialize(
           settings: InitializationSettings(
             windows: WindowsInitializationSettings(
-              appName: 'SoloKey',
+              appName: kAppName,
               appUserModelId: _kWindowsAumid,
               guid: _kWindowsActivatorGuid,
               iconPath: _windowsIconPath(),
