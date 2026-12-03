@@ -164,6 +164,8 @@ class _SettingsBody extends ConsumerWidget {
             AppSpace.xxl,
           ),
           children: [
+            // Lo pendiente tras migrar, arriba: "Ver en Ajustes" cae aqui (SEC-016).
+            const _V1CopyNote(),
             // ── Acceso y bloqueo ──────────────────────────────────────────
             SectionLabel(l.settingsGroupAccess),
             SettingGroup(
@@ -234,7 +236,6 @@ class _SettingsBody extends ConsumerWidget {
 
             // ── Tus datos ────────────────────────────────────────────────
             SectionLabel(l.settingsGroupData),
-            const _V1CopyNote(),
             if (!kExternalAuditPassed) ...[
               const SingleCopyNotice(),
               const SizedBox(height: AppSpace.sm),
@@ -493,7 +494,7 @@ class _V1CopyNote extends ConsumerWidget {
     if (copy == null || !copy.exists) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.md),
+      padding: const EdgeInsets.only(top: AppSpace.sm, bottom: AppSpace.lg),
       child: Notice(
         title: l.v1CopyTitle,
         message: l.v1CopyBody(copy.paths.first),

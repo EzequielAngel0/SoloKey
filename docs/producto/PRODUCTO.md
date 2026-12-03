@@ -70,7 +70,7 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
   Windows Hello antes de copiar la contraseña (PAN-9);
   al desbloquear una bóveda de la v1, el botón dice "Actualizando tu bóveda"; si falla, la anterior queda intacta, y al
   entrar pide guardar el código de recuperación nuevo (el viejo ya no sirve) sin poder saltarlo; la bóveda avisa una vez
-  que quedó una copia de la anterior y Ajustes, Tus datos, dice dónde está y la borra (SEC-016);
+  que quedó una copia de la anterior y Ajustes, arriba, dice dónde está y la borra (SEC-016);
   mientras no haya auditoría externa, junto al código de recuperación y en Ajustes, Tus datos, un aviso pide no hacer de
   SoloKey la única copia de lo crítico: el código, las semillas de 2FA y las llaves de recuperación (PAN-11);
   cada tres meses, al entrar, pide escribir el código de recuperación sin mostrarlo; si no coincide, ofrece generar uno

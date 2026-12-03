@@ -10,8 +10,8 @@ versión viven en la página de Releases de GitHub.
 ### Añadido
 
 - **SEC-016, lo de C: la copia de la v1 a la vista y un botón para borrarla (2026-12-02)**: tras migrar, la bóveda
-  avisa que quedó una copia de la versión anterior ("Ver en Ajustes", una vez: `v1_copy_notice_seen`) y Ajustes, Tus
-  datos, dice la ruta, que se abre con la maestra y el código de recuperación de ese día, y la borra con confirmación
+  avisa que quedó una copia de la versión anterior ("Ver en Ajustes", una vez: `v1_copy_notice_seen`) y Ajustes, arriba
+  de todo, dice la ruta, que se abre con la maestra y el código de recuperación de ese día, y la borra con confirmación
   (`VaultStore.v1Copies` y `deleteV1Copies`, prefijo `kV1BackupPrefix`; `v1CopyProvider`). Falta lo de A: sacar el código
   de recuperación viejo de la copia. E2E: `migracion_v1_test` ve el aviso, va a Ajustes, borra la copia y comprueba que la
   bóveda sigue igual, con la letra al 200 % en los dos temas e idiomas.
