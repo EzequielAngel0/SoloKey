@@ -254,6 +254,16 @@ jobs:
           cargo install --locked cargo-ndk
           cargo ndk -t x86_64 -o dist/jniLibs build --release --locked -p solokey-core
 
+      # PLA-22: el APK se compila antes del emulador y su salida pasa por la guardia de KGP (tool/guardia_kgp.dart):
+      # falla si un plugin nuevo aplica el plugin de Kotlin. Solo x86_64 (PLA-14): sin --target-platform el hook de
+      # cnativeapi compila su C++ para tres ABI.
+      - name: APK de debug + guardia de KGP
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter build apk --debug --target-platform android-x64 2>&1 | tee build-apk.txt
+          dart tool/guardia_kgp.dart build-apk.txt
+
       - name: E2E
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -265,7 +275,6 @@ jobs:
           # acabar cada archivo: uno por uno, instalando antes con -g (permisos concedidos).
           # El runner corre cada linea por separado (con sh, sin pipefail), por eso el bucle va en una sola y el codigo
           # de flutter test pasa por rc.txt. CAL-9: el logcat de cada archivo y la salida van al canario al final.
-          # Solo x86_64 (PLA-14): sin --target-platform el hook de cnativeapi compila su C++ para tres ABI.
+          # El APK sale del paso anterior (PLA-22).
           script: |
-            flutter build apk --debug --target-platform android-x64
             set -e; : > logcat.txt; : > flutter-test.txt; for f in integration_test/*_test.dart; do adb install -g build/app/outputs/flutter-apk/app-debug.apk; adb logcat -c; { timeout 900 flutter test "$f" -d emulator-5554 --dart-define=E2E_ALLOW_WIPE=1 --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=SOLOKEY_DATA_DIR=e2e 2>&1; echo $? > rc.txt; } | tee -a flutter-test.txt; adb logcat -d >> logcat.txt; [ "$(cat rc.txt)" = 0 ]; done; dart tool/canario.dart logcat.txt flutter-test.txt

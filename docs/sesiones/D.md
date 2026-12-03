@@ -7,14 +7,13 @@ el host).
 ## Aprobado, para desarrollar (en orden)
 
 Aprobado por el dueño el 2026-12-02, al cerrar la sesión de PLA-15 a 18 y PLA-9 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
-Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); PLA-19 ✓ (2026-12-03); las PLA-20 a 22 no entran
+Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); PLA-19 y 22 ✓ (2026-12-03); PLA-20 y 21 no entran
 salvo que el dueño lo diga.
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 6 | PLA-20 | Android: al arrancar, `checkUpgradeStatus()` de `flutter_secure_storage` 11; si un salto de la 1.x a la v2.0.0 perdió la configuración, decirlo y mandar a importar el respaldo en vez de arrancar como nueva | S | ☐ | [PLA-20 a 22](#pla-20-a-22) |
-| 7 | PLA-22 | Guardia de KGP en el CI: falla si aparece un plugin nuevo que aplica el plugin de Kotlin (permitidos hoy `desktop_drop` y `workmanager_android`) | S | ☐ | [PLA-20 a 22](#pla-20-a-22) |
-| 8 | PLA-21 | Rotación con un WorkManager propio en Kotlin, sin el plugin `workmanager` (el último con KGP sin arreglo arriba, PLA-18) | M | ☐ | [PLA-20 a 22](#pla-20-a-22) |
+| 6 | PLA-20 | Android: al arrancar, `checkUpgradeStatus()` de `flutter_secure_storage` 11; si un salto de la 1.x a la v2.0.0 perdió la configuración, decirlo y mandar a importar el respaldo en vez de arrancar como nueva | S | ☐ | [PLA-20 y 21](#pla-20-y-21) |
+| 8 | PLA-21 | Rotación con un WorkManager propio en Kotlin, sin el plugin `workmanager` (el último con KGP sin arreglo arriba, PLA-18) | M | ☐ | [PLA-20 y 21](#pla-20-y-21) |
 
 ## Hecho, falta el dueño
 
@@ -48,7 +47,7 @@ Nada.
 
 ## Detalle
 
-### PLA-20 a 22
+### PLA-20 y 21
 
 - PLA-20: `checkUpgradeStatus()` (11.2.0) informa datos perdidos por una subida directa de mayor. Se reproduce en el emulador:
   la 1.1.0 con una bóveda de prueba y encima, sin pasar por la 10, un APK de `develop`. La pantalla o el aviso, con C (y el
@@ -56,9 +55,8 @@ Nada.
 - PLA-21: `main.dart` registra hoy `callbackDispatcher` con el plugin (`rotationCheck` cada 24 h) y corre
   `runBackgroundRotationCheck()` en un isolate de fondo. Un `Worker` de Kotlin puede levantar un `FlutterEngine` sin pantalla
   con un punto de entrada de Dart, como ya hace `AutofillAuthActivity` con `autofillEntrypoint`. Al quitar el plugin, el aviso
-  de KGP queda solo con `desktop_drop` (PLA-11) y la guardia de PLA-22 se ajusta.
-- PLA-22: el aviso sale de `flutter build apk` ("plugins that apply Kotlin Gradle Plugin (KGP): ..."); comparar esa lista con
-  la permitida en el job `e2e-android`, que ya compila el APK. Ver la guardia en rojo con un plugin de más antes de mergear.
+  de KGP queda solo con `desktop_drop` (PLA-11): se quita `workmanager_android` de `_permitidos` en
+  `tool/guardia_kgp.dart` (la guardia lo avisa).
 
 ### PLA-16 a 18
 

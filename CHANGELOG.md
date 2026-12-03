@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-22, guardia del plugin de Kotlin en el CI (2026-12-03)**: Flutter avisa en cada build de Android con los plugins
+  que aún aplican KGP y anuncia que una versión futura no compilará con ellos. `tool/guardia_kgp.dart` lee la salida de
+  `flutter build apk` y falla si aparece uno fuera de la lista permitida (hoy `desktop_drop` y `workmanager_android`, sin
+  arreglo en nuestras manos: PLA-11 y PLA-21); si uno permitido deja de salir, lo dice para quitarlo de la lista. En
+  `e2e-android` el APK se compila en un paso propio antes del emulador (`build-apk.txt`) y pasa por la guardia. Probada
+  con la salida real de un build de Podman: en verde, y en rojo (sale con 1) con un plugin de más.
+
 - **PLA-19, "SoloKey develop" en Windows junto a la app publicada (2026-12-03)**: `.\build_release.ps1 -Target inno
   -Develop` saca `SoloKey-develop-<ver>-setup.exe`, otra app que se instala al lado de la publicada sin tocar su bóveda.
   Con `SOLOKEY_DEVELOP=1` (entorno, para CMake) y `--dart-define=SOLOKEY_DEVELOP=1` (`lib/app/develop_build.dart`) cambian
