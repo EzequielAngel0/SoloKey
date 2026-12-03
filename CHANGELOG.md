@@ -895,6 +895,8 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **NUC-11, el CI revisa el formato del núcleo (2026-12-03)**: paso `cargo fmt --check` en el job `rust` (`rustfmt` 1.91.1, la misma de Podman). A develop había llegado `attempts.rs` sin formato.
+
 - **SEC-014, los secretos no salen por `Debug` y la clave abierta no va al intercambio (2026-12-03)**: `Record`,
   `VaultRecord`, `SshKeyPair`, `OtpauthLink` y `TotpNow` implementan `Debug` a mano y muestran `<oculto, N bytes>`
   en lugar de los datos, la llave privada, la semilla o el código (`tests/debug_sin_secretos.rs`, en rojo antes;
