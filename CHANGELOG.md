@@ -845,6 +845,16 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **SEC-014, los secretos no salen por `Debug` y la clave abierta no va al intercambio (2026-12-03)**: `Record`,
+  `VaultRecord`, `SshKeyPair`, `OtpauthLink` y `TotpNow` implementan `Debug` a mano y muestran `<oculto, N bytes>`
+  en lugar de los datos, la llave privada, la semilla o el código (`tests/debug_sin_secretos.rs`, en rojo antes;
+  `Zeroizing` ya se oculta solo desde `zeroize` 1.9). La DEK de la bóveda abierta pasa a `LockedKey` (`locked.rs`):
+  página propia del tamaño que dice el SO, `mlock` y `MADV_DONTDUMP` en Linux y Android, `VirtualLock` en Windows;
+  al soltarse se pone a cero, se desbloquea y se libera. Si el SO no deja bloquear, la bóveda abre igual.
+  `tests/clave_bloqueada.rs` mide `VmLck` en Podman (sube al abrir, baja al cerrar, soltar una clave no desbloquea
+  otra; en rojo sin el bloqueo). Dependencias nuevas, ya presentes en el árbol: `libc` (unix) y `windows-sys` 0.61
+  (Windows). `#![deny(unsafe_code)]` en el núcleo salvo `locked.rs` y el puente generado.
+
 - **SEC-007 parte 1, los secretos salen del núcleo solo al pedirlos (2026-12-03)**: módulos `secrets.rs` y
   `password_audit.rs`. `VaultHandle.list_redacted`/`get_redacted` dan cada registro `credential` e `history` con sus
   secretos en `null` y las rutas en `_secrets` (`password`, el cuerpo de la nota segura, `sshKeyMetadata.privateKey`,

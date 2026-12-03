@@ -22,6 +22,7 @@ use zeroize::{Zeroize, Zeroizing};
 
 use crate::crypto::{self, KdfParams, SecretKey, KEY_LEN};
 use crate::error::CoreError;
+use crate::locked::LockedKey;
 
 /// Version del formato de archivo.
 pub const FORMAT_VERSION: i64 = 2;
@@ -76,7 +77,7 @@ CREATE TABLE blobs (
 
 /// Un registro tal como lo ve quien usa el nucleo. `data` es JSON (el de la entidad de Dart); `kind` lo decide
 /// quien escribe (`credential`, `folder`, `category`, `history`, `file`...).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Record {
     pub id: String,
     pub kind: String,
@@ -85,6 +86,19 @@ pub struct Record {
     /// Lapida: borrado que la sync tiene que propagar.
     pub deleted: bool,
     pub data: String,
+}
+
+/// Sin `data` (SEC-014): un `{:?}` no muestra el registro descifrado.
+impl std::fmt::Debug for Record {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Record")
+            .field("id", &self.id)
+            .field("kind", &self.kind)
+            .field("updated_at", &self.updated_at)
+            .field("deleted", &self.deleted)
+            .field("data", &crate::secrets::Hidden(self.data.len()))
+            .finish()
+    }
 }
 
 #[derive(Serialize)]
@@ -140,7 +154,7 @@ pub struct Vault {
     path: PathBuf,
     conn: Connection,
     header: Header,
-    key: SecretKey,
+    key: LockedKey,
     index: BTreeMap<String, Entry>,
 }
 
@@ -405,7 +419,7 @@ impl Vault {
                 path: path.to_owned(),
                 conn,
                 header,
-                key: dek,
+                key: LockedKey::new(&dek),
                 index: BTreeMap::new(),
             },
             code,
@@ -528,7 +542,7 @@ impl Vault {
             path: path.to_owned(),
             conn,
             header,
-            key,
+            key: LockedKey::new(&key),
             index,
         })
     }

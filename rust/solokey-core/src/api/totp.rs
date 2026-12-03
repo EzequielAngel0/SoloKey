@@ -10,13 +10,24 @@ use crate::api::vault::VaultHandle;
 use crate::totp;
 
 /// El codigo de este momento.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct TotpNow {
     pub code: String,
     /// Segundos que dura cada codigo.
     pub period: u32,
     /// Segundos que le quedan a este.
     pub seconds_left: u32,
+}
+
+/// Sin el codigo (SEC-014).
+impl std::fmt::Debug for TotpNow {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TotpNow")
+            .field("code", &crate::secrets::Hidden(self.code.len()))
+            .field("period", &self.period)
+            .field("seconds_left", &self.seconds_left)
+            .finish()
+    }
 }
 
 /// El codigo de la credencial `id` en `now_ms`. `None` si no es un TOTP, si la semilla no es base32 o si va con
@@ -36,7 +47,7 @@ pub fn totp_now(
 }
 
 /// Un enlace `otpauth://totp/...` leido para el formulario (escanear un QR o pegar el enlace).
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct OtpauthLink {
     pub issuer: Option<String>,
     pub account: Option<String>,
@@ -45,6 +56,18 @@ pub struct OtpauthLink {
     pub field: String,
     /// SHA-1, 6 digitos y 30 s.
     pub standard: bool,
+}
+
+/// Sin la semilla (SEC-014).
+impl std::fmt::Debug for OtpauthLink {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("OtpauthLink")
+            .field("issuer", &self.issuer)
+            .field("account", &self.account)
+            .field("field", &crate::secrets::Hidden(self.field.len()))
+            .field("standard", &self.standard)
+            .finish()
+    }
 }
 
 /// Lee un enlace `otpauth://totp/...`. `None` si no es TOTP, no trae semilla valida o no se puede generar.
