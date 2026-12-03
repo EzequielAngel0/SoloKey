@@ -7,6 +7,7 @@ import '../../../theme/app_tokens.dart';
 import 'paper_button.dart';
 import 'paper_sheet.dart';
 import 'secret_field.dart';
+import '../capture_shield.dart';
 
 /// Cómo se dice cada tipo de carácter al lector de pantalla ("número",
 /// "mayúscula"...). Llegan del llamador ya traducidos.
@@ -97,7 +98,10 @@ class SecretLarge extends StatelessWidget {
   final SecretCharNames names;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      CaptureShield(active: true, child: _build(context));
+
+  Widget _build(BuildContext context) {
     final chars = value.runes.toList();
     return Wrap(
       spacing: AppSpace.lg,
@@ -353,7 +357,10 @@ class _SecretGroupsState extends State<SecretGroups> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      CaptureShield(active: true, child: _build(context));
+
+  Widget _build(BuildContext context) {
     final p = context.palette;
     final t = Theme.of(context).textTheme;
     final l = widget.labels;

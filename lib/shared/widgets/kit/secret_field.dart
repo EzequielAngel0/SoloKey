@@ -4,6 +4,7 @@ import '../../../theme/app_palette.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/app_tokens.dart';
 import 'copy_button.dart';
+import '../capture_shield.dart';
 
 /// Qué es un carácter de un secreto: decide su peso al revelarlo (DIS-17 lo
 /// usa también para decirlo en voz alta).
@@ -258,7 +259,10 @@ class _SecretFieldState extends State<SecretField> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      CaptureShield(active: _revealed, child: _build(context));
+
+  Widget _build(BuildContext context) {
     final p = context.palette;
     return TextFormField(
       controller: _controller,

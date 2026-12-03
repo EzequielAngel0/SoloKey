@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:solokey/app/capture_guard.dart';
 import 'package:solokey/app/di/injection.dart';
 import 'package:solokey/app/sensitive_clipboard.dart';
 import 'package:solokey/core/infrastructure/rust/api/sync.dart' as core;
@@ -397,10 +398,37 @@ Future<void> _detailFlow(
   await _tapTarget(tester, inDetail(find.byTooltip(l.detailAddFavorite)));
   await waitFor(tester, inDetail(find.byTooltip(l.detailRemoveFavorite)));
 
+  // SEC-018: while the password is revealed the Windows window leaves screen
+  // captures; hiding it, or leaving the detail, lets them back.
+  final revealAuth = _CountingAuth();
+  getIt.unregister<BiometricAuthService>();
+  getIt.registerSingleton<BiometricAuthService>(revealAuth);
+  Future<void> expectShielded(bool on) async {
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(CaptureGuard.holds, on ? 1 : 0);
+    if (Platform.isWindows) expect(await CaptureGuard.isExcluded(), on);
+  }
+
+  await expectShielded(false);
+  await _tapTarget(tester, inDetail(find.byTooltip(l.detailRevealSecret)));
+  await waitFor(tester, inDetail(find.byTooltip(l.detailHideSecret)));
+  expect(revealAuth.calls, 1);
+  await expectShielded(true);
+  await _tapTarget(tester, inDetail(find.byTooltip(l.detailHideSecret)));
+  await waitFor(tester, inDetail(find.byTooltip(l.detailRevealSecret)));
+  await expectShielded(false);
+  // Revealed again and left open: going to another entry releases it.
+  await _tapTarget(tester, inDetail(find.byTooltip(l.detailRevealSecret)));
+  await waitFor(tester, inDetail(find.byTooltip(l.detailHideSecret)));
+  await expectShielded(true);
+  getIt.unregister<BiometricAuthService>();
+  getIt.registerLazySingleton<BiometricAuthService>(BiometricAuthService.new);
+
   // TOTP: the live code with its ring; copying it needs no biometrics.
   await _backToVault(tester);
   await _tapTarget(tester, inList(find.text('GitHub')));
   await waitFor(tester, inDetail(find.byType(TotpCode)));
+  await expectShielded(false);
   await _tapTarget(tester, inDetail(find.text(l.detailCopyCode)));
   await _expectClipboard(tester, (v) => RegExp(r'^\d{6}$').hasMatch(v));
 
@@ -418,8 +446,10 @@ Future<void> _detailFlow(
     findsOneWidget,
   );
   expect(qrAuth.calls, 1);
+  await expectShielded(true); // the QR carries the TOTP seed (SEC-018)
   await tester.binding.handlePopRoute();
   await _waitGone(tester, find.byType(PaperSheet));
+  await expectShielded(false);
   getIt.unregister<BiometricAuthService>();
   getIt.registerLazySingleton<BiometricAuthService>(BiometricAuthService.new);
 

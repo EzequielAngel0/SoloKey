@@ -21,6 +21,7 @@ import '../application/credential_health_provider.dart';
 import '../application/credentials_provider.dart';
 import '../domain/entities/credential.dart';
 import 'widgets/move_to_folder.dart';
+import '../../../shared/widgets/capture_shield.dart';
 
 /// El nombre de cada tipo, dicho como lo dice la bóveda.
 String credentialTypeName(CredentialType t, AppLocalizations l) => switch (t) {
@@ -586,7 +587,10 @@ class _FieldState extends State<_Field> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      CaptureShield(active: widget.secret && _revealed, child: _build(context));
+
+  Widget _build(BuildContext context) {
     final p = context.palette;
     final t = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
@@ -766,17 +770,21 @@ class _TotpCardState extends State<_TotpCard> {
                 color: qr.sheet,
                 borderRadius: AppRadius.cardAll,
               ),
-              child: QrImageView(
-                data: uri,
-                size: 220,
-                backgroundColor: qr.sheet,
-                eyeStyle: QrEyeStyle(
-                  eyeShape: QrEyeShape.square,
-                  color: qr.ink,
-                ),
-                dataModuleStyle: QrDataModuleStyle(
-                  dataModuleShape: QrDataModuleShape.square,
-                  color: qr.ink,
+              child: CaptureShield(
+                // SEC-018: el QR lleva la semilla del autenticador.
+                active: true,
+                child: QrImageView(
+                  data: uri,
+                  size: 220,
+                  backgroundColor: qr.sheet,
+                  eyeStyle: QrEyeStyle(
+                    eyeShape: QrEyeShape.square,
+                    color: qr.ink,
+                  ),
+                  dataModuleStyle: QrDataModuleStyle(
+                    dataModuleShape: QrDataModuleShape.square,
+                    color: qr.ink,
+                  ),
                 ),
               ),
             ),

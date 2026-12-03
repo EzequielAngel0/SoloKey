@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-018, lo de C: cada secreto a la vista saca la ventana de las capturas (2026-12-03)**: `CaptureShield`
+  (`lib/shared/widgets/capture_shield.dart`) llama a `CaptureGuard.hold()` mientras su secreto está en claro y a `release()`
+  al ocultarlo o al cerrarse, así ninguna pantalla olvida soltarlo. Lo usan la contraseña revelada del detalle, `SecretField`
+  con el ojo abierto (formulario, maestra, recuperación, respaldo, importar), el código de recuperación (primer uso, tras
+  migrar), la contraseña en grande (`SecretLarge` y `SecretGroups`) y el QR que exporta el autenticador (lleva la semilla).
+  Con SEC-011 de D, SEC-018 queda cerrado. E2E:
+  `vault_e2e_test` revela la contraseña en el detalle (en Windows, la ventana fuera de las capturas), la oculta (vuelve), la
+  revela otra vez y al pasar a otra entrada se suelta sola; el QR del autenticador la saca y al cerrarlo vuelve.
 - **SEC-011 y SEC-018, lo copiado como sensible y la ventana de Windows fuera de las capturas (2026-12-02)**: todo lo que
   copia `ClipboardService` pasa por `SensitiveClipboard` (`lib/app/sensitive_clipboard.dart`, canal `com.solokey/clipboard`):
   en Android 13+ con `ClipDescription.EXTRA_IS_SENSITIVE` (`SensitiveClipboardHandler.kt`, sin vista previa del texto) y en
