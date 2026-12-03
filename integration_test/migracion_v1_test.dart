@@ -200,9 +200,10 @@ void main() {
       migrated.length,
     );
 
-    // SEC-016: la boveda avisa donde quedo la copia de la v1 hasta que se va a Ajustes; ahi esta la ruta y se borra.
+    // SEC-016: la boveda avisa donde quedo la copia de la v1 hasta que se va a Ajustes; ahi esta la ruta (la mas
+    // nueva: el intento con la v1 ilegible tambien dejo la suya) y se borran todas.
     final copias = await getIt<VaultStore>().v1Copies();
-    expect(copias, hasLength(1));
+    expect(copias, hasLength(2));
     await waitFor(tester, find.text(l.v1CopySee));
     expect(find.text(l.v1CopyTitle), findsOneWidget);
     await rev.revisar(tester, 'Boveda: aviso de la copia de la v1');
@@ -216,7 +217,7 @@ void main() {
     await tapVisible(tester, find.text(l.v1CopyDelete).last);
     await waitFor(tester, find.text(l.v1CopyDeleted));
     expect(await getIt<VaultStore>().v1Copies(), isEmpty);
-    expect(Directory(copias.first).existsSync(), isFalse);
+    expect(copias.where((c) => Directory(c).existsSync()), isEmpty);
     expect(find.text(l.v1CopyTitle), findsNothing);
     expect(await storage.read(key: kV1CopyNoticeSeen), isNull);
     expect(
