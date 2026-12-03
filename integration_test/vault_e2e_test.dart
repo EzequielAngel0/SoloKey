@@ -306,7 +306,8 @@ Future<void> _vaultFlow(WidgetTester tester, AppLocalizations l) async {
   expect(find.text(l.vaultReviewCount(1)), findsOneWidget);
 
   // Search (debounced ~250 ms), then clear it with its visible button.
-  await tester.enterText(
+  await escribir(
+    tester,
     find.descendant(
       of: find.byType(SearchField),
       matching: find.byType(TextField),
@@ -1423,7 +1424,7 @@ Future<void> _desktopFlow(WidgetTester tester, AppLocalizations l) async {
   expect(selected(), isNull);
 
   // Ctrl+B copies the username of the one open, even from the search.
-  await tester.enterText(searchField(), 'Banco');
+  await escribir(tester, searchField(), 'Banco');
   await _eventually(
     tester,
     () => container.read(vaultShownProvider).length == 1,
@@ -1469,7 +1470,7 @@ Future<void> _desktopFlow(WidgetTester tester, AppLocalizations l) async {
       find.descendant(of: panel, matching: find.byType(TextField));
   await _press(tester, LogicalKeyboardKey.keyK, ctrl: true);
   await waitFor(tester, panel);
-  await tester.enterText(panelField(), 'Banco');
+  await escribir(tester, panelField(), 'Banco');
   await waitFor(
     tester,
     find.descendant(of: panel, matching: find.text(l.shortcutCopyUsername)),
@@ -1483,7 +1484,7 @@ Future<void> _desktopFlow(WidgetTester tester, AppLocalizations l) async {
   // ... and Enter opens it.
   await _press(tester, LogicalKeyboardKey.keyK, ctrl: true);
   await waitFor(tester, panel);
-  await tester.enterText(panelField(), 'GitHub');
+  await escribir(tester, panelField(), 'GitHub');
   await tester.pump(const Duration(milliseconds: 300));
   await tester.testTextInput.receiveAction(TextInputAction.done);
   await _waitGone(tester, panel);
@@ -1499,7 +1500,7 @@ Future<void> _desktopFlow(WidgetTester tester, AppLocalizations l) async {
   // Quick-Fill (Ctrl+Shift+L from any app): the same palette, already typing.
   GoRouter.of(tester.element(find.byType(VaultList))).go(AppRoutes.quickFill);
   await waitFor(tester, find.byType(QuickFillScreen));
-  await tester.enterText(panelField(), 'Banco');
+  await escribir(tester, panelField(), 'Banco');
   await waitFor(
     tester,
     find.descendant(of: panel, matching: find.text(l.shortcutCopyUsername)),
@@ -1550,7 +1551,7 @@ Future<void> _press(
   LogicalKeyboardKey key, {
   bool ctrl = false,
 }) async {
-  await _resumeIfAway(tester);
+  await reanudarSiFuera(tester);
   if (ctrl) await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
   await tester.sendKeyEvent(key);
   if (ctrl) await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
@@ -1738,18 +1739,6 @@ Future<void> _expectClipboard(
   fail('The clipboard never got the expected value');
 }
 
-/// If the test window lost the OS focus (another window on top), Flutter parks
-/// the focus on the root scope: keys and typed text reach nobody. A person
-/// cannot type into an unfocused window, so give it back first.
-Future<void> _resumeIfAway(WidgetTester tester) async {
-  final state = tester.binding.lifecycleState;
-  // null: the embedder never reported one (the usual case in these runs).
-  if (state == null || state == AppLifecycleState.resumed) return;
-  debugPrint('e2e: the window was $state; giving it the focus back');
-  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-  await tester.pump(const Duration(milliseconds: 100));
-}
-
 /// Types [text] in the field labelled [label] and presses the keyboard's Done
 /// key while it still has focus, as a person does. Submitting from the field
 /// avoids the real Android IME pushing its stale text back when the field
@@ -1764,33 +1753,10 @@ Future<void> _typeAndSubmit(
   await tester.pump(const Duration(milliseconds: 200));
 }
 
-/// Types [text] into the field [label] and checks it landed. enterText only
-/// opens the keyboard connection when the tester thinks the field is not
-/// focused; after "done", an unfocus or an autofocus, it would type into
-/// nothing. Tap it first, as a person does.
-Future<void> _type(WidgetTester tester, String label, String text) async {
-  await _resumeIfAway(tester);
-  final field = fieldByLabel(label);
-  await tester.ensureVisible(field);
-  await tester.tap(field);
-  await tester.pump(const Duration(milliseconds: 100));
-  await enterByLabel(tester, label, text);
-  if (tester.widget<TextField>(fieldByLabel(label)).controller?.text != text) {
-    // Seen locally on Windows: a field that kept the focus after a wrong
-    // submit sometimes ignores the next enterText. Once more from scratch.
-    debugPrint('e2e: "$label" ignored the typing; retrying with a fresh focus');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(field);
-    await tester.pump(const Duration(milliseconds: 100));
-    await enterByLabel(tester, label, text);
-  }
-  expect(
-    tester.widget<TextField>(fieldByLabel(label)).controller?.text,
-    text,
-    reason: 'the field "$label" does not hold what was typed',
-  );
-}
+/// Types [text] into the field [label] and checks it landed (CAL-6: waits for
+/// its screen, forces the keyboard and retries; see `escribir`).
+Future<void> _type(WidgetTester tester, String label, String text) =>
+    enterByLabel(tester, label, text);
 
 /// Closes the soft keyboard (it can cover the button on Android) and taps the
 /// button that shows [label].
