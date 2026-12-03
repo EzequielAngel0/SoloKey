@@ -10,7 +10,12 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | CAL-7 | `tool\flakes.ps1`: los rojos del CI de `develop` agrupados por job, test y causa (`gh run list` + `--log-failed`) | S | ☐ (dueño 2026-12-02, fuera del corte) | |
+| 1 | CAL-10 | Candado en `run_integration_tests.ps1`: al empezar deja un archivo en `%TEMP%` con la carpeta y la hora; si ya hay uno vivo, se niega a correr. Para qué: hoy el turno del runner de Windows se arregla por mensajes y un malentendido (2026-12-03) arrancó una corrida encima de otra sesión con el dueño | S | ☐ (dueño 2026-12-03, no bloquea la v2.0.0) | |
+| 2 | CAL-11 | Revisar en el CI que cada `flutter test integration_test` de Windows pase por `Invoke-E2e` y por `tee -a e2e-windows.log` (un `dart` corto en `analyze-test-coverage`). Para qué: tres E2E nuevas (captura, biometría, intentos) entraron sin canario en una semana; así lo ve la máquina, no la memoria | S | ☐ (dueño 2026-12-03, no bloquea la v2.0.0) | |
+| 3 | CAL-13 | Secretos de la corrida en el canario: el código de recuperación y las contraseñas generadas que la E2E lee de la pantalla se anotan en un archivo de la carpeta aislada que el canario también busca. Para qué: hoy el canario solo conoce los secretos fijos; lo que nace en la corrida se le escapa | S | ☐ (dueño 2026-12-03, no bloquea la v2.0.0) | |
+| 4 | CAL-7 | `tool\flakes.ps1`: los rojos del CI de `develop` agrupados por job, test y causa (`gh run list` + `--log-failed`) | S | ☐ (dueño 2026-12-02, fuera del corte) | |
+| 5 | CAL-14 | `tool\build.ps1`: candado o volumen de Gradle por carpeta para builds de Android a la vez. Para qué: dos sesiones compilando juntas fallan con "Timeout waiting to lock journal cache" (2026-12-02) | S | ☐ (dueño 2026-12-03, no bloquea la v2.0.0) | |
+| 6 | CAL-12 | Los estados de error de Sincronización, respaldo, importar y archivos seguros en `letra_200_test`. Para qué: CAL-1 cubre esas pantallas, pero solo en su estado normal; un error largo al 200 % es donde más se desborda | M | ☐ (dueño 2026-12-03, no bloquea la v2.0.0) | |
 
 ## Necesita de otros carriles
 
@@ -27,7 +32,7 @@ Del repaso de amenazas (SEG-3, 2026-11-30); el detalle y el arreglo de cada uno,
 
 | ID | Qué | Para qué | Esf. |
 |---|---|---|---|
-| | Nada | | |
+| | Nada (las cinco del 2026-12-03 pasaron arriba) | | |
 
 ## No reabre
 

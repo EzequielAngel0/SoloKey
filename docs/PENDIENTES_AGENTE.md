@@ -187,9 +187,9 @@ SESION E de SoloKey (Calidad y seguridad). Desarrollas COMPLETO lo aprobado de t
 Worktree: git worktree add ..\SoloKey-E -b test/e-<id> origin/develop.
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/E.md, docs/seguridad/AMENAZAS_V2.md, docs/adr/0011 y 0012,
 docs/proceso/PRUEBAS.md y PRUEBAS_INTEGRACION.md. ListAgents y avisa que eres el carril E.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) que se hace hoy, en el orden de docs/sesiones/E.md: CAL-6 ✓ (flake de
-escribir en vault_e2e), CAL-8 ✓ (E2E de portapapeles y bloqueo) y CAL-9 ✓ (canario
-de secretos en los logs). CAL-1 ✓ (2026-12-03).
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) que se hace hoy, en el orden de docs/sesiones/E.md: CAL-10 (candado
+del runner), CAL-11 (el CI revisa que cada E2E pase por el canario), CAL-13 (secretos de la corrida en el canario), CAL-7,
+CAL-14 (candado de Gradle) y CAL-12 (errores al 200 %). Ninguno bloquea la v2.0.0. Revisa cada SEC al cerrarse.
 AL TERMINAR, propon 3 a 5 mejoras (comprobando que no existen) como ◇ en E.md y con AskUserQuestion.
 - Reproducir el CI de Linux: .\tool\ci-linux.ps1. Vectores de la v1: vectores/v1 (no regenerar sin motivo).
 - La boveda real vive en este equipo: nada de vault_e2e_test a mano. Sin pruebas unitarias ni de widgets nuevas en Dart: la
@@ -209,4 +209,4 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-27 guardia de letra y DIS-28 foco de teclado visible (dueño 2026-12-03, fuera del corte); borrar `PaperCard`: C cerró PAN-16 a 18 y ya no la usa nada (DIS-15 a 24 y alias ✓; DIS-24 espera a que D la conecte) |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | SEC-018 (canal de D ✓; SEC-011 ya no necesita a C) y SEC-013, 010, 015 y 007 (tras A), dueño 2026-12-02 (PAN-1 a 19 y SEC-016 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | SEC-017, SEC-010 (dueño 2026-12-02, entran al corte; SEC-011 y 018 ✓); luego PLA-19 "SoloKey develop" en Windows, PLA-20 aviso si se perdió la config de la 1.x, PLA-22 guardia de KGP, PLA-21 WorkManager propio (dueño 2026-12-02); PLA-15, 16, 9 y 18 (`nsd`) ✓; PLA-17 ✓ falta el dueño, con PLA-19; PLA-11 en espera |
-| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-7 (dueño 2026-12-02, fuera del corte); revisar cada SEC al cerrarse (SEC-007, 010, 011 y 013 a 018 aprobados en A, C y D, 2026-12-02) (CAL-1 y CAL-8 ✓ 2026-12-03, CAL-6 y CAL-9 ✓ 2026-12-02, SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |
+| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-10, 11, 13, 7, 14 y 12, en ese orden (dueño 2026-12-02 y 12-03, fuera del corte: no bloquean la v2.0.0); revisar cada SEC al cerrarse (SEC-007, 010, 011 y 013 a 018 aprobados en A, C y D, 2026-12-02) (CAL-1 y CAL-8 ✓ 2026-12-03, CAL-6 y CAL-9 ✓ 2026-12-02, SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |
