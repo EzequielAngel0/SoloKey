@@ -13,3 +13,5 @@ linux/flutter/generated_plugins.cmake text eol=lf
 macos/Flutter/GeneratedPluginRegistrant.swift text eol=lf
 windows/flutter/generated_plugin_registrant.* text eol=lf
 windows/flutter/generated_plugins.cmake text eol=lf
+# Scripts de bash que corren en Podman (SEC-017): con CRLF, bash falla en la primera linea.
+*.sh text eol=lf
