@@ -1916,6 +1916,15 @@ const _names = SecretCharNames(
   space: 'espacio',
 );
 
+final _groups = SecretGroupLabels(
+  open: 'De a un grupo',
+  previous: 'Anterior',
+  next: 'Siguiente',
+  done: 'Listo',
+  close: 'Cerrar',
+  position: (g, n) => 'Grupo $g de $n',
+);
+
 /// La hoja con cada carácter grande y numerado, y la misma pieza en línea
 /// (como iría en el panel de detalle del escritorio).
 class _Large extends StatelessWidget {
@@ -1939,6 +1948,7 @@ class _Large extends StatelessWidget {
                 context,
                 value: _value,
                 names: _names,
+                groups: _groups,
                 title: 'Banco Nacional',
                 message:
                     '24 caracteres. Los números van más gruesos; la flecha marca '
@@ -1952,6 +1962,7 @@ class _Large extends StatelessWidget {
                 context,
                 value: _GroupsState._long,
                 names: _names,
+                groups: _groups,
                 title: 'Wifi de la casa',
                 message: '64 caracteres.',
               ),

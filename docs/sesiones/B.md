@@ -8,12 +8,11 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | DIS-22 | Contraseña en grande "de a un grupo": 4 caracteres enormes y "Siguiente" | S | ☐ (dueño 2026-12-02) | Ver abajo |
-| 2 | DIS-23 | Guardia de daltonismo: rojo, ámbar y verde se distinguen en los tres tipos | S | ☐ (dueño 2026-12-02) | Ver abajo |
-| 3 | DIS-24 | Icono monocromo de Android 13+ (iconos con tema) | S | ☐ (dueño 2026-12-02) | Ver abajo |
+| 1 | DIS-23 | Guardia de daltonismo: rojo, ámbar y verde se distinguen en los tres tipos | S | ☐ (dueño 2026-12-02) | Ver abajo |
+| 2 | DIS-24 | Icono monocromo de Android 13+ (iconos con tema) | S | ☐ (dueño 2026-12-02) | Ver abajo |
 
 Fuera del corte de la v2.0.0 salvo que el dueño diga otra cosa. Lo último: DIS-15, DIS-16 y los alias de la v1 ✓
-(2026-11-30); DIS-18, 17, 20, 19 y 21 ✓ (2026-12-02), en [`B_HECHO`](../archive/sesiones/B_HECHO.md). Cuando C termine PAN-18,
+(2026-11-30); DIS-18, 17, 20, 19, 21 y 22 ✓ (2026-12-02), en [`B_HECHO`](../archive/sesiones/B_HECHO.md). Cuando C termine PAN-18,
 B borra `PaperCard` (PAN-16 y 17 ya no la usan, 2026-12-02; ver abajo).
 
 ## Necesita de otros carriles
@@ -29,6 +28,7 @@ B borra `PaperCard` (PAN-16 y 17 ya no la usan, 2026-12-02; ver abajo).
 | C | La cabecera de la auditoría con `HealthSummary` (DIS-12): puntaje, qué hacer y conteos que filtran la lista; fuera la tarjeta con degradado de `security_audit_screen` | Seguridad (PAN-6) |
 | C | La guardia de contraste (DIS-14) falla si un tono nuevo de `app_palette.dart` no pasa AA sobre su fondo: ajustar el tono, no bajar el mínimo | Paleta |
 | C | "Ver en grande" junto a revelar y copiar en el detalle de una contraseña (y en el panel del escritorio): `showSecretLarge(context, value:, names: SecretCharNames(...), title:, message:)` o `SecretLarge` en línea; los cinco nombres (mayúscula, minúscula, número, símbolo, espacio) van al `.arb` (DIS-17) | Detalle |
+| C | "De a un grupo" en esa hoja: `showSecretLarge(..., groups: SecretGroupLabels(open:, previous:, next:, done:, close:, position:))` con los textos al `.arb` ("De a un grupo", "Anterior", "Siguiente", "Listo", "Cerrar", "Grupo {g} de {n}") (DIS-22) | Detalle |
 | C | Los fallos que se pueden volver a intentar con `ErrorNote(title:, message:, retryLabel:, onRetry:)` (DIS-20): sincronización, importación y consulta de filtraciones; el título dice qué pasó sin jerga, el mensaje qué hacer; `onRetry` puede devolver un `Future` y el botón espera. Ámbar por defecto, rojo solo si es grave | Errores |
 
 ## No reabre
@@ -47,10 +47,6 @@ Componentes: `lib/shared/widgets/kit/` (un import, `kit.dart`; textos por parám
 Para dejarla corriendo al dueño: `flutter build windows --debug -t lib/main_galeria.dart`, copiar `build\windows\x64\runner\Debug`
 a `%USERPROFILE%\SoloKey-galeria-B` y renombrar el `.exe` a `Galeria-B.exe` (el runner de integración cierra todo lo que se
 llame "SoloKey").
-
-### DIS-22
-Para teclearla en la tele o la consola desde el sillón: en la hoja de DIS-17, un modo con un solo grupo de 4 a pantalla
-completa, "Anterior" y "Siguiente" grandes (y flechas en escritorio) y "grupo 3 de 16" a la vista. Comprobado: no existe.
 
 ### DIS-23
 `guardia_contraste.dart` solo mide claro contra oscuro. Sumar la simulación de protanopia, deuteranopia y tritanopia (matrices
