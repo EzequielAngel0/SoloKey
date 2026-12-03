@@ -830,6 +830,29 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **SEC-017, los datos de Android no se copian a la nube ni a otro equipo (2026-12-03)**: Android 12+ copia los datos
+  de la app de un equipo a otro aunque `allowBackup="false"`. El manifiesto apunta ahora a `android:dataExtractionRules`
+  (`res/xml/data_extraction_rules.xml`), que excluye los nueve dominios (`root`, `file`, `database`, `sharedpref`,
+  `external` y los `device_*`) en `<cloud-backup>` y en `<device-transfer>`. Prueba: `tool/probar-extraccion.sh` en
+  Podman (`.	ooluild.ps1 -Comando 'bash tool/probar-extraccion.sh'`) arma el APK con y sin la línea del manifiesto y
+  revisa las reglas con `aapt2`: en rojo sin ella, en verde con ella. Con `-E2e` además intenta la copia con `bmgr`; el
+  emulador responde "Backup is not allowed" en los dos modos, con o sin las reglas, así que esa parte solo confirma que
+  nada sale. `tool/build.ps1 -E2e -Comando` (nuevo) corre un comando con el emulador arrancado. `*.sh` con LF en
+  `.gitattributes` (con CRLF, bash falla en Podman).
+- **SEC-010, la llave de la biometría la guarda el sistema y solo abre con la huella (2026-12-03)**: `BiometricKeyStore`
+  ya no deja la llave de 32 bytes en el almacén seguro: la sella con una llave del sistema que exige la biometría
+  (`SystemBiometricKey`, canal `com.solokey/biometric_key`) y guarda solo el sobre (`bio_sealed_key`). **Android**
+  (`BiometricKeyHandler.kt`): llave AES-GCM del Keystore con autenticación en cada uso (huella fuerte o PIN del equipo),
+  invalidada al registrar una huella nueva, y `BiometricPrompt` con `CryptoObject`. **Windows** (`biometric_key.cpp`):
+  credencial de Windows Hello (`KeyCredentialManager`) que firma un reto fijo; el SHA-256 de la firma es la llave AES-GCM
+  del sobre. Si la llave queda invalidada se borra y el siguiente desbloqueo con la maestra la sella de nuevo
+  (`VaultStore.ensureBiometrics`: solo sella si falta algo, para no pedir la huella en cada desbloqueo); si sellar
+  falla al encenderla, no queda nada a medias y Ajustes la deja apagada. El autofill de Android ya no tiene su propia
+  puerta: la pone el sobre al abrirse. Los textos del aviso siguen el idioma de Ajustes (`lib/l10n/load_app_l10n.dart`).
+  Con datos aislados (E2E) la llave sigue en el almacén seguro salvo `--dart-define=SOLOKEY_SYSTEM_KEY=1`. Pruebas:
+  `biometria_test` (en rojo si `ensureBiometrics` sella siempre), `llave_sistema_test` nueva (sella, abre y, borrada
+  la llave, el sobre no abre) en verde en Windows con Windows Hello real confirmado por el dueño, y en Android en el emulador de Podman con el PIN del equipo
+  (`tool/probar-llave-sistema.sh`).
 - **SEC-015, los intentos fallidos de la maestra se cuentan en el núcleo (2026-12-03)**: módulo `attempts.rs`.
   `vault_open` y `migrate_from_v1` cuentan el fallo antes de Argon2id (matar la app a media derivación no lo borra),
   bajo un candado, y con plazo devuelven `lockedOut` sin probar la maestra. La cuenta va en el archivo `intentos` junto
