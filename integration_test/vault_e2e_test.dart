@@ -1281,7 +1281,11 @@ Future<void> _syncFlow(
 
     // The scanned QR of a computer (the core's raw API on loopback).
     final deskVault = await peerVault('e2e-pc', 'Del escritorio');
-    final desk = await RawDesktop.start(deskVault, token: 'token-e2e');
+    final desk = await RawDesktop.start(
+      deskVault,
+      token: 'token-e2e',
+      unlockToken: base64Encode(List<int>.filled(32, 9)),
+    );
     addTearDown(desk.close);
     await pairing.pairWithPc(
       PairingPayload(
@@ -1297,6 +1301,18 @@ Future<void> _syncFlow(
     expect(inView(find.text('PC cruda')), findsOneWidget);
     expect(inView(find.text(l.syncUnlockDetail)), findsOneWidget);
     expect(inView(find.text(l.syncDeviceConnected)), findsOneWidget);
+
+    // A computer linked before SEC-013 no longer knows this phone for the
+    // WiFi unlock: the phone says to link again (A's request in C.md).
+    final unlockAuth = _CountingAuth();
+    getIt.unregister<BiometricAuthService>();
+    getIt.registerSingleton<BiometricAuthService>(unlockAuth);
+    await waitFor(tester, inView(find.text(l.syncUnlockTitle)));
+    await _tapTarget(tester, inView(find.text(l.syncUnlockTitle)));
+    await waitFor(tester, inView(find.text(l.syncUnlockRelink)));
+    expect(unlockAuth.calls, 1);
+    getIt.unregister<BiometricAuthService>();
+    getIt.registerLazySingleton<BiometricAuthService>(BiometricAuthService.new);
 
     // "Sync now": one round, the last round, then its sheet.
     await _tapTarget(tester, inView(find.text(l.syncNow)));

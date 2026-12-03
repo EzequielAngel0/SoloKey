@@ -127,6 +127,14 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       _say(l.syncErrorGeneric, SafetyTone.breach);
     } else if (event == 'wifi_unlock_sent') {
       _say(l.syncUnlockSent, SafetyTone.sound);
+    } else if (event.startsWith('wifi_unlock_failed:')) {
+      // not_registered: la computadora ya no guarda con que abrir para este
+      // celular (emparejado antes de SEC-013); hay que volver a vincular.
+      final relink = event.endsWith(':not_registered');
+      _say(
+        relink ? l.syncUnlockRelink : l.syncUnlockFailed,
+        relink ? SafetyTone.weak : SafetyTone.breach,
+      );
     } else if (event.startsWith('remote_unlock')) {
       _say(l.syncRemoteUnlockReceived);
     } else if (event.startsWith('error:')) {

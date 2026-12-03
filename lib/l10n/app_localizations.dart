@@ -4593,6 +4593,18 @@ abstract class AppLocalizations {
   /// **'Listo, se envió. La computadora debería desbloquearse.'**
   String get syncUnlockSent;
 
+  /// No description provided for @syncUnlockRelink.
+  ///
+  /// In es, this message translates to:
+  /// **'La computadora ya no reconoce este celular para desbloquearla. Quita el vínculo y vuelve a vincular con la computadora desbloqueada.'**
+  String get syncUnlockRelink;
+
+  /// No description provided for @syncUnlockFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'La computadora no se desbloqueó. Escribe la contraseña maestra en ella.'**
+  String get syncUnlockFailed;
+
   /// No description provided for @syncAuthCancelled.
   ///
   /// In es, this message translates to:

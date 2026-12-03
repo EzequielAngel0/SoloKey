@@ -2673,6 +2673,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncUnlockSent => 'Sent. The computer should unlock.';
 
   @override
+  String get syncUnlockRelink =>
+      'The computer no longer recognizes this phone for unlocking. Remove the link and link again with the computer unlocked.';
+
+  @override
+  String get syncUnlockFailed =>
+      'The computer did not unlock. Type the master password on it.';
+
+  @override
   String get syncAuthCancelled => 'Fingerprint check cancelled.';
 
   @override

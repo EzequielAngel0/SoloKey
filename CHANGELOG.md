@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-013, lo de C: el celular dice cuándo hay que volver a vincular (2026-12-03)**: si la computadora contesta
+  `not_registered` al desbloqueo por WiFi (emparejada antes de SEC-013, ya no guarda con qué abrir), Sincronización dice
+  "La computadora ya no reconoce este celular para desbloquearla. Quita el vínculo y vuelve a vincular con la computadora
+  desbloqueada"; otro fallo dice que escribas la maestra en ella. Antes no decía nada. Textos `syncUnlockRelink` y
+  `syncUnlockFailed` en es y en. E2E: `vault_e2e_test` (Android) con una computadora cruda que contesta `not_registered`
+  (`RawDesktop.unlockToken`).
 - **SEC-018, lo de C: cada secreto a la vista saca la ventana de las capturas (2026-12-03)**: `CaptureShield`
   (`lib/shared/widgets/capture_shield.dart`) llama a `CaptureGuard.hold()` mientras su secreto está en claro y a `release()`
   al ocultarlo o al cerrarse, así ninguna pantalla olvida soltarlo. Lo usan la contraseña revelada del detalle, `SecretField`
