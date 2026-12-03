@@ -24,6 +24,7 @@ import 'features/settings/domain/entities/app_security_settings.dart';
 import 'features/settings/domain/repositories/i_settings_repository.dart';
 import 'features/sync/infrastructure/sync_service.dart';
 import 'router/app_router.dart';
+import 'app/develop_build.dart';
 
 /// WorkManager background entry point (Android). Runs in its own isolate, so it
 /// opens a fresh DB handle and notifies without GetIt or the master key.
@@ -89,7 +90,7 @@ Future<void> main(List<String> args) async {
       if (!kIsWeb && Platform.isWindows) {
         await WindowsSingleInstance.ensureSingleInstance(
           args,
-          'solokey_single_instance',
+          kDevelopBuild ? 'solokey_develop_single_instance' : 'solokey_single_instance',
           onSecondWindow: (_) async => DesktopWindow.bringToFront(),
         );
       }

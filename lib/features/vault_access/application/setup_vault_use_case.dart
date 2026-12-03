@@ -24,7 +24,10 @@ class SetupVaultUseCase {
 
     final settings = await _settingsRepo.getSettings();
     if (settings.biometricEnabled) {
-      await _vault.enableBiometrics();
+      // Crear la boveda no falla si el equipo no tiene biometria o se cancela el aviso: se sigue con la maestra.
+      try {
+        await _vault.enableBiometrics();
+      } catch (_) {}
     }
     return VaultSession.unlocked(autoLockMinutes: settings.autoLockMinutes);
   }

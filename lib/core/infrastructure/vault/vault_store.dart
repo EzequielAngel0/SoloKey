@@ -203,17 +203,33 @@ class VaultStore {
     await _readRecoveryFlag();
   }
 
-  /// Activa la biometria con la boveda abierta (SEC-010): la llave va a [BiometricKeyStore] y la envoltura al
-  /// almacen seguro. Con la boveda bloqueada no hace nada.
+  /// Activa la biometria con la boveda abierta (SEC-010): la llave va a [BiometricKeyStore] (que la sella con la
+  /// llave del sistema y pide la biometria) y la envoltura al almacen seguro. Con la boveda bloqueada no hace
+  /// nada. Si el sistema no la sella (sin biometria o cancelada) no deja nada a medias y relanza.
   Future<void> enableBiometrics() async {
     if (!isOpen) return;
     final w = await wrapKey(core.WrapPurpose.biometric);
     try {
-      await _storage.write(key: _kBioWrapped, value: base64Encode(w.wrapped));
       await _bio.protect(w.key);
+      await _storage.write(key: _kBioWrapped, value: base64Encode(w.wrapped));
       await _storage.delete(key: _kLegacyBioKey);
+    } catch (_) {
+      await disableBiometrics();
+      rethrow;
     } finally {
       w.key.fillRange(0, w.key.length, 0);
+    }
+  }
+
+  /// Al desbloquear con la maestra y la biometria encendida: sella solo si falta algo (primera vez, migracion o
+  /// llave invalidada por el sistema), para no pedir la biometria en cada desbloqueo. Nunca lanza.
+  Future<void> ensureBiometrics() async {
+    final wrapped = await _storage.read(key: _kBioWrapped);
+    if (wrapped != null && wrapped.isNotEmpty && await _bio.hasKey()) return;
+    try {
+      await enableBiometrics();
+    } catch (_) {
+      // Sin biometria o cancelada: se sigue con la maestra; el siguiente desbloqueo lo intenta otra vez.
     }
   }
 
@@ -328,6 +344,35 @@ class VaultStore {
     if (r == null || r.deleted || r.kind != kind) return null;
     return jsonDecode(r.data) as Map<String, dynamic>;
   }
+
+  /// Como [list], sin secretos (SEC-007): cada secreto presente va `null` y su ruta en `_secrets`. Escribirlo de
+  /// vuelta con [put] conserva los secretos guardados.
+  Future<List<Map<String, dynamic>>> listRedacted(String kind) async {
+    final records = await _handle.listRedacted(kind: kind);
+    return [for (final r in records) jsonDecode(r.data) as Map<String, dynamic>];
+  }
+
+  /// Como [get], sin secretos (SEC-007).
+  Future<Map<String, dynamic>?> getRedacted(String kind, String id) async {
+    final r = await _handle.getRedacted(id: id);
+    if (r == null || r.deleted || r.kind != kind) return null;
+    return jsonDecode(r.data) as Map<String, dynamic>;
+  }
+
+  /// Un secreto del registro [id] al revelar o copiar (SEC-007); [path] es un `SecretPath`. null si esta vacio
+  /// o no hay registro.
+  Future<String?> revealSecret(String id, String path) =>
+      _handle.secret(id: id, path: path);
+
+  /// Debil y reusada de cada credencial con contrasena, calculado en el nucleo (SEC-007).
+  Future<List<core.PasswordCheck>> passwordChecks() => _handle.passwordChecks();
+
+  /// Prefijo de 5 hex para preguntar a HIBP por la contrasena de [id]; null si no tiene (SEC-007).
+  Future<String?> hibpPrefix(String id) => _handle.hibpPrefix(id: id);
+
+  /// Veces que la contrasena de [id] sale en el cuerpo de `range/<prefijo>` de HIBP (SEC-007).
+  Future<int> hibpCount(String id, String rangeBody) =>
+      _handle.hibpCount(id: id, rangeBody: rangeBody);
 
   /// Inserta o reemplaza en una transaccion. `updatedAt` (LWW de la sync) es ahora.
   Future<void> put(String kind, Map<String, Map<String, dynamic>> byId) async {

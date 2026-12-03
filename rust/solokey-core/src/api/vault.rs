@@ -15,18 +15,33 @@ use crate::attempts;
 use crate::crypto::KdfParams;
 use crate::error::CoreError;
 use crate::migrate_v1::{self, V1Location};
+use crate::password_audit;
+use crate::secrets;
 use crate::vault::{self, Record, Vault};
 // Un solo enum para el nucleo y el puente: con dos del mismo nombre, el generador elige uno al azar.
 pub use crate::vault::WrapPurpose;
 
 /// Un registro de la boveda. `data` es el JSON de la entidad.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct VaultRecord {
     pub id: String,
     pub kind: String,
     pub updated_at: i64,
     pub deleted: bool,
     pub data: String,
+}
+
+/// Sin `data` (SEC-014).
+impl std::fmt::Debug for VaultRecord {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("VaultRecord")
+            .field("id", &self.id)
+            .field("kind", &self.kind)
+            .field("updated_at", &self.updated_at)
+            .field("deleted", &self.deleted)
+            .field("data", &crate::secrets::Hidden(self.data.len()))
+            .finish()
+    }
 }
 
 impl From<Record> for VaultRecord {
@@ -103,6 +118,47 @@ pub struct VaultHandle {
 pub struct WrappedKey {
     pub wrapped: Vec<u8>,
     pub key: Vec<u8>,
+}
+
+/// Reglas de la auditoria para una contrasena (SEC-007; las de `security_audit_service.dart`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PasswordStrength {
+    Ok,
+    TooShort,
+    LettersOnly,
+    NumbersOnly,
+}
+
+/// Lo que se sabe de la contrasena de una credencial, sin la contrasena (SEC-007). Ver `password_audit.rs`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PasswordCheck {
+    pub id: String,
+    /// Reglas de la auditoria; `None` si el tipo no se audita (nota, TOTP, passkey, SSH).
+    pub audit: Option<PasswordStrength>,
+    /// Reusada segun la auditoria (contra todas las credenciales).
+    pub audit_reused: bool,
+    /// Debil segun la salud de la lista (solo `password` y `apiKey`).
+    pub weak: bool,
+    /// Reusada segun la salud de la lista.
+    pub reused: bool,
+}
+
+impl From<password_audit::PasswordCheck> for PasswordCheck {
+    fn from(c: password_audit::PasswordCheck) -> Self {
+        use password_audit::Strength as S;
+        PasswordCheck {
+            id: c.id,
+            audit: c.audit.map(|s| match s {
+                S::Ok => PasswordStrength::Ok,
+                S::TooShort => PasswordStrength::TooShort,
+                S::LettersOnly => PasswordStrength::LettersOnly,
+                S::NumbersOnly => PasswordStrength::NumbersOnly,
+            }),
+            audit_reused: c.audit_reused,
+            weak: c.weak,
+            reused: c.reused,
+        }
+    }
 }
 
 /// Intentos fallidos de la maestra (SEC-015): la cuenta y el plazo viven en el nucleo, con reloj monotono.
@@ -264,6 +320,19 @@ pub fn migrate_from_v1(
     })
 }
 
+fn parse(data: &str) -> Result<serde_json::Value, CoreError> {
+    serde_json::from_str(data).map_err(|_| CoreError::Format)
+}
+
+fn redacted(r: Record) -> Result<VaultRecord, CoreError> {
+    let mut out: VaultRecord = r.into();
+    if secrets::has_secrets(&out.kind) {
+        let data = Zeroizing::new(std::mem::take(&mut out.data));
+        out.data = secrets::redact(&out.kind, &parse(&data)?).to_string();
+    }
+    Ok(out)
+}
+
 impl VaultHandle {
     fn with<T>(
         &self,
@@ -308,12 +377,90 @@ impl VaultHandle {
     }
 
     /// Inserta o reemplaza varios registros en una transaccion. Los internos del nucleo no se tocan desde aqui.
+    /// Un registro redactado (con `_secrets`, de `list_redacted`) conserva los secretos guardados (SEC-007).
     pub fn put(&self, records: Vec<VaultRecord>) -> Result<(), CoreFailure> {
         let records: Vec<Record> = records.into_iter().map(Into::into).collect();
         if records.iter().any(|r| is_internal(&r.id, &r.kind)) {
             return Err(CoreError::Format.into());
         }
-        self.with(|v| v.put_many(&records))
+        self.with(|v| {
+            let mut merged = Vec::with_capacity(records.len());
+            for mut r in records {
+                if r.data.contains(secrets::MARKER) {
+                    let incoming = parse(&r.data)?;
+                    let stored = v.get(&r.id).filter(|s| s.kind == r.kind && !s.deleted);
+                    let stored = stored.map(|s| parse(&s.data)).transpose()?;
+                    r.data = secrets::merge(&r.kind, incoming, stored.as_ref())?.to_string();
+                }
+                merged.push(r);
+            }
+            v.put_many(&merged)
+        })
+    }
+
+    /// Como `list`, pero con los secretos en `null` y sus rutas en `_secrets` (SEC-007): lo que pide la lista.
+    pub fn list_redacted(&self, kind: Option<String>) -> Result<Vec<VaultRecord>, CoreFailure> {
+        self.with(|v| {
+            v.list(kind.as_deref(), false)
+                .into_iter()
+                .filter(|r| r.kind != vault::CORE_KIND)
+                .map(redacted)
+                .collect()
+        })
+    }
+
+    /// Como `get`, redactado (SEC-007).
+    pub fn get_redacted(&self, id: String) -> Result<Option<VaultRecord>, CoreFailure> {
+        self.with(|v| {
+            v.get(&id)
+                .filter(|r| r.kind != vault::CORE_KIND)
+                .map(redacted)
+                .transpose()
+        })
+    }
+
+    /// Un secreto del registro `id` en el momento de revelar o copiar (SEC-007): `password`, `notes` (nota
+    /// segura), `sshKeyMetadata.privateKey`, `sshKeyMetadata.passphrase` o `customFields.N`. `None` si esta
+    /// vacio o no hay registro; `Format` si la ruta no es un secreto.
+    pub fn secret(&self, id: String, path: String) -> Result<Option<String>, CoreFailure> {
+        self.with(|v| {
+            let Some(r) = v
+                .get(&id)
+                .filter(|r| !r.deleted && secrets::has_secrets(&r.kind))
+            else {
+                return Ok(None);
+            };
+            secrets::secret_at(&r.kind, &parse(&r.data)?, &path)
+        })
+    }
+
+    /// Debil y reusada de cada credencial con contrasena, sin las contrasenas (SEC-007).
+    pub fn password_checks(&self) -> Result<Vec<PasswordCheck>, CoreFailure> {
+        self.with(|v| {
+            let creds: Vec<(String, serde_json::Value)> = v
+                .list(Some("credential"), false)
+                .into_iter()
+                .map(|r| Ok((r.id, parse(&r.data)?)))
+                .collect::<Result<_, CoreError>>()?;
+            Ok(password_audit::check_all(&creds)
+                .into_iter()
+                .map(Into::into)
+                .collect())
+        })
+    }
+
+    /// Prefijo (5 hex) para preguntar a HIBP por la contrasena de `id`; `None` si no tiene (SEC-007).
+    pub fn hibp_prefix(&self, id: String) -> Result<Option<String>, CoreFailure> {
+        Ok(self
+            .secret(id, "password".into())?
+            .map(|p| password_audit::hibp_prefix(&Zeroizing::new(p))))
+    }
+
+    /// Cuantas veces esta la contrasena de `id` en el cuerpo de `range/<prefijo>` que bajo Dart (SEC-007).
+    pub fn hibp_count(&self, id: String, range_body: String) -> Result<u32, CoreFailure> {
+        Ok(self.secret(id, "password".into())?.map_or(0, |p| {
+            password_audit::hibp_count(&Zeroizing::new(p), &range_body)
+        }))
     }
 
     /// Borra dejando lapida (la sync propaga el borrado).
@@ -451,6 +598,64 @@ mod tests {
             .vault
             .close();
         assert!(vault_open(dir.clone(), b"otra".to_vec()).unwrap().is_open());
+    }
+
+    /// SEC-007 por la API: la lista redactada no lleva el secreto, revelar si, y escribir lo redactado (ocultar,
+    /// mover de carpeta) no lo borra.
+    #[test]
+    fn lo_redactado_no_lleva_secretos_y_no_los_borra() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().to_string_lossy().into_owned();
+        let v = vault_create(dir, b"m".to_vec(), fast()).unwrap().vault;
+        let rec = |data: &str| VaultRecord {
+            id: "c1".into(),
+            kind: "credential".into(),
+            updated_at: 1,
+            deleted: false,
+            data: data.into(),
+        };
+        v.put(vec![rec(
+            r#"{"id":"c1","type":"password","title":"Banco","password":"S3cr3to-pass"}"#,
+        )])
+        .unwrap();
+
+        let lista = v.list_redacted(Some("credential".into())).unwrap();
+        assert_eq!(lista.len(), 1);
+        assert!(!lista[0].data.contains("S3cr3to-pass"));
+        assert!(!v
+            .get_redacted("c1".into())
+            .unwrap()
+            .unwrap()
+            .data
+            .contains("S3cr3to-pass"));
+        assert_eq!(
+            v.secret("c1".into(), "password".into()).unwrap().as_deref(),
+            Some("S3cr3to-pass")
+        );
+        assert_eq!(
+            code(v.secret("c1".into(), "title".into())),
+            Some(FailureCode::Corrupt)
+        );
+
+        // Ocultar con el registro redactado: la contrasena sigue.
+        let mut data: serde_json::Value = serde_json::from_str(&lista[0].data).unwrap();
+        data["isHidden"] = serde_json::json!(true);
+        v.put(vec![rec(&data.to_string())]).unwrap();
+        assert_eq!(
+            v.secret("c1".into(), "password".into()).unwrap().as_deref(),
+            Some("S3cr3to-pass")
+        );
+        let guardado = v.get("c1".into()).unwrap().unwrap().data;
+        assert!(!guardado.contains(secrets::MARKER) && guardado.contains("\"isHidden\":true"));
+
+        // Salud y HIBP sin la contrasena en Dart.
+        let checks = v.password_checks().unwrap();
+        assert_eq!(checks.len(), 1);
+        assert_eq!(checks[0].audit, Some(PasswordStrength::Ok));
+        let prefijo = v.hibp_prefix("c1".into()).unwrap().unwrap();
+        assert_eq!(prefijo.len(), 5);
+        assert_eq!(v.hibp_count("c1".into(), "nada:1".into()).unwrap(), 0);
+        assert_eq!(v.hibp_prefix("nadie".into()).unwrap(), None);
     }
 
     /// El desbloqueo con el celular borra la cuenta (como en la v1); la biometria no.

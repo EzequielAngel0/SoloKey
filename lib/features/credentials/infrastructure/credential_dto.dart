@@ -63,8 +63,44 @@ class CredentialSensitivePayload {
 
 /// [Credential] <-> registro `credential` de la boveda v2: un solo objeto JSON con el payload y los metadatos, con
 /// las claves que deja la migracion de la v1 (`migrate_v1.rs`). El nucleo lo cifra entero.
+///
+/// Registro redactado (SEC-007): los secretos llegan `null` y sus rutas en `_secrets` (de ahi
+/// [Credential.redactedSecrets]). Al escribirlo, cada ruta que siga vacia va `null` y anotada, y el nucleo pone el
+/// valor guardado.
 abstract final class CredentialDto {
-  static Map<String, dynamic> toRecord(Credential c) => {
+  static const _marker = '_secrets';
+
+  static Map<String, dynamic> toRecord(Credential c) {
+    final m = _toRecord(c);
+    final keep = [
+      for (final p in c.redactedSecrets)
+        if (c.loadedSecret(p)?.isNotEmpty != true) p,
+    ];
+    if (keep.isEmpty) return m;
+    for (final p in keep) {
+      _clear(m, p);
+    }
+    return {...m, _marker: keep};
+  }
+
+  /// Pone en `null` el valor de [path] (ver `SecretPath`).
+  static void _clear(Map<String, dynamic> m, String path) {
+    final dot = path.indexOf('.');
+    if (dot < 0) {
+      m[path] = null;
+      return;
+    }
+    final head = path.substring(0, dot), tail = path.substring(dot + 1);
+    if (head == 'customFields') {
+      final fields = m['customFields'] as List;
+      final i = int.parse(tail);
+      if (i < fields.length) (fields[i] as Map<String, dynamic>)['value'] = null;
+    } else if (m[head] is Map<String, dynamic>) {
+      (m[head] as Map<String, dynamic>)[tail] = null;
+    }
+  }
+
+  static Map<String, dynamic> _toRecord(Credential c) => {
         ...toPayload(c).toJson(),
         'id': c.id,
         'type': c.type.name,
@@ -83,6 +119,10 @@ abstract final class CredentialDto {
       };
 
   static Credential fromRecord(Map<String, dynamic> m) {
+    final ssh = m['sshKeyMetadata'];
+    if (ssh is Map<String, dynamic> && ssh['privateKey'] == null) {
+      m = {...m, 'sshKeyMetadata': {...ssh, 'privateKey': ''}};
+    }
     final payload = CredentialSensitivePayload.fromJson(m);
     DateTime? date(String k) => m[k] == null
         ? null
@@ -99,7 +139,7 @@ abstract final class CredentialDto {
           .map(
             (f) => CustomField(
               label: f['label'] as String,
-              value: f['value'] as String,
+              value: f['value'] as String? ?? '',
               isSecret: f['isSecret'] as bool? ?? false,
             ),
           )
@@ -117,6 +157,8 @@ abstract final class CredentialDto {
       rotationInterval: m['rotationInterval'] as String? ?? 'none',
       customRotationDays: (m['customRotationDays'] as num?)?.toInt(),
       lastRotationPromptedAt: date('lastRotationPromptedAt'),
+      redactedSecrets:
+          ((m[_marker] as List<dynamic>?) ?? const []).cast<String>().toSet(),
     );
   }
 
@@ -127,7 +169,7 @@ abstract final class CredentialDto {
         website: c.website,
         notes: c.notes,
         customFields: c.customFields
-            .map((f) => {
+            .map((f) => <String, dynamic>{
                   'label': f.label,
                   'value': f.value,
                   'isSecret': f.isSecret,

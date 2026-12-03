@@ -5,6 +5,12 @@ project(password_manager LANGUAGES CXX)
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
 set(BINARY_NAME "SoloKey")
+# "SoloKey develop" (PLA-19): con SOLOKEY_DEVELOP=1 en el entorno (build_release.ps1 -Develop) sale otro .exe y
+# SOLOKEY_DEVELOP llega al runner y a Runner.rc (nombre, AUMID y la carpeta de datos, que sale de ProductName).
+if("$ENV{SOLOKEY_DEVELOP}" STREQUAL "1")
+  set(BINARY_NAME "SoloKey-develop")
+  add_compile_definitions(SOLOKEY_DEVELOP)
+endif()
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -65,7 +71,9 @@ include(flutter/generated_plugins.cmake)
 set(BUILD_BUNDLE_DIR "$<TARGET_FILE_DIR:${BINARY_NAME}>")
 # Make the "install" step default, as it's required to run.
 set(CMAKE_VS_INCLUDE_INSTALL_TO_DEFAULT_BUILD 1)
-if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+# PLA-19: el cache guarda la carpeta con el nombre del .exe; si cambia (SoloKey / SoloKey-develop) se recalcula.
+if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT OR
+   (CMAKE_INSTALL_PREFIX MATCHES "TARGET_FILE_DIR:" AND NOT CMAKE_INSTALL_PREFIX STREQUAL BUILD_BUNDLE_DIR))
   set(CMAKE_INSTALL_PREFIX "${BUILD_BUNDLE_DIR}" CACHE PATH "..." FORCE)
 endif()
 

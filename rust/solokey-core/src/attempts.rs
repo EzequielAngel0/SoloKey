@@ -117,12 +117,7 @@ impl Guard {
 }
 
 /// El plazo en memoria; sin fallos en el disco no hay (alguien borro la carpeta de datos por fuera del nucleo).
-fn deadline(
-    map: &mut HashMap<PathBuf, Instant>,
-    dir: &Path,
-    failed: u32,
-    now: Instant,
-) -> Instant {
+fn deadline(map: &mut HashMap<PathBuf, Instant>, dir: &Path, failed: u32, now: Instant) -> Instant {
     if failed == 0 {
         map.remove(dir);
         return now;
@@ -316,6 +311,9 @@ mod tests {
             let _ = fallar(&g, d.path(), &r);
         }
         std::fs::remove_file(d.path().join(FILE_NAME)).unwrap();
-        assert_eq!(g.state(d.path(), r.ahora()).lockout_remaining, Duration::ZERO);
+        assert_eq!(
+            g.state(d.path(), r.ahora()).lockout_remaining,
+            Duration::ZERO
+        );
     }
 }

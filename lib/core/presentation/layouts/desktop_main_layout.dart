@@ -25,6 +25,7 @@ import '../../services/notification_navigation.dart';
 import '../shortcuts/app_shortcuts.dart';
 import 'auto_lock_manager.dart';
 import 'desktop_layout_state.dart';
+import '../../../app/develop_build.dart';
 
 /// Ancho del área de contenido (ventana menos barra) desde el que la lista y el
 /// detalle van lado a lado; por debajo, un solo panel.
@@ -610,7 +611,7 @@ class _DesktopSidebar extends ConsumerWidget {
                           const SizedBox(width: AppSpace.sm),
                           Expanded(
                             child: Text(
-                              'SoloKey',
+                              kAppName,
                               style: t.titleMedium!.copyWith(
                                 color: p.ink,
                                 fontWeight: FontWeight.w700,

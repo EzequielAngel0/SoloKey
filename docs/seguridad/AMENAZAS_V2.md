@@ -36,8 +36,8 @@ Las pruebas de Rust están en `rust/solokey-core/` (`src/**` y `tests/**`); las 
 | Amenaza | Requisito | v2 | Prueba | Carril |
 |---|---|---|---|---|
 | Volcado de memoria con la bóveda abierta lee la clave o la maestra | La maestra entra al núcleo como bytes y se borra tras el KDF; la clave vive solo en Rust y se borra al bloquear; Flutter nunca la recibe | ◐ Núcleo: `Zeroizing` en maestra, código y clave; `close` suelta todo. La clave ya no sale a Dart (**SEC-013** ✓ 2026-12-02): biometría, autofill y desbloqueo remoto abren con envolturas del núcleo. La maestra tecleada sigue siendo `String` (SEC-003) | `vault.rs` `crea_escribe_cierra_y_reabre` y `la_envoltura_solo_abre_su_uso_y_su_boveda` | A (+ C) |
-| Un secreto revelado queda en el árbol de widgets o en el estado | Revelar pide el valor al núcleo y lo suelta al ocultar; nada de secretos en el estado de Riverpod | ✗ `list` del núcleo devuelve el registro entero y `credentialsNotifierProvider` guarda todas las contraseñas en claro mientras la bóveda está abierta (SEC-007) | ninguna | A + C |
-| Archivo de intercambio, volcado de error o `Debug` con secretos | Bloques con secretos no paginables (`mlock`/`VirtualLock`, sin fallar si no se puede); ningún secreto en errores ni en `Debug` de Rust | ✗ Sin `mlock`; `Record`, `VaultRecord`, `SshKeyPair` y `OtpauthLink` derivan `Debug` con el secreto dentro (**SEC-014**). Hoy nada los imprime | ninguna | A |
+| Un secreto revelado queda en el árbol de widgets o en el estado | Revelar pide el valor al núcleo y lo suelta al ocultar; nada de secretos en el estado de Riverpod | ◐ el núcleo ya da lo redactado y un secreto a la vez (SEC-007 parte 1, 2026-12-03); falta voltear `getAll`: hoy `credentialsNotifierProvider` todavía guarda las contraseñas en claro (SEC-007) | ninguna | A + C |
+| Archivo de intercambio, volcado de error o `Debug` con secretos | Bloques con secretos no paginables (`mlock`/`VirtualLock`, sin fallar si no se puede); ningún secreto en errores ni en `Debug` de Rust | ✓ La DEK abierta en página bloqueada (`mlock`/`VirtualLock`, `MADV_DONTDUMP`) y `Debug` a mano sin secretos, con pruebas (SEC-014, 2026-12-03). Sin bloquear: buffers de Argon2id, KEK de paso y Dart | ninguna | A |
 
 ### Disco
 
@@ -99,7 +99,7 @@ Las pruebas de Rust están en `rust/solokey-core/` (`src/**` y `tests/**`); las 
 | Amenaza | Requisito | v2 | Prueba | Carril |
 |---|---|---|---|---|
 | Una prueba borra la bóveda real | Directorio de datos aislado para las E2E | ✓ (NUC-6, CAL-4) | `tool/probar-respaldo-boveda.ps1`; `e2eCanWipe` en `support/e2e_helpers.dart` | A + E |
-| Secretos en logs | Dart sin `print`; Rust sin `Debug`/`Display` de secretos, con prueba | ◐ Lint `avoid_print` y nada en Rust los imprime hoy; falta la prueba de Rust (SEC-014) y el canario en las E2E | falta: CAL-9 | A + E |
+| Secretos en logs | Dart sin `print`; Rust sin `Debug`/`Display` de secretos, con prueba | ◐ Lint `avoid_print`; en Rust `Debug` sin secretos con prueba (SEC-014 ✓ 2026-12-03); falta el canario en las E2E | falta: CAL-9 | A + E |
 
 ## 3. Lo que se revisa al cerrar cada pieza
 

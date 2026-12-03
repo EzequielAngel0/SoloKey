@@ -17,6 +17,7 @@ import '../../sync/domain/i_sync_service.dart';
 import '../../../shared/widgets/kit/kit.dart';
 import '../application/vault_state_provider.dart';
 import 'widgets/access_layout.dart';
+import '../../../app/develop_build.dart';
 
 class UnlockScreen extends ConsumerStatefulWidget {
   const UnlockScreen({super.key});
@@ -373,7 +374,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
 
     return AccessLayout(
       children: [
-        AccessHeader(title: 'SoloKey', subtitle: l10n.unlockSubtitle),
+        AccessHeader(title: kAppName, subtitle: l10n.unlockSubtitle),
         gap(AppSpace.xl),
         if (_isRemoteUnlocking) ...[
           Notice(

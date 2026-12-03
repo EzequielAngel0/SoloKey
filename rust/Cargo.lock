@@ -1541,6 +1541,7 @@ dependencies = [
  "flutter_rust_bridge",
  "hex",
  "hmac 0.12.1",
+ "libc",
  "rusqlite",
  "serde",
  "serde_json",
@@ -1549,6 +1550,7 @@ dependencies = [
  "snow",
  "tempfile",
  "thiserror",
+ "windows-sys 0.61.2",
  "x25519-dalek",
  "zeroize",
 ]

@@ -27,6 +27,26 @@ versión viven en la página de Releases de GitHub.
   Con SEC-011 de D, SEC-018 queda cerrado. E2E:
   `vault_e2e_test` revela la contraseña en el detalle (en Windows, la ventana fuera de las capturas), la oculta (vuelve), la
   revela otra vez y al pasar a otra entrada se suelta sola; el QR del autenticador la saca y al cerrarlo vuelve.
+
+- **PLA-22, guardia del plugin de Kotlin en el CI (2026-12-03)**: Flutter avisa en cada build de Android con los plugins
+  que aún aplican KGP y anuncia que una versión futura no compilará con ellos. `tool/guardia_kgp.dart` lee la salida de
+  `flutter build apk` y falla si aparece uno fuera de la lista permitida (hoy `desktop_drop` y `workmanager_android`, sin
+  arreglo en nuestras manos: PLA-11 y PLA-21); si uno permitido deja de salir, lo dice para quitarlo de la lista. En
+  `e2e-android` el APK se compila en un paso propio antes del emulador (`build-apk.txt`) y pasa por la guardia. Probada
+  con la salida real de un build de Podman: en verde, y en rojo (sale con 1) con un plugin de más.
+
+- **PLA-19, "SoloKey develop" en Windows junto a la app publicada (2026-12-03)**: `.\build_release.ps1 -Target inno
+  -Develop` saca `SoloKey-develop-<ver>-setup.exe`, otra app que se instala al lado de la publicada sin tocar su bóveda.
+  Con `SOLOKEY_DEVELOP=1` (entorno, para CMake) y `--dart-define=SOLOKEY_DEVELOP=1` (`lib/app/develop_build.dart`) cambian
+  el `.exe` (`SoloKey-develop.exe`), el `ProductName` de `Runner.rc` (de él salen la carpeta de datos y el almacén seguro:
+  `%APPDATA%\<CompanyName>\SoloKey develop`), el AUMID (`com.angelezequiel.solokey.develop`) y el activador de los avisos,
+  el título, la credencial de Windows Hello, el candado de instancia única, la entrada de arranque con Windows, el `AppId`
+  del instalador y la regla de firewall. Develop no busca la BD de la v1 en Documentos (la de la app publicada): nunca la
+  migra. Sin la bandera nada cambia. `build_release.ps1` borra la carpeta `Release` antes de compilar (si no, un instalador
+  se llevaría el `.exe` del otro) y `windows/CMakeLists.txt` recalcula el destino del `install` al cambiar el nombre.
+  Verificado: con las dos instaladas, hashes de la bóveda real (`%APPDATA%\...\SoloKey` y la BD de la v1) y registro de la
+  publicada iguales antes y después de abrir develop; el dueño abrió su app como siempre.
+
 - **CAL-1 cerrado, letra al 200 % en cada pantalla (2026-12-03)**: E revisó `letra_200_test.dart` tras PAN-12 de C: pasa
   por 31 pantallas con `RevisionLetraYTemas` (letra x2, claro y oscuro, español e inglés, datos largos), del primer uso a
   Sincronización, respaldo, importar y archivos seguros. Sus estados de error quedan propuestos en `docs/sesiones/E.md`.
@@ -683,6 +703,18 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **El runner de E2E de Windows no arrancaba tras PLA-19 (2026-12-03)**: `tool/respaldo-boveda.psm1` leia el `ProductName`
+  de `Runner.rc` como texto y PLA-19 lo volvio una macro (`APP_NAME`): `run_integration_tests.ps1` paraba antes de
+  respaldar (sin tocar la boveda). Ahora resuelve la macro con la rama `#else` (la que compilan las E2E, "SoloKey").
+  Verificado: el runner fallaba con PLA-19; `tool\probar-respaldo-boveda.ps1` en verde con el `Runner.rc` nuevo.
+
+- **PLA-17, el aviso de Windows en el idioma de la app y que abra la app al tocarlo (2026-12-03)**: el texto seguía el idioma
+  de Windows; ahora el de Ajustes (`lib/l10n/load_app_l10n.dart`, el mismo cargador que usa SEC-010; con "Sistema", el de
+  Windows). Tocar un aviso con la app cerrada no hacía nada: el instalador registra el `.exe` como servidor COM del
+  activador (`HKCU\Software\Classes\CLSID\{guid}\LocalServer32`, se borra al desinstalar). Las E2E usan otro AUMID y otro
+  GUID, para no dejar el registro de la app instalada apuntando a un build de prueba. Verificado con "SoloKey develop"
+  (PLA-19): el dueño tocó un aviso con la app cerrada y se abrió.
+
 - **El canario no veía `intentos_test` (2026-12-03)**: entró con un `flutter test` suelto en el runner y sin `tee` en
   `e2e-windows`; ahora pasa por `Invoke-E2e` y por `e2e-windows.log` como las demás. La regla queda en `PRUEBAS.md`.
 
@@ -863,6 +895,51 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **SEC-014, los secretos no salen por `Debug` y la clave abierta no va al intercambio (2026-12-03)**: `Record`,
+  `VaultRecord`, `SshKeyPair`, `OtpauthLink` y `TotpNow` implementan `Debug` a mano y muestran `<oculto, N bytes>`
+  en lugar de los datos, la llave privada, la semilla o el código (`tests/debug_sin_secretos.rs`, en rojo antes;
+  `Zeroizing` ya se oculta solo desde `zeroize` 1.9). La DEK de la bóveda abierta pasa a `LockedKey` (`locked.rs`):
+  página propia del tamaño que dice el SO, `mlock` y `MADV_DONTDUMP` en Linux y Android, `VirtualLock` en Windows;
+  al soltarse se pone a cero, se desbloquea y se libera. Si el SO no deja bloquear, la bóveda abre igual.
+  `tests/clave_bloqueada.rs` mide `VmLck` en Podman (sube al abrir, baja al cerrar, soltar una clave no desbloquea
+  otra; en rojo sin el bloqueo). Dependencias nuevas, ya presentes en el árbol: `libc` (unix) y `windows-sys` 0.61
+  (Windows). `#![deny(unsafe_code)]` en el núcleo salvo `locked.rs` y el puente generado.
+
+- **SEC-007 parte 1, los secretos salen del núcleo solo al pedirlos (2026-12-03)**: módulos `secrets.rs` y
+  `password_audit.rs`. `VaultHandle.list_redacted`/`get_redacted` dan cada registro `credential` e `history` con sus
+  secretos en `null` y las rutas en `_secrets` (`password`, el cuerpo de la nota segura, `sshKeyMetadata.privateKey`,
+  `sshKeyMetadata.passphrase`, `customFields.N` si `isSecret`; decisión del dueño sobre las notas). `secret(id, ruta)`
+  da uno solo al revelar o copiar. `put` con un registro redactado copia los secretos guardados (ocultar, reordenar o
+  mover no los borra); para borrar uno se quita de `_secrets`; la marca nunca se guarda. `password_checks` porta tal
+  cual las dos reglas de débil y reusada (auditoría y lista) y HIBP va por prefijo (`hibp_prefix` y `hibp_count`, SHA-1
+  de RustCrypto) sin que la contraseña llegue a Dart. En Dart: `Credential.redactedSecrets`, `hasPassword`,
+  `hasSecret(SecretPath...)`, el DTO lee y escribe la marca, `VaultStore`/`ICredentialRepository.revealSecret`, y la
+  versión del historial de una credencial redactada sale de lo guardado. Todavía nadie lee lo redactado: C adapta sus
+  pantallas y la parte 2 voltea `getAll`. E2E `secretos_test`.
+
+- **SEC-017, los datos de Android no se copian a la nube ni a otro equipo (2026-12-03)**: Android 12+ copia los datos
+  de la app de un equipo a otro aunque `allowBackup="false"`. El manifiesto apunta ahora a `android:dataExtractionRules`
+  (`res/xml/data_extraction_rules.xml`), que excluye los nueve dominios (`root`, `file`, `database`, `sharedpref`,
+  `external` y los `device_*`) en `<cloud-backup>` y en `<device-transfer>`. Prueba: `tool/probar-extraccion.sh` en
+  Podman (`.	ooluild.ps1 -Comando 'bash tool/probar-extraccion.sh'`) arma el APK con y sin la línea del manifiesto y
+  revisa las reglas con `aapt2`: en rojo sin ella, en verde con ella. Con `-E2e` además intenta la copia con `bmgr`; el
+  emulador responde "Backup is not allowed" en los dos modos, con o sin las reglas, así que esa parte solo confirma que
+  nada sale. `tool/build.ps1 -E2e -Comando` (nuevo) corre un comando con el emulador arrancado. `*.sh` con LF en
+  `.gitattributes` (con CRLF, bash falla en Podman).
+- **SEC-010, la llave de la biometría la guarda el sistema y solo abre con la huella (2026-12-03)**: `BiometricKeyStore`
+  ya no deja la llave de 32 bytes en el almacén seguro: la sella con una llave del sistema que exige la biometría
+  (`SystemBiometricKey`, canal `com.solokey/biometric_key`) y guarda solo el sobre (`bio_sealed_key`). **Android**
+  (`BiometricKeyHandler.kt`): llave AES-GCM del Keystore con autenticación en cada uso (huella fuerte o PIN del equipo),
+  invalidada al registrar una huella nueva, y `BiometricPrompt` con `CryptoObject`. **Windows** (`biometric_key.cpp`):
+  credencial de Windows Hello (`KeyCredentialManager`) que firma un reto fijo; el SHA-256 de la firma es la llave AES-GCM
+  del sobre. Si la llave queda invalidada se borra y el siguiente desbloqueo con la maestra la sella de nuevo
+  (`VaultStore.ensureBiometrics`: solo sella si falta algo, para no pedir la huella en cada desbloqueo); si sellar
+  falla al encenderla, no queda nada a medias y Ajustes la deja apagada. El autofill de Android ya no tiene su propia
+  puerta: la pone el sobre al abrirse. Los textos del aviso siguen el idioma de Ajustes (`lib/l10n/load_app_l10n.dart`).
+  Con datos aislados (E2E) la llave sigue en el almacén seguro salvo `--dart-define=SOLOKEY_SYSTEM_KEY=1`. Pruebas:
+  `biometria_test` (en rojo si `ensureBiometrics` sella siempre), `llave_sistema_test` nueva (sella, abre y, borrada
+  la llave, el sobre no abre) en verde en Windows con Windows Hello real confirmado por el dueño, y en Android en el emulador de Podman con el PIN del equipo
+  (`tool/probar-llave-sistema.sh`).
 - **SEC-015, los intentos fallidos de la maestra se cuentan en el núcleo (2026-12-03)**: módulo `attempts.rs`.
   `vault_open` y `migrate_from_v1` cuentan el fallo antes de Argon2id (matar la app a media derivación no lo borra),
   bajo un candado, y con plazo devuelven `lockedOut` sin probar la maestra. La cuenta va en el archivo `intentos` junto

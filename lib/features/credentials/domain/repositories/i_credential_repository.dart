@@ -13,6 +13,10 @@ abstract interface class ICredentialRepository {
   Future<List<Credential>> search(String query);
   Future<List<PasswordHistory>> getPasswordHistory(String credentialId);
 
+  /// SEC-007: el secreto [path] (`SecretPath`) de la credencial o version del historial [id], al revelar o
+  /// copiar. null si esta vacio.
+  Future<String?> revealSecret(String id, String path);
+
   /// Hides/unhides a credential (archive). Plain-column update, no re-encryption.
   Future<void> setHidden(String id, bool hidden);
 

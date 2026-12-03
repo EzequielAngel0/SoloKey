@@ -35,6 +35,9 @@ class MainActivity : FlutterFragmentActivity() {
         // ── Portapapeles sensible (SEC-011) ───────────────────────────────────
         SensitiveClipboardHandler.register(flutterEngine, applicationContext)
 
+        // ── Llave del sistema con biometria (SEC-010) ─────────────────────────
+        BiometricKeyHandler.register(flutterEngine.dartExecutor.binaryMessenger, this)
+
         // ── Security channel ──────────────────────────────────────────────────
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECURITY_CHANNEL)
             .setMethodCallHandler { call, result ->
