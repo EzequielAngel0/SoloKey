@@ -10,7 +10,11 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
 | 1 | SEC-007 | El núcleo da el secreto (contraseña, semilla, llave privada) solo al revelar o copiar y lo suelta al ocultar; la lista y el detalle llevan solo lo que se ve, sin `Credential.password` entero en Dart (también el QR de exportar); C cambia las pantallas | L | ◐ parte 1 ✓ (2026-12-03: API del núcleo y presencia en `Credential`); falta la parte 2 (voltear `getAll`, auditoría, salud, autocompletar y borrar sus pruebas Dart) tras las pantallas de C | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 y [`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md) §RAM |
-| 2 | NUC-5 | Passkeys propias (WebAuthn dirección B: proveedor en Android 14+, luego Windows 11) y exportar/importar con CXF cuando salga de borrador (aprobado 2026-11-30) | XL | ⊘ después de la v2.0.0 | [`WEBAUTHN`](../seguridad/WEBAUTHN.md) y [decisiones](../producto/PASSKEYS_Y_BOVEDA.md) |
+| 2 | NUC-11 | `cargo fmt --check` en el job de Rust del CI (a develop llegó código sin formato) | S | ☐ (dueño 2026-12-03) | `tests.yml` |
+| 3 | NUC-14 | `run_integration_tests.ps1` y `tool/build.ps1` fijan su `PSModulePath`: lanzados desde Git Bash fallaban con "Get-FileHash not recognized" y dejaban un respaldo a medias | S | ☐ (dueño 2026-12-03) | memoria del runner |
+| 4 | NUC-12 | Lo que llega por la sync no guarda la marca `_secrets` de SEC-007 (el núcleo la quita al aplicar), con prueba; objetivo de fuzz para la redacción y `merge` | S | ☐ (dueño 2026-12-03) | `secrets.rs`, `sync/protocol.rs` |
+| 5 | NUC-13 | Una sola regla de contraseña débil y reusada en el núcleo (hoy la auditoría y el aviso de la lista no coinciden: `abcdefghij`); el dueño elige cuál; C ajusta textos si hace falta | S | ☐ (dueño 2026-12-03) | `password_audit.rs` |
+| 6 | NUC-5 | Passkeys propias (WebAuthn dirección B: proveedor en Android 14+, luego Windows 11) y exportar/importar con CXF cuando salga de borrador (aprobado 2026-11-30) | XL | ⊘ después de la v2.0.0 | [`WEBAUTHN`](../seguridad/WEBAUTHN.md) y [decisiones](../producto/PASSKEYS_Y_BOVEDA.md) |
 
 ## Necesita de otros carriles
 
