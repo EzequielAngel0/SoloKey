@@ -1307,8 +1307,8 @@ Future<void> _syncFlow(
     final unlockAuth = _CountingAuth();
     getIt.unregister<BiometricAuthService>();
     getIt.registerSingleton<BiometricAuthService>(unlockAuth);
-    await waitFor(tester, inView(find.text(l.syncUnlockTitle)));
-    await _tapTarget(tester, inView(find.text(l.syncUnlockTitle)));
+    // The row (its title repeats as the section label).
+    await _tapTarget(tester, inView(find.text(l.syncUnlockDetail)));
     await waitFor(tester, inView(find.text(l.syncUnlockRelink)));
     expect(unlockAuth.calls, 1);
     getIt.unregister<BiometricAuthService>();
