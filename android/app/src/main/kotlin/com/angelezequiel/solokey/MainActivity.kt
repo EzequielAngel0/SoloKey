@@ -32,6 +32,9 @@ class MainActivity : FlutterFragmentActivity() {
         // ── Anfitrion de la sync (PLA-13) ─────────────────────────────────────
         syncHost = SyncHostHandler.register(flutterEngine, this)
 
+        // ── Portapapeles sensible (SEC-011) ───────────────────────────────────
+        SensitiveClipboardHandler.register(flutterEngine, applicationContext)
+
         // ── Security channel ──────────────────────────────────────────────────
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECURITY_CHANNEL)
             .setMethodCallHandler { call, result ->

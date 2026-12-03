@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../app/sensitive_clipboard.dart';
 import '../../../features/settings/domain/repositories/i_settings_repository.dart';
 
 /// Copies text to the clipboard and schedules an automatic clear after
@@ -25,7 +26,8 @@ class ClipboardService {
   Future<int> copySecure(String value) async {
     _clearTimer?.cancel();
 
-    await Clipboard.setData(ClipboardData(text: value));
+    // SEC-011: marcado como sensible (sin vista previa en Android 13+, fuera del historial de Windows).
+    await SensitiveClipboard.copy(value);
 
     final settings = await _settingsRepo.getSettings();
     final seconds = settings.clearClipboardSeconds;
