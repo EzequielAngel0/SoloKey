@@ -9,6 +9,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **CAL-1 cerrado, letra al 200 % en cada pantalla (2026-12-03)**: E revisó `letra_200_test.dart` tras PAN-12 de C: pasa
+  por 31 pantallas con `RevisionLetraYTemas` (letra x2, claro y oscuro, español e inglés, datos largos), del primer uso a
+  Sincronización, respaldo, importar y archivos seguros. Sus estados de error quedan propuestos en `docs/sesiones/E.md`.
+
 - **CAL-8, E2E de lo que protege sin verse (2026-12-03)**: `integration_test/seguridad_e2e_test.dart` crea una bóveda,
   copia el usuario de una fila (mismo `ClipboardService.copySecure` que la contraseña) y lee el portapapeles del
   sistema: se borra en el acto al bloquear a mano aunque falten 120 s, se borra a los 10 s y no antes de 8, y sin tocar

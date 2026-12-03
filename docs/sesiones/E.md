@@ -10,8 +10,7 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | CAL-1 | E2E con la letra al 200% (Android `font_scale` 2.0; Windows escala de texto) y los dos temas, con datos largos, por pantalla | M | ◐ falta lo de PAN-12 de C (formulario, Seguridad, Sync, carpetas, respaldo e importar, archivos seguros); E revisa al cerrarlo | [ver](#cal-1) |
-| 2 | CAL-7 | `tool\flakes.ps1`: los rojos del CI de `develop` agrupados por job, test y causa (`gh run list` + `--log-failed`) | S | ☐ (dueño 2026-12-02, fuera del corte) | |
+| 1 | CAL-7 | `tool\flakes.ps1`: los rojos del CI de `develop` agrupados por job, test y causa (`gh run list` + `--log-failed`) | S | ☐ (dueño 2026-12-02, fuera del corte) | |
 
 ## Necesita de otros carriles
 
@@ -40,14 +39,4 @@ Del repaso de amenazas (SEG-3, 2026-11-30); el detalle y el arreglo de cada uno,
 
 ## Detalle
 
-### CAL-1
-
-- Hecho (2026-11-29): `integration_test/letra_200_test.dart` con `RevisionLetraYTemas` (`support/e2e_helpers.dart`): letra x2,
-  claro y oscuro, español e inglés, datos largos y los errores a la vista; falla con pantalla, tema, idioma y textos visibles.
-  Visto en rojo de verdad: destapó la caída en español de PLA-10 (arreglada por D), y con un desborde metido a propósito
-  en el desbloqueo. Corre en `run_integration_tests.ps1`, `e2e-windows` y `tool\build.ps1 -E2e` (verde en Windows y en
-  Android, 2026-11-30).
-- Falta (2026-11-30): formulario, Seguridad, Sincronización, carpetas, respaldo e importar y archivos seguros. Lo suma C en
-  PAN-12 (aprobado al dueño para C); E revisa al cerrarlo que cada una pase por `RevisionLetraYTemas` con datos largos y sus
-  errores, y entonces CAL-1 queda ✓. Hoy cubre primer uso, desbloqueo, recuperación, practicar el código, bóveda, detalle,
-  Ajustes y escritorio (paleta, atajos, barra plegada y Quick-Fill).
+Nada abierto con detalle (CAL-7 se explica en su fila).
