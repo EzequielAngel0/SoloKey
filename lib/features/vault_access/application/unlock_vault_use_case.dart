@@ -60,7 +60,7 @@ class UnlockVaultUseCase {
     }
 
     if (settings.biometricEnabled) {
-      await _vault.enableBiometrics();
+      await _vault.ensureBiometrics();
     } else {
       await _vault.disableBiometrics();
     }

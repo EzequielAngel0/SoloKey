@@ -7,6 +7,7 @@ project(runner LANGUAGES CXX)
 #
 # Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME} WIN32
+  "biometric_key.cpp"
   "flutter_window.cpp"
   "main.cpp"
   "screen_clip.cpp"
@@ -38,6 +39,8 @@ target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "shell32.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "propsys.lib")
+# SEC-010: Windows Hello (C++/WinRT del SDK de Windows) y AES-GCM de CNG.
+target_link_libraries(${BINARY_NAME} PRIVATE "windowsapp.lib" "bcrypt.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

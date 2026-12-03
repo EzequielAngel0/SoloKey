@@ -32,6 +32,8 @@
   de Podman). El emulador nace vacio y muere con el contenedor: aqui si se permite borrar la
   boveda (E2E_ALLOW_WIPE). No toca el emulador ni el celular del host.
 
+  Con -Comando, arranca el emulador (emulator-5554) y corre ese comando en vez de las pruebas.
+
 .PARAMETER Pruebas
   Con -E2e, que archivos correr (por defecto todos): -Pruebas integration_test/sync_v2_test.dart.
 
@@ -62,6 +64,7 @@
   .\tool\build.ps1
   .\tool\build.ps1 -Nucleo
   .\tool\build.ps1 -E2e
+  .\tool\build.ps1 -E2e -Comando 'bash tool/probar-extraccion.sh'
   .\tool\build.ps1 -Develop
   .\tool\build.ps1 -Comando 'flutter build apk --debug && cp build/app/outputs/flutter-apk/*.apk $SALIDA/'
 #>
@@ -131,7 +134,7 @@ cargo xwin build --release --target x86_64-pc-windows-msvc -p solokey-core
 cp "$CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/solokey_core.dll" "$SALIDA/"
 '@
 } elseif ($E2e) {
-  $Comando = @'
+  $arranque = @'
 emulator -avd e2e -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
 adb wait-for-device
 for i in $(seq 1 120); do
@@ -140,6 +143,8 @@ for i in $(seq 1 120); do
 done
 [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -50 /tmp/emulator.log; exit 1; }
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
+'@
+  $correrPruebas = @'
 # La app pide el permiso de notificaciones antes de runApp y en Android 13+ espera a que se
 # conteste. flutter test desinstala la app al acabar cada archivo, asi que va uno por uno: antes
 # de cada uno se instala con -g (permisos concedidos) y flutter test reinstala encima sin perderlos.
@@ -160,7 +165,9 @@ if [ "$fallo" -ne 0 ]; then echo "logcat del emulador y salida de flutter test e
 '@
   # Va dentro de bash: solo rutas y comodines.
   if ($Pruebas -notmatch '^[A-Za-z0-9_./* -]+$') { throw "-Pruebas no valido: $Pruebas" }
-  $Comando = $Comando.Replace('__PRUEBAS__', $Pruebas)
+  # Con -Comando, el emulador arrancado y ese comando en vez de las pruebas (SEC-017: bmgr).
+  if (-not $Comando) { $Comando = $correrPruebas.Replace('__PRUEBAS__', $Pruebas) }
+  $Comando = $arranque + "`n" + $Comando
 } elseif ($Develop -and -not $Comando) {
   $Comando = 'flutter build apk --release && cp build/app/outputs/flutter-apk/app-release.apk "$SALIDA/SoloKey-develop.apk" && firmar "$SALIDA/SoloKey-develop.apk"'
 } elseif (-not $Comando) {
