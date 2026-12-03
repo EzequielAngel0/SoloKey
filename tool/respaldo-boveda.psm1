@@ -21,6 +21,14 @@ function Get-RunnerIdentity {
   # Formato real: VALUE "CompanyName", "Angel Ezequiel Barbosa Lomeli" "\0"
   $company = ([regex]::Match($text, 'VALUE "CompanyName",\s*"([^"]+)"')).Groups[1].Value.Trim()
   $product = ([regex]::Match($text, 'VALUE "ProductName",\s*"([^"]+)"')).Groups[1].Value.Trim()
+  # PLA-19: ProductName puede ser una macro (APP_NAME) con "SoloKey develop" bajo #ifdef SOLOKEY_DEVELOP; las E2E
+  # compilan sin esa bandera, asi que vale la definicion de la rama #else.
+  if (-not $product) {
+    $macro = ([regex]::Match($text, 'VALUE "ProductName",\s*([A-Za-z_]\w*)')).Groups[1].Value
+    if ($macro) {
+      $product = ([regex]::Match($text, "#else\s*(?:#define\s+\w+\s+`"[^`"]*`"\s*)*?#define\s+$macro\s+`"([^`"]+)`"")).Groups[1].Value.Trim()
+    }
+  }
   if (-not $company -or -not $product) {
     throw "No se pudo leer CompanyName/ProductName de $rc; no se sabe que respaldar"
   }

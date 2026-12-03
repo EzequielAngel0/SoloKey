@@ -684,6 +684,11 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **El runner de E2E de Windows no arrancaba tras PLA-19 (2026-12-03)**: `tool/respaldo-boveda.psm1` leia el `ProductName`
+  de `Runner.rc` como texto y PLA-19 lo volvio una macro (`APP_NAME`): `run_integration_tests.ps1` paraba antes de
+  respaldar (sin tocar la boveda). Ahora resuelve la macro con la rama `#else` (la que compilan las E2E, "SoloKey").
+  Verificado: el runner fallaba con PLA-19; `tool\probar-respaldo-boveda.ps1` en verde con el `Runner.rc` nuevo.
+
 - **PLA-17, el aviso de Windows en el idioma de la app y que abra la app al tocarlo (2026-12-03)**: el texto seguía el idioma
   de Windows; ahora el de Ajustes (`lib/l10n/load_app_l10n.dart`, el mismo cargador que usa SEC-010; con "Sistema", el de
   Windows). Tocar un aviso con la app cerrada no hacía nada: el instalador registra el `.exe` como servidor COM del
