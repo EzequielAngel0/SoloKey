@@ -54,7 +54,7 @@ Las pruebas de Rust están en `rust/solokey-core/` (`src/**` y `tests/**`); las 
 
 | Amenaza | Requisito | v2 | Prueba | Carril |
 |---|---|---|---|---|
-| Otra app lee lo copiado | Se limpia a los N segundos y al bloquear la bóveda | ◐ Hecho en código (`ClipboardService`; `clearNow` al bloquear a mano y por inactividad) | falta: CAL-8 | C + E |
+| Otra app lee lo copiado | Se limpia a los N segundos y al bloquear la bóveda | ◐ Hecho en código (`ClipboardService`; `clearNow` al bloquear a mano y por inactividad) | `seguridad_e2e_test` (CAL-8, Windows y Android) | C + E |
 | El sistema muestra o guarda lo copiado | Android `EXTRA_IS_SENSITIVE`; Windows sin historial ni sync en la nube | ✗ Sin canal nativo (SEC-011) | ninguna | D + C |
 | Capturas y apps recientes | `FLAG_SECURE` y ocultar en segundo plano; en Windows, `WDA_EXCLUDEFROMCAPTURE` con un secreto a la vista | ◐ Android ✓ (`MainActivity.kt`, sigue a "ocultar en segundo plano"); Windows ✗ (**SEC-018**) | ninguna | D |
 
@@ -92,7 +92,7 @@ Las pruebas de Rust están en `rust/solokey-core/` (`src/**` y `tests/**`); las 
 |---|---|---|---|---|
 | Recuperar con el código borra el acceso a todo | DEK fija; maestra y código solo la envuelven; el código nuevo se muestra y se confirma | ✓ (SEC-009) | `vault.rs` `recuperar_con_codigo_conserva_los_datos`, `codigo_nuevo_invalida_el_anterior_y_se_puede_quitar`; `vault_e2e_test.dart` | A + C |
 | Fuerza bruta en la app | Retardos y borrado opcional; el contador vive en el núcleo y no se reinicia cerrando la app | ✓ En el núcleo desde SEC-015 (2026-12-03): la cuenta en el archivo `intentos`, sumada antes de Argon2id; el plazo con reloj monótono (la hora del sistema no cuenta) | `attempts.rs` y `api/vault.rs` (`cargo test`); E2E `intentos_test` | A + C |
-| Equipo desbloqueado y abandonado | Bloqueo por inactividad y en segundo plano | ◐ Hecho en código (`AutoLockManager`, `AppLifecycleObserver`) | falta: CAL-8 | C + E |
+| Equipo desbloqueado y abandonado | Bloqueo por inactividad y en segundo plano | ◐ Hecho en código (`AutoLockManager`, `AppLifecycleObserver`) | `seguridad_e2e_test` (CAL-8, Windows y Android) | C + E |
 
 ### Pruebas y herramientas
 

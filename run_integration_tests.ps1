@@ -157,6 +157,10 @@ try {
     Write-Host "[test] letra_200_test.dart (CAL-1: letra al 200%, dos temas, es y en)" -ForegroundColor Cyan
     if ((Invoke-E2e integration_test/letra_200_test.dart $destructivo) -ne 0) { $failed = $true }
 
+    Stop-SoloKey
+    Write-Host "[test] seguridad_e2e_test.dart (CAL-8: portapapeles y bloqueo por inactividad, unos 2 min)" -ForegroundColor Cyan
+    if ((Invoke-E2e integration_test/seguridad_e2e_test.dart $destructivo) -ne 0) { $failed = $true }
+
     foreach ($run in 1, 2) {
       Stop-SoloKey
       Write-Host "[test] vault_e2e_test.dart (destructivo, corrida $run/2)" -ForegroundColor Cyan

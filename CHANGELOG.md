@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **CAL-8, E2E de lo que protege sin verse (2026-12-03)**: `integration_test/seguridad_e2e_test.dart` crea una bóveda,
+  copia el usuario de una fila (mismo `ClipboardService.copySecure` que la contraseña) y lee el portapapeles del
+  sistema: se borra en el acto al bloquear a mano aunque falten 120 s, se borra a los 10 s y no antes de 8, y sin tocar
+  nada el bloqueo por inactividad llega al minuto (no antes de 50 s) y borra lo copiado. En `run_integration_tests.ps1`,
+  `e2e-windows` y `e2e-android`. Verde en Windows y en Android (emulador de Podman); rojo visto quitando el `clearNow`
+  de `lock()`, el temporizador de `copySecure` y los dos temporizadores de inactividad (`AutoLockManager` y
+  `AppLifecycleObserver`; con uno solo apagado, el otro bloquea igual). Sin hallazgos: la app cumple las tres.
+
 - **CAL-9, canario de secretos en los logs de las E2E (2026-12-02)**: `tool/canario.dart` lee los secretos de
   `integration_test/support/secretos_e2e.dart` (un `const` por línea; las E2E los usan de ahí) y las maestras de
   `vectores/v1/vectores.json`, y los busca en los logs tal cual, escapados en JSON y, con acentos, por su tramo ASCII más
