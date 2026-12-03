@@ -17,18 +17,13 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 ## Necesita de otros carriles
 
 Del repaso de amenazas (SEG-3, 2026-11-30); el detalle y el arreglo de cada uno, en
-[`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 y la fila de [`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md). Aún no están
-aprobados en el doc de cada carril: los decide el dueño.
+[`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 y la fila de [`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md). **SEC-010, 011 y
+013 a 018 aprobados por el dueño el 2026-12-02 y dentro del corte de la v2.0.0**: ya están, con su orden, en
+[`A.md`](A.md), [`C.md`](C.md) y [`D.md`](D.md). E revisa cada uno al cerrarse (su prueba en rojo primero).
 
 | De | Qué | Para |
 |---|---|---|
-| A + C | SEC-016: sacar el código de recuperación de la v1 de la copia previa (A) y avisar dónde queda con un botón para borrarla (C) | Que el código viejo no abra los secretos del día de la migración |
-| A + C | SEC-013: envolver y abrir con el DUK y la biometría dentro del núcleo, sin devolver la clave | Que la clave no pase por Dart |
-| A + C | SEC-007: el núcleo da el secreto al revelar o copiar y la lista solo lleva lo que se ve | Sin contraseñas en el estado de Riverpod |
-| A | SEC-014: `Debug` que oculte los secretos, con prueba, y `mlock` donde se pueda | Que un error o un volcado no los muestre |
-| A + C | SEC-015: contador de intentos en el núcleo, sin la hora del sistema | Que atrasar el reloj no acorte la espera |
-| D | SEC-017: `dataExtractionRules` en el manifiesto | Que Android no copie la bóveda a otro equipo |
-| D + C | SEC-018 (captura en Windows), SEC-011 (portapapeles sensible) y SEC-010 (biometría de verdad, con A) | Lo que el sistema ve o guarda |
+| A + C | SEC-007 (sin aprobar): el núcleo da el secreto al revelar o copiar y la lista solo lleva lo que se ve | Sin contraseñas en el estado de Riverpod |
 
 ## Propuestas de la sesión (◇)
 
