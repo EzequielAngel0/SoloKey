@@ -20,6 +20,7 @@ import '../../../shared/widgets/kit/kit.dart';
 import '../application/credential_health_provider.dart';
 import '../application/credentials_provider.dart';
 import '../domain/entities/credential.dart';
+import '../domain/repositories/i_credential_repository.dart';
 import 'widgets/move_to_folder.dart';
 import '../../../shared/widgets/capture_shield.dart';
 
@@ -176,32 +177,18 @@ class _DetailView extends ConsumerWidget {
             children: [
               _Header(credential: c, health: health),
               const SizedBox(height: AppSpace.lg),
-              if (c.type == CredentialType.totp && c.password != null) ...[
+              if (c.type == CredentialType.totp && c.hasPassword) ...[
                 _TotpCard(
                   id: c.id,
-                  secret: c.password!,
+                  secret: c.password ?? '',
                   issuer: c.title,
                   account: c.username ?? '',
                 ),
                 const SizedBox(height: AppSpace.lg),
               ],
               if (c.type == CredentialType.secureNote &&
-                  (c.notes ?? '').isNotEmpty) ...[
-                PaperSection(
-                  title: l.fieldNotes,
-                  trailing: CopyButton(
-                    tooltip: l.detailCopyField(l.fieldNotes),
-                    onCopy: () => showClipboardCountdownSnackBar(
-                      context: context,
-                      label: l.fieldNotes,
-                      value: c.notes!,
-                    ),
-                  ),
-                  child: SelectableText(
-                    c.notes!,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
+                  c.hasSecret(SecretPath.notes)) ...[
+                _NoteBody(credential: c),
                 const SizedBox(height: AppSpace.lg),
               ],
               if (fields.isNotEmpty)
@@ -275,12 +262,15 @@ class _DetailView extends ConsumerWidget {
       rows.add(_Field(label: label, value: value, mono: mono, openUrl: url));
     }
 
-    void secret(String label, String? value) {
-      if (value == null || value.isEmpty) return;
+    // SEC-007: el secreto puede venir redactado (vacío); el campo lo pide al
+    // núcleo por su ruta al revelar o copiar.
+    void secret(String label, String path) {
+      if (!c.hasSecret(path)) return;
       rows.add(
         _Field(
           label: label,
-          value: value,
+          value: c.loadedSecret(path) ?? '',
+          path: path,
           secret: true,
           doubleEncrypted: c.isDoubleEncrypted,
           credentialId: c.id,
@@ -291,20 +281,20 @@ class _DetailView extends ConsumerWidget {
     switch (c.type) {
       case CredentialType.password:
         plain(l.fieldUsername, c.username);
-        secret(l.fieldPassword, c.password);
+        secret(l.fieldPassword, SecretPath.password);
       case CredentialType.apiKey:
         plain(l.fieldUsername, c.username);
-        secret(l.typeApiKey, c.password);
+        secret(l.typeApiKey, SecretPath.password);
       case CredentialType.totp:
         plain(l.fieldUsername, c.username);
-        secret(l.detailTotpSecret, c.password);
+        secret(l.detailTotpSecret, SecretPath.password);
       case CredentialType.sshKey:
         final m = c.sshKeyMetadata;
         if (m != null) {
           plain(l.fieldKeyType, m.keyType);
           plain(l.fieldPublicKey, m.publicKey, mono: true);
-          secret(l.fieldPrivateKey, m.privateKey);
-          secret(l.fieldKeyPassphrase, m.passphrase);
+          secret(l.fieldPrivateKey, SecretPath.sshPrivateKey);
+          secret(l.fieldKeyPassphrase, SecretPath.sshPassphrase);
         }
       case CredentialType.passkey:
         // El identificador cifrado de la llave privada (c.password) nunca se
@@ -324,9 +314,9 @@ class _DetailView extends ConsumerWidget {
     if (site != null && site.trim().isNotEmpty) {
       plain(l.fieldWebsite, site, url: site);
     }
-    for (final f in c.customFields) {
+    for (final (i, f) in c.customFields.indexed) {
       if (f.isSecret) {
-        secret(f.label, f.value);
+        secret(f.label, SecretPath.customField(i));
       } else {
         plain(f.label, f.value);
       }
@@ -374,6 +364,74 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// El cuerpo de una nota segura, lo que se abrió para leer. Es secreto
+/// (SEC-007): si vino redactado se pide al núcleo al abrir y vive solo en
+/// este estado; mientras se ve, la ventana sale de las capturas (SEC-018).
+class _NoteBody extends StatefulWidget {
+  const _NoteBody({required this.credential});
+  final Credential credential;
+
+  @override
+  State<_NoteBody> createState() => _NoteBodyState();
+}
+
+class _NoteBodyState extends State<_NoteBody> {
+  String? _body;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _NoteBody old) {
+    super.didUpdateWidget(old);
+    if (old.credential.id != widget.credential.id ||
+        old.credential.notes != widget.credential.notes) {
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    final c = widget.credential;
+    final loaded = c.notes ?? '';
+    if (loaded.isNotEmpty) return setState(() => _body = loaded);
+    setState(() => _body = null);
+    final body = await getIt<ICredentialRepository>().revealSecret(
+      c.id,
+      SecretPath.notes,
+    );
+    if (mounted && widget.credential.id == c.id) setState(() => _body = body);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final body = _body;
+    return CaptureShield(
+      active: body != null && body.isNotEmpty,
+      child: PaperSection(
+        title: l.fieldNotes,
+        trailing: body == null || body.isEmpty
+            ? null
+            : CopyButton(
+                tooltip: l.detailCopyField(l.fieldNotes),
+                onCopy: () => showClipboardCountdownSnackBar(
+                  context: context,
+                  label: l.fieldNotes,
+                  value: body,
+                ),
+              ),
+        child: SelectableText(
+          body ?? '',
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+      ),
+    );
+  }
+}
+
 /// Un campo: su nombre arriba, el valor completo abajo (baja de renglón en vez
 /// de cortarse) y a la derecha sus acciones a la vista.
 class _Field extends StatefulWidget {
@@ -384,11 +442,17 @@ class _Field extends StatefulWidget {
     this.mono = false,
     this.doubleEncrypted = false,
     this.credentialId = '',
+    this.path,
     this.openUrl,
   });
 
   final String label;
+
+  /// El valor cargado; vacío si el secreto vino redactado (SEC-007).
   final String value;
+
+  /// Ruta del secreto en el núcleo ([SecretPath]) para pedirlo al revelar.
+  final String? path;
   final bool secret;
   final bool mono;
   final bool doubleEncrypted;
@@ -420,7 +484,11 @@ class _FieldState extends State<_Field> with WidgetsBindingObserver {
   void didUpdateWidget(covariant _Field old) {
     super.didUpdateWidget(old);
     // El escritorio reusa este estado al cambiar de credencial.
-    if (old.value != widget.value) _hide();
+    if (old.value != widget.value ||
+        old.credentialId != widget.credentialId ||
+        old.path != widget.path) {
+      _hide();
+    }
   }
 
   @override
@@ -447,17 +515,32 @@ class _FieldState extends State<_Field> with WidgetsBindingObserver {
     });
   }
 
-  bool get _isDouble =>
-      widget.doubleEncrypted && widget.value.startsWith('double_enc_v1:');
+  /// SEC-007: el valor guardado (en claro o con doble cifrado). Si vino
+  /// redactado, se pide al núcleo en este momento y no queda en el estado.
+  Future<String?> _stored() async {
+    if (widget.value.isNotEmpty) return widget.value;
+    final path = widget.path;
+    if (path == null) return null;
+    return getIt<ICredentialRepository>().revealSecret(
+      widget.credentialId,
+      path,
+    );
+  }
 
-  /// El valor en claro. Los de doble cifrado piden huella o el PIN aquí
-  /// mismo; los demás secretos se autorizan antes de llamar.
-  Future<String?> _plainValue() async {
-    if (!_isDouble) return widget.value;
-    if (_plain != null) return _plain;
+  /// El valor en claro, ya autorizado: los de doble cifrado piden huella o el
+  /// PIN de la entrada; los demás, la huella o Windows Hello ([reason]).
+  Future<String?> _plainValue(String reason) async {
+    if (widget.doubleEncrypted && _plain != null) return _plain;
     final l = AppLocalizations.of(context);
     setState(() => _decrypting = true);
     try {
+      final stored = await _stored();
+      if (stored == null || stored.isEmpty || !mounted) return null;
+      if (!widget.doubleEncrypted || !stored.startsWith('double_enc_v1:')) {
+        setState(() => _decrypting = false);
+        final ok = await AuthHelper.requireAuth(context, reason: reason);
+        return ok ? stored : null;
+      }
       final envelope = getIt<DoubleEnvelopeService>();
       final savedPin = await envelope.getPinFromSecureStorage(
         widget.credentialId,
@@ -467,7 +550,7 @@ class _FieldState extends State<_Field> with WidgetsBindingObserver {
             reason: l.secretDecryptAuthReason,
           )) {
         final plain = await envelope.decryptField(
-          encryptedValue: widget.value,
+          encryptedValue: stored,
           pin: savedPin,
         );
         if (mounted) setState(() => _plain = plain);
@@ -477,7 +560,7 @@ class _FieldState extends State<_Field> with WidgetsBindingObserver {
       final pin = await _askPin();
       if (pin == null || pin.isEmpty) return null;
       final plain = await envelope.decryptField(
-        encryptedValue: widget.value,
+        encryptedValue: stored,
         pin: pin,
       );
       if (mounted) setState(() => _plain = plain);
@@ -525,14 +608,9 @@ class _FieldState extends State<_Field> with WidgetsBindingObserver {
 
   Future<void> _copy() async {
     final l = AppLocalizations.of(context);
-    if (widget.secret && !_isDouble) {
-      final ok = await AuthHelper.requireAuth(
-        context,
-        reason: l.vaultCopyAuthReason,
-      );
-      if (!ok || !mounted) return;
-    }
-    final plain = await _plainValue();
+    final plain = widget.secret
+        ? await _plainValue(l.vaultCopyAuthReason)
+        : widget.value;
     if (plain == null || !mounted) return;
     await showClipboardCountdownSnackBar(
       context: context,
@@ -543,15 +621,9 @@ class _FieldState extends State<_Field> with WidgetsBindingObserver {
 
   Future<void> _toggleReveal() async {
     if (_revealed) return _hide();
-    if (!_isDouble) {
-      final l = AppLocalizations.of(context);
-      final ok = await AuthHelper.requireAuth(
-        context,
-        reason: l.detailRevealAuthReason,
-      );
-      if (!ok || !mounted) return;
-    }
-    final plain = await _plainValue();
+    final plain = await _plainValue(
+      AppLocalizations.of(context).detailRevealAuthReason,
+    );
     if (plain == null || !mounted) return;
     setState(() {
       _plain = plain;
@@ -674,7 +746,8 @@ class _TotpCard extends StatefulWidget {
 
   final String id;
 
-  /// Solo para el QR de exportar; el codigo lo calcula el nucleo con [id].
+  /// Solo para el QR de exportar (vacio si vino redactado: se pide al nucleo
+  /// al abrirlo, SEC-007); el codigo lo calcula el nucleo con [id].
   final String secret;
   final String issuer;
   final String account;
@@ -723,20 +796,17 @@ class _TotpCardState extends State<_TotpCard> {
     });
   }
 
-  String get _cleanSecret =>
-      widget.secret.replaceAll(RegExp(r'\s|-'), '').toUpperCase();
-
   /// `otpauth://totp/...` para que otro autenticador importe la semilla.
-  String _otpauthUri() {
+  String _otpauthUri(String seed) {
     // Si el campo ya es el enlace (importado de un CSV), va tal cual: trae su algoritmo, digitos y periodo.
-    final stored = widget.secret.trim();
+    final stored = seed.trim();
     if (stored.toLowerCase().startsWith('otpauth://')) return stored;
     final issuer = widget.issuer.trim();
     final account = widget.account.trim();
     final source = account.isEmpty ? issuer : '$issuer:$account';
     final label = Uri.encodeComponent(source.isEmpty ? 'TOTP' : source);
     final params = [
-      'secret=$_cleanSecret',
+      'secret=${stored.replaceAll(RegExp(r'\s|-'), '').toUpperCase()}',
       if (issuer.isNotEmpty) 'issuer=${Uri.encodeComponent(issuer)}',
       'algorithm=SHA1',
       'digits=6',
@@ -752,10 +822,18 @@ class _TotpCardState extends State<_TotpCard> {
       reason: l.detailTotpExportQrAuthReason,
     );
     if (!ok || !mounted) return;
+    // SEC-007: la semilla se pide al nucleo al abrir y solo vive en la hoja.
+    final seed = widget.secret.isNotEmpty
+        ? widget.secret
+        : await getIt<ICredentialRepository>().revealSecret(
+            widget.id,
+            SecretPath.password,
+          );
+    if (seed == null || seed.isEmpty || !mounted) return;
     // El QR se lee mejor oscuro sobre claro: va siempre en la hoja del tema
     // claro, también en oscuro (un token, no un color fijo).
     const qr = AppPalette.light;
-    final uri = _otpauthUri();
+    final uri = _otpauthUri(seed);
     await showPaperSheet<void>(
       context,
       title: l.detailTotpExportQrTitle,

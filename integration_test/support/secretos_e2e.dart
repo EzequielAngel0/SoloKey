@@ -28,3 +28,4 @@ const llavePrivadaSecretos = 'sec007-private-key';
 const fraseSecretos = 'frase-ssh-e2e';
 const notaSecretos = 'combinacion de la caja 12-34';
 const maestraAvisoBiometria = 'Aviso-Biometria#2026-e2e';
+const semillaSecretos = 'JBSWY3DPEHPK3PXP';

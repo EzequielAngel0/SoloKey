@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/di/injection.dart';
 import '../../../core/utils/auth_helper.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/clipboard_countdown.dart';
@@ -8,6 +9,8 @@ import '../../../shared/widgets/kit/kit.dart';
 import '../application/credentials_provider.dart';
 import '../application/password_history_provider.dart';
 import '../domain/entities/credential.dart';
+import '../domain/entities/password_history.dart';
+import '../domain/repositories/i_credential_repository.dart';
 
 /// Contraseñas anteriores de una credencial (PAN-3): la fecha, el secreto
 /// oculto y, a la vista, copiar y restaurar (las dos con huella).
@@ -53,8 +56,8 @@ class PasswordHistoryScreen extends ConsumerWidget {
                     date: MaterialLocalizations.of(
                       context,
                     ).formatMediumDate(entry.createdAt),
-                    onCopy: () => _copy(context, entry.password),
-                    onRestore: () => _restore(context, ref, entry.password),
+                    onCopy: () => _copy(context, entry),
+                    onRestore: () => _restore(context, ref, entry),
                   );
                 },
               ),
@@ -65,13 +68,25 @@ class PasswordHistoryScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _copy(BuildContext context, String password) async {
+  /// SEC-007: el valor de una versión se pide al núcleo al copiarla o
+  /// restaurarla (puede venir redactado); no queda en el estado.
+  Future<String?> _value(PasswordHistory entry) async =>
+      entry.password.isNotEmpty
+      ? entry.password
+      : await getIt<ICredentialRepository>().revealSecret(
+          entry.id,
+          SecretPath.password,
+        );
+
+  Future<void> _copy(BuildContext context, PasswordHistory entry) async {
     final l = AppLocalizations.of(context);
     final ok = await AuthHelper.requireAuth(
       context,
       reason: l.vaultCopyAuthReason,
     );
     if (!ok || !context.mounted) return;
+    final password = await _value(entry);
+    if (password == null || password.isEmpty || !context.mounted) return;
     await showClipboardCountdownSnackBar(
       context: context,
       label: l.historyClipboardLabel,
@@ -82,7 +97,7 @@ class PasswordHistoryScreen extends ConsumerWidget {
   Future<void> _restore(
     BuildContext context,
     WidgetRef ref,
-    String password,
+    PasswordHistory entry,
   ) async {
     final l = AppLocalizations.of(context);
     final confirm = await showPaperConfirm(
@@ -105,6 +120,10 @@ class PasswordHistoryScreen extends ConsumerWidget {
           ?.where((c) => c.id == credentialId)
           .firstOrNull;
       if (existing == null) throw StateError(l.detailNotFound);
+      final password = await _value(entry);
+      if (password == null || password.isEmpty) {
+        throw StateError(l.detailNotFound);
+      }
       var updated = existing.copyWith(
         password: password,
         updatedAt: DateTime.now(),
