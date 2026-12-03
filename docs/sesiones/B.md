@@ -6,18 +6,15 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 
 ## Aprobado, para desarrollar (en orden)
 
-| # | ID | Qué | Esf. | Estado | Detalle |
-|---|---|---|---|---|---|
-| 1 | DIS-24 | Icono monocromo de Android 13+ (iconos con tema) | S | ☐ (dueño 2026-12-02) | Ver abajo |
-
-Fuera del corte de la v2.0.0 salvo que el dueño diga otra cosa. Lo último: DIS-15, DIS-16 y los alias de la v1 ✓
-(2026-11-30); DIS-18, 17, 20, 19, 21, 22 y 23 ✓ (2026-12-02), en [`B_HECHO`](../archive/sesiones/B_HECHO.md). Cuando C termine PAN-18,
+Nada: lo aprobado el 2026-12-02 está hecho. Lo último: DIS-15, DIS-16 y los alias de la v1 ✓
+(2026-11-30); DIS-18, 17, 20, 19, 21, 22, 23 y 24 ✓ (2026-12-02), en [`B_HECHO`](../archive/sesiones/B_HECHO.md). Cuando C termine PAN-18,
 B borra `PaperCard` (PAN-16 y 17 ya no la usan, 2026-12-02; ver abajo).
 
 ## Necesita de otros carriles
 
 | De | Qué | Para |
 |---|---|---|
+| D | DIS-24: conectar la capa monocroma que ya genera B: `adaptive_icon_monochrome: "assets/logo/solokey_adaptive_mono.png"` en `flutter_launcher_icons` de `pubspec.yaml`, `dart run flutter_launcher_icons` (suma `<monochrome>` a `mipmap-anydpi-v26/ic_launcher.xml` y los `drawable-*/ic_launcher_monochrome.png`) y verlo en el emulador con "Iconos con tema" | Icono con tema en Android 13+ |
 | C | PAN-17: el campo de contraseña con `SecretField(onGenerate:, generateTooltip:)` y el largo con `LengthField` (8 a 256); fuera el botón Generar suelto y el deslizador de `password_generator_panel.dart` (DIS-16) | Formulario |
 | C | PAN-16 a 18: agrupar con `PaperSection` (o `SectionHead` en listas), el código de recuperación con `SecretBlock` y fuera las cajas a mano (`AppRadius.cardAll` con fondo y borde en detalle, formulario, archivos seguros y sync). Al quedar `PaperCard` sin uso, B la borra | Sin tarjetas (DIS-15) |
 | E | E2E de la galería con letra al 200% y los dos temas (CAL-1): montar `KitGalleryApp` | DIS-2 y DIS-3 |
@@ -46,8 +43,3 @@ Componentes: `lib/shared/widgets/kit/` (un import, `kit.dart`; textos por parám
 Para dejarla corriendo al dueño: `flutter build windows --debug -t lib/main_galeria.dart`, copiar `build\windows\x64\runner\Debug`
 a `%USERPROFILE%\SoloKey-galeria-B` y renombrar el `.exe` a `Galeria-B.exe` (el runner de integración cierra todo lo que se
 llame "SoloKey").
-
-### DIS-24
-`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` no tiene capa `<monochrome>`: con los iconos con tema de Android
-13+ SoloKey sale tal cual. Generar la S plana en un color con `tool/logo/generar_iconos.dart` (DIS-4) y sumarla. Toca
-`android/` (de D): B genera el recurso y avisa a D. Comprobado el 2026-12-02.
