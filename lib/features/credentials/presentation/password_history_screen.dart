@@ -159,8 +159,11 @@ class _Entry extends StatelessWidget {
             const SecretText(value: '', revealed: false),
           ],
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        // Al 200 % en un celular no caben en un renglón: "Restaurar" baja (PAN-18).
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpace.xs,
+          runSpacing: AppSpace.xs,
           children: [
             CopyButton(tooltip: l.historyCopyTooltip, onCopy: onCopy),
             PaperButton.quiet(
