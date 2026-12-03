@@ -35,6 +35,8 @@ param(
   [switch]$Reconstruir
 )
 
+. (Join-Path $PSScriptRoot 'modulos-ps51.ps1')
+
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $yml = Get-Content -LiteralPath (Join-Path $repo '.github\workflows\tests.yml') -Raw
