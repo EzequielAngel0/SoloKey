@@ -9,7 +9,11 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | NUC-5 | Passkeys propias (WebAuthn dirección B: proveedor en Android 14+, luego Windows 11) y exportar/importar con CXF cuando salga de borrador (aprobado 2026-11-30) | XL | ⊘ después de la v2.0.0 | [`WEBAUTHN`](../seguridad/WEBAUTHN.md) y [decisiones](../producto/PASSKEYS_Y_BOVEDA.md) |
+| 1 | SEC-016 | Sacar `recovery_encrypted_master` y `recovery_key_hash` de la copia previa de la migración (`_v1BackupKeys`, `vault_store.dart`); C suma el aviso y el botón para borrarla | S | ☐ (dueño 2026-12-02, entra al corte) | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 |
+| 2 | SEC-013 y SEC-010 | El núcleo envuelve y abre con el DUK y con la llave del sistema que exige la biometría (la da D), sin devolver la clave a Dart: biometría, autofill y desbloqueo remoto de la sync; C cambia las llamadas | L | ☐ (dueño 2026-12-02, entra al corte) | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 |
+| 3 | SEC-015 | Contador de intentos fallidos y plazo de espera en el núcleo, sin la hora del sistema (reloj monótono o contando intentos); C cambia la llamada | M | ☐ (dueño 2026-12-02, entra al corte) | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 |
+| 4 | SEC-014 | `Debug` a mano que oculte los secretos (`Record`, `VaultRecord`, `SshKeyPair`, `OtpauthLink`) con prueba que lo compruebe, y `mlock`/`VirtualLock` donde el SO deje | S | ☐ (dueño 2026-12-02, entra al corte) | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 |
+| 5 | NUC-5 | Passkeys propias (WebAuthn dirección B: proveedor en Android 14+, luego Windows 11) y exportar/importar con CXF cuando salga de borrador (aprobado 2026-11-30) | XL | ⊘ después de la v2.0.0 | [`WEBAUTHN`](../seguridad/WEBAUTHN.md) y [decisiones](../producto/PASSKEYS_Y_BOVEDA.md) |
 
 ## Necesita de otros carriles
 

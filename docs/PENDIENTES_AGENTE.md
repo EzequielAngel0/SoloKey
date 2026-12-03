@@ -2,7 +2,7 @@
 
 **Lo abierto que hacen las sesiones, en tablas.** Lo del dueño está en [`PENDIENTES_DUENO.md`](PENDIENTES_DUENO.md); lo cerrado
 sale al archivo ([`archive/`](archive/README.md)); lo que cambió en el código, en [`../CHANGELOG.md`](../CHANGELOG.md).
-Regla: [`README.md`](README.md) §"Regla de documentación". **Actualizado: 2026-11-30.**
+Regla: [`README.md`](README.md) §"Regla de documentación". **Actualizado: 2026-12-02.**
 
 Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con todo decidido el 2026-11-15
 ([`diseno/REDISENO_V2.md`](diseno/REDISENO_V2.md) §1, ADR [0008 a 0013](adr/README.md)). Solo se publica la **v2.0.0 al final**.
@@ -23,13 +23,14 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 ### Corte de la v2.0.0 (dueño 2026-11-30)
 
 **Cuando todo esto esté ✓, conviene publicar la v2.0.0.** Lo que no está aquí va después (NUC-5 con CXF, PLA-2, PLA-11, PLA-19 a 22, DIS-21 a 24; DIS-17 a 20 ✓ 2026-12-02).
-Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice.
+Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice. **El 2026-12-02 el dueño metió al corte SEC-010, 011 y 013 a 018** (lo abierto del repaso de amenazas, en A, C y D).
 
 | Quién | Qué | Estado |
 |---|---|---|
+| A | SEC-016 (la copia de la migración sin el código viejo), SEC-013 y 010 (la clave no pasa por Dart, biometría de verdad), SEC-015 (intentos en el núcleo), SEC-014 (`Debug` sin secretos y `mlock`) | ☐ (dueño 2026-12-02) |
 | B | DIS-15 sin tarjetas en el kit, DIS-16 campo de contraseña con Generar dentro (8 a 256) | ✓ (2026-11-30) |
-| C | PAN-14 ✓ practicar el código, PAN-15 ✓ tableta, PAN-16 primer uso, PAN-17 formulario, PAN-18 sin tarjetas en el resto, PAN-19 ✓ sync entre celulares, PAN-12 ✓ letra al 200 % en todo, PAN-13 ✓ lector de pantalla | ◐ (PAN-11 a 15 y 19 ✓) |
-| D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto, PLA-15 ✓ APK develop aparte, PLA-17 ✓ avisos de Windows (falta que el dueño vea el aviso, con el "SoloKey develop" de Windows de PLA-19 para no tocar su bóveda real) | ✓ (2026-11-30) |
+| C | PAN-14 ✓ practicar el código, PAN-15 ✓ tableta, PAN-16 primer uso, PAN-17 formulario, PAN-18 sin tarjetas en el resto, PAN-19 ✓ sync entre celulares, PAN-12 ✓ letra al 200 % en todo, PAN-13 ✓ lector de pantalla; SEC-016 (aviso y botón para borrar la copia de la v1), SEC-011 y 018 (tras D), SEC-013, 010 y 015 (tras A) | ◐ (PAN-11 a 15 y 19 ✓; PAN-16 a 18 en su rama) |
+| D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto, PLA-15 ✓ APK develop aparte, PLA-17 ✓ avisos de Windows (falta que el dueño vea el aviso, con el "SoloKey develop" de Windows de PLA-19 para no tocar su bóveda real); SEC-017 (sin copia de Android a otro equipo), SEC-011 (portapapeles sensible), SEC-018 (sin capturas en Windows), SEC-010 (llave del sistema con biometría) | ◐ (lo de 2026-11-30 ✓; los SEC ☐, dueño 2026-12-02) |
 | E | CAL-1 completo (cada pantalla al 200 % y en dos temas): C cerró PAN-12 (y PAN-13 en el mismo recorrido): E lo revisa y lo cierra | ◐ |
 | Dueño | Revisar la app en la PC y en el emulador con [`proceso/PRUEBAS_EN_DISPOSITIVOS.md`](proceso/PRUEBAS_EN_DISPOSITIVOS.md); DUE-3 (llave de firma) y DUE-7 (`.skvault`) | ☐ |
 | General | PR `develop` → `main`, `.\build_release.ps1` y [`publicacion/PUBLICAR.md`](publicacion/PUBLICAR.md), con su permiso | ⊘ |
@@ -44,8 +45,8 @@ prompt; `ListAgents` antes de tocar el emulador o el celular. Reglas y plantilla
 
 ## Prompts
 
-En orden de carril (General, A a E); **el orden en que se abren es el del ▶**: B ya tiene DIS-15 y 16 (2026-11-30): C sigue con
-PAN-16 a 19.
+En orden de carril (General, A a E); **el orden en que se abren es el del ▶**: C cierra PAN-16 a 18 (en su rama) y E cierra CAL-1; A y D
+arrancan los SEC del corte (2026-12-02) en paralelo, y C cambia las llamadas cuando terminen.
 
 Reglas comunes a todos los carriles (van dentro de cada prompt): skill `solokey`; worktree propio; **todo lo que se pueda, en
 Podman, nada nuevo en el host** ([ADR-0012](adr/0012-todo-en-podman.md)); **sin pruebas unitarias ni de widgets nuevas en Dart**,
@@ -77,16 +78,19 @@ Al cerrar: actualizar el ▶ de docs/PENDIENTES_AGENTE.md, estos prompts y PENDI
 FINAL, cuando el CI del ultimo push termine.
 ```
 
-### A · Núcleo en Rust (fase 4, luego 5)
+### A · Núcleo en Rust (SEC del corte, luego NUC-5)
 
 ```text
 SESION A de SoloKey (Nucleo: cripto, boveda, BD y sync en Rust). Desarrollas COMPLETO lo aprobado de tu carril y nada de otro.
 Worktree: git worktree add ..\SoloKey-A -b feat/a-nucleo-cripto origin/develop.
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/A.md, docs/adr/0003, 0008, 0009, 0010, 0011 y 0012,
 docs/arquitectura/ARQUITECTURA.md y docs/seguridad/SEGURIDAD.md. ListAgents y avisa que eres el carril A.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) docs/sesiones/A.md: nada aprobado antes de la
-v2.0.0 (NUC-1 a 10 ✓; NUC-5 despues): no construyas; revisa el nucleo y AL TERMINAR propon 3 a 5 mejoras
-(comprobando que no existen) como ◇ en A.md y con AskUserQuestion.
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/A.md, todo dentro del corte de la v2.0.0:
+SEC-016 (copia de la migracion sin el codigo de recuperacion viejo), SEC-013 y SEC-010 (el nucleo envuelve y abre con el
+DUK y la llave del sistema con biometria que da D, sin devolver la clave a Dart), SEC-015 (intentos en el nucleo, sin la
+hora del sistema) y SEC-014 (Debug sin secretos y mlock). Detalle: docs/seguridad/SEGURIDAD.md §2. Cada uno con su prueba
+en rojo primero; lo que C tiene que cambiar, a C.md §"Pedido a C". AL TERMINAR propon 3 a 5 mejoras (comprobando que no
+existen) como ◇ en A.md y con AskUserQuestion.
 - Rust NO se instala en el host: cargo test, fuzz y builds en Podman (rust\cargo.ps1 para cargo test; clippy, .so y DLL
   con tool\build.ps1 y la imagen solokey-build de PLA-3). La DLL de Windows sale cruzada con cargo-xwin (tool\build.ps1 -Nucleo).
 - Solo crates auditados (RustCrypto, zeroize, snow); nada de cripto propia. Las pruebas unitarias viven SOLO en Rust; al
@@ -133,7 +137,9 @@ Carga la skill solokey (§3) y las skills interface-design, mobile-android-desig
 docs/sesiones/README.md, docs/sesiones/C.md, docs/adr/0011 y 0013 y docs/diseno/REDISENO_V2.md §4. ListAgents y avisa que eres C.
 Antes de empezar comprueba en el ▶ que B termino DIS-1 y DIS-2; si no, no toques pantallas.
 AL EMPEZAR, confirma con el dueno (AskUserQuestion) que PAN se hace hoy, en el orden de docs/sesiones/C.md: PAN-16 a 18 (sin
-tarjetas, ADR-0014: PaperSection, SecretBlock, SecretField.onGenerate y LengthField de B). letra_200_test revisa cada pantalla al
+tarjetas, ADR-0014: PaperSection, SecretBlock, SecretField.onGenerate y LengthField de B), y despues SEC-016 (aviso y boton para borrar la copia de
+la v1), SEC-011 y SEC-018 (cuando D tenga el canal) y SEC-013, 010 y 015 (cuando A tenga la API); los SEC entran al corte
+(dueno 2026-12-02, docs/seguridad/SEGURIDAD.md §2). letra_200_test revisa cada pantalla al
 200 % y con las guias de accesibilidad (PAN-12 y 13): cada pantalla nueva entra ahi con RevisionLetraYTemas.revisar.
 AL TERMINAR, propon 3 a 5 mejoras de pantallas (comprobando que no existen) como ◇ en C.md y con AskUserQuestion.
 - Solo piezas del kit de B; si falta una, pidela a B en su doc. Solo tokens del tema, ningun color fijo.
@@ -147,16 +153,19 @@ docs/producto/PRODUCTO.md si cambio lo que la app hace. Quita tu worktree con .\
 FINAL, con el CI terminado.
 ```
 
-### D · Plataforma y entrega (proponer)
+### D · Plataforma y entrega (SEC del corte, luego PLA-19 a 22)
 
 ```text
 SESION D de SoloKey (Plataforma y entrega). Desarrollas COMPLETO lo aprobado de tu carril y nada de otro.
 Worktree: git worktree add ..\SoloKey-D -b chore/d-<id> origin/develop (la carpeta principal es de la general).
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/D.md, docs/adr/0011 y 0012, y
 docs/arquitectura/ARQUITECTURA.md. ListAgents y avisa que eres el carril D.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: PLA-19 ("SoloKey develop" en Windows,
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: primero los SEC, que SI entran al
+corte de la v2.0.0 (dueno 2026-12-02): SEC-017 (dataExtractionRules), SEC-011 (portapapeles sensible en Android y fuera del
+historial de Windows), SEC-018 (ventana fuera de las capturas en Windows) y SEC-010 (llave del sistema con biometria, con A);
+luego PLA-19 ("SoloKey develop" en Windows,
 destraba la prueba de PLA-17), PLA-20 (avisar si la config de la 1.x se perdio), PLA-22 (guardia de KGP en el CI) y
-PLA-21 (WorkManager propio sin el plugin); ninguna entra al corte de la v2.0.0 salvo que el dueno lo diga. Mira tambien
+PLA-21 (WorkManager propio sin el plugin); ninguna PLA entra al corte de la v2.0.0 salvo que el dueno lo diga. Mira tambien
 si se destrabo algo de "En espera" (PLA-11: una file_picker que acepte cross_file 0.4). AL TERMINAR,
 propon 3 a 5 mejoras de plataforma y entrega (cada una comprobando que no existe) con AskUserQuestion; lo elegido, a D.md.
 - Si `flutter --version` dice 0.0.0-unknown: borra C:\Proyectos\Flutter\flutter\bin\cache\flutter.version.json (CHANGELOG PLA-10).
@@ -193,8 +202,8 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
-| A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | Nada aprobado (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓): proponer al terminar; NUC-5 (con CXF) después de la v2.0.0 |
+| A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | SEC-016, SEC-013 y 010, SEC-015, SEC-014 (dueño 2026-12-02, entran al corte); NUC-5 (con CXF) después de la v2.0.0 (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓) |
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-21 a 24 (dueño 2026-12-02, fuera del corte); borrar `PaperCard` cuando C cierre PAN-18 (DIS-15 a 20 y alias ✓) |
-| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-16 a 18 (primer uso, formulario, sin tarjetas en el resto; DIS-15 y 16 ya en develop) (PAN-10, PAN-1 a 9, PAN-11 a 15 y 19 ✓) |
-| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | PLA-19 "SoloKey develop" en Windows, PLA-20 aviso si se perdió la config de la 1.x, PLA-22 guardia de KGP, PLA-21 WorkManager propio (dueño 2026-12-02); PLA-15, 16, 9 y 18 (`nsd`) ✓; PLA-17 ✓ falta el dueño, con PLA-19; PLA-11 en espera |
-| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (PAN-12 de C ✓, E lo revisa); CAL-8 y CAL-9 (dueño 2026-11-30, fuera del corte salvo CAL-1); SEC-013 a 018 esperan carril (E.md §Necesita) (CAL-6 ✓ 2026-12-02, SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |
+| C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-16 a 18 (primer uso, formulario, sin tarjetas en el resto; DIS-15 y 16 ya en develop), luego SEC-016, SEC-011 y 018 (tras D) y SEC-013, 010 y 015 (tras A), dueño 2026-12-02 (PAN-10, PAN-1 a 9, PAN-11 a 15 y 19 ✓) |
+| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | SEC-017, SEC-011, SEC-018, SEC-010 (dueño 2026-12-02, entran al corte); luego PLA-19 "SoloKey develop" en Windows, PLA-20 aviso si se perdió la config de la 1.x, PLA-22 guardia de KGP, PLA-21 WorkManager propio (dueño 2026-12-02); PLA-15, 16, 9 y 18 (`nsd`) ✓; PLA-17 ✓ falta el dueño, con PLA-19; PLA-11 en espera |
+| E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (PAN-12 de C ✓, E lo revisa); CAL-8 y CAL-9 (dueño 2026-11-30, fuera del corte salvo CAL-1); revisar cada SEC al cerrarse (SEC-010, 011 y 013 a 018 aprobados en A, C y D, 2026-12-02) (CAL-6 ✓ 2026-12-02, SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |
