@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -10,6 +9,7 @@ import 'package:path/path.dart' as p;
 
 import '../../app/desktop_window.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/load_app_l10n.dart';
 import '../infrastructure/vault/data_location.dart';
 import 'notification_navigation.dart';
 import 'rotation_schedule.dart';
@@ -18,15 +18,8 @@ import 'rotation_schedule.dart';
 
 const String _kChannelId = 'rotation_reminders';
 
-/// Loads localized notification strings WITHOUT a BuildContext (works in
-/// background isolates) by resolving the system locale to a supported one.
-Future<AppLocalizations> _loadNotifL10n() {
-  final lang = ui.PlatformDispatcher.instance.locale.languageCode;
-  final supported = AppLocalizations.supportedLocales.any(
-    (l) => l.languageCode == lang,
-  );
-  return AppLocalizations.delegate.load(Locale(supported ? lang : 'en'));
-}
+/// Textos de los avisos sin BuildContext: el idioma de Ajustes manda (PLA-17: el aviso salía en el de Windows).
+Future<AppLocalizations> _loadNotifL10n() => loadAppL10n();
 
 bool get _isDesktop =>
     !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
@@ -36,9 +29,16 @@ bool get _isWindows => !kIsWeb && Platform.isWindows;
 // PLA-17: avisos de Windows con flutter_local_notifications (antes local_notifier, que fijaba el AUMID con
 // su appName y creaba un acceso directo que nunca corregia, PLA-12). El AUMID es el del runner (main.cpp) y
 // el del acceso del instalador. El GUID es el activador COM del toque: fijo, porque va al registro
-// (HKCU\Software\Classes\AppUserModelId\<aumid>, CustomActivator) y el desinstalador lo borra.
-const String _kWindowsAumid = 'com.angelezequiel.solokey';
-const String _kWindowsActivatorGuid = '83b37c09-441c-4fac-a098-7efee4487cb0';
+// (HKCU\Software\Classes\AppUserModelId\<aumid>, CustomActivator) y el desinstalador lo borra. El
+// instalador registra ademas el .exe como servidor de ese activador (CLSID\{guid}\LocalServer32): tocar un
+// aviso con la app cerrada la abre.
+// Con datos aislados (E2E, nunca en release) van otro AUMID y otro GUID: el plugin reescribe su registro en
+// cada arranque y una prueba no debe dejar el de la app instalada apuntando al icono de un build de prueba.
+String get _kWindowsAumid =>
+    isIsolatedDataDir ? 'com.angelezequiel.solokey.e2e' : 'com.angelezequiel.solokey';
+String get _kWindowsActivatorGuid => isIsolatedDataDir
+    ? 'c0a1e2e5-7d3b-4c8e-9f21-5b6a0d4e2e2e'
+    : '83b37c09-441c-4fac-a098-7efee4487cb0';
 
 /// Icono del aviso en Windows: el logo que va en los assets, junto al .exe.
 String? _windowsIconPath() {

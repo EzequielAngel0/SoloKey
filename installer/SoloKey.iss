@@ -22,6 +22,8 @@
 #define MyAppPublisher "Angel Ezequiel Barbosa Lomeli"
 #define MyAppExeName "SoloKey.exe"
 #define MyAppId "com.angelezequiel.solokey"
+; Activador COM de los avisos (PLA-17): _kWindowsActivatorGuid de lib/core/services/notification_service.dart.
+#define MyActivatorGuid "83b37c09-441c-4fac-a098-7efee4487cb0"
 
 [Setup]
 AppId={{8570E795-279E-4AB7-89D1-3427F181D82F}
@@ -77,6 +79,10 @@ Type: files; Name: "{userprograms}\{#MyAppName}.lnk"
 [Registry]
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#MyAppId}"; Flags: uninsdeletekey dontcreatekey
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\{#MyAppId}"; Flags: uninsdeletekey dontcreatekey
+; Tocar un aviso con la app cerrada: Windows arranca el .exe como servidor COM del activador (el mismo GUID que
+; _kWindowsActivatorGuid de notification_service.dart) y la app, al iniciar, recibe el toque.
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#MyActivatorGuid}}"; ValueType: string; ValueName: ""; ValueData: "{#MyAppName}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{{#MyActivatorGuid}}\LocalServer32"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"""; Flags: uninsdeletekey
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppId}"
