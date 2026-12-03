@@ -6,6 +6,8 @@ use crate::error::CoreError;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FailureCode {
     WrongPassword,
+    /// Demasiados intentos fallidos: hay que esperar (SEC-015). `vault_attempts` dice cuanto.
+    LockedOut,
     NotFound,
     AlreadyExists,
     NewerFormat,
@@ -45,6 +47,7 @@ impl From<CoreError> for CoreFailure {
     fn from(e: CoreError) -> Self {
         let code = match &e {
             CoreError::WrongPassword => FailureCode::WrongPassword,
+            CoreError::LockedOut => FailureCode::LockedOut,
             CoreError::NotFound => FailureCode::NotFound,
             CoreError::AlreadyExists => FailureCode::AlreadyExists,
             CoreError::NewerFormat => FailureCode::NewerFormat,

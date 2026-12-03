@@ -146,6 +146,12 @@ try {
   Write-Host "[test] biometria_test.dart (SEC-010 y 013, solo la carpeta aislada)" -ForegroundColor Cyan
   if ((Invoke-E2e integration_test/biometria_test.dart @('--dart-define=E2E_ALLOW_WIPE=1', $aislado)) -ne 0) { $failed = $true }
 
+  Stop-SoloKey
+  Write-Host "[test] intentos_test.dart (SEC-015, solo la carpeta aislada)" -ForegroundColor Cyan
+  & flutter test integration_test/intentos_test.dart -d windows `
+      --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso"
+  if ($LASTEXITCODE -ne 0) { $failed = $true }
+
   if (-not $SkipDestructive) {
     Stop-SoloKey
     Write-Host "[test] letra_200_test.dart (CAL-1: letra al 200%, dos temas, es y en)" -ForegroundColor Cyan

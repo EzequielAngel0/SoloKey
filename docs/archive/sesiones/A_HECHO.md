@@ -5,6 +5,7 @@ Lo terminado del carril A ([`../../sesiones/A.md`](../../sesiones/A.md)), una o 
 
 | ID | Qué | Fecha | Verificado |
 |---|---|---|---|
+| SEC-015 | Intentos fallidos y plazo en el núcleo (`attempts.rs`): cuenta en el archivo `intentos` antes de Argon2id, plazo con reloj monótono, `lockedOut` sin derivar; fuera `brute_force_guard.dart` | 2026-12-03 | cargo test (rojo con el contador vacío), clippy y fmt; analyze 0; flutter test; E2E `intentos_test` en Windows |
 | SEC-013 y SEC-010 | La DEK no sale del núcleo: biometría, autofill y desbloqueo por WiFi abren con envolturas por uso (`wrap_key`, `vault_open_wrapped`); la llave de la biometría va a `BiometricKeyStore` (D la pasa a la llave del sistema) | 2026-12-02 | cargo test, clippy y fmt; rojo con el mismo AAD en los dos usos; analyze 0; flutter test; E2E `biometria_test` y `sync_v2_test` en Windows |
 | RUSTSEC-2026-0626 | `snow` 0.9.6 a `=0.10.2` sin funciones por defecto (solo ChaChaPoly, SHA-256 y Curve25519); la sync no reintenta el saludo tras un error | 2026-12-02 | cargo test, clippy y fmt; fuzz `sync_trama`, `sync_mensaje` y `sync_converge` 120 s; `cargo tree` sin `ring` |
 | SEC-016 | La copia previa de la migración ya no guarda el código de recuperación de la v1: el núcleo solo copia `V1_BACKUP_KEYS` del almacén seguro (C suma el aviso y el botón para borrarla) | 2026-12-02 | cargo test; `la_copia_no_lleva_el_codigo_de_recuperacion_viejo` en rojo sin el filtro (copiaba recuperación y hasta `bio_master_key`) |

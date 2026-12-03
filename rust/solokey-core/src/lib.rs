@@ -4,6 +4,7 @@
 //! vive en tipos que se ponen a cero al soltarse (`Zeroizing`).
 
 pub mod api;
+pub mod attempts;
 pub mod backup;
 pub mod crypto;
 pub mod error;

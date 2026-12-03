@@ -11,6 +11,7 @@ use flutter_rust_bridge::frb;
 use zeroize::Zeroizing;
 
 use crate::api::error::CoreFailure;
+use crate::attempts;
 use crate::crypto::KdfParams;
 use crate::error::CoreError;
 use crate::migrate_v1::{self, V1Location};
@@ -104,6 +105,17 @@ pub struct WrappedKey {
     pub key: Vec<u8>,
 }
 
+/// Intentos fallidos de la maestra (SEC-015): la cuenta y el plazo viven en el nucleo, con reloj monotono.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct VaultAttempts {
+    /// Fallos seguidos desde la ultima apertura buena.
+    pub failed: u32,
+    /// Fallos que quedan antes del primer plazo (0 si ya hay castigo).
+    pub free_left: u32,
+    /// Lo que falta del plazo, en milisegundos (0 si se puede intentar).
+    pub lockout_remaining_ms: u64,
+}
+
 /// Una boveda recien creada y su codigo de recuperacion (mostrarlo una vez).
 #[frb(non_opaque)]
 pub struct CreatedVault {
@@ -146,16 +158,30 @@ pub fn vault_create(
 ) -> Result<CreatedVault, CoreFailure> {
     let password = Zeroizing::new(password);
     let (v, code) = Vault::create(&path(&data_dir), &password, kdf.into())?;
+    attempts::global().reset(Path::new(&data_dir))?;
     Ok(CreatedVault {
         vault: handle(v),
         recovery_code: code.as_str().to_owned(),
     })
 }
 
-/// Abre con la maestra (`utf8.encode` de lo tecleado).
+/// Abre con la maestra (`utf8.encode` de lo tecleado). Con demasiados fallos, `lockedOut` sin probarla (SEC-015).
 pub fn vault_open(data_dir: String, password: Vec<u8>) -> Result<VaultHandle, CoreFailure> {
     let password = Zeroizing::new(password);
-    Ok(handle(Vault::open(&path(&data_dir), &password)?))
+    let v = attempts::global().guarded(Path::new(&data_dir), std::time::Instant::now, || {
+        Vault::open(&path(&data_dir), &password)
+    })?;
+    Ok(handle(v))
+}
+
+/// Fallos de la maestra y plazo restante (SEC-015), para la pantalla de desbloqueo y el borrado tras N fallos.
+pub fn vault_attempts(data_dir: String) -> VaultAttempts {
+    let a = attempts::global().state(Path::new(&data_dir), std::time::Instant::now());
+    VaultAttempts {
+        failed: a.failed,
+        free_left: attempts::FREE_ATTEMPTS.saturating_sub(a.failed),
+        lockout_remaining_ms: u64::try_from(a.lockout_remaining.as_millis()).unwrap_or(u64::MAX),
+    }
 }
 
 /// Abre con una envoltura de `VaultHandle::wrap_key` (biometria o desbloqueo remoto). La DEK no cruza el puente.
@@ -166,12 +192,12 @@ pub fn vault_open_wrapped(
     key: Vec<u8>,
 ) -> Result<VaultHandle, CoreFailure> {
     let key = Zeroizing::new(key);
-    Ok(handle(Vault::open_wrapped(
-        &path(&data_dir),
-        purpose,
-        &wrapped,
-        &key,
-    )?))
+    let v = Vault::open_wrapped(&path(&data_dir), purpose, &wrapped, &key)?;
+    // Abrir con el celular emparejado prueba que es el dueno: borra la cuenta, como hacia la v1. La biometria no.
+    if purpose == WrapPurpose::RemoteUnlock {
+        attempts::global().reset(Path::new(&data_dir))?;
+    }
+    Ok(handle(v))
 }
 
 /// Abre con el codigo de recuperacion y pone una maestra nueva.
@@ -182,12 +208,9 @@ pub fn vault_recover(
     kdf: KdfConfig,
 ) -> Result<VaultHandle, CoreFailure> {
     let (code, new_password) = (Zeroizing::new(recovery_code), Zeroizing::new(new_password));
-    Ok(handle(Vault::recover(
-        &path(&data_dir),
-        &code,
-        &new_password,
-        kdf.into(),
-    )?))
+    let v = Vault::recover(&path(&data_dir), &code, &new_password, kdf.into())?;
+    attempts::global().reset(Path::new(&data_dir))?;
+    Ok(handle(v))
 }
 
 /// Comprueba el codigo de recuperacion sin cambiar nada; `wrongPassword` si no sirve, `noRecovery` si no hay.
@@ -198,7 +221,8 @@ pub fn vault_check_recovery(data_dir: String, recovery_code: String) -> Result<(
 
 /// Borra la boveda del directorio (el archivo y sus diarios).
 pub fn vault_wipe(data_dir: String) -> Result<(), CoreFailure> {
-    Ok(vault::wipe(&path(&data_dir))?)
+    vault::wipe(&path(&data_dir))?;
+    Ok(attempts::global().reset(Path::new(&data_dir))?)
 }
 
 /// Migra la v1 a `data_dir`. Ver `migrate_v1::migrate`.
@@ -218,14 +242,17 @@ pub fn migrate_from_v1(
         secure_files_dir: PathBuf::from(v1_secure_files_dir),
     };
     let backup: BTreeMap<String, String> = secure_storage_backup.into_iter().collect();
-    let r = migrate_v1::migrate(
-        &src,
-        &master_key_config_json,
-        &backup,
-        &password,
-        &path(&data_dir),
-        Path::new(&backup_dir),
-    )?;
+    // La maestra de la v1 tambien cuenta: sin esto, un equipo sin migrar se saltaria el plazo (SEC-015).
+    let r = attempts::global().guarded(Path::new(&data_dir), std::time::Instant::now, || {
+        migrate_v1::migrate(
+            &src,
+            &master_key_config_json,
+            &backup,
+            &password,
+            &path(&data_dir),
+            Path::new(&backup_dir),
+        )
+    })?;
     Ok(MigrationSummary {
         credentials: r.credentials as u32,
         folders: r.folders as u32,
@@ -365,5 +392,88 @@ impl VaultHandle {
         f: impl FnOnce(&mut Vault) -> Result<T, CoreError>,
     ) -> Result<T, CoreFailure> {
         self.with(f)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::api::error::FailureCode;
+
+    fn fast() -> KdfConfig {
+        KdfConfig {
+            memory_kib: 64,
+            iterations: 1,
+            parallelism: 1,
+        }
+    }
+
+    fn code<T>(r: Result<T, CoreFailure>) -> Option<FailureCode> {
+        r.err().map(|e| e.code)
+    }
+
+    /// SEC-015 por la API que llama Flutter: tras 5 fallos ni la maestra buena abre hasta que pase el plazo, y el
+    /// plazo no lo decide Dart.
+    #[test]
+    fn vault_open_cuenta_los_fallos_y_bloquea() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().to_string_lossy().into_owned();
+        let created = vault_create(dir.clone(), b"buena".to_vec(), fast()).unwrap();
+        created.vault.close();
+        for i in 1..=4 {
+            assert_eq!(
+                code(vault_open(dir.clone(), b"mala".to_vec())),
+                Some(FailureCode::WrongPassword)
+            );
+            let a = vault_attempts(dir.clone());
+            assert_eq!(
+                (a.failed, a.free_left, a.lockout_remaining_ms),
+                (i, 4 - i, 0)
+            );
+        }
+        assert_eq!(
+            code(vault_open(dir.clone(), b"mala".to_vec())),
+            Some(FailureCode::WrongPassword)
+        );
+        let a = vault_attempts(dir.clone());
+        assert_eq!((a.failed, a.free_left), (5, 0));
+        assert!(a.lockout_remaining_ms > 0 && a.lockout_remaining_ms <= 15_000);
+        assert_eq!(
+            code(vault_open(dir.clone(), b"buena".to_vec())),
+            Some(FailureCode::LockedOut)
+        );
+
+        // Borrar la boveda borra la cuenta: la nueva abre a la primera.
+        vault_wipe(dir.clone()).unwrap();
+        assert_eq!(vault_attempts(dir.clone()).failed, 0);
+        vault_create(dir.clone(), b"otra".to_vec(), fast())
+            .unwrap()
+            .vault
+            .close();
+        assert!(vault_open(dir.clone(), b"otra".to_vec()).unwrap().is_open());
+    }
+
+    /// El desbloqueo con el celular borra la cuenta (como en la v1); la biometria no.
+    #[test]
+    fn el_celular_borra_la_cuenta_y_la_biometria_no() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().to_string_lossy().into_owned();
+        let v = vault_create(dir.clone(), b"buena".to_vec(), fast())
+            .unwrap()
+            .vault;
+        let bio = v.wrap_key(WrapPurpose::Biometric).unwrap();
+        let duk = v.wrap_key(WrapPurpose::RemoteUnlock).unwrap();
+        v.close();
+        for _ in 0..2 {
+            let _ = vault_open(dir.clone(), b"mala".to_vec());
+        }
+        vault_open_wrapped(dir.clone(), WrapPurpose::Biometric, bio.wrapped, bio.key)
+            .unwrap()
+            .close();
+        assert_eq!(vault_attempts(dir.clone()).failed, 2);
+        vault_open_wrapped(dir.clone(), WrapPurpose::RemoteUnlock, duk.wrapped, duk.key)
+            .unwrap()
+            .close();
+        assert_eq!(vault_attempts(dir.clone()).failed, 0);
     }
 }
