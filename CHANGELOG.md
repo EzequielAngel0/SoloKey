@@ -23,6 +23,29 @@ versión viven en la página de Releases de GitHub.
   Con SEC-011 de D, SEC-018 queda cerrado. E2E:
   `vault_e2e_test` revela la contraseña en el detalle (en Windows, la ventana fuera de las capturas), la oculta (vuelve), la
   revela otra vez y al pasar a otra entrada se suelta sola; el QR del autenticador la saca y al cerrarlo vuelve.
+- **CAL-1 cerrado, letra al 200 % en cada pantalla (2026-12-03)**: E revisó `letra_200_test.dart` tras PAN-12 de C: pasa
+  por 31 pantallas con `RevisionLetraYTemas` (letra x2, claro y oscuro, español e inglés, datos largos), del primer uso a
+  Sincronización, respaldo, importar y archivos seguros. Sus estados de error quedan propuestos en `docs/sesiones/E.md`.
+
+- **CAL-8, E2E de lo que protege sin verse (2026-12-03)**: `integration_test/seguridad_e2e_test.dart` crea una bóveda,
+  copia el usuario de una fila (mismo `ClipboardService.copySecure` que la contraseña) y lee el portapapeles del
+  sistema: se borra en el acto al bloquear a mano aunque falten 120 s, se borra a los 10 s y no antes de 8, y sin tocar
+  nada el bloqueo por inactividad llega al minuto (no antes de 50 s) y borra lo copiado. En `run_integration_tests.ps1`,
+  `e2e-windows` y `e2e-android`. Verde en Windows y en Android (emulador de Podman); rojo visto quitando el `clearNow`
+  de `lock()`, el temporizador de `copySecure` y los dos temporizadores de inactividad (`AutoLockManager` y
+  `AppLifecycleObserver`; con uno solo apagado, el otro bloquea igual). Sin hallazgos: la app cumple las tres.
+
+- **CAL-9, canario de secretos en los logs de las E2E (2026-12-02)**: `tool/canario.dart` lee los secretos de
+  `integration_test/support/secretos_e2e.dart` (un `const` por línea; las E2E los usan de ahí) y las maestras de
+  `vectores/v1/vectores.json`, y los busca en los logs tal cual, escapados en JSON y, con acentos, por su tramo ASCII más
+  largo (la ñ mal decodificada no lo esconde); lee UTF-8 y UTF-16 (el `Tee-Object` de PowerShell 5.1). Si sale alguno:
+  salida 1 con nombre, archivo y línea, nunca el valor. Corre al final de `run_integration_tests.ps1` (que ahora guarda
+  la salida en `%TEMP%\solokey-e2e-<fecha>.log`), de `tool\build.ps1 -E2e` (logcat de cada archivo y salida de
+  `flutter test`, siempre en `<Salida>`; el código de `flutter test` ya no se pierde tras el `tee`) y de los jobs
+  `e2e-windows` (los pasos van en bash con `tee`) y `e2e-android` (el código pasa por `rc.txt`: el runner usa `sh` sin
+  pipefail). Rojo visto con un `debugPrint` de la maestra en `main`: en Windows marca `maestraVaultE2e` en su línea; en
+  Android (emulador de Podman) en la salida de `flutter test` (el logcat no trae los `debugPrint` de Dart; queda para lo nativo y el núcleo).
+
 - **SEC-011 y SEC-018, lo copiado como sensible y la ventana de Windows fuera de las capturas (2026-12-02)**: todo lo que
   copia `ClipboardService` pasa por `SensitiveClipboard` (`lib/app/sensitive_clipboard.dart`, canal `com.solokey/clipboard`):
   en Android 13+ con `ClipDescription.EXTRA_IS_SENSITIVE` (`SensitiveClipboardHandler.kt`, sin vista previa del texto) y en
@@ -656,6 +679,9 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **El canario no veía `intentos_test` (2026-12-03)**: entró con un `flutter test` suelto en el runner y sin `tee` en
+  `e2e-windows`; ahora pasa por `Invoke-E2e` y por `e2e-windows.log` como las demás. La regla queda en `PRUEBAS.md`.
+
 - **CAL-6, el flake de escribir en las E2E (2026-12-02)**: en `integration_test` no hay teclado de prueba registrado y
   `enterText` manda el texto con el cliente `-1`, que el framework entrega a la conexión de teclado abierta; sin conexión
   (el foco se fue y volvió al mismo campo, y `showKeyboard` no la reabre porque `binding.focusedEditable` no cambió) o con
@@ -833,6 +859,15 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **SEC-015, los intentos fallidos de la maestra se cuentan en el núcleo (2026-12-03)**: módulo `attempts.rs`.
+  `vault_open` y `migrate_from_v1` cuentan el fallo antes de Argon2id (matar la app a media derivación no lo borra),
+  bajo un candado, y con plazo devuelven `lockedOut` sin probar la maestra. La cuenta va en el archivo `intentos` junto
+  a la bóveda; el plazo, en memoria con reloj monótono: atrasar la hora del sistema ya no lo acorta y reiniciar la app
+  lo empieza de nuevo entero. Mismo calendario que la v1 (4 libres, 15 s que se doblan, tope 15 min). Lo borran crear,
+  borrar o recuperar la bóveda y el desbloqueo con el celular; la biometría no. `vault_attempts` da fallos, libres y
+  plazo a la pantalla y al borrado tras N fallos (el umbral sigue en Ajustes). Fuera `brute_force_guard.dart` y su
+  prueba; las llaves `bf_*` se borran al abrir. Pruebas: 7 en `attempts.rs` (rojas con el contador sin cuenta ni
+  plazo), 2 en `api/vault.rs` y la E2E nueva `intentos_test`.
 - **SEC-013 y SEC-010 (parte de A), la clave de la bóveda ya no sale del núcleo (2026-12-02)**: fuera
   `VaultHandle.key_copy`, `vault_open_with_key` y `SessionManager.keyCopy`. El núcleo envuelve la DEK con una llave
   nueva de 32 bytes por uso (`VaultHandle.wrap_key(WrapPurpose)`, AAD `solokey:v2:dek:bio|duk:<vault_id>`) y abre con

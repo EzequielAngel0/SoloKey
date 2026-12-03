@@ -94,6 +94,24 @@ Write-Host "[backup] snapshot en $backup" -ForegroundColor Cyan
 $manifest | Format-Table idx, kind, existedBefore, sha256, source -AutoSize
 
 # --- 3) Correr los tests (UN archivo por invocacion en Windows) ----------------
+# CAL-9: toda la salida de flutter test (donde llegan los debugPrint de la app) va tambien a $log, y al final
+# tool/canario.dart busca ahi los secretos de la prueba; si sale alguno, la corrida es roja.
+$log = Join-Path $env:TEMP "solokey-e2e-$stamp.log"
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+function Invoke-E2e([string]$Archivo, [string[]]$Defines) {
+  # El stderr de un nativo con 'Stop' es fatal en PowerShell 5.1: aqui solo cuenta la salida.
+  $antes = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    & flutter test $Archivo -d windows @Defines 2>&1 | ForEach-Object { "$_" } |
+      Tee-Object -FilePath $log -Append | Out-Host
+    return $LASTEXITCODE
+  } finally { $ErrorActionPreference = $antes }
+}
+$aislado = "--dart-define=SOLOKEY_DATA_DIR=$iso"
+$vectores = "--dart-define=SOLOKEY_V1_VECTORS=$(Join-Path $repo 'vectores\v1')"
+$destructivo = @('--dart-define=TEST_DISABLE_BIOMETRIC=1', '--dart-define=E2E_ALLOW_WIPE=1', $aislado)
+
 $failed = $false
 $restoreErrors = @('no se llego a restaurar')
 try {
@@ -105,57 +123,54 @@ try {
     for ($i = 1; $i -le $Veces; $i++) {
       Stop-SoloKey
       Write-Host "[test] $archivo (corrida $i/$Veces)" -ForegroundColor Cyan
-      & flutter test $archivo -d windows `
-          --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso" `
-          "--dart-define=SOLOKEY_V1_VECTORS=$(Join-Path $repo 'vectores\v1')"
-      if ($LASTEXITCODE -eq 0) { $verdes++ } else { $failed = $true }
+      if ((Invoke-E2e $archivo ($destructivo + $vectores)) -eq 0) { $verdes++ } else { $failed = $true }
     }
     Write-Host "[test] $archivo`: $verdes de $Veces verdes" -ForegroundColor Cyan
   } else {
   Write-Host "[test] app_boot_test.dart (no destructivo)" -ForegroundColor Cyan
-  & flutter test integration_test/app_boot_test.dart -d windows "--dart-define=SOLOKEY_DATA_DIR=$iso"
-  if ($LASTEXITCODE -ne 0) { $failed = $true }
+  if ((Invoke-E2e integration_test/app_boot_test.dart @($aislado)) -ne 0) { $failed = $true }
 
   Stop-SoloKey
   Write-Host "[test] captura_test.dart (SEC-018, no toca la boveda)" -ForegroundColor Cyan
-  & flutter test integration_test/captura_test.dart -d windows "--dart-define=SOLOKEY_DATA_DIR=$iso"
-  if ($LASTEXITCODE -ne 0) { $failed = $true }
+  if ((Invoke-E2e integration_test/captura_test.dart @($aislado)) -ne 0) { $failed = $true }
 
   Stop-SoloKey
   Write-Host "[test] migracion_v1_test.dart (solo la carpeta aislada)" -ForegroundColor Cyan
-  & flutter test integration_test/migracion_v1_test.dart -d windows `
-      --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso" `
-      "--dart-define=SOLOKEY_V1_VECTORS=$(Join-Path $repo 'vectores\v1')"
-  if ($LASTEXITCODE -ne 0) { $failed = $true }
+  if ((Invoke-E2e integration_test/migracion_v1_test.dart @('--dart-define=E2E_ALLOW_WIPE=1', $aislado, $vectores)) -ne 0) { $failed = $true }
 
   Stop-SoloKey
   Write-Host "[test] sync_v2_test.dart (solo la carpeta aislada y loopback)" -ForegroundColor Cyan
-  & flutter test integration_test/sync_v2_test.dart -d windows `
-      --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso"
-  if ($LASTEXITCODE -ne 0) { $failed = $true }
+  if ((Invoke-E2e integration_test/sync_v2_test.dart @('--dart-define=E2E_ALLOW_WIPE=1', $aislado)) -ne 0) { $failed = $true }
 
   Stop-SoloKey
   Write-Host "[test] biometria_test.dart (SEC-010 y 013, solo la carpeta aislada)" -ForegroundColor Cyan
-  & flutter test integration_test/biometria_test.dart -d windows `
-      --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso"
-  if ($LASTEXITCODE -ne 0) { $failed = $true }
+  if ((Invoke-E2e integration_test/biometria_test.dart @('--dart-define=E2E_ALLOW_WIPE=1', $aislado)) -ne 0) { $failed = $true }
+
+  Stop-SoloKey
+  Write-Host "[test] intentos_test.dart (SEC-015, solo la carpeta aislada)" -ForegroundColor Cyan
+  if ((Invoke-E2e integration_test/intentos_test.dart @('--dart-define=E2E_ALLOW_WIPE=1', $aislado)) -ne 0) { $failed = $true }
 
   if (-not $SkipDestructive) {
     Stop-SoloKey
     Write-Host "[test] letra_200_test.dart (CAL-1: letra al 200%, dos temas, es y en)" -ForegroundColor Cyan
-    & flutter test integration_test/letra_200_test.dart -d windows `
-        --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso"
-    if ($LASTEXITCODE -ne 0) { $failed = $true }
+    if ((Invoke-E2e integration_test/letra_200_test.dart $destructivo) -ne 0) { $failed = $true }
+
+    Stop-SoloKey
+    Write-Host "[test] seguridad_e2e_test.dart (CAL-8: portapapeles y bloqueo por inactividad, unos 2 min)" -ForegroundColor Cyan
+    if ((Invoke-E2e integration_test/seguridad_e2e_test.dart $destructivo) -ne 0) { $failed = $true }
 
     foreach ($run in 1, 2) {
       Stop-SoloKey
       Write-Host "[test] vault_e2e_test.dart (destructivo, corrida $run/2)" -ForegroundColor Cyan
-      & flutter test integration_test/vault_e2e_test.dart -d windows `
-          --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso"
-      if ($LASTEXITCODE -ne 0) { $failed = $true; break }
+      if ((Invoke-E2e integration_test/vault_e2e_test.dart $destructivo) -ne 0) { $failed = $true; break }
     }
   }
   }
+
+  # CAL-9: los secretos de la prueba no salen en la salida (da el nombre, no el valor).
+  Write-Host "[canario] buscando los secretos de la prueba en $log" -ForegroundColor Cyan
+  & dart (Join-Path $repo 'tool\canario.dart') $log
+  if ($LASTEXITCODE -ne 0) { $failed = $true }
 }
 finally {
   Pop-Location

@@ -18,6 +18,7 @@ import 'package:solokey/shared/widgets/kit/kit.dart';
 import 'package:solokey/main.dart' as app;
 
 import 'support/e2e_helpers.dart';
+import 'support/secretos_e2e.dart';
 
 /// PAN-15: tableta y plegable. Con más de 720 de ancho Android usa el diseño de escritorio
 /// (`ResponsiveLayout.isDesktop`): barra lateral, lista y detalle lado a lado. En el mismo emulador de las E2E
@@ -31,7 +32,7 @@ import 'support/e2e_helpers.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  const maestra = 'Una-contrasena-maestra-larga#2026-para-tableta';
+  const maestra = maestraTableta;
 
   testWidgets(
     'tableta y plegable: diseño de escritorio en Android sin desbordes',
@@ -182,7 +183,7 @@ Future<List<String>> _sembrar(WidgetTester tester) async {
       id: 'tab-totp',
       type: CredentialType.totp,
       title: 'Cuenta de desarrollo con verificacion en dos pasos',
-      password: 'JBSWY3DPEHPK3PXP', // semilla pública del RFC
+      password: semillaTotp, // semilla pública del RFC
       createdAt: ahora,
       updatedAt: ahora,
     ),

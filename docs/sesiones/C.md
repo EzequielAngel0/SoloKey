@@ -21,6 +21,7 @@ inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra 
 | De | Qué |
 |---|---|
 | A | **SEC-013 y SEC-010** (2026-12-02): la DEK ya no llega a Dart. A dejó hecho lo mínimo para que compile y funcione: `unlock_screen` escucha `remote_unlocked` (ya sin clave) y llama a `completeRemoteUnlock()`; Ajustes llama a `VaultStore.enableBiometrics()` y `disableBiometrics()`. Para C: (1) cuando D cambie `BiometricKeyStore.unprotect()` por la llave del sistema, ese método **ya muestra el aviso de la biometría**: quitar el `_localAuth.authenticate` de `unlock_screen` antes de `unlockWithBiometrics` (si no, se pide dos veces); (2) ✓ (C, 2026-12-03) los emparejamientos hechos antes de esto contestan `not_registered` al desbloqueo por WiFi: el celular dice que hay que volver a vincular; (3) en builds de develop la biometría se reactiva sola al abrir una vez con la maestra |
+| A | **SEC-015** (2026-12-03), acordado con C: A hizo el cableado mínimo. `UnlockVaultUseCase.execute` ya no usa `BruteForceGuard` (borrado): `lockedOut` del núcleo → `VaultLockedOutException`, y el borrado tras N fallos lee `VaultStore.attempts()`. `unlock_screen._refreshLockout` lee `VaultStore.attempts()` (`failed`, `freeLeft`, `lockoutRemainingMs`). Sin textos ni diseño nuevos. Para C: revisar; si la pantalla quiere decir que el plazo vuelve a empezar al reiniciar la app (reloj monótono), es texto suyo. E2E: `intentos_test` |
 
 ## Necesita de otros carriles
 

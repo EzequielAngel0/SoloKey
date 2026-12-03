@@ -144,13 +144,19 @@ for s in window_animation_scale transition_animation_scale animator_duration_sca
 # conteste. flutter test desinstala la app al acabar cada archivo, asi que va uno por uno: antes
 # de cada uno se instala con -g (permisos concedidos) y flutter test reinstala encima sin perderlos.
 flutter build apk --debug --target-platform android-x64
-adb logcat -c
+# CAL-9: el logcat de cada archivo y la salida de flutter test se guardan siempre, y tool/canario.dart busca
+# en ellos los secretos de la prueba; si sale alguno, la corrida es roja (dice el nombre, no el valor).
 fallo=0
+: > "$SALIDA/logcat.txt"; : > "$SALIDA/flutter-test.txt"
 for f in __PRUEBAS__; do
   adb install -g build/app/outputs/flutter-apk/app-debug.apk > /dev/null
-  timeout 900 flutter test "$f" -d emulator-5554 --dart-define=E2E_ALLOW_WIPE=1 --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=SOLOKEY_DATA_DIR=e2e || fallo=1
+  adb logcat -c
+  { timeout 900 flutter test "$f" -d emulator-5554 --dart-define=E2E_ALLOW_WIPE=1 --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=SOLOKEY_DATA_DIR=e2e 2>&1; echo $? > /tmp/rc; } | tee -a "$SALIDA/flutter-test.txt"
+  [ "$(cat /tmp/rc)" = 0 ] || fallo=1
+  adb logcat -d >> "$SALIDA/logcat.txt" || { echo "no se pudo leer el logcat tras $f (el canario no lo revisa)"; fallo=1; }
 done
-if [ "$fallo" -ne 0 ]; then adb logcat -d > "$SALIDA/logcat.txt"; echo "logcat del emulador en <Salida>/logcat.txt"; exit 1; fi
+dart tool/canario.dart "$SALIDA/logcat.txt" "$SALIDA/flutter-test.txt" || fallo=1
+if [ "$fallo" -ne 0 ]; then echo "logcat del emulador y salida de flutter test en <Salida>"; exit 1; fi
 '@
   # Va dentro de bash: solo rutas y comodines.
   if ($Pruebas -notmatch '^[A-Za-z0-9_./* -]+$') { throw "-Pruebas no valido: $Pruebas" }

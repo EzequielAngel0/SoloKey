@@ -16,6 +16,8 @@ pub enum CoreError {
     Format,
     #[error("contrasena o clave incorrecta")]
     WrongPassword,
+    #[error("demasiados intentos fallidos: hay que esperar")]
+    LockedOut,
     #[error("la boveda no existe")]
     NotFound,
     #[error("ya existe una boveda en esa ruta")]

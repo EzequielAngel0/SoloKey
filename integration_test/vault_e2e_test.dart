@@ -50,6 +50,7 @@ import 'package:solokey/router/app_router.dart';
 import 'package:solokey/main.dart' as app;
 
 import 'support/e2e_helpers.dart';
+import 'support/secretos_e2e.dart';
 import 'support/fake_file_picker.dart';
 import 'support/sync_peers.dart';
 
@@ -74,7 +75,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   // 12+ chars, upper, digit and symbol → passes the master password rules.
-  const masterPassword = 'TestVault#2026';
+  const masterPassword = maestraVaultE2e;
 
   testWidgets(
     'first use in 3 steps → vault → lock → unlock with the field',
@@ -201,7 +202,7 @@ Future<void> _practiceFlow(
 
   // A wrong code says so and offers a new one; the right one goes in.
   await dueAndUnlock();
-  await _typeAndSubmit(tester, l.recoveryCodeTitle, 'AAAA-BBBB-CCCC');
+  await _typeAndSubmit(tester, l.recoveryCodeTitle, codigoRecuperacionMal);
   await waitFor(
     tester,
     find.text(l.recoveryPracticeWrong),
@@ -220,7 +221,7 @@ Future<void> _practiceFlow(
 
   // Lost it: a new one, shown once and confirmed; the old one stops working.
   await dueAndUnlock();
-  await _typeAndSubmit(tester, l.recoveryCodeTitle, 'AAAA-BBBB-CCCC');
+  await _typeAndSubmit(tester, l.recoveryCodeTitle, codigoRecuperacionMal);
   await waitFor(
     tester,
     find.text(l.recoveryPracticeNewCode),
@@ -284,7 +285,7 @@ Future<void> _vaultFlow(WidgetTester tester, AppLocalizations l) async {
       id: 'e2e-github',
       type: CredentialType.totp,
       title: 'GitHub',
-      password: 'JBSWY3DPEHPK3PXP', // public RFC test seed
+      password: semillaTotp, // public RFC test seed
       isFavorite: true,
       createdAt: now,
       updatedAt: now,
@@ -460,7 +461,7 @@ Future<void> _detailFlow(
       type: CredentialType.sshKey,
       title: 'Servidor',
       sshKeyMetadata: const SshKeyMetadata(
-        privateKey: 'e2e-private-key',
+        privateKey: llavePrivadaVault,
         publicKey: 'ssh-ed25519 AAAAE2E e2e@solokey',
       ),
       createdAt: now,
@@ -470,7 +471,7 @@ Future<void> _detailFlow(
   await _backToVault(tester);
   await _tapTarget(tester, inList(find.text('Servidor')));
   await waitFor(tester, inDetail(find.text('ssh-ed25519 AAAAE2E e2e@solokey')));
-  expect(inDetail(find.text('e2e-private-key')), findsNothing);
+  expect(inDetail(find.text(llavePrivadaVault)), findsNothing);
   await _tapTarget(
     tester,
     inDetail(find.byTooltip(l.detailCopyField(l.fieldPublicKey))),
@@ -586,7 +587,7 @@ Future<void> _formFlow(
   await _tapTarget(tester, pill(l.typeTotp));
   await Clipboard.setData(
     const ClipboardData(
-      text: 'otpauth://totp/Ejemplo:ana?secret=JBSWY3DPEHPK3PXP&issuer=Ejemplo',
+      text: 'otpauth://totp/Ejemplo:ana?secret=$semillaTotp&issuer=Ejemplo',
     ),
   );
   await _tapTarget(tester, inForm(find.text(l.formPasteTotp)));
@@ -598,7 +599,7 @@ Future<void> _formFlow(
   await _tapTarget(tester, inForm(find.text(l.formCreateCredential)));
   await _waitInList(tester, 'ana');
   expect(stored('ana').type, CredentialType.totp);
-  expect(stored('ana').password, 'JBSWY3DPEHPK3PXP');
+  expect(stored('ana').password, semillaTotp);
 
   // Leaving with unsaved changes asks first; "Discard" leaves.
   await _backToVault(tester);
@@ -788,7 +789,7 @@ Future<void> _securityFlow(
       id: 'e2e-antigua',
       type: CredentialType.password,
       title: 'Antigua',
-      password: 'Rio-Seco-Papel-77#',
+      password: claveAntigua,
       rotationInterval: 'monthly',
       createdAt: old,
       updatedAt: old,
@@ -1019,11 +1020,11 @@ Future<void> _dataFlow(
   await _tapFlowButton(tester, l.flowNext);
   await waitFor(tester, find.text(l.backupPasswordTitle));
   // The password twice: a typo would leave a backup nobody opens.
-  await _type(tester, l.settingsBackupPassword, 'respaldo e2e');
-  await _type(tester, l.backupPasswordRepeat, 'respaldo e3e');
+  await _type(tester, l.settingsBackupPassword, claveRespaldo);
+  await _type(tester, l.backupPasswordRepeat, claveRespaldoMal);
   await _tapFlowButton(tester, l.backupCreate);
   await waitFor(tester, find.text(l.backupPasswordMismatch));
-  await _type(tester, l.backupPasswordRepeat, 'respaldo e2e');
+  await _type(tester, l.backupPasswordRepeat, claveRespaldo);
   await _tapFlowButton(tester, l.backupCreate);
   await waitFor(tester, find.text(l.backupDoneTitle));
   expect(find.text(l.transferSummary(total, folders)), findsOneWidget);
@@ -1052,7 +1053,7 @@ Future<void> _dataFlow(
   await _type(tester, l.transferBackupPasswordLabel, 'no es');
   await _tapFlowButton(tester, l.importChooseFile);
   await waitFor(tester, find.text(l.transferErrWrongPassword));
-  await _type(tester, l.transferBackupPasswordLabel, 'respaldo e2e');
+  await _type(tester, l.transferBackupPasswordLabel, claveRespaldo);
   await _tapFlowButton(tester, l.importChooseFile);
   await waitFor(tester, find.text(l.importWhatTitle));
   expect(find.text(l.importWhatSubtitle(total)), findsOneWidget);
@@ -1066,7 +1067,7 @@ Future<void> _dataFlow(
   // ── A CSV from another app, with a row it can't read ────────────────────
   const csv =
       'folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp\n'
-      ',,login,De otra app,,,0,https://otra.mx,ana,clave e2e,\n'
+      ',,login,De otra app,,,0,https://otra.mx,ana,$claveCsv,\n'
       ',,login,,,,0,,,,\n';
   picker.pickResult = pickedFile('otra.csv', utf8.encode(csv));
   await _tapTarget(tester, import);
@@ -1284,7 +1285,7 @@ Future<void> _syncFlow(
     final desk = await RawDesktop.start(
       deskVault,
       token: 'token-e2e',
-      unlockToken: base64Encode(List<int>.filled(32, 9)),
+      unlockToken: tokenDesbloqueoWifi,
     );
     addTearDown(desk.close);
     await pairing.pairWithPc(

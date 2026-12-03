@@ -9,7 +9,7 @@ import 'error.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `closed`, `handle`, `is_internal`, `path`, `with_vault`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_receiver_is_total_eq`, `assert_receiver_is_total_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`
 
 /// Si hay boveda v2 en `data_dir`.
 Future<VaultState> vaultState({required String dataDir}) =>
@@ -26,7 +26,7 @@ Future<CreatedVault> vaultCreate({
   kdf: kdf,
 );
 
-/// Abre con la maestra (`utf8.encode` de lo tecleado).
+/// Abre con la maestra (`utf8.encode` de lo tecleado). Con demasiados fallos, `lockedOut` sin probarla (SEC-015).
 Future<VaultHandle> vaultOpen({
   required String dataDir,
   required List<int> password,
@@ -34,6 +34,10 @@ Future<VaultHandle> vaultOpen({
   dataDir: dataDir,
   password: password,
 );
+
+/// Fallos de la maestra y plazo restante (SEC-015), para la pantalla de desbloqueo y el borrado tras N fallos.
+Future<VaultAttempts> vaultAttempts({required String dataDir}) =>
+    RustLib.instance.api.crateApiVaultVaultAttempts(dataDir: dataDir);
 
 /// Abre con una envoltura de `VaultHandle::wrap_key` (biometria o desbloqueo remoto). La DEK no cruza el puente.
 Future<VaultHandle> vaultOpenWrapped({
@@ -227,6 +231,37 @@ class MigrationSummary {
           files == other.files &&
           v1HadRecovery == other.v1HadRecovery &&
           backupDir == other.backupDir;
+}
+
+/// Intentos fallidos de la maestra (SEC-015): la cuenta y el plazo viven en el nucleo, con reloj monotono.
+class VaultAttempts {
+  /// Fallos seguidos desde la ultima apertura buena.
+  final int failed;
+
+  /// Fallos que quedan antes del primer plazo (0 si ya hay castigo).
+  final int freeLeft;
+
+  /// Lo que falta del plazo, en milisegundos (0 si se puede intentar).
+  final BigInt lockoutRemainingMs;
+
+  const VaultAttempts({
+    required this.failed,
+    required this.freeLeft,
+    required this.lockoutRemainingMs,
+  });
+
+  @override
+  int get hashCode =>
+      failed.hashCode ^ freeLeft.hashCode ^ lockoutRemainingMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VaultAttempts &&
+          runtimeType == other.runtimeType &&
+          failed == other.failed &&
+          freeLeft == other.freeLeft &&
+          lockoutRemainingMs == other.lockoutRemainingMs;
 }
 
 /// Un registro de la boveda. `data` es el JSON de la entidad.
