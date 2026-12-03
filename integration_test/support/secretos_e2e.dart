@@ -18,3 +18,4 @@ const semillaTotp = 'JBSWY3DPEHPK3PXP';
 const numeroCliente = '0012345678901234';
 const llavePrivadaVault = 'e2e-private-key';
 const llavePrivadaLetra200 = 'l200-private-key';
+const maestraSeguridad = 'Seguridad-Oculta#2026-e2e';

@@ -134,6 +134,10 @@ jobs:
         shell: bash
         run: flutter test integration_test/letra_200_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
 
+      - name: E2E seguridad_e2e_test (CAL-8, portapapeles y bloqueo por inactividad)
+        shell: bash
+        run: flutter test integration_test/seguridad_e2e_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
       - name: E2E vault_e2e_test (corrida 1 de 2)
         shell: bash
         run: flutter test integration_test/vault_e2e_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
