@@ -13,6 +13,7 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 | 1 | CAL-1 | E2E con la letra al 200% (Android `font_scale` 2.0; Windows escala de texto) y los dos temas, con datos largos, por pantalla | M | ◐ falta lo de PAN-12 de C (formulario, Seguridad, Sync, carpetas, respaldo e importar, archivos seguros); E revisa al cerrarlo | [ver](#cal-1) |
 | 2 | CAL-8 | E2E de lo de seguridad que no se ve: portapapeles que se borra, bloqueo por inactividad | M | ☐ (dueño 2026-11-30) | [ver](#cal-8) |
 | 3 | CAL-9 | Canario de secretos en los logs de las E2E | S | ☐ (dueño 2026-11-30) | [ver](#cal-9) |
+| 4 | CAL-7 | `tool\flakes.ps1`: los rojos del CI de `develop` agrupados por job, test y causa (`gh run list` + `--log-failed`) | S | ☐ (dueño 2026-12-02, fuera del corte) | |
 
 ## Necesita de otros carriles
 
@@ -29,7 +30,7 @@ Del repaso de amenazas (SEG-3, 2026-11-30); el detalle y el arreglo de cada uno,
 
 | ID | Qué | Para qué | Esf. |
 |---|---|---|---|
-| CAL-7 | `tool\flakes.ps1`: los rojos del CI de `develop` agrupados por job, test y causa (`gh run list` + `--log-failed`) | Saber qué E2E es frágil sin revisar corrida por corrida (el 2026-11-30, a mano: 9 de 40 rojos, casi todos `vault_e2e` en Android) | S |
+| | Nada | | |
 
 ## No reabre
 
