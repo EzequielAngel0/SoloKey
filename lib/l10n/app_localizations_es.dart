@@ -171,6 +171,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get unlockLockoutRestarts =>
+      'Si cierras SoloKey, la espera vuelve a empezar.';
+
+  @override
   String unlockRemoteFailed(String msg) {
     return 'Desbloqueo remoto fallido: $msg';
   }
@@ -2690,6 +2694,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get syncUnlockSent =>
       'Listo, se envió. La computadora debería desbloquearse.';
+
+  @override
+  String get syncUnlockRelink =>
+      'La computadora ya no reconoce este celular para desbloquearla. Quita el vínculo y vuelve a vincular con la computadora desbloqueada.';
+
+  @override
+  String get syncUnlockFailed =>
+      'La computadora no se desbloqueó. Escribe la contraseña maestra en ella.';
 
   @override
   String get syncAuthCancelled => 'Se canceló la huella.';

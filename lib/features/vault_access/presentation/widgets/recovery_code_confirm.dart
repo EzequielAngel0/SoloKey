@@ -6,6 +6,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/clipboard_countdown.dart';
 import '../../../../shared/widgets/kit/kit.dart';
 import '../../../../shared/widgets/single_copy_notice.dart';
+import '../../../../shared/widgets/capture_shield.dart';
 
 /// El código de recuperación a la vista una sola vez y la confirmación de uno
 /// de sus grupos, elegido al azar: lo usan el primer uso y la pantalla que
@@ -50,7 +51,10 @@ class _RecoveryCodeConfirmState extends State<RecoveryCodeConfirm> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      CaptureShield(active: true, child: _build(context));
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final p = context.palette;
     final t = Theme.of(context).textTheme;

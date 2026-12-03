@@ -56,7 +56,7 @@ Las pruebas de Rust están en `rust/solokey-core/` (`src/**` y `tests/**`); las 
 |---|---|---|---|---|
 | Otra app lee lo copiado | Se limpia a los N segundos y al bloquear la bóveda | ◐ Hecho en código (`ClipboardService`; `clearNow` al bloquear a mano y por inactividad) | `seguridad_e2e_test` (CAL-8, Windows y Android) | C + E |
 | El sistema muestra o guarda lo copiado | Android `EXTRA_IS_SENSITIVE`; Windows sin historial ni sync en la nube | ✗ Sin canal nativo (SEC-011) | ninguna | D + C |
-| Capturas y apps recientes | `FLAG_SECURE` y ocultar en segundo plano; en Windows, `WDA_EXCLUDEFROMCAPTURE` con un secreto a la vista | ◐ Android ✓ (`MainActivity.kt`, sigue a "ocultar en segundo plano"); Windows ✗ (**SEC-018**) | ninguna | D |
+| Capturas y apps recientes | `FLAG_SECURE` y ocultar en segundo plano; en Windows, `WDA_EXCLUDEFROMCAPTURE` con un secreto a la vista | ✓ Android (`MainActivity.kt`, sigue a "ocultar en segundo plano"); Windows con un secreto en claro a la vista (**SEC-018**: canal de D, `CaptureShield` de C) | `captura_test`, `vault_e2e_test` | D + C |
 
 ### Sync (Noise)
 

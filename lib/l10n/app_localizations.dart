@@ -387,6 +387,12 @@ abstract class AppLocalizations {
   /// **'Demasiados intentos. Reintenta en {time}.'**
   String unlockTooManyAttempts(String time);
 
+  /// No description provided for @unlockLockoutRestarts.
+  ///
+  /// In es, this message translates to:
+  /// **'Si cierras SoloKey, la espera vuelve a empezar.'**
+  String get unlockLockoutRestarts;
+
   /// No description provided for @unlockRemoteFailed.
   ///
   /// In es, this message translates to:
@@ -4592,6 +4598,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Listo, se envió. La computadora debería desbloquearse.'**
   String get syncUnlockSent;
+
+  /// No description provided for @syncUnlockRelink.
+  ///
+  /// In es, this message translates to:
+  /// **'La computadora ya no reconoce este celular para desbloquearla. Quita el vínculo y vuelve a vincular con la computadora desbloqueada.'**
+  String get syncUnlockRelink;
+
+  /// No description provided for @syncUnlockFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'La computadora no se desbloqueó. Escribe la contraseña maestra en ella.'**
+  String get syncUnlockFailed;
 
   /// No description provided for @syncAuthCancelled.
   ///

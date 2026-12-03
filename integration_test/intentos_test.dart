@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:solokey/app/di/injection.dart';
@@ -8,6 +10,10 @@ import 'package:solokey/features/settings/domain/repositories/i_settings_reposit
 import 'package:solokey/features/vault_access/application/setup_vault_use_case.dart';
 import 'package:solokey/features/vault_access/application/unlock_vault_use_case.dart';
 import 'package:solokey/features/vault_access/application/vault_exceptions.dart';
+import 'package:solokey/features/vault_access/presentation/unlock_screen.dart';
+import 'package:solokey/l10n/app_delegates.dart';
+import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/theme/app_theme.dart';
 
 import 'support/e2e_helpers.dart';
 
@@ -83,6 +89,21 @@ void main() {
       ),
     );
     expect(session.hasActiveKey, isFalse);
+
+    // La pantalla de desbloqueo lee el plazo del nucleo y avisa que reiniciar
+    // no lo acorta (texto de C).
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('es'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const UnlockScreen(),
+      ),
+    ));
+    final l = AppLocalizations.of(tester.element(find.byType(UnlockScreen)));
+    await waitFor(tester, find.text(l.unlockLockoutRestarts));
+    await tester.pumpWidget(const SizedBox());
 
     // Borrado tras N fallos (ajuste del dueno): lo decide Dart con la cuenta del nucleo.
     await resetVault();

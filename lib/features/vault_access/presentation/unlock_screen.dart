@@ -386,6 +386,8 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
         if (locked) ...[
           Notice(
             title: l10n.unlockTooManyAttempts(_formatLockout(_lockout)),
+            // SEC-015: el nucleo cuenta con reloj monotono; reiniciar no acorta.
+            message: l10n.unlockLockoutRestarts,
             tone: SafetyTone.breach,
             icon: Icons.lock_clock_outlined,
           ),

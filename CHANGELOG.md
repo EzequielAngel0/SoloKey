@@ -9,6 +9,25 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-015, lo de C: la espera dice que reiniciar no la acorta (2026-12-03)**: revisado el cableado mínimo de A
+  (`unlock_screen` lee `VaultStore.attempts()`); el aviso "Demasiados intentos" suma "Si cierras SoloKey, la espera vuelve a
+  empezar" (`unlockLockoutRestarts`, es y en), porque el núcleo mide el plazo con reloj monótono. E2E: `intentos_test`
+  abre la pantalla de desbloqueo real con el plazo puesto y busca el aviso.
+- **SEC-013, lo de C: el celular dice cuándo hay que volver a vincular (2026-12-03)**: si la computadora contesta
+  `not_registered` al desbloqueo por WiFi (emparejada antes de SEC-013, ya no guarda con qué abrir), Sincronización dice
+  "La computadora ya no reconoce este celular para desbloquearla. Quita el vínculo y vuelve a vincular con la computadora
+  desbloqueada"; otro fallo dice que escribas la maestra en ella. Antes no decía nada. Textos `syncUnlockRelink` y
+  `syncUnlockFailed` en es y en. E2E: `vault_e2e_test` (Android) con una computadora cruda que contesta `not_registered`
+  (`RawDesktop.unlockToken`).
+- **SEC-018, lo de C: cada secreto a la vista saca la ventana de las capturas (2026-12-03)**: `CaptureShield`
+  (`lib/shared/widgets/capture_shield.dart`) llama a `CaptureGuard.hold()` mientras su secreto está en claro y a `release()`
+  al ocultarlo o al cerrarse, así ninguna pantalla olvida soltarlo. Lo usan la contraseña revelada del detalle, `SecretField`
+  con el ojo abierto (formulario, maestra, recuperación, respaldo, importar), el código de recuperación (primer uso, tras
+  migrar), la contraseña en grande (`SecretLarge` y `SecretGroups`) y el QR que exporta el autenticador (lleva la semilla).
+  Con SEC-011 de D, SEC-018 queda cerrado. E2E:
+  `vault_e2e_test` revela la contraseña en el detalle (en Windows, la ventana fuera de las capturas), la oculta (vuelve), la
+  revela otra vez y al pasar a otra entrada se suelta sola; el QR del autenticador la saca y al cerrarlo vuelve.
+
 - **PLA-22, guardia del plugin de Kotlin en el CI (2026-12-03)**: Flutter avisa en cada build de Android con los plugins
   que aún aplican KGP y anuncia que una versión futura no compilará con ellos. `tool/guardia_kgp.dart` lee la salida de
   `flutter build apk` y falla si aparece uno fuera de la lista permitida (hoy `desktop_drop` y `workmanager_android`, sin

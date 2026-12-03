@@ -19,6 +19,7 @@ const numeroCliente = '0012345678901234';
 const llavePrivadaVault = 'e2e-private-key';
 const llavePrivadaLetra200 = 'l200-private-key';
 const maestraSeguridad = 'Seguridad-Oculta#2026-e2e';
+const tokenDesbloqueoWifi = 'CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=';
 const maestraSecretos = 'Redaccion-Nucleo#2026-e2e';
 const claveSecretos = 'Banco-Redactado#2026';
 const claveSecretosNueva = 'Banco-Cambiada#2027';

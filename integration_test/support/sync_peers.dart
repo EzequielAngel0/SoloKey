@@ -138,21 +138,31 @@ class SyncPeer {
 
 /// Un escritorio hecho con la API cruda del nucleo: acepta un celular con el token y contesta las rondas.
 class RawDesktop {
-  RawDesktop._(this._server, this.identity, this.vault, this.token);
+  RawDesktop._(
+      this._server, this.identity, this.vault, this.token, this.unlockToken);
 
   final HttpServer _server;
   final core.SyncIdentity identity;
   final core.VaultHandle vault;
   final String token;
+
+  /// Si no es null, le da este token del desbloqueo por WiFi al celular y
+  /// contesta `not_registered` cuando lo usa: una computadora emparejada antes
+  /// de SEC-013, que ya no guarda la envoltura.
+  final String? unlockToken;
   final roundDone = Completer<void>();
 
   int get port => _server.port;
 
   static Future<RawDesktop> start(core.VaultHandle vault,
-      {required String token}) async {
+      {required String token, String? unlockToken}) async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final d =
-        RawDesktop._(server, await core.syncGenerateIdentity(), vault, token);
+    final d = RawDesktop._(
+        server, await core.syncGenerateIdentity(), vault, token, unlockToken);
+    Future<void> control(
+            WebSocket ws, core.SyncSession s, Map<String, dynamic> msg) async =>
+        (await s.sendControl(msg: utf8.encode(jsonEncode(msg))))
+            .forEach(ws.add);
     server.listen((req) async {
       final ws = await WebSocketTransformer.upgrade(req);
       core.SyncSession? session;
@@ -174,9 +184,24 @@ class RawDesktop {
                     jsonEncode({'id': 'pc-crudo', 'name': 'PC cruda'})));
             session = done.session;
             ws.add(done.frame);
+            if (d.unlockToken != null) {
+              await control(ws, session!,
+                  {'op': 'remote_unlock_token', 'duk': d.unlockToken});
+            }
             return;
           }
           final inb = await session!.onFrame(frame: frame);
+          if (inb.control != null) {
+            final msg = jsonDecode(utf8.decode(inb.control!))
+                as Map<String, dynamic>;
+            if (msg['op'] == 'wifi_unlock') {
+              await control(ws, session!, {
+                'op': 'wifi_unlock_response',
+                'success': false,
+                'error': 'not_registered',
+              });
+            }
+          }
           if (!inb.syncPending) return;
           final step = await session!.process(vault: d.vault);
           step.frames.forEach(ws.add);

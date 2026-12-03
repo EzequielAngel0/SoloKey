@@ -170,6 +170,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get unlockLockoutRestarts =>
+      'If you close SoloKey, the wait starts over.';
+
+  @override
   String unlockRemoteFailed(String msg) {
     return 'Remote unlock failed: $msg';
   }
@@ -2671,6 +2675,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncUnlockSent => 'Sent. The computer should unlock.';
+
+  @override
+  String get syncUnlockRelink =>
+      'The computer no longer recognizes this phone for unlocking. Remove the link and link again with the computer unlocked.';
+
+  @override
+  String get syncUnlockFailed =>
+      'The computer did not unlock. Type the master password on it.';
 
   @override
   String get syncAuthCancelled => 'Fingerprint check cancelled.';

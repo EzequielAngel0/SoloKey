@@ -55,6 +55,7 @@
   "unlockForgotPassword": "¿Olvidaste tu contraseña maestra?",
   "unlockFromMobile": "Desbloqueando desde dispositivo móvil…",
   "unlockTooManyAttempts": "Demasiados intentos. Reintenta en {time}.",
+  "unlockLockoutRestarts": "Si cierras SoloKey, la espera vuelve a empezar.",
   "@unlockTooManyAttempts": {
     "placeholders": { "time": { "type": "String" } }
   },
@@ -945,6 +946,8 @@
   "syncUnlockDetail": "Con tu huella, sin escribir la contraseña en la computadora",
   "syncBiometricReason": "Confirma para desbloquear tu computadora",
   "syncUnlockSent": "Listo, se envió. La computadora debería desbloquearse.",
+  "syncUnlockRelink": "La computadora ya no reconoce este celular para desbloquearla. Quita el vínculo y vuelve a vincular con la computadora desbloqueada.",
+  "syncUnlockFailed": "La computadora no se desbloqueó. Escribe la contraseña maestra en ella.",
   "syncAuthCancelled": "Se canceló la huella.",
   "syncNoToken": "Vuelve a vincular con la computadora desbloqueada para usar esto.",
   "syncRemoteUnlockReceived": "Un celular desbloqueó esta computadora.",
