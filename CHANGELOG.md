@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-007, lo de C: las pantallas piden cada secreto al núcleo (2026-12-03)**: el detalle revela y copia con
+  `revealSecret` (contraseña, clave de API, semilla, llave SSH y su frase, campos propios secretos) y ya no da por hecho
+  que el valor vino en la credencial; el cuerpo de una nota segura se pide al abrirla (y saca la ventana de las capturas,
+  SEC-018); el QR del autenticador pide la semilla al abrirse. Copiar rápido de la lista y el historial piden el valor
+  tras la huella. El formulario, al editar una credencial redactada, pide todos sus secretos antes de llenar los campos,
+  así guardar, reordenar o borrar campos propios funciona igual. La presencia se mira con `hasPassword` y `hasSecret`.
+  Funciona con credenciales completas y redactadas, listo para que A voltee `getAll`. E2E: `secretos_pantallas_test`
+  con la lista redactada de `VaultStore.listRedacted`.
 - **SEC-010, lo de C: un solo aviso de biometría y Ajustes dice por qué no se encendió (2026-12-03)**: con la llave del
   sistema de D, abrir ya muestra el aviso de la biometría; el desbloqueo deja de pedirla antes (`_localAuth.authenticate`
   solo queda donde no hay llave del sistema), así que se pide una vez. Cancelar el aviso, o una llave que el sistema
