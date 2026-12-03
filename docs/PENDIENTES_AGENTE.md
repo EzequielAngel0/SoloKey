@@ -22,7 +22,7 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 
 ### Corte de la v2.0.0 (dueño 2026-11-30)
 
-**Cuando todo esto esté ✓, conviene publicar la v2.0.0.** Lo que no está aquí va después (NUC-5 con CXF, PLA-2, PLA-11, PLA-19 a 22, DIS-23 y 24; DIS-17 a 22 ✓ 2026-12-02).
+**Cuando todo esto esté ✓, conviene publicar la v2.0.0.** Lo que no está aquí va después (NUC-5 con CXF, PLA-2, PLA-11, PLA-19 a 22, DIS-24; DIS-17 a 23 ✓ 2026-12-02).
 Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice. **El 2026-12-02 el dueño metió al corte SEC-007, 010, 011 y 013 a 018** (lo abierto del repaso de amenazas, en A, C y D).
 
 | Quién | Qué | Estado |
@@ -205,7 +205,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | `snow` 0.10.2 (RUSTSEC-2026-0626), SEC-016, SEC-013 y 010, SEC-015, SEC-007, SEC-014 (dueño 2026-12-02, entran al corte); NUC-5 (con CXF) después de la v2.0.0 (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓) |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-23 y 24 (dueño 2026-12-02, fuera del corte); borrar `PaperCard` cuando C cierre PAN-18 (DIS-15 a 22 y alias ✓) |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-24 (dueño 2026-12-02, fuera del corte); borrar `PaperCard` cuando C cierre PAN-18 (DIS-15 a 23 y alias ✓) |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-16 a 18 (primer uso, formulario, sin tarjetas en el resto; DIS-15 y 16 ya en develop), luego SEC-016, SEC-011 y 018 (tras D) y SEC-013, 010, 015 y 007 (tras A), dueño 2026-12-02 (PAN-10, PAN-1 a 9, PAN-11 a 15 y 19 ✓) |
 | D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | SEC-017, SEC-011, SEC-018, SEC-010 (dueño 2026-12-02, entran al corte); luego PLA-19 "SoloKey develop" en Windows, PLA-20 aviso si se perdió la config de la 1.x, PLA-22 guardia de KGP, PLA-21 WorkManager propio (dueño 2026-12-02); PLA-15, 16, 9 y 18 (`nsd`) ✓; PLA-17 ✓ falta el dueño, con PLA-19; PLA-11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-1 ◐ (PAN-12 de C ✓, E lo revisa); CAL-8, CAL-9 y CAL-7 (dueño 2026-11-30 y 12-02, fuera del corte salvo CAL-1); revisar cada SEC al cerrarse (SEC-007, 010, 011 y 013 a 018 aprobados en A, C y D, 2026-12-02) (CAL-6 ✓ 2026-12-02, SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |

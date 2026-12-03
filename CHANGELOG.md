@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-23, guardia de daltonismo (2026-12-02)**: `tool/guardia_contraste.dart` simula protanopia, deuteranopia y
+  tritanopia (matrices de Machado 2009, severidad total, sobre RGB lineal) y exige que `breach`, `weak` y `sound` se
+  separen entre sí al menos 10 (CIEDE2000), en las cuatro paletas: 36 pares más (224 en total). Roja con los tonos de
+  antes: en claro, rojo y ámbar daban 3,3 con deuteranopia (iguales) y rojo y verde 9,9 con protanopia; en oscuro, rojo
+  y verde 10,0. Tonos nuevos, elegidos por el dueño (el ajuste más chico que pasa AA y daltonismo): `breach` claro
+  `#B4322A` a `#942822` (ladrillo más hondo) y `sound` oscuro `#5CBF85` a `#5FC288`, también en las de más contraste;
+  peor par ahora 10,2. Corre en el pre-commit y el CI como antes; `--tabla` imprime también estos pares.
+
 - **DIS-22, contraseña en grande de a un grupo (2026-12-02)**: `showSecretGroups` y `SecretGroups` en
   `kit/secret_large.dart`, a pantalla completa (ruta `fullscreenDialog`, fundido de `AppMotion`, nada si se pide reducir
   movimiento): un grupo de 4 caracteres tan grandes como quepan (a lo ancho y a lo alto, tope de 240, sin escalar otra vez
