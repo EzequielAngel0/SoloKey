@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-22, contraseña en grande de a un grupo (2026-12-02)**: `showSecretGroups` y `SecretGroups` en
+  `kit/secret_large.dart`, a pantalla completa (ruta `fullscreenDialog`, fundido de `AppMotion`, nada si se pide reducir
+  movimiento): un grupo de 4 caracteres tan grandes como quepan (a lo ancho y a lo alto, tope de 240, sin escalar otra vez
+  con la letra del sistema), cada uno con su número y la flecha de Mayús de DIS-21, "Grupo 3 de 6" que el lector anuncia
+  al cambiar, y "Anterior" y "Siguiente" grandes (en el último, "Listo" cierra); lado a lado, o uno sobre otro si con la
+  letra grande no caben sin partir palabras. En escritorio, flechas izquierda y derecha y Esc. `showSecretLarge(groups:)`
+  pone arriba de la hoja el botón que la abre; textos por `SecretGroupLabels`. Galería: los dos "Ver en grande".
+
 - **DIS-21, marca de mayúscula en la contraseña en grande (2026-12-02)**: en `SecretLarge` (y la hoja de `showSecretLarge`)
   las mayúsculas que en grande se confunden con su minúscula (C, O, S, U, V, W, X, Z, K y P; `marksUpper`) llevan la
   flecha hueca de la tecla Mayús junto a su número de posición, en tinta suave y sin color; elegida por el dueño entre
