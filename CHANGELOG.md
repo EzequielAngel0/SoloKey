@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-24, capa monocroma del icono de Android (2026-12-02)**: `tool/logo/generar_iconos.dart` escribe también
+  `assets/logo/solokey_adaptive_mono.png`, la S plana en un solo color (tinta) sobre transparente, con la misma silueta
+  (canal alfa idéntico) y tamaño que el frente del adaptativo, para los iconos con tema de Android 13+. Los demás iconos
+  salen iguales byte a byte. Falta que D la conecte (`adaptive_icon_monochrome` en `pubspec.yaml` y
+  `dart run flutter_launcher_icons`, que suma `<monochrome>` a `mipmap-anydpi-v26/ic_launcher.xml`).
+
 - **DIS-23, guardia de daltonismo (2026-12-02)**: `tool/guardia_contraste.dart` simula protanopia, deuteranopia y
   tritanopia (matrices de Machado 2009, severidad total, sobre RGB lineal) y exige que `breach`, `weak` y `sound` se
   separen entre sí al menos 10 (CIEDE2000), en las cuatro paletas: 36 pares más (224 en total). Roja con los tonos de
