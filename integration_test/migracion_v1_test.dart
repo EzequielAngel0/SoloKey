@@ -21,6 +21,7 @@ import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/domain/repositories/i_credential_repository.dart';
 import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
 import 'package:solokey/features/secure_files/domain/repositories/i_secure_file_repository.dart';
+import 'package:solokey/features/vault_access/application/v1_copy.dart';
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
 import 'package:solokey/features/vault_access/presentation/recovery_update_screen.dart';
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
@@ -38,7 +39,8 @@ import 'support/e2e_helpers.dart';
 /// Comprueba: una v1 ilegible avisa que no se actualizo y la deja; la maestra incorrecta no toca la v1; la correcta
 /// (con `ñ` y emoji: la doble codificacion UTF-8 de la v1) dice "Actualizando tu boveda", migra todo, deja la copia
 /// previa, borra los originales y las claves viejas; antes de entrar pide guardar el codigo de recuperacion nuevo
-/// (el de la v1 ya no sirve) y no deja saltarlo; la v2 se reabre sin migrar ni volver a pedirlo.
+/// (el de la v1 ya no sirve) y no deja saltarlo; la v2 se reabre sin migrar ni volver a pedirlo; la boveda avisa
+/// donde quedo la copia de la v1 y Ajustes la borra (SEC-016).
 ///
 /// Corre solo con las banderas de borrado aislado y la ruta de los vectores (no hay forma de verlos en Android):
 /// `run_integration_tests.ps1` y el job de Windows de la CI le pasan `E2E_ALLOW_WIPE=1`, `SOLOKEY_DATA_DIR` (una
@@ -136,7 +138,6 @@ void main() {
     await waitFor(tester, find.byType(SelectableText));
     expect(find.text(l.singleCopyTitle), findsOneWidget);
     await rev.revisar(tester, 'Codigo nuevo tras migrar');
-    rev.terminar();
 
     // No se llega a la boveda sin guardarlo.
     router.go(AppRoutes.home);
@@ -198,6 +199,32 @@ void main() {
       (await getIt<ICredentialRepository>().getAll()).length,
       migrated.length,
     );
+
+    // SEC-016: la boveda avisa donde quedo la copia de la v1 hasta que se va a Ajustes; ahi esta la ruta y se borra.
+    final copias = await getIt<VaultStore>().v1Copies();
+    expect(copias, hasLength(1));
+    await waitFor(tester, find.text(l.v1CopySee));
+    expect(find.text(l.v1CopyTitle), findsOneWidget);
+    await rev.revisar(tester, 'Boveda: aviso de la copia de la v1');
+    await tapVisible(tester, find.text(l.v1CopySee));
+    await waitFor(tester, find.text(l.v1CopyDelete));
+    await rev.revisar(tester, 'Ajustes: la copia de la v1');
+    expect(await storage.read(key: kV1CopyNoticeSeen), '1');
+    expect(find.textContaining(copias.first), findsOneWidget);
+    await tapVisible(tester, find.text(l.v1CopyDelete));
+    await waitFor(tester, find.text(l.v1CopyDeleteConfirmTitle));
+    await tapVisible(tester, find.text(l.v1CopyDelete).last);
+    await waitFor(tester, find.text(l.v1CopyDeleted));
+    expect(await getIt<VaultStore>().v1Copies(), isEmpty);
+    expect(Directory(copias.first).existsSync(), isFalse);
+    expect(find.text(l.v1CopyTitle), findsNothing);
+    expect(await storage.read(key: kV1CopyNoticeSeen), isNull);
+    expect(
+      (await getIt<ICredentialRepository>().getAll()).length,
+      migrated.length,
+      reason: 'borrar la copia no toca la boveda de ahora',
+    );
+    rev.terminar();
 
     // TOTP (NUC-8): el codigo lo da el nucleo desde el registro migrado. El de los vectores guarda el enlace
     // otpauth entero (la v1 lo mostraba como invalido); los que no son TOTP y el de doble cifrado no dan codigo.

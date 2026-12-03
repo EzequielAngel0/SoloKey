@@ -4814,6 +4814,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 cambio sincronizado} other{{count} cambios sincronizados}}'**
   String notifSyncBody(int count);
+
+  /// No description provided for @v1CopyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedó una copia de la versión anterior'**
+  String get v1CopyTitle;
+
+  /// No description provided for @v1CopyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Al actualizar, SoloKey guardó la bóveda de antes tal como estaba, en {path}. Se abre con la contraseña maestra y el código de recuperación de ese día: si todo está en su lugar, bórrala.'**
+  String v1CopyBody(String path);
+
+  /// No description provided for @v1CopyHomeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Revísala en Ajustes y bórrala si ya no la necesitas.'**
+  String get v1CopyHomeBody;
+
+  /// No description provided for @v1CopySee.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en Ajustes'**
+  String get v1CopySee;
+
+  /// No description provided for @v1CopyDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar la copia'**
+  String get v1CopyDelete;
+
+  /// No description provided for @v1CopyDeleteConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar la copia de la versión anterior?'**
+  String get v1CopyDeleteConfirmTitle;
+
+  /// No description provided for @v1CopyDeleteConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede deshacer. Tu bóveda de ahora no cambia.'**
+  String get v1CopyDeleteConfirmMessage;
+
+  /// No description provided for @v1CopyDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia borrada'**
+  String get v1CopyDeleted;
+
+  /// No description provided for @v1CopyDeleteFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo borrar la copia. Inténtalo de nuevo.'**
+  String get v1CopyDeleteFailed;
 }
 
 class _AppLocalizationsDelegate

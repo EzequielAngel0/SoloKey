@@ -135,6 +135,7 @@ class _MobileHomeScreenState extends ConsumerState<MobileHomeScreen> {
           onOpen: (c) => _openDetail(c.id),
           onAdd: _create,
           onOpenSecurity: () => setState(() => _tab = 1),
+          onOpenSettings: () => setState(() => _tab = 2),
           // El botón flotante "Nueva" tapa la última fila sin este aire.
           bottomPadding: 96,
         ),

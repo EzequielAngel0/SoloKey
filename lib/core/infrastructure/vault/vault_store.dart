@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
+import 'package:path/path.dart' as p;
 
 import '../../constants/app_constants.dart';
 import '../rust/api/error.dart';
@@ -208,6 +209,26 @@ class VaultStore {
     _session.lock();
     final loc = await location();
     await core.vaultWipe(dataDir: loc.dataDir);
+  }
+
+  // ── Copia de la v1 (SEC-016) ─────────────────────────────────────────────
+
+  /// Las carpetas que dejo la migracion con la v1 tal como estaba, la mas nueva primero.
+  Future<List<String>> v1Copies() async {
+    final dir = Directory((await location()).dataDir);
+    if (!dir.existsSync()) return const [];
+    final found = [
+      for (final d in dir.listSync().whereType<Directory>())
+        if (p.basename(d.path).startsWith(kV1BackupPrefix)) d.path,
+    ]..sort((a, b) => b.compareTo(a));
+    return found;
+  }
+
+  /// Borra todas las copias de la v1 (la boveda v2 no se toca).
+  Future<void> deleteV1Copies() async {
+    for (final path in await v1Copies()) {
+      await Directory(path).delete(recursive: true);
+    }
   }
 
   // ── Registros ────────────────────────────────────────────────────────────

@@ -34,9 +34,12 @@ class DataLocation {
     String two(int n) => n.toString().padLeft(2, '0');
     final stamp = '${at.year}${two(at.month)}${two(at.day)}-'
         '${two(at.hour)}${two(at.minute)}${two(at.second)}';
-    return p.join(dataDir, 'respaldo-v1-$stamp');
+    return p.join(dataDir, '$kV1BackupPrefix$stamp');
   }
 }
+
+/// Nombre de las carpetas de la copia previa a la migracion (SEC-016: la interfaz las lista y deja borrarlas).
+const String kV1BackupPrefix = 'respaldo-v1-';
 
 /// Resuelve las rutas. Con [isIsolatedDataDir] todo (tambien la v1 a migrar) cuelga de la carpeta de la bandera;
 /// si no, la v2 va al soporte de la app y la v1 esta donde la dejaba drift (Documentos) y su `secure_files/`.

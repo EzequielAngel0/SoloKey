@@ -2817,4 +2817,36 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get v1CopyTitle => 'A copy of the previous version was kept';
+
+  @override
+  String v1CopyBody(String path) {
+    return 'When updating, SoloKey kept the old vault exactly as it was, in $path. It opens with that day\'s master password and recovery code: if everything is in place, delete it.';
+  }
+
+  @override
+  String get v1CopyHomeBody =>
+      'Check it in Settings and delete it if you no longer need it.';
+
+  @override
+  String get v1CopySee => 'See in Settings';
+
+  @override
+  String get v1CopyDelete => 'Delete the copy';
+
+  @override
+  String get v1CopyDeleteConfirmTitle =>
+      'Delete the copy of the previous version?';
+
+  @override
+  String get v1CopyDeleteConfirmMessage =>
+      'This can\'t be undone. Your current vault doesn\'t change.';
+
+  @override
+  String get v1CopyDeleted => 'Copy deleted';
+
+  @override
+  String get v1CopyDeleteFailed => 'The copy couldn\'t be deleted. Try again.';
 }

@@ -831,5 +831,15 @@
   "notifApprovalBody": "Your computer is asking to unlock. Tap to approve.",
   "notifApprovalBodyNamed": "Unlock \"{name}\"? Tap to approve.",
   "notifSyncTitle": "Vault synced",
-  "notifSyncBody": "{count, plural, =1{1 change synced} other{{count} changes synced}}"
+  "notifSyncBody": "{count, plural, =1{1 change synced} other{{count} changes synced}}",
+  "v1CopyTitle": "A copy of the previous version was kept",
+  "v1CopyBody": "When updating, SoloKey kept the old vault exactly as it was, in {path}. It opens with that day's master password and recovery code: if everything is in place, delete it.",
+  "@v1CopyBody": { "placeholders": { "path": { "type": "String" } } },
+  "v1CopyHomeBody": "Check it in Settings and delete it if you no longer need it.",
+  "v1CopySee": "See in Settings",
+  "v1CopyDelete": "Delete the copy",
+  "v1CopyDeleteConfirmTitle": "Delete the copy of the previous version?",
+  "v1CopyDeleteConfirmMessage": "This can't be undone. Your current vault doesn't change.",
+  "v1CopyDeleted": "Copy deleted",
+  "v1CopyDeleteFailed": "The copy couldn't be deleted. Try again."
 }

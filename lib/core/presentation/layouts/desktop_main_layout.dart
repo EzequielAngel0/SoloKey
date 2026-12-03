@@ -453,6 +453,7 @@ class _DesktopMainLayoutState extends ConsumerState<DesktopMainLayout> {
         onOpen: (c) => _open(c.id),
         onAdd: _create,
         onOpenSecurity: () => _goTo(_tabSecurity),
+        onOpenSettings: () => _goTo(_tabSettings),
       ),
     );
   }
