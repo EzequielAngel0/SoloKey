@@ -48,8 +48,9 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
   inferior Bóveda · Seguridad · Ajustes y sin pestaña de Favoritas (PAN-2);
   detalle de cada tipo con lo más usado arriba (el código TOTP se copia sin huella; los secretos se revelan y copian con huella
   y se ocultan solos a los 30 s) y las acciones como botones a la vista (PAN-3);
-  formulario de crear y editar con el tipo en pastillas, "Generar" bajo la contraseña, los botones de QR a la vista y lo poco
-  usado plegado en "Más opciones" (PAN-4);
+  formulario de crear y editar con el tipo en pastillas, "Generar" dentro del campo de la contraseña con el largo de 8 a 256
+  (deslizador hasta 64 y el número escribible), los botones de QR a la vista y lo poco usado plegado abajo en "Más
+  opciones", todo sin tarjetas (PAN-4, PAN-17);
   carpetas como filtro de la bóveda: se administran desde una hoja junto a su ruta, se eligen varias credenciales para
   moverlas juntas y en Windows el árbol va en la barra lateral, donde se arrastra una credencial para moverla (PAN-5);
   Seguridad abre en el resumen de salud y la lista por estado (comprometidas, débiles, repetidas, por cambiar): cada conteo
@@ -68,7 +69,8 @@ casa u oficina. No hay plan de multiusuario, equipos ni cuentas.
   Ctrl+B y Ctrl+C copian usuario y contraseña de la elegida, Ctrl+/ los lista) y Quick-Fill desde la paleta, que pide
   Windows Hello antes de copiar la contraseña (PAN-9);
   al desbloquear una bóveda de la v1, el botón dice "Actualizando tu bóveda"; si falla, la anterior queda intacta, y al
-  entrar pide guardar el código de recuperación nuevo (el viejo ya no sirve) sin poder saltarlo;
+  entrar pide guardar el código de recuperación nuevo (el viejo ya no sirve) sin poder saltarlo; la bóveda avisa una vez
+  que quedó una copia de la anterior y Ajustes, arriba, dice dónde está y la borra (SEC-016);
   mientras no haya auditoría externa, junto al código de recuperación y en Ajustes, Tus datos, un aviso pide no hacer de
   SoloKey la única copia de lo crítico: el código, las semillas de 2FA y las llaves de recuperación (PAN-11);
   cada tres meses, al entrar, pide escribir el código de recuperación sin mostrarlo; si no coincide, ofrece generar uno

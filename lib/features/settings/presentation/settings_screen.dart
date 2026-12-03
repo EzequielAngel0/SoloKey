@@ -21,6 +21,7 @@ import '../../../l10n/language_mode.dart';
 import '../../../router/app_router.dart';
 import '../../../shared/widgets/kit/kit.dart';
 import '../../../shared/widgets/single_copy_notice.dart';
+import '../../vault_access/application/v1_copy.dart';
 import '../../vault_access/application/vault_state_provider.dart';
 import '../domain/entities/app_security_settings.dart';
 import '../domain/repositories/i_settings_repository.dart';
@@ -159,6 +160,8 @@ class _SettingsBody extends ConsumerWidget {
             AppSpace.xxl,
           ),
           children: [
+            // Lo pendiente tras migrar, arriba: "Ver en Ajustes" cae aqui (SEC-016).
+            const _V1CopyNote(),
             // ── Acceso y bloqueo ──────────────────────────────────────────
             SectionLabel(l.settingsGroupAccess),
             SettingGroup(
@@ -476,6 +479,58 @@ String _intervalLabel(AppLocalizations l, int days) => switch (days) {
 
 String _folderName(String path) => path.split(RegExp(r'[\\/]')).last;
 
+/// SEC-016: la copia de la v1 que dejó la migración, dónde está y el botón
+/// para borrarla. Solo aparece mientras exista.
+class _V1CopyNote extends ConsumerWidget {
+  const _V1CopyNote();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final copy = ref.watch(v1CopyProvider).value;
+    if (copy == null || !copy.exists) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.sm, bottom: AppSpace.lg),
+      child: Notice(
+        title: l.v1CopyTitle,
+        message: l.v1CopyBody(copy.paths.first),
+        tone: SafetyTone.weak,
+        icon: Icons.history,
+        action: PaperButton.quiet(
+          label: l.v1CopyDelete,
+          icon: Icons.delete_outline,
+          onPressed: () => _delete(context, ref),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final ok = await showPaperConfirm(
+      context,
+      title: l.v1CopyDeleteConfirmTitle,
+      message: l.v1CopyDeleteConfirmMessage,
+      confirmLabel: l.v1CopyDelete,
+      cancelLabel: l.commonCancel,
+      destructive: true,
+      icon: Icons.delete_forever_outlined,
+    );
+    if (!ok || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    String what;
+    try {
+      await deleteV1Copy(ref);
+      what = l.v1CopyDeleted;
+    } catch (_) {
+      what = l.v1CopyDeleteFailed;
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(what)));
+  }
+}
+
 class _ScheduledBackupLink extends ConsumerWidget {
   const _ScheduledBackupLink({required this.settings});
 
@@ -763,7 +818,8 @@ class _ShortcutCaptureState extends State<_ShortcutCapture> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          PaperCard(
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
             child: Center(
               child: Text(
                 (_captured ?? widget.current).label,

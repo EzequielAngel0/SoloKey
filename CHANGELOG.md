@@ -19,6 +19,30 @@ versión viven en la página de Releases de GitHub.
   `WDA_NONE`; en Android no hace nada (`FLAG_SECURE`). C llama a `hold()` al revelar y a `release()` al ocultar. E2E:
   `vault_e2e_test` comprueba la marca en cada copia de un secreto y `captura_test` (nuevo, solo Windows, en
   `run_integration_tests.ps1` y en `e2e-windows`) la afinidad con `GetWindowDisplayAffinity`.
+- **SEC-016, lo de C: la copia de la v1 a la vista y un botón para borrarla (2026-12-02)**: tras migrar, la bóveda
+  avisa que quedó una copia de la versión anterior ("Ver en Ajustes", una vez: `v1_copy_notice_seen`) y Ajustes, arriba
+  de todo, dice la ruta, que se abre con la maestra y el código de recuperación de ese día, y la borra con confirmación
+  (`VaultStore.v1Copies` y `deleteV1Copies`, prefijo `kV1BackupPrefix`; `v1CopyProvider`). Con lo de A (la copia ya sin el
+  código viejo), SEC-016 queda cerrado. E2E: `migracion_v1_test` ve el aviso, va a Ajustes, borra la copia y comprueba que la
+  bóveda sigue igual, con la letra al 200 % en los dos temas e idiomas.
+- **PAN-18, sin tarjetas en el resto de las pantallas (2026-12-02)**: ninguna pantalla usa ya `PaperCard` (B puede
+  borrarla). Detalle: notas y autenticador con `PaperSection`, los campos en filas con línea fina; historial de
+  contraseñas y archivos seguros: cada elemento en su fila, separadas por una línea fina (`_FileCard` pasa a `_FileRow`,
+  conserva su anuncio "tipo, nombre"); Sincronización: el estado y el QR sobre el papel (el QR conserva su fondo claro
+  para escanearse); autofill: los pasos sobre el papel, cada uno se anuncia de una vez (`MergeSemantics`); el atajo que se
+  graba en Ajustes, sin caja. El aviso del escáner de QR va sobre la cámara, así que lleva superficie lisa (`sheet`): sin
+  ella no se leía (ADR-0014, lo que se superpone). E2E: `letra_200_test` suma el historial de contraseñas al recorrido.
+- **PAN-17, formulario de credencial sin tarjetas (2026-12-02)**: los campos directo sobre el papel, Organización con
+  `PaperSection` y "Más opciones" plegado abajo como una fila entre dos líneas finas (sin caja). "Generar" va dentro del
+  campo de la contraseña (`SecretField.onGenerate`, "Generar una contraseña") y el largo es `LengthField` de DIS-16:
+  deslizador de 8 a 64 y el número escribible hasta 256. `PasswordGeneratorPanel` llama a `generate()` por `GlobalKey`
+  y, con `showButton` (el generador de Seguridad), sigue con su botón; los dos usan el largo nuevo. Textos `genLengthLabel`,
+  `genLengthHint` y `formGenerateTooltip` en es y en; fuera `genLength`. E2E: `vault_e2e_test` genera desde el campo,
+  escribe 200 en el largo (se regenera con 200) y comprueba "Más opciones" plegado.
+- **PAN-16, primer uso sin tarjetas (2026-12-02)**: `AccessLayout` pone los tres pasos directo sobre el papel también en
+  escritorio y tableta (sin el margen interior que dejaba la tarjeta, ADR-0014), y el código de recuperación de
+  `RecoveryCodeConfirm` (primer uso y tras migrar) va en `SecretBlock` de DIS-15, entre dos líneas finas con copiar a la
+  vista, con su nombre encima. E2E: `letra_200_test` comprueba el `SecretBlock` y su botón de copiar en el paso 2.
 
 - **DIS-24, capa monocroma del icono de Android (2026-12-02)**: `tool/logo/generar_iconos.dart` escribe también
   `assets/logo/solokey_adaptive_mono.png`, la S plana en un solo color (tinta) sobre transparente, con la misma silueta

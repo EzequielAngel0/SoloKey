@@ -574,6 +574,7 @@
   "formPasteApplied": "Autenticador rellenado desde el portapapeles",
   "formPasteNoOtpauth": "El portapapeles no tiene un enlace de autenticador (otpauth://)",
   "formGenerate": "Generar",
+  "formGenerateTooltip": "Generar una contraseña",
   "formTypeLabel": "Tipo",
   "formFavorite": "Favorita",
   "formMoreOptions": "Más opciones",
@@ -682,10 +683,8 @@
   "typeSelPasskey": "Passkey",
 
   "genRegenerate": "Regenerar",
-  "genLength": "Longitud: {n}",
-  "@genLength": {
-    "placeholders": { "n": { "type": "int" } }
-  },
+  "genLengthLabel": "Largo",
+  "genLengthHint": "Desliza de 8 a 64 o escribe hasta 256",
   "genGeneratedPassword": "Contraseña generada",
   "genUseAndCopy": "Usar y Copiar",
 
@@ -991,5 +990,15 @@
   "@notifApprovalBodyNamed": { "placeholders": { "name": { "type": "String" } } },
   "notifSyncTitle": "Bóveda sincronizada",
   "notifSyncBody": "{count, plural, =1{1 cambio sincronizado} other{{count} cambios sincronizados}}",
-  "@notifSyncBody": { "placeholders": { "count": { "type": "int" } } }
+  "@notifSyncBody": { "placeholders": { "count": { "type": "int" } } },
+  "v1CopyTitle": "Quedó una copia de la versión anterior",
+  "v1CopyBody": "Al actualizar, SoloKey guardó la bóveda de antes tal como estaba, en {path}. Se abre con la contraseña maestra y el código de recuperación de ese día: si todo está en su lugar, bórrala.",
+  "@v1CopyBody": { "placeholders": { "path": { "type": "String" } } },
+  "v1CopyHomeBody": "Revísala en Ajustes y bórrala si ya no la necesitas.",
+  "v1CopySee": "Ver en Ajustes",
+  "v1CopyDelete": "Borrar la copia",
+  "v1CopyDeleteConfirmTitle": "¿Borrar la copia de la versión anterior?",
+  "v1CopyDeleteConfirmMessage": "No se puede deshacer. Tu bóveda de ahora no cambia.",
+  "v1CopyDeleted": "Copia borrada",
+  "v1CopyDeleteFailed": "No se pudo borrar la copia. Inténtalo de nuevo."
 }

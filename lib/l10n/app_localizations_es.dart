@@ -1528,6 +1528,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get formGenerate => 'Generar';
 
   @override
+  String get formGenerateTooltip => 'Generar una contraseña';
+
+  @override
   String get formTypeLabel => 'Tipo';
 
   @override
@@ -1879,9 +1882,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get genRegenerate => 'Regenerar';
 
   @override
-  String genLength(int n) {
-    return 'Longitud: $n';
-  }
+  String get genLengthLabel => 'Largo';
+
+  @override
+  String get genLengthHint => 'Desliza de 8 a 64 o escribe hasta 256';
 
   @override
   String get genGeneratedPassword => 'Contraseña generada';
@@ -2833,4 +2837,37 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get v1CopyTitle => 'Quedó una copia de la versión anterior';
+
+  @override
+  String v1CopyBody(String path) {
+    return 'Al actualizar, SoloKey guardó la bóveda de antes tal como estaba, en $path. Se abre con la contraseña maestra y el código de recuperación de ese día: si todo está en su lugar, bórrala.';
+  }
+
+  @override
+  String get v1CopyHomeBody =>
+      'Revísala en Ajustes y bórrala si ya no la necesitas.';
+
+  @override
+  String get v1CopySee => 'Ver en Ajustes';
+
+  @override
+  String get v1CopyDelete => 'Borrar la copia';
+
+  @override
+  String get v1CopyDeleteConfirmTitle =>
+      '¿Borrar la copia de la versión anterior?';
+
+  @override
+  String get v1CopyDeleteConfirmMessage =>
+      'No se puede deshacer. Tu bóveda de ahora no cambia.';
+
+  @override
+  String get v1CopyDeleted => 'Copia borrada';
+
+  @override
+  String get v1CopyDeleteFailed =>
+      'No se pudo borrar la copia. Inténtalo de nuevo.';
 }

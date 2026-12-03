@@ -42,7 +42,11 @@ class PasswordHistoryScreen extends ConsumerWidget {
               child: ListView.separated(
                 padding: const EdgeInsets.all(AppSpace.lg),
                 itemCount: history.length,
-                separatorBuilder: (_, _) => const SizedBox(height: AppSpace.md),
+                separatorBuilder: (_, _) => Divider(
+                  height: AppSpace.xl,
+                  thickness: AppDepth.hairline,
+                  color: context.palette.rule,
+                ),
                 itemBuilder: (context, i) {
                   final entry = history[i];
                   return _Entry(
@@ -140,35 +144,36 @@ class _Entry extends StatelessWidget {
     final p = context.palette;
     final t = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
-    return PaperCard(
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpace.md,
-        runSpacing: AppSpace.sm,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(date, style: t.labelMedium?.copyWith(color: p.inkSoft)),
-              const SizedBox(height: AppSpace.xs),
-              const SecretText(value: '', revealed: false),
-            ],
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CopyButton(tooltip: l.historyCopyTooltip, onCopy: onCopy),
-              PaperButton.quiet(
-                label: l.historyRestoreTooltip,
-                icon: Icons.restore,
-                onPressed: onRestore,
-              ),
-            ],
-          ),
-        ],
-      ),
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpace.md,
+      runSpacing: AppSpace.sm,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(date, style: t.labelMedium?.copyWith(color: p.inkSoft)),
+            const SizedBox(height: AppSpace.xs),
+            const SecretText(value: '', revealed: false),
+          ],
+        ),
+        // Al 200 % en un celular no caben en un renglón: "Restaurar" baja (PAN-18).
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpace.xs,
+          runSpacing: AppSpace.xs,
+          children: [
+            CopyButton(tooltip: l.historyCopyTooltip, onCopy: onCopy),
+            PaperButton.quiet(
+              label: l.historyRestoreTooltip,
+              icon: Icons.restore,
+              onPressed: onRestore,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

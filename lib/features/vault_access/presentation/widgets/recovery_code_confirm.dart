@@ -63,21 +63,19 @@ class _RecoveryCodeConfirmState extends State<RecoveryCodeConfirm> {
           icon: Icons.priority_high_rounded,
         ),
         const SizedBox(height: AppSpace.lg),
-        PaperCard(
-          title: l10n.recoveryCodeTitle,
-          trailing: CopyButton(
-            tooltip: l10n.recoveryCopyCode,
-            onCopy: () => showClipboardCountdownSnackBar(
-              context: context,
-              label: l10n.recoveryCodeTitle,
-              value: widget.code,
-            ),
-          ),
-          child: SelectableText(
-            widget.code,
-            style: AppTheme.mono(
-              t.titleMedium,
-            ).copyWith(color: p.ink, height: 1.6),
+        // Sin caja (PAN-16, ADR-0014): el nombre y el código entre dos líneas finas.
+        Text(
+          l10n.recoveryCodeTitle,
+          style: t.labelLarge?.copyWith(color: p.inkSoft),
+        ),
+        const SizedBox(height: AppSpace.sm),
+        SecretBlock(
+          value: widget.code,
+          copyTooltip: l10n.recoveryCopyCode,
+          onCopy: () => showClipboardCountdownSnackBar(
+            context: context,
+            label: l10n.recoveryCodeTitle,
+            value: widget.code,
           ),
         ),
         const SizedBox(height: AppSpace.md),

@@ -113,12 +113,13 @@ class _AutofillOnboardingScreenState extends State<AutofillOnboardingScreen>
               ),
               const SizedBox(height: AppSpace.xl),
               if (!_enabled) ...[
-                PaperCard(
-                  child: Column(
-                    children: [
-                      for (final (i, (title, sub)) in steps.indexed) ...[
-                        if (i > 0) const SizedBox(height: AppSpace.md),
-                        Row(
+                Column(
+                  children: [
+                    for (final (i, (title, sub)) in steps.indexed) ...[
+                      if (i > 0) const SizedBox(height: AppSpace.md),
+                      // Número, título y explicación en un solo anuncio.
+                      MergeSemantics(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
@@ -154,9 +155,9 @@ class _AutofillOnboardingScreenState extends State<AutofillOnboardingScreen>
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
                 const SizedBox(height: AppSpace.xl),
                 PaperButton(
@@ -172,26 +173,24 @@ class _AutofillOnboardingScreenState extends State<AutofillOnboardingScreen>
                   onPressed: _loading ? null : _check,
                 ),
               ] else
-                PaperCard(
-                  child: Column(
-                    children: [
-                      for (final (i, (icon, label)) in features.indexed) ...[
-                        if (i > 0) const SizedBox(height: AppSpace.md),
-                        Row(
-                          children: [
-                            Icon(icon, color: p.inkSoft, size: 20),
-                            const SizedBox(width: AppSpace.md),
-                            Expanded(
-                              child: Text(
-                                label,
-                                style: t.bodyMedium!.copyWith(color: p.ink),
-                              ),
+                Column(
+                  children: [
+                    for (final (i, (icon, label)) in features.indexed) ...[
+                      if (i > 0) const SizedBox(height: AppSpace.md),
+                      Row(
+                        children: [
+                          Icon(icon, color: p.inkSoft, size: 20),
+                          const SizedBox(width: AppSpace.md),
+                          Expanded(
+                            child: Text(
+                              label,
+                              style: t.bodyMedium!.copyWith(color: p.ink),
                             ),
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
             ],
           ),

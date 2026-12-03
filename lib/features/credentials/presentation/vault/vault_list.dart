@@ -13,6 +13,7 @@ import '../../../folders/application/folders_provider.dart';
 import '../../../folders/domain/entities/folder.dart';
 import '../../../folders/presentation/folder_actions.dart';
 import '../../../folders/presentation/folder_picker.dart';
+import '../../../vault_access/application/v1_copy.dart';
 import '../../application/credential_health_provider.dart';
 import '../../application/credentials_provider.dart';
 import '../../application/vault_view_provider.dart';
@@ -29,6 +30,7 @@ class VaultList extends ConsumerStatefulWidget {
     required this.onOpen,
     required this.onAdd,
     required this.onOpenSecurity,
+    this.onOpenSettings,
     this.selectedId,
     this.bottomPadding = AppSpace.lg,
     this.dragToFolders = false,
@@ -44,6 +46,10 @@ class VaultList extends ConsumerStatefulWidget {
 
   /// El aviso "3 por revisar" lleva a Seguridad.
   final VoidCallback onOpenSecurity;
+
+  /// El aviso de la copia de la v1 lleva a Ajustes (SEC-016). Sin él, no se
+  /// muestra.
+  final VoidCallback? onOpenSettings;
 
   /// Fila marcada como abierta (panel de escritorio).
   final String? selectedId;
@@ -412,6 +418,34 @@ class _VaultListState extends ConsumerState<VaultList> {
                         ),
                       ),
                     ),
+                  // Tras migrar: dónde quedó la copia de la v1, una vez (SEC-016).
+                  if (widget.onOpenSettings != null)
+                    if (ref.watch(v1CopyProvider).value case V1CopyState(
+                      exists: true,
+                      seen: false,
+                    ))
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpace.lg,
+                          AppSpace.md,
+                          AppSpace.lg,
+                          0,
+                        ),
+                        child: Notice(
+                          title: l.v1CopyTitle,
+                          message: l.v1CopyHomeBody,
+                          tone: SafetyTone.weak,
+                          icon: Icons.history,
+                          action: PaperButton.quiet(
+                            label: l.v1CopySee,
+                            icon: Icons.settings_outlined,
+                            onPressed: () async {
+                              await markV1CopySeen(ref);
+                              widget.onOpenSettings?.call();
+                            },
+                          ),
+                        ),
+                      ),
                   if (reorder)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(

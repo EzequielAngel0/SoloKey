@@ -13,6 +13,7 @@ import 'package:solokey/features/credentials/application/credentials_provider.da
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
 import 'package:solokey/features/credentials/presentation/credential_form_screen.dart';
+import 'package:solokey/features/credentials/presentation/password_history_screen.dart';
 import 'package:solokey/features/credentials/presentation/vault/vault_list.dart';
 import 'package:solokey/features/folders/application/folders_provider.dart';
 import 'package:solokey/features/vault_transfer/presentation/backup_flow_screen.dart';
@@ -92,6 +93,9 @@ void main() {
           .data!;
       final grupos = codigo.split('-');
       expect(find.text(l.singleCopyTitle), findsOneWidget);
+      // PAN-16: el codigo entre dos lineas finas, sin caja, con copiar a la vista.
+      expect(find.byType(SecretBlock), findsOneWidget);
+      expect(find.byTooltip(l.recoveryCopyCode), findsOneWidget);
       await rev.revisar(tester, 'Primer uso, paso 2');
 
       final pedido = List.generate(grupos.length, (i) => i + 1).firstWhere(
@@ -121,11 +125,16 @@ void main() {
       await rev.revisar(tester, 'Desbloqueo');
       // PAN-13: el lector de pantalla dice el nombre, la biometria o Windows Hello si hay (y despues "o escribe tu
       // contrasena"), el campo, el boton y la salida si se olvido.
-      final conBio = find.text(l.unlockOrUseMasterPassword).evaluate().isNotEmpty;
+      final conBio = find
+          .text(l.unlockOrUseMasterPassword)
+          .evaluate()
+          .isNotEmpty;
       await revisarOrdenDeLectura(tester, 'Desbloqueo', [
         'SoloKey',
         if (conBio) ...[
-          Platform.isWindows ? l.unlockWithWindowsHello : l.unlockWithBiometrics,
+          Platform.isWindows
+              ? l.unlockWithWindowsHello
+              : l.unlockWithBiometrics,
           l.unlockOrUseMasterPassword,
         ],
         l.unlockMasterPasswordHint,
@@ -325,8 +334,9 @@ Future<void> _restoDePantallas(
   if (escritorio) {
     await tapVisible(tester, find.byTooltip(l.desktopNewCredentialTooltip));
   } else {
-    GoRouter.of(tester.element(find.byType(VaultList)))
-        .push(AppRoutes.credentialCreate);
+    GoRouter.of(
+      tester.element(find.byType(VaultList)),
+    ).push(AppRoutes.credentialCreate);
   }
   await waitFor(tester, find.byType(CredentialFormScreen));
   await rev.revisar(tester, 'Formulario nuevo');
@@ -344,8 +354,13 @@ Future<void> _restoDePantallas(
   await _irA(tester, l.navVault);
   await waitFor(tester, find.byType(VaultList).hitTestable());
 
-  // Lo que se abre desde Ajustes (las mismas rutas que sus filas).
+  // Lo que se abre desde Ajustes (las mismas rutas que sus filas) y el historial de una contrasena (PAN-18).
   for (final (ruta, pantalla, nombre) in [
+    (
+      AppRoutes.passwordHistory.replaceAll(':id', 'l200-pass'),
+      find.byType(PasswordHistoryScreen),
+      'Historial de contrasenas',
+    ),
     (AppRoutes.sync, find.byType(SyncScreen), 'Sincronizacion'),
     (AppRoutes.backup, find.byType(BackupFlowScreen), 'Crear respaldo'),
     (AppRoutes.importData, find.byType(ImportFlowScreen), 'Importar'),

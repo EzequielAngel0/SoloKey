@@ -39,12 +39,14 @@ const _creatableTypes = [
 /// Prefijo de un campo con cifrado doble (lo pone [DoubleEnvelopeService]).
 const _doubleEnc = 'double_enc_v1:';
 
-/// Crear y editar una credencial (PAN-4), en celular y en el panel derecho del
-/// escritorio. El tipo va en pastillas arriba (empieza en Contraseña; al editar
-/// queda fijo), la contraseña trae el generador debajo, el autenticador sus
-/// botones de QR a la vista, y lo poco usado (campos propios, PIN extra,
-/// recordatorio de cambio) se pliega en "Más opciones". Guardar queda fijo
-/// abajo. Salir con cambios sin guardar pregunta antes.
+/// Crear y editar una credencial (PAN-4, PAN-17), en celular y en el panel
+/// derecho del escritorio, directo sobre el papel (sin tarjetas, ADR-0014). El
+/// tipo va en pastillas arriba (empieza en Contraseña; al editar queda fijo),
+/// la contraseña trae "Generar" dentro del campo y el largo (8 a 256) y los
+/// tipos de letra debajo, el autenticador sus botones de QR a la vista, y lo
+/// poco usado (campos propios, PIN extra, recordatorio de cambio) se pliega
+/// abajo en "Más opciones". Guardar queda fijo abajo. Salir con cambios sin
+/// guardar pregunta antes.
 class CredentialFormScreen extends ConsumerStatefulWidget {
   const CredentialFormScreen({super.key, this.existingId});
   final String? existingId;
@@ -56,6 +58,7 @@ class CredentialFormScreen extends ConsumerStatefulWidget {
 
 class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _generator = GlobalKey<PasswordGeneratorPanelState>();
 
   final _titleCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
@@ -679,43 +682,34 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _typeChooser(l),
-                    const SizedBox(height: AppSpace.lg),
-                    PaperCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          TextFormField(
-                            controller: _titleCtrl,
-                            decoration: InputDecoration(
-                              labelText: l.formTitleLabel,
-                              hintText: _titleHint(l),
-                            ),
-                            validator: _required,
-                            textCapitalization: TextCapitalization.sentences,
-                          ),
-                          ..._typeFields(l),
-                        ],
+                    const SizedBox(height: AppSpace.xl),
+                    TextFormField(
+                      controller: _titleCtrl,
+                      decoration: InputDecoration(
+                        labelText: l.formTitleLabel,
+                        hintText: _titleHint(l),
                       ),
+                      validator: _required,
+                      textCapitalization: TextCapitalization.sentences,
                     ),
+                    ..._typeFields(l),
                     if (_type != CredentialType.secureNote) ...[
-                      const SizedBox(height: AppSpace.lg),
-                      PaperCard(
-                        child: TextFormField(
-                          controller: _notesCtrl,
-                          minLines: 2,
-                          maxLines: 6,
-                          decoration: InputDecoration(
-                            labelText: l.formNotesLabel,
-                            hintText: l.formNotesHint,
-                            alignLabelWithHint: true,
-                          ),
+                      const SizedBox(height: AppSpace.md),
+                      TextFormField(
+                        controller: _notesCtrl,
+                        minLines: 2,
+                        maxLines: 6,
+                        decoration: InputDecoration(
+                          labelText: l.formNotesLabel,
+                          hintText: l.formNotesHint,
+                          alignLabelWithHint: true,
                         ),
                       ),
                     ],
-                    const SizedBox(height: AppSpace.lg),
+                    const SizedBox(height: AppSpace.xl),
                     _organize(l),
                     if (_type != CredentialType.passkey) ...[
-                      const SizedBox(height: AppSpace.lg),
+                      const SizedBox(height: AppSpace.xl),
                       _moreOptions(l),
                     ],
                   ],
@@ -819,8 +813,14 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
             label: l.fieldPassword,
             revealTooltip: l.commonShowPassword,
             hideTooltip: l.commonHidePassword,
+            generateTooltip: l.formGenerateTooltip,
+            onGenerate: () => _generator.currentState?.generate(),
           ),
-          PasswordGeneratorPanel(target: _passwordCtrl),
+          PasswordGeneratorPanel(
+            key: _generator,
+            target: _passwordCtrl,
+            showButton: false,
+          ),
           gap,
           TextFormField(
             controller: _websiteCtrl,
@@ -1018,7 +1018,7 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
   /// Carpeta (con su ruta) y favorita, como pastillas.
   Widget _organize(AppLocalizations l) {
     final folders = ref.watch(foldersNotifierProvider).value ?? const [];
-    return PaperCard(
+    return PaperSection(
       title: l.formSectionOrganization,
       child: Wrap(
         spacing: AppSpace.sm,
@@ -1055,91 +1055,88 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
     return names.join(' › ');
   }
 
-  /// "Más opciones": campos propios, cifrado doble y recordatorio de cambio.
+  /// "Más opciones", plegado abajo y sin caja (PAN-17): una fila entre líneas
+  /// finas que se abre; dentro, campos propios, cifrado doble y recordatorio
+  /// de cambio.
   Widget _moreOptions(AppLocalizations l) {
     final t = Theme.of(context).textTheme;
     final p = context.palette;
     const gap = SizedBox(height: AppSpace.md);
-    return PaperCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            button: true,
-            expanded: _moreOpen,
-            child: InkWell(
-              borderRadius: AppRadius.cardAll,
-              onTap: () => setState(() => _moreOpen = !_moreOpen),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpace.lg),
-                child: Row(
-                  children: [
-                    Icon(Icons.tune, color: p.inkSoft),
-                    const SizedBox(width: AppSpace.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l.formMoreOptions, style: t.titleMedium),
-                          Text(
-                            _hasRotation
-                                ? l.formMoreOptionsHint
-                                : l.formMoreOptionsHintNoRotation,
-                            style: t.bodySmall!.copyWith(color: p.inkSoft),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      _moreOpen ? Icons.expand_less : Icons.expand_more,
-                      color: p.ink,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (_moreOpen)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.lg,
-                0,
-                AppSpace.lg,
-                AppSpace.lg,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    final line = Divider(
+      height: 1,
+      thickness: AppDepth.hairline,
+      color: p.rule,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        line,
+        Semantics(
+          button: true,
+          expanded: _moreOpen,
+          child: InkWell(
+            onTap: () => setState(() => _moreOpen = !_moreOpen),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.lg),
+              child: Row(
                 children: [
-                  Divider(color: p.ruleSoft, height: 1),
-                  gap,
-                  SectionLabel(l.formCustomFieldsTitle),
-                  for (var i = 0; i < _drafts.length; i++) _draftRow(l, i),
-                  const SizedBox(height: AppSpace.sm),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: PaperButton.quiet(
-                      label: l.formAddField,
-                      icon: Icons.add,
-                      onPressed: () =>
-                          setState(() => _drafts.add(_FieldDraft())),
+                  Icon(Icons.tune, color: p.inkSoft),
+                  const SizedBox(width: AppSpace.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l.formMoreOptions, style: t.titleMedium),
+                        Text(
+                          _hasRotation
+                              ? l.formMoreOptionsHint
+                              : l.formMoreOptionsHintNoRotation,
+                          style: t.bodySmall!.copyWith(color: p.inkSoft),
+                        ),
+                      ],
                     ),
                   ),
-                  gap,
-                  Divider(color: p.ruleSoft, height: 1),
-                  gap,
-                  ..._doubleEncryption(l),
-                  if (_hasRotation) ...[
-                    gap,
-                    Divider(color: p.ruleSoft, height: 1),
-                    gap,
-                    ..._rotation(l),
-                  ],
+                  Icon(
+                    _moreOpen ? Icons.expand_less : Icons.expand_more,
+                    color: p.ink,
+                  ),
                 ],
               ),
             ),
-        ],
-      ),
+          ),
+        ),
+        if (_moreOpen)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionLabel(l.formCustomFieldsTitle),
+                for (var i = 0; i < _drafts.length; i++) _draftRow(l, i),
+                const SizedBox(height: AppSpace.sm),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: PaperButton.quiet(
+                    label: l.formAddField,
+                    icon: Icons.add,
+                    onPressed: () => setState(() => _drafts.add(_FieldDraft())),
+                  ),
+                ),
+                gap,
+                Divider(color: p.ruleSoft, height: 1),
+                gap,
+                ..._doubleEncryption(l),
+                if (_hasRotation) ...[
+                  gap,
+                  Divider(color: p.ruleSoft, height: 1),
+                  gap,
+                  ..._rotation(l),
+                ],
+              ],
+            ),
+          ),
+        line,
+      ],
     );
   }
 

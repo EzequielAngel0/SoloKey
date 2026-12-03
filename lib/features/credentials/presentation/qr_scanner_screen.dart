@@ -80,13 +80,21 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
             bottom: AppSpace.xl,
             child: SafeArea(
               top: false,
-              child: PaperCard(
-                child: Text(
-                  l.qrScanHint,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge!.copyWith(color: p.ink),
+              // Sobre la cámara: superficie lisa para que se lea (lo que se superpone sí la lleva, ADR-0014).
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: p.sheet,
+                  borderRadius: AppRadius.cardAll,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpace.lg),
+                  child: Text(
+                    l.qrScanHint,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge!.copyWith(color: p.ink),
+                  ),
                 ),
               ),
             ),

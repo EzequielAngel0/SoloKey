@@ -7,23 +7,33 @@ import '../../../../shared/widgets/password_strength_indicator.dart';
 import '../../../password_generator/application/password_generator_provider.dart';
 import '../../../password_generator/domain/password_generator.dart';
 
-/// El generador bajo el campo de la contraseña (PAN-4): "Generar" la llena al
-/// instante y el largo y los tipos de letra quedan a la vista debajo. Si se
-/// cambia una opción mientras el campo tiene lo último que se generó, se vuelve
-/// a generar con la opción nueva. La fuerza se mide de lo que haya en el campo,
-/// escrito o generado; es guía, no bloquea.
+/// El generador bajo el campo de la contraseña (PAN-4, PAN-17): la fuerza, el
+/// largo ([LengthField]: deslizador de 8 a 64 y el número escribible hasta 256)
+/// y los tipos de letra, a la vista. Si se cambia una opción mientras el campo
+/// tiene lo último que se generó, se vuelve a generar con la opción nueva. La
+/// fuerza se mide de lo que haya en el campo, escrito o generado; es guía, no
+/// bloquea.
+///
+/// Con [showButton], "Generar" va aquí; el formulario lo pone dentro del campo
+/// ([SecretField.onGenerate]) y llama a [PasswordGeneratorPanelState.generate]
+/// con una `GlobalKey`.
 class PasswordGeneratorPanel extends ConsumerStatefulWidget {
-  const PasswordGeneratorPanel({super.key, required this.target});
+  const PasswordGeneratorPanel({
+    super.key,
+    required this.target,
+    this.showButton = true,
+  });
 
   /// El campo que se llena.
   final TextEditingController target;
+  final bool showButton;
 
   @override
   ConsumerState<PasswordGeneratorPanel> createState() =>
-      _PasswordGeneratorPanelState();
+      PasswordGeneratorPanelState();
 }
 
-class _PasswordGeneratorPanelState
+class PasswordGeneratorPanelState
     extends ConsumerState<PasswordGeneratorPanel> {
   String? _last;
 
@@ -43,7 +53,7 @@ class _PasswordGeneratorPanelState
     if (mounted) setState(() {});
   }
 
-  void _generate() {
+  void generate() {
     final value = PasswordGenerator.generate(
       ref.read(passwordConfigNotifierProvider),
     );
@@ -55,13 +65,12 @@ class _PasswordGeneratorPanelState
   /// genera otra con las opciones nuevas.
   void _option(void Function(PasswordConfigNotifier n) change) {
     change(ref.read(passwordConfigNotifierProvider.notifier));
-    if (_last != null && widget.target.text == _last) _generate();
+    if (_last != null && widget.target.text == _last) generate();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
     final config = ref.watch(passwordConfigNotifierProvider);
     final text = widget.target.text;
 
@@ -80,25 +89,25 @@ class _PasswordGeneratorPanelState
           const SizedBox(height: AppSpace.sm),
           PasswordStrengthIndicator(strength: PasswordGenerator.evaluate(text)),
         ],
-        const SizedBox(height: AppSpace.md),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: PaperButton.secondary(
-            label: l.formGenerate,
-            icon: Icons.autorenew,
-            onPressed: _generate,
+        if (widget.showButton) ...[
+          const SizedBox(height: AppSpace.md),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PaperButton.secondary(
+              label: l.formGenerate,
+              icon: Icons.autorenew,
+              onPressed: generate,
+            ),
           ),
+        ],
+        const SizedBox(height: AppSpace.lg),
+        LengthField(
+          label: l.genLengthLabel,
+          hint: l.genLengthHint,
+          value: config.length,
+          onChanged: (n) => _option((c) => c.setLength(n)),
         ),
         const SizedBox(height: AppSpace.md),
-        Text(l.genLength(config.length), style: t.labelLarge),
-        Slider(
-          value: config.length.toDouble(),
-          min: 8,
-          max: 64,
-          divisions: 56,
-          label: '${config.length}',
-          onChanged: (v) => _option((n) => n.setLength(v.round())),
-        ),
         Wrap(
           spacing: AppSpace.sm,
           runSpacing: AppSpace.sm,
