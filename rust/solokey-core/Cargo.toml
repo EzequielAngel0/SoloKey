@@ -28,6 +28,13 @@ thiserror = "2"
 zeroize = { version = "1.8", features = ["derive"] }
 x25519-dalek = { version = "2", features = ["static_secrets"] }
 
+# Bloquear la DEK en RAM (SEC-014, `locked.rs`); las dos ya estaban en el arbol de dependencias.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Memory", "Win32_System_SystemInformation"] }
+
 [dev-dependencies]
 hex = "0.4"
 tempfile = "3"

@@ -16,6 +16,15 @@ use serde_json::Value;
 
 use crate::error::CoreError;
 
+/// Lo que muestra `{:?}` en lugar de un secreto (SEC-014): solo cuanto mide.
+pub struct Hidden(pub usize);
+
+impl std::fmt::Debug for Hidden {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "<oculto, {} bytes>", self.0)
+    }
+}
+
 /// Lista de rutas de los secretos presentes en un registro redactado.
 pub const MARKER: &str = "_secrets";
 

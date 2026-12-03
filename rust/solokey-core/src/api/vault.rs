@@ -22,13 +22,26 @@ use crate::vault::{self, Record, Vault};
 pub use crate::vault::WrapPurpose;
 
 /// Un registro de la boveda. `data` es el JSON de la entidad.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct VaultRecord {
     pub id: String,
     pub kind: String,
     pub updated_at: i64,
     pub deleted: bool,
     pub data: String,
+}
+
+/// Sin `data` (SEC-014).
+impl std::fmt::Debug for VaultRecord {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("VaultRecord")
+            .field("id", &self.id)
+            .field("kind", &self.kind)
+            .field("updated_at", &self.updated_at)
+            .field("deleted", &self.deleted)
+            .field("data", &crate::secrets::Hidden(self.data.len()))
+            .finish()
+    }
 }
 
 impl From<Record> for VaultRecord {
