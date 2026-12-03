@@ -153,8 +153,8 @@ binario y QR) y guarda la identidad del equipo y las llaves fijadas de sus pares
 
 | Plataforma | Qué tiene propio |
 |---|---|
-| Android | Autofill del sistema (`AutofillService`, canal `com.solokey/autofill`), `FLAG_SECURE`, WorkManager para la rotación, cámara para QR, anfitrión de la sync (`SyncHostHandler`, canal `com.solokey/sync_host`: Wi-Fi y pantalla encendida mientras el servidor corre, PLA-13) |
-| Windows | Instancia única, ventana y bandeja sobre `nativeapi` (`lib/app/desktop_window.dart`), autoarranque (`lib/app/autostart.dart`), Windows Hello, atajos globales, barra lateral y teclado del escritorio (`lib/core/presentation/layouts/desktop_main_layout.dart`: los `AppShortcut` en un `Focus.onKeyEvent`, flechas y Esc), paleta Ctrl+K y Quick-Fill por portapapeles (la misma paleta, `command_palette.dart`), captura de QR de la pantalla, instalador Inno Setup |
+| Android | Autofill del sistema (`AutofillService`, canal `com.solokey/autofill`), `FLAG_SECURE`, WorkManager para la rotación, cámara para QR, anfitrión de la sync (`SyncHostHandler`, canal `com.solokey/sync_host`: Wi-Fi y pantalla encendida mientras el servidor corre, PLA-13), lo copiado marcado como sensible (`SensitiveClipboardHandler`, SEC-011) |
+| Windows | Instancia única, ventana y bandeja sobre `nativeapi` (`lib/app/desktop_window.dart`), autoarranque (`lib/app/autostart.dart`), Windows Hello, atajos globales, barra lateral y teclado del escritorio (`lib/core/presentation/layouts/desktop_main_layout.dart`: los `AppShortcut` en un `Focus.onKeyEvent`, flechas y Esc), paleta Ctrl+K y Quick-Fill por portapapeles (la misma paleta, `command_palette.dart`), captura de QR de la pantalla, lo copiado fuera del historial de Win+V y la ventana fuera de las capturas con un secreto a la vista (`windows/runner/secure_window.cpp`: `SensitiveClipboard` y `CaptureGuard` en `lib/app/`, SEC-011 y 018), instalador Inno Setup |
 | macOS, Linux, iOS | Sin empaquetar (PLA-2); guía de iOS en [`../publicacion/IOS.md`](../publicacion/IOS.md) |
 
 Rotación de contraseñas (fondo en ambas plataformas, sin descifrar): [`ROTACION.md`](ROTACION.md). Un solo código para las dos:

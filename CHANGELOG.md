@@ -9,6 +9,17 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-011 y SEC-018, lo copiado como sensible y la ventana de Windows fuera de las capturas (2026-12-02)**: todo lo que
+  copia `ClipboardService` pasa por `SensitiveClipboard` (`lib/app/sensitive_clipboard.dart`, canal `com.solokey/clipboard`):
+  en Android 13+ con `ClipDescription.EXTRA_IS_SENSITIVE` (`SensitiveClipboardHandler.kt`, sin vista previa del texto) y en
+  Windows con los formatos `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory` = 0 y
+  `CanUploadToCloudClipboard` = 0 (fuera de Win+V y de su nube; `windows/runner/secure_window.cpp`). Si el canal falla, copia
+  normal. `CaptureGuard` (`lib/app/capture_guard.dart`) cuenta los secretos a la vista: con uno o más,
+  `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` (cae a `WDA_MONITOR` en Windows viejos) y al soltar el último,
+  `WDA_NONE`; en Android no hace nada (`FLAG_SECURE`). C llama a `hold()` al revelar y a `release()` al ocultar. E2E:
+  `vault_e2e_test` comprueba la marca en cada copia de un secreto y `captura_test` (nuevo, solo Windows, en
+  `run_integration_tests.ps1` y en `e2e-windows`) la afinidad con `GetWindowDisplayAffinity`.
+
 - **DIS-24, capa monocroma del icono de Android (2026-12-02)**: `tool/logo/generar_iconos.dart` escribe también
   `assets/logo/solokey_adaptive_mono.png`, la S plana en un solo color (tinta) sobre transparente, con la misma silueta
   (canal alfa idéntico) y tamaño que el frente del adaptativo, para los iconos con tema de Android 13+. Los demás iconos

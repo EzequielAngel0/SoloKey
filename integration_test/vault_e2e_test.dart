@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:solokey/app/di/injection.dart';
+import 'package:solokey/app/sensitive_clipboard.dart';
 import 'package:solokey/core/infrastructure/rust/api/sync.dart' as core;
 import 'package:solokey/core/infrastructure/vault/vault_store.dart';
 import 'package:solokey/core/presentation/layouts/desktop_layout_state.dart';
@@ -1428,7 +1429,7 @@ Future<void> _desktopFlow(WidgetTester tester, AppLocalizations l) async {
   );
   await tester.pump();
   await _press(tester, LogicalKeyboardKey.keyC, ctrl: true);
-  await _expectClipboard(tester, (v) => v == 'Banco');
+  await _expectClipboard(tester, (v) => v == 'Banco', sensitive: false);
   await _tapTarget(tester, find.byTooltip(l.commonClear));
 
   // Ctrl+/: every shortcut with its keys.
@@ -1710,13 +1711,22 @@ Future<void> _waitGone(WidgetTester tester, Finder finder) async {
 /// platform channel). Zero-Print: never prints what it read.
 Future<void> _expectClipboard(
   WidgetTester tester,
-  bool Function(String) ok,
-) async {
+  bool Function(String) ok, {
+  bool sensitive = true,
+}) async {
   final end = DateTime.now().add(const Duration(seconds: 10));
   while (DateTime.now().isBefore(end)) {
     await tester.pump(const Duration(milliseconds: 200));
     final v = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
-    if (v != null && ok(v)) return;
+    if (v != null && ok(v)) {
+      // SEC-011: lo que copia la app va marcado como sensible (Android 13+ sin vista previa,
+      // Windows fuera del historial de Win+V y de su nube); el texto de un campo, no.
+      expect(await SensitiveClipboard.isSensitive(), sensitive,
+          reason: sensitive
+              ? 'lo copiado no va marcado como sensible'
+              : 'el texto de un campo no es un secreto');
+      return;
+    }
   }
   fail('The clipboard never got the expected value');
 }

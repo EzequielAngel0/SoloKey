@@ -13,8 +13,6 @@ diga, y PLA-19 va antes que las otras porque destraba la prueba de PLA-17.
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
 | 1 | SEC-017 | `android:dataExtractionRules` que excluya todo en `cloud-backup` y `device-transfer` (Android 12+ copia los datos aunque `allowBackup="false"`) | S | ☐ (entra al corte) | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 |
-| 2 | SEC-011 | Lo copiado marcado como sensible: `EXTRA_IS_SENSITIVE` en Android 13+ y fuera del historial de Windows (Win+V y su nube); C lo usa | S | ☐ (entra al corte) | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 |
-| 3 | SEC-018 | Canal nativo de Windows con `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` mientras haya un secreto a la vista; C lo enciende y apaga | S | ☐ (entra al corte) | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 |
 | 4 | SEC-010 | Llave del sistema que exige la biometría (Keystore con autenticación del usuario en Android, Windows Hello en Windows) para que el núcleo envuelva la clave con ella (SEC-013 de A) | M | ☐ (entra al corte); con A | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 |
 | 5 | PLA-19 | "SoloKey develop" en Windows: instalador aparte (otro AppId, AUMID, nombre y carpeta de datos) que se instala junto a la app publicada sin tocar la bóveda real | M | ☐ | [PLA-19 a 22](#pla-19-a-22) |
 | 6 | PLA-20 | Android: al arrancar, `checkUpgradeStatus()` de `flutter_secure_storage` 11; si un salto de la 1.x a la v2.0.0 perdió la configuración, decirlo y mandar a importar el respaldo en vez de arrancar como nueva | S | ☐ | [PLA-19 a 22](#pla-19-a-22) |
