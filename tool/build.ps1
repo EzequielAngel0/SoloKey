@@ -80,6 +80,8 @@ param(
   [switch]$Reconstruir
 )
 
+. (Join-Path $PSScriptRoot 'modulos-ps51.ps1')
+
 $ErrorActionPreference = 'Stop'
 if ($Develop -and ($Nucleo -or $E2e -or $GenerarLlave)) { throw '-Develop solo va con el APK (o con -Comando).' }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path

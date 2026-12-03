@@ -15,6 +15,8 @@
 [CmdletBinding()]
 param()
 
+. (Join-Path $PSScriptRoot 'modulos-ps51.ps1')
+
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Import-Module (Join-Path $repo 'tool\respaldo-boveda.psm1') -Force
