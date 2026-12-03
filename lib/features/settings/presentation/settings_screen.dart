@@ -14,6 +14,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/presentation/shortcuts/app_shortcuts.dart';
 import '../../credentials/presentation/widgets/command_palette.dart';
 import '../../../core/infrastructure/security/app_lifecycle_observer.dart';
+import '../../../core/infrastructure/security/system_biometric_key.dart';
 import '../../../core/infrastructure/vault/vault_store.dart';
 import '../../../core/services/scheduled_backup_service.dart';
 import '../../../l10n/app_localizations.dart';
@@ -39,8 +40,11 @@ class SettingsNotifier extends _$SettingsNotifier {
     return ref.read(settingsRepositoryProvider).getSettings();
   }
 
-  Future<void> save(AppSecuritySettings settings) async {
+  /// Guarda los ajustes. Si encender la biometria falla, el interruptor vuelve a
+  /// apagado y devuelve por que (SEC-010), para que la pantalla lo diga.
+  Future<SystemKeyError?> save(AppSecuritySettings settings) async {
     final previous = state.value;
+    SystemKeyError? bioError;
     state = AsyncData(settings);
     await ref.read(settingsRepositoryProvider).saveSettings(settings);
 
@@ -51,8 +55,9 @@ class SettingsNotifier extends _$SettingsNotifier {
       if (settings.biometricEnabled) {
         try {
           await getIt<VaultStore>().enableBiometrics();
-        } catch (_) {
+        } catch (e) {
           // SEC-010: el sistema no la sello (cancelada o sin biometria): el interruptor vuelve a apagado.
+          bioError = e is SystemKeyException ? e.error : SystemKeyError.failed;
           final off = settings.copyWith(biometricEnabled: false);
           state = AsyncData(off);
           await ref.read(settingsRepositoryProvider).saveSettings(off);
@@ -83,6 +88,7 @@ class SettingsNotifier extends _$SettingsNotifier {
         // No bloquear el guardado si el registro de autostart falla.
       }
     }
+    return bioError;
   }
 }
 
@@ -147,6 +153,36 @@ class _SettingsBody extends ConsumerWidget {
   static const _clipboard = [10, 20, 30, 45, 60, 90, 120];
   static const _wipe = [0, 5, 10, 15, 20];
 
+  /// SEC-010: encender la biometria pide la huella (o Windows Hello) para sellar
+  /// la llave; si el sistema no la sella, el interruptor vuelve a apagado y aqui
+  /// se dice por que. Cancelar el aviso no dice nada.
+  Future<void> _setBiometric(
+    BuildContext context,
+    WidgetRef ref,
+    AppSecuritySettings s,
+    bool on,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final error = await ref
+        .read(settingsNotifierProvider.notifier)
+        .save(s.copyWith(biometricEnabled: on));
+    final String what;
+    switch (error) {
+      case null || SystemKeyError.cancelled:
+        return;
+      case SystemKeyError.unavailable:
+        what = _isDesktop
+            ? l.settingsHelloUnavailable
+            : l.settingsBiometricUnavailable;
+      case SystemKeyError.invalidated || SystemKeyError.failed:
+        what = l.settingsBiometricFailed;
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(what)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -189,7 +225,7 @@ class _SettingsBody extends ConsumerWidget {
                       : l.settingsBiometricLabel,
                   detail: l.settingsBiometricSubtitle,
                   value: s.biometricEnabled,
-                  onChanged: (v) => onUpdate(s.copyWith(biometricEnabled: v)),
+                  onChanged: (v) => _setBiometric(context, ref, s, v),
                 ),
                 SettingLink(
                   icon: Icons.timer_outlined,

@@ -313,6 +313,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBiometricSubtitle => 'The master password still works';
 
   @override
+  String get settingsBiometricUnavailable =>
+      'Not turned on: this phone has no fingerprint or screen lock. Set them up in the system settings and try again.';
+
+  @override
+  String get settingsHelloUnavailable =>
+      'Not turned on: Windows Hello is not set up. Set it up in Windows Settings and try again.';
+
+  @override
+  String get settingsBiometricFailed => 'Not turned on. Try again.';
+
+  @override
   String get settingsObscureLabel => 'Hide when switching apps';
 
   @override

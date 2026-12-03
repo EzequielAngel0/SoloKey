@@ -609,6 +609,24 @@ abstract class AppLocalizations {
   /// **'La contraseña maestra sigue sirviendo'**
   String get settingsBiometricSubtitle;
 
+  /// No description provided for @settingsBiometricUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se activó: este celular no tiene huella ni bloqueo de pantalla. Configúralos en los ajustes del sistema y vuelve a intentarlo.'**
+  String get settingsBiometricUnavailable;
+
+  /// No description provided for @settingsHelloUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se activó: Windows Hello no está configurado. Configúralo en la Configuración de Windows y vuelve a intentarlo.'**
+  String get settingsHelloUnavailable;
+
+  /// No description provided for @settingsBiometricFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se activó. Vuelve a intentarlo.'**
+  String get settingsBiometricFailed;
+
   /// No description provided for @settingsObscureLabel.
   ///
   /// In es, this message translates to:
