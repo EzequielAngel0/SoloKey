@@ -1315,7 +1315,18 @@ Future<void> _syncFlow(
     getIt.unregister<BiometricAuthService>();
     getIt.registerLazySingleton<BiometricAuthService>(BiometricAuthService.new);
 
-    // "Sync now": one round, the last round, then its sheet.
+    // "Sync now": one round, the last round, then its sheet. The unlock row
+    // scrolled the list down: back up to the status at the top.
+    await tester.scrollUntilVisible(
+      inView(find.text(l.syncNow)),
+      -200,
+      scrollable: find
+          .descendant(
+            of: find.byType(SyncScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await _tapTarget(tester, inView(find.text(l.syncNow)));
     await desk.roundDone.future.timeout(const Duration(seconds: 30));
     await waitFor(tester, inView(find.text(l.syncDone)));
