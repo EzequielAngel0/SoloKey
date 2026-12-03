@@ -117,6 +117,11 @@ try {
   if ($LASTEXITCODE -ne 0) { $failed = $true }
 
   Stop-SoloKey
+  Write-Host "[test] captura_test.dart (SEC-018, no toca la boveda)" -ForegroundColor Cyan
+  & flutter test integration_test/captura_test.dart -d windows "--dart-define=SOLOKEY_DATA_DIR=$iso"
+  if ($LASTEXITCODE -ne 0) { $failed = $true }
+
+  Stop-SoloKey
   Write-Host "[test] migracion_v1_test.dart (solo la carpeta aislada)" -ForegroundColor Cyan
   & flutter test integration_test/migracion_v1_test.dart -d windows `
       --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=$iso" `

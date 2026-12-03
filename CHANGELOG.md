@@ -9,6 +9,17 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-011 y SEC-018, lo copiado como sensible y la ventana de Windows fuera de las capturas (2026-12-02)**: todo lo que
+  copia `ClipboardService` pasa por `SensitiveClipboard` (`lib/app/sensitive_clipboard.dart`, canal `com.solokey/clipboard`):
+  en Android 13+ con `ClipDescription.EXTRA_IS_SENSITIVE` (`SensitiveClipboardHandler.kt`, sin vista previa del texto) y en
+  Windows con los formatos `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory` = 0 y
+  `CanUploadToCloudClipboard` = 0 (fuera de Win+V y de su nube; `windows/runner/secure_window.cpp`). Si el canal falla, copia
+  normal. `CaptureGuard` (`lib/app/capture_guard.dart`) cuenta los secretos a la vista: con uno o más,
+  `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` (cae a `WDA_MONITOR` en Windows viejos) y al soltar el último,
+  `WDA_NONE`; en Android no hace nada (`FLAG_SECURE`). C llama a `hold()` al revelar y a `release()` al ocultar. E2E:
+  `vault_e2e_test` comprueba la marca en cada copia de un secreto y `captura_test` (nuevo, solo Windows, en
+  `run_integration_tests.ps1` y en `e2e-windows`) la afinidad con `GetWindowDisplayAffinity`.
+
 - **PAN-13, lector de pantalla en cada pantalla del recorrido (2026-12-02)**: `RevisionLetraYTemas.revisar` pasa en claro y
   en oscuro las guías de Flutter (`integration_test/support/accesibilidad.dart`): cada toque con etiqueta
   (`labeledTapTargetGuideline`, un botón de solo icono sin `tooltip` cae), 48 × 48 en Android (la guía de Android sin lo
