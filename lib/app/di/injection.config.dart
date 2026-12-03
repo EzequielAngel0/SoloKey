@@ -26,7 +26,6 @@ import '../../core/infrastructure/security/security_service_impl.dart'
 import '../../core/infrastructure/security/session_manager.dart' as _i795;
 import '../../core/infrastructure/vault/vault_store.dart' as _i93;
 import '../../core/services/biometric_auth_service.dart' as _i455;
-import '../../core/services/brute_force_guard.dart' as _i714;
 import '../../core/services/notification_service.dart' as _i4;
 import '../../core/services/recovery_service.dart' as _i323;
 import '../../core/services/rotation_schedule.dart' as _i781;
@@ -92,9 +91,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i857.BiometricKeyStore>(
       () => _i857.BiometricKeyStore(gh<_i558.FlutterSecureStorage>()),
     );
-    gh.lazySingleton<_i714.BruteForceGuard>(
-      () => _i714.BruteForceGuard(gh<_i558.FlutterSecureStorage>()),
-    );
     gh.lazySingleton<_i1023.ISecurityService>(
       () => _i1063.SecurityServiceImpl(),
     );
@@ -158,17 +154,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i781.RotationSchedule>(),
       ),
     );
-    gh.lazySingleton<_i155.UnlockVaultUseCase>(
-      () => _i155.UnlockVaultUseCase(
-        gh<_i93.VaultStore>(),
-        gh<_i657.ISettingsRepository>(),
-        gh<_i795.SessionManager>(),
-        gh<_i714.BruteForceGuard>(),
-        gh<_i1.WipeVaultUseCase>(),
-        gh<_i781.RotationSchedule>(),
-        gh<_i1069.RecoveryPractice>(),
-      ),
-    );
     gh.lazySingleton<_i706.SyncService>(
       () => _i706.SyncService(
         gh<_i558.FlutterSecureStorage>(),
@@ -206,6 +191,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i366.ICredentialRepository>(),
         gh<_i93.VaultStore>(),
         gh<_i781.RotationSchedule>(),
+      ),
+    );
+    gh.lazySingleton<_i155.UnlockVaultUseCase>(
+      () => _i155.UnlockVaultUseCase(
+        gh<_i93.VaultStore>(),
+        gh<_i657.ISettingsRepository>(),
+        gh<_i795.SessionManager>(),
+        gh<_i1.WipeVaultUseCase>(),
+        gh<_i781.RotationSchedule>(),
+        gh<_i1069.RecoveryPractice>(),
       ),
     );
     gh.lazySingleton<_i229.SetupVaultUseCase>(

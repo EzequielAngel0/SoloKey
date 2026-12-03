@@ -145,9 +145,20 @@ class VaultStore {
       password: utf8.encode(password),
     );
     _session.attach(handle);
+    for (final k in _legacyAttemptKeys) {
+      await _storage.delete(key: k);
+    }
     await _readRecoveryFlag();
     return migrated;
   }
+
+  /// Fallos de la maestra y plazo restante (SEC-015). Los cuenta el nucleo con reloj monotono: con plazo,
+  /// [open] falla con [FailureCode.lockedOut] sin probar la maestra.
+  Future<core.VaultAttempts> attempts() async =>
+      core.vaultAttempts(dataDir: (await location()).dataDir);
+
+  /// El contador de la v1 en Dart (`brute_force_guard.dart`, SEC-015): se borra al abrir.
+  static const _legacyAttemptKeys = ['bf_failed_attempts', 'bf_lockout_until'];
 
   Future<core.MigrationSummary> _migrate(
       DataLocation loc, String password) async {

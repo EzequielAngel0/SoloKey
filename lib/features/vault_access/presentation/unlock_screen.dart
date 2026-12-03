@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:local_auth/local_auth.dart';
 
 import '../../../app/di/injection.dart';
-import '../../../core/services/brute_force_guard.dart';
+import '../../../core/infrastructure/vault/vault_store.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_router.dart';
 import '../../../shared/widgets/secure_keyboard/secure_keyboard.dart';
@@ -46,6 +46,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   Timer? _lockoutTimer;
   int _failedAttempts = 0;
   int _wipeThreshold = 0; // 0 = wipe-on-failure disabled
+  int _freeLeft = 0; // intentos antes del primer plazo (SEC-015, del nucleo)
 
   @override
   void initState() {
@@ -69,7 +70,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   /// so the UI can warn how many tries remain before a lock/wipe.
   Future<void> _refreshLockout() async {
     try {
-      final state = await getIt<BruteForceGuard>().currentState();
+      final state = await getIt<VaultStore>().attempts();
       var wipe = 0;
       try {
         wipe = (await getIt<ISettingsRepository>().getSettings())
@@ -79,8 +80,9 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _lockout = state.lockoutRemaining;
-        _failedAttempts = state.failedAttempts;
+        _lockout = Duration(milliseconds: state.lockoutRemainingMs.toInt());
+        _failedAttempts = state.failed;
+        _freeLeft = state.freeLeft;
         _wipeThreshold = wipe;
       });
       _lockoutTimer?.cancel();
@@ -93,7 +95,7 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
         });
       }
     } catch (_) {
-      // BruteForceGuard may be unavailable in test environments.
+      // El nucleo puede no estar cargado en las pruebas de widgets.
     }
   }
 
@@ -334,10 +336,9 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
         );
       }
     }
-    final freeLeft = BruteForceGuard.freeAttempts - _failedAttempts;
-    if (freeLeft > 0) {
+    if (_freeLeft > 0) {
       return Notice(
-        title: l10n.unlockAttemptsBeforeLockout(freeLeft),
+        title: l10n.unlockAttemptsBeforeLockout(_freeLeft),
         tone: SafetyTone.weak,
       );
     }

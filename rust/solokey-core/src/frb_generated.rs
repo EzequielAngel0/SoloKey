@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.11.1";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 699732575;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -21454243;
 
 // Section: executor
 
@@ -2360,6 +2360,40 @@ fn wire__crate__api__totp__totp_now_impl(
         },
     )
 }
+fn wire__crate__api__vault__vault_attempts_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "vault_attempts",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_data_dir = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok =
+                        Result::<_, ()>::Ok(crate::api::vault::vault_attempts(api_data_dir))?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__vault__vault_check_recovery_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2946,19 +2980,20 @@ impl SseDecode for crate::api::error::FailureCode {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
             0 => crate::api::error::FailureCode::WrongPassword,
-            1 => crate::api::error::FailureCode::NotFound,
-            2 => crate::api::error::FailureCode::AlreadyExists,
-            3 => crate::api::error::FailureCode::NewerFormat,
-            4 => crate::api::error::FailureCode::NoRecovery,
-            5 => crate::api::error::FailureCode::Closed,
-            6 => crate::api::error::FailureCode::PeerIsV1,
-            7 => crate::api::error::FailureCode::PeerVersion,
-            8 => crate::api::error::FailureCode::Handshake,
-            9 => crate::api::error::FailureCode::Corrupt,
-            10 => crate::api::error::FailureCode::LegacyBackup,
-            11 => crate::api::error::FailureCode::Unsupported,
-            12 => crate::api::error::FailureCode::Io,
-            13 => crate::api::error::FailureCode::Other,
+            1 => crate::api::error::FailureCode::LockedOut,
+            2 => crate::api::error::FailureCode::NotFound,
+            3 => crate::api::error::FailureCode::AlreadyExists,
+            4 => crate::api::error::FailureCode::NewerFormat,
+            5 => crate::api::error::FailureCode::NoRecovery,
+            6 => crate::api::error::FailureCode::Closed,
+            7 => crate::api::error::FailureCode::PeerIsV1,
+            8 => crate::api::error::FailureCode::PeerVersion,
+            9 => crate::api::error::FailureCode::Handshake,
+            10 => crate::api::error::FailureCode::Corrupt,
+            11 => crate::api::error::FailureCode::LegacyBackup,
+            12 => crate::api::error::FailureCode::Unsupported,
+            13 => crate::api::error::FailureCode::Io,
+            14 => crate::api::error::FailureCode::Other,
             _ => unreachable!("Invalid variant for FailureCode: {}", inner),
         };
     }
@@ -3346,6 +3381,13 @@ impl SseDecode for u32 {
     }
 }
 
+impl SseDecode for u64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_u64::<NativeEndian>().unwrap()
+    }
+}
+
 impl SseDecode for u8 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3362,6 +3404,20 @@ impl SseDecode for usize {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_u64::<NativeEndian>().unwrap() as _
+    }
+}
+
+impl SseDecode for crate::api::vault::VaultAttempts {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_failed = <u32>::sse_decode(deserializer);
+        let mut var_freeLeft = <u32>::sse_decode(deserializer);
+        let mut var_lockoutRemainingMs = <u64>::sse_decode(deserializer);
+        return crate::api::vault::VaultAttempts {
+            failed: var_failed,
+            free_left: var_freeLeft,
+            lockout_remaining_ms: var_lockoutRemainingMs,
+        };
     }
 }
 
@@ -3514,14 +3570,15 @@ fn pde_ffi_dispatcher_primary_impl(
         47 => wire__crate__api__sync__sync_public_key_impl(port, ptr, rust_vec_len, data_len),
         48 => wire__crate__api__sync__sync_responder_accept_impl(port, ptr, rust_vec_len, data_len),
         49 => wire__crate__api__totp__totp_now_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__vault__vault_check_recovery_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__vault__vault_open_impl(port, ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__vault__vault_open_wrapped_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__vault__vault_recover_impl(port, ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__vault__vault_state_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__vault__vault_wipe_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__crypto__verify_key_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__vault__vault_attempts_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__vault__vault_check_recovery_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__vault__vault_create_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__vault__vault_open_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__vault__vault_open_wrapped_impl(port, ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__vault__vault_recover_impl(port, ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__vault__vault_state_impl(port, ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__vault__vault_wipe_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__crypto__verify_key_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3867,19 +3924,20 @@ impl flutter_rust_bridge::IntoDart for crate::api::error::FailureCode {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::WrongPassword => 0.into_dart(),
-            Self::NotFound => 1.into_dart(),
-            Self::AlreadyExists => 2.into_dart(),
-            Self::NewerFormat => 3.into_dart(),
-            Self::NoRecovery => 4.into_dart(),
-            Self::Closed => 5.into_dart(),
-            Self::PeerIsV1 => 6.into_dart(),
-            Self::PeerVersion => 7.into_dart(),
-            Self::Handshake => 8.into_dart(),
-            Self::Corrupt => 9.into_dart(),
-            Self::LegacyBackup => 10.into_dart(),
-            Self::Unsupported => 11.into_dart(),
-            Self::Io => 12.into_dart(),
-            Self::Other => 13.into_dart(),
+            Self::LockedOut => 1.into_dart(),
+            Self::NotFound => 2.into_dart(),
+            Self::AlreadyExists => 3.into_dart(),
+            Self::NewerFormat => 4.into_dart(),
+            Self::NoRecovery => 5.into_dart(),
+            Self::Closed => 6.into_dart(),
+            Self::PeerIsV1 => 7.into_dart(),
+            Self::PeerVersion => 8.into_dart(),
+            Self::Handshake => 9.into_dart(),
+            Self::Corrupt => 10.into_dart(),
+            Self::LegacyBackup => 11.into_dart(),
+            Self::Unsupported => 12.into_dart(),
+            Self::Io => 13.into_dart(),
+            Self::Other => 14.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -4175,6 +4233,28 @@ impl flutter_rust_bridge::IntoDart for crate::api::totp::TotpNow {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::totp::TotpNow {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::totp::TotpNow> for crate::api::totp::TotpNow {
     fn into_into_dart(self) -> crate::api::totp::TotpNow {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::vault::VaultAttempts {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.failed.into_into_dart().into_dart(),
+            self.free_left.into_into_dart().into_dart(),
+            self.lockout_remaining_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::vault::VaultAttempts
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::vault::VaultAttempts>
+    for crate::api::vault::VaultAttempts
+{
+    fn into_into_dart(self) -> crate::api::vault::VaultAttempts {
         self
     }
 }
@@ -4482,19 +4562,20 @@ impl SseEncode for crate::api::error::FailureCode {
         <i32>::sse_encode(
             match self {
                 crate::api::error::FailureCode::WrongPassword => 0,
-                crate::api::error::FailureCode::NotFound => 1,
-                crate::api::error::FailureCode::AlreadyExists => 2,
-                crate::api::error::FailureCode::NewerFormat => 3,
-                crate::api::error::FailureCode::NoRecovery => 4,
-                crate::api::error::FailureCode::Closed => 5,
-                crate::api::error::FailureCode::PeerIsV1 => 6,
-                crate::api::error::FailureCode::PeerVersion => 7,
-                crate::api::error::FailureCode::Handshake => 8,
-                crate::api::error::FailureCode::Corrupt => 9,
-                crate::api::error::FailureCode::LegacyBackup => 10,
-                crate::api::error::FailureCode::Unsupported => 11,
-                crate::api::error::FailureCode::Io => 12,
-                crate::api::error::FailureCode::Other => 13,
+                crate::api::error::FailureCode::LockedOut => 1,
+                crate::api::error::FailureCode::NotFound => 2,
+                crate::api::error::FailureCode::AlreadyExists => 3,
+                crate::api::error::FailureCode::NewerFormat => 4,
+                crate::api::error::FailureCode::NoRecovery => 5,
+                crate::api::error::FailureCode::Closed => 6,
+                crate::api::error::FailureCode::PeerIsV1 => 7,
+                crate::api::error::FailureCode::PeerVersion => 8,
+                crate::api::error::FailureCode::Handshake => 9,
+                crate::api::error::FailureCode::Corrupt => 10,
+                crate::api::error::FailureCode::LegacyBackup => 11,
+                crate::api::error::FailureCode::Unsupported => 12,
+                crate::api::error::FailureCode::Io => 13,
+                crate::api::error::FailureCode::Other => 14,
                 _ => {
                     unimplemented!("");
                 }
@@ -4812,6 +4893,13 @@ impl SseEncode for u32 {
     }
 }
 
+impl SseEncode for u64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_u64::<NativeEndian>(self).unwrap();
+    }
+}
+
 impl SseEncode for u8 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4831,6 +4919,15 @@ impl SseEncode for usize {
             .cursor
             .write_u64::<NativeEndian>(self as _)
             .unwrap();
+    }
+}
+
+impl SseEncode for crate::api::vault::VaultAttempts {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.failed, serializer);
+        <u32>::sse_encode(self.free_left, serializer);
+        <u64>::sse_encode(self.lockout_remaining_ms, serializer);
     }
 }
 

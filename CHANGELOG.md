@@ -784,6 +784,15 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **SEC-015, los intentos fallidos de la maestra se cuentan en el núcleo (2026-12-03)**: módulo `attempts.rs`.
+  `vault_open` y `migrate_from_v1` cuentan el fallo antes de Argon2id (matar la app a media derivación no lo borra),
+  bajo un candado, y con plazo devuelven `lockedOut` sin probar la maestra. La cuenta va en el archivo `intentos` junto
+  a la bóveda; el plazo, en memoria con reloj monótono: atrasar la hora del sistema ya no lo acorta y reiniciar la app
+  lo empieza de nuevo entero. Mismo calendario que la v1 (4 libres, 15 s que se doblan, tope 15 min). Lo borran crear,
+  borrar o recuperar la bóveda y el desbloqueo con el celular; la biometría no. `vault_attempts` da fallos, libres y
+  plazo a la pantalla y al borrado tras N fallos (el umbral sigue en Ajustes). Fuera `brute_force_guard.dart` y su
+  prueba; las llaves `bf_*` se borran al abrir. Pruebas: 7 en `attempts.rs` (rojas con el contador sin cuenta ni
+  plazo), 2 en `api/vault.rs` y la E2E nueva `intentos_test`.
 - **SEC-013 y SEC-010 (parte de A), la clave de la bóveda ya no sale del núcleo (2026-12-02)**: fuera
   `VaultHandle.key_copy`, `vault_open_with_key` y `SessionManager.keyCopy`. El núcleo envuelve la DEK con una llave
   nueva de 32 bytes por uso (`VaultHandle.wrap_key(WrapPurpose)`, AAD `solokey:v2:dek:bio|duk:<vault_id>`) y abre con

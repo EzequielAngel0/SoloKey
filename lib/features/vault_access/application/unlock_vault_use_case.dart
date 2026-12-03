@@ -3,7 +3,6 @@ import 'package:injectable/injectable.dart';
 import '../../../core/infrastructure/rust/api/error.dart';
 import '../../../core/infrastructure/security/session_manager.dart';
 import '../../../core/infrastructure/vault/vault_store.dart';
-import '../../../core/services/brute_force_guard.dart';
 import '../../../core/services/rotation_schedule.dart';
 import '../../credentials/infrastructure/credential_dto.dart';
 import '../../settings/domain/repositories/i_settings_repository.dart';
@@ -19,7 +18,6 @@ class UnlockVaultUseCase {
     this._vault,
     this._settingsRepo,
     this._session,
-    this._guard,
     this._wipe,
     this._rotation,
     this._practice,
@@ -28,40 +26,39 @@ class UnlockVaultUseCase {
   final VaultStore _vault;
   final ISettingsRepository _settingsRepo;
   final SessionManager _session;
-  final BruteForceGuard _guard;
   final WipeVaultUseCase _wipe;
   final RotationSchedule _rotation;
   final RecoveryPractice _practice;
 
   Future<VaultSession> execute(String masterPassword) async {
-    // Anti fuerza bruta: rechazar mientras dura el bloqueo.
-    final guardState = await _guard.currentState();
-    if (guardState.isLockedOut) {
-      throw VaultLockedOutException(guardState.lockoutRemaining);
-    }
-
     final settings = await _settingsRepo.getSettings();
     final migrating = await _vault.needsMigration();
     try {
       await _vault.open(masterPassword);
     } on CoreFailure catch (e) {
+      // SEC-015: el nucleo cuenta los fallos y pone el plazo (reloj monotono); con plazo ni prueba la maestra.
+      if (e.code == FailureCode.lockedOut) {
+        final a = await _vault.attempts();
+        throw VaultLockedOutException(
+            Duration(milliseconds: a.lockoutRemainingMs.toInt()));
+      }
       if (e.code != FailureCode.wrongPassword) {
         if (migrating) throw const VaultMigrationFailedException();
         rethrow;
       }
-      final state = await _guard.recordFailure();
-      if (BruteForceGuard.shouldWipe(
-          state.failedAttempts, settings.wipeAfterFailedAttempts)) {
+      final a = await _vault.attempts();
+      final wipeAt = settings.wipeAfterFailedAttempts;
+      if (wipeAt > 0 && a.failed >= wipeAt) {
         await _wipe.execute();
         throw const VaultWipedException();
       }
-      throw WrongMasterPasswordException(state.lockoutRemaining);
+      throw WrongMasterPasswordException(
+          Duration(milliseconds: a.lockoutRemainingMs.toInt()));
     } catch (_) {
       if (migrating) throw const VaultMigrationFailedException();
       rethrow;
     }
 
-    await _guard.recordSuccess();
     if (settings.biometricEnabled) {
       await _vault.enableBiometrics();
     } else {
@@ -90,7 +87,6 @@ class UnlockVaultUseCase {
   /// (SEC-013, evento `remote_unlocked`); la clave no pasa por aqui.
   Future<VaultSession> completeRemoteUnlock() async {
     if (!_session.hasActiveKey) throw StateError('Vault is locked');
-    await _guard.recordSuccess();
     await _afterOpen();
     final settings = await _settingsRepo.getSettings();
     return VaultSession.unlocked(autoLockMinutes: settings.autoLockMinutes);

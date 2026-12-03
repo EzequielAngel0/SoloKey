@@ -30,6 +30,9 @@ class CoreFailure implements FrbException {
 /// Que fallo, para que la interfaz decida (por ejemplo "maestra incorrecta" frente a "archivo danado").
 enum FailureCode {
   wrongPassword,
+
+  /// Demasiados intentos fallidos: hay que esperar (SEC-015). `vault_attempts` dice cuanto.
+  lockedOut,
   notFound,
   alreadyExists,
   newerFormat,
