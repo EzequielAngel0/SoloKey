@@ -91,4 +91,6 @@ dependencies {
     implementation("androidx.autofill:autofill:1.1.0")
     // Biometric gate before injecting credentials into the target field.
     implementation("androidx.biometric:biometric:1.1.0")
+    // PLA-21: aviso diario de rotacion sin el plugin workmanager (la misma version que traia).
+    implementation("androidx.work:work-runtime:2.11.2")
 }

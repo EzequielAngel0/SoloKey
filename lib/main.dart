@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:window_manager/window_manager.dart' show OffsetToNative, SizeToNative;
 import 'package:windows_single_instance/windows_single_instance.dart';
-import 'package:workmanager/workmanager.dart';
 
 import 'app/app.dart';
 import 'app/desktop_window.dart';
@@ -26,17 +25,20 @@ import 'features/sync/infrastructure/sync_service.dart';
 import 'router/app_router.dart';
 import 'app/develop_build.dart';
 
-/// WorkManager background entry point (Android). Runs in its own isolate, so it
-/// opens a fresh DB handle and notifies without GetIt or the master key.
+/// PLA-21: punto de entrada del aviso de rotacion de Android. Lo levanta
+/// `RotacionWorker` (WorkManager propio, sin el plugin) en un FlutterEngine sin
+/// pantalla, una vez al dia; sin GetIt ni la clave maestra. Avisa por
+/// `com.solokey/rotacion` al terminar, pase lo que pase, para que el worker no
+/// espere de mas.
 @pragma('vm:entry-point')
-void callbackDispatcher() {
-  Workmanager().executeTask((task, inputData) async {
-    // Background isolates don't auto-register plugins; without this the DB
-    // (path_provider/sqlite) and notification plugin fail to load.
-    DartPluginRegistrant.ensureInitialized();
+Future<void> rotationEntrypoint() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  try {
     await runBackgroundRotationCheck();
-    return true;
-  });
+  } finally {
+    await const MethodChannel('com.solokey/rotacion').invokeMethod<void>('listo');
+  }
 }
 
 /// Dedicated Dart entry point for the Android autofill flow. Launched by the
@@ -173,16 +175,9 @@ Future<void> main(List<String> args) async {
         }
       }
 
-      // Android: schedule a daily background rotation sweep + foreground setup.
+      // Android: el repaso diario de rotaciones lo programa MainActivity
+      // (RotacionWorker, PLA-21); aqui solo los avisos en primer plano.
       if (!kIsWeb && Platform.isAndroid) {
-        await Workmanager().initialize(callbackDispatcher);
-        await Workmanager().registerPeriodicTask(
-          'solokey-rotation-check',
-          'rotationCheck',
-          frequency: const Duration(hours: 24),
-          initialDelay: const Duration(hours: 1),
-          existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
-        );
         await notifications.initialize();
       }
 

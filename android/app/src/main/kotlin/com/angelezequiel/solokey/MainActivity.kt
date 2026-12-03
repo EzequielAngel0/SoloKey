@@ -38,6 +38,9 @@ class MainActivity : FlutterFragmentActivity() {
         // ── Llave del sistema con biometria (SEC-010) ─────────────────────────
         BiometricKeyHandler.register(flutterEngine.dartExecutor.binaryMessenger, this)
 
+        // ── Aviso diario de rotacion (PLA-21, WorkManager propio) ─────────────
+        RotacionWorker.programar(applicationContext)
+
         // ── Security channel ──────────────────────────────────────────────────
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECURITY_CHANNEL)
             .setMethodCallHandler { call, result ->

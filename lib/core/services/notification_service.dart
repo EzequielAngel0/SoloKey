@@ -181,7 +181,7 @@ Future<void> notificationActionBackground(NotificationResponse response) async {
   }
 }
 
-/// Top-level routine executed inside the WorkManager background isolate (no
+/// Top-level routine run by `rotationEntrypoint` (RotacionWorker, PLA-21; no
 /// GetIt, no master key). Opens its own DB handle, notifies, then closes it.
 @pragma('vm:entry-point')
 Future<void> runBackgroundRotationCheck() async {
