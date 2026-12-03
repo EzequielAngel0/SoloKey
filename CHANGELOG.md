@@ -756,6 +756,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **`snow` 0.9.6 a 0.10.2, RUSTSEC-2026-0626 (2026-12-02)**: al fallar un mensaje del saludo, 0.9.6 no restauraba el
+  `CipherState` (DoS con un saludo manipulado sin autenticar y, si se reintentaba el cifrado, fuga de la llave pública
+  sellada). La sync no reintenta: `Initiator::finish` y `PendingResponder::accept` consumen el `HandshakeState` y lo
+  sueltan con el error. Fijada a `=0.10.2` (la aprobada) y sin funciones por defecto: solo ChaChaPoly, SHA-256 y
+  Curve25519 (fuera `ring`, `p256`, `blake3` y `aes-gcm` 0.11, que 0.10 trae por defecto). En 0.10 los métodos del
+  `Builder` devuelven `Result` (`sync/channel.rs`). El canal es el mismo Noise IK: un equipo con 0.9.6 y otro con 0.10.2
+  se entienden. Lock del fuzz al día.
 - **SEC-016, la copia de la migración sin el código de recuperación viejo (2026-12-02)**: `migrate_v1::backup` solo
   escribe en `almacen_seguro.json` las llaves de `V1_BACKUP_KEYS` (`master_key_config`, `vault_metadata`,
   `security_settings`); `recovery_encrypted_master` y `recovery_key_hash` (con el código de la v1 abrían la copia) y
