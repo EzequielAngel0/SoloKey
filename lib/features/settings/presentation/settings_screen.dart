@@ -49,7 +49,14 @@ class SettingsNotifier extends _$SettingsNotifier {
         previous.biometricEnabled != settings.biometricEnabled) {
       // SEC-010 y 013: el nucleo envuelve la clave; Dart solo guarda la envoltura.
       if (settings.biometricEnabled) {
-        await getIt<VaultStore>().enableBiometrics();
+        try {
+          await getIt<VaultStore>().enableBiometrics();
+        } catch (_) {
+          // SEC-010: el sistema no la sello (cancelada o sin biometria): el interruptor vuelve a apagado.
+          final off = settings.copyWith(biometricEnabled: false);
+          state = AsyncData(off);
+          await ref.read(settingsRepositoryProvider).saveSettings(off);
+        }
       } else {
         await getIt<VaultStore>().disableBiometrics();
       }

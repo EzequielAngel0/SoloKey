@@ -3,6 +3,7 @@
 #include <cwchar>
 #include <optional>
 
+#include "biometric_key.h"
 #include "flutter/generated_plugin_registrant.h"
 #include "screen_clip.h"
 #include "secure_window.h"
@@ -30,6 +31,7 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   RegisterScreenClip(flutter_controller_->engine()->messenger());
   RegisterSecureWindow(flutter_controller_->engine()->messenger(), GetHandle());
+  RegisterBiometricKey(flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   // Con --minimized (arranque con Windows) la ventana queda oculta en la bandeja: window_manager 0.7 ya
@@ -70,6 +72,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
+    case kBiometricKeyMessage:
+      HandleBiometricKeyMessage(wparam, lparam);
+      return 0;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;

@@ -19,9 +19,6 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.autofill.inline.UiVersions
 import androidx.autofill.inline.v1.InlineSuggestionUi
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
@@ -30,9 +27,9 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Transparent activity launched when the user taps the "Unlock SoloKey" autofill
- * suggestion. It gates on biometrics (the "biometría antes de inyectar" step),
- * then asks the Dart `autofillEntrypoint` — in a short-lived headless engine —
- * for the decrypted matches and returns them to the framework as a FillResponse
+ * suggestion. It asks the Dart `autofillEntrypoint` (a short-lived headless engine)
+ * for the decrypted matches; opening the vault there shows the biometric prompt of the
+ * system key (SEC-010, BiometricKeyHandler), so there is no separate gate here. It returns them to the framework as a FillResponse
  * (response-level authentication result).
  */
 class AutofillAuthActivity : FragmentActivity() {
@@ -63,45 +60,8 @@ class AutofillAuthActivity : FragmentActivity() {
             )
         }
 
-        promptBiometric()
-    }
-
-    // ── Biometric gate ─────────────────────────────────────────────────────
-
-    private fun promptBiometric() {
-        // BIOMETRIC_STRONG | DEVICE_CREDENTIAL is unsupported on API 28-29 and
-        // throws at build() — use the weak class there to keep the PIN fallback.
-        val authenticators = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        } else {
-            BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        }
-        val executor = ContextCompat.getMainExecutor(this)
-        val prompt = BiometricPrompt(
-            this,
-            executor,
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    fetchAndReturn()
-                }
-
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    cancel()
-                }
-
-                override fun onAuthenticationFailed() {
-                    // Keep the prompt open for retries; the system handles lockout.
-                }
-            },
-        )
-        val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("SoloKey")
-            .setSubtitle("Verifica tu identidad para autocompletar")
-            .setAllowedAuthenticators(authenticators)
-            .build()
-        prompt.authenticate(info)
+        // SEC-010: sin puerta propia; el aviso de la biometria lo pone la llave del sistema al abrir el sobre.
+        fetchAndReturn()
     }
 
     // ── Decrypt + match via headless Dart engine ─────────────────────────────
@@ -116,6 +76,9 @@ class AutofillAuthActivity : FragmentActivity() {
         eng.dartExecutor.executeDartEntrypoint(
             DartExecutor.DartEntrypoint(loader.findAppBundlePath(), "autofillEntrypoint"),
         )
+
+        // SEC-010: el autofill abre la llave del sistema con su propio aviso de biometria.
+        BiometricKeyHandler.register(eng.dartExecutor.binaryMessenger, this)
 
         val channel = MethodChannel(eng.dartExecutor.binaryMessenger, channelName)
         invokeFetch(channel, retriesLeft = 3)

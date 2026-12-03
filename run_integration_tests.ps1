@@ -123,7 +123,9 @@ try {
     for ($i = 1; $i -le $Veces; $i++) {
       Stop-SoloKey
       Write-Host "[test] $archivo (corrida $i/$Veces)" -ForegroundColor Cyan
-      if ((Invoke-E2e $archivo ($destructivo + $vectores)) -eq 0) { $verdes++ } else { $failed = $true }
+      # SEC-010: llave_sistema_test usa Windows Hello de verdad (alguien lo confirma dos veces).
+      $llave = if ($archivo -like '*llave_sistema_test.dart') { '--dart-define=SOLOKEY_SYSTEM_KEY=1' } else { '--dart-define=SOLOKEY_SYSTEM_KEY=' }
+      if ((Invoke-E2e $archivo ($destructivo + $vectores + $llave)) -eq 0) { $verdes++ } else { $failed = $true }
     }
     Write-Host "[test] $archivo`: $verdes de $Veces verdes" -ForegroundColor Cyan
   } else {
