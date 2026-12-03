@@ -49,7 +49,7 @@ amenazas contra la v2 construida (SEG-3, 2026-11-30).
 
 ## 3. Reglas que no se rompen
 
-- Nada de secretos en logs (`print`, `debugPrint`, errores, analítica). Lint `avoid_print` activo.
+- Nada de secretos en logs (`print`, `debugPrint`, errores, analítica). Lint `avoid_print` activo, y el canario de las E2E (CAL-9, `tool/canario.dart`) pone rojo si un secreto de la prueba sale en la consola o el logcat.
 - Solo infraestructura cifra; la clave maestra vive en RAM lo mínimo.
 - Ningún cambio al formato de la bóveda sin vectores de prueba de la versión anterior.
 - Las pruebas de integración van con datos aislados (`SOLOKEY_DATA_DIR`, NUC-6) y aun así solo con `run_integration_tests.ps1`.

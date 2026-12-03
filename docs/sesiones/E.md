@@ -12,7 +12,6 @@ Hecho: [`../archive/sesiones/E_HECHO.md`](../archive/sesiones/E_HECHO.md).
 |---|---|---|---|---|---|
 | 1 | CAL-1 | E2E con la letra al 200% (Android `font_scale` 2.0; Windows escala de texto) y los dos temas, con datos largos, por pantalla | M | ◐ falta lo de PAN-12 de C (formulario, Seguridad, Sync, carpetas, respaldo e importar, archivos seguros); E revisa al cerrarlo | [ver](#cal-1) |
 | 2 | CAL-8 | E2E de lo de seguridad que no se ve: portapapeles que se borra, bloqueo por inactividad | M | ☐ (dueño 2026-11-30) | [ver](#cal-8) |
-| 3 | CAL-9 | Canario de secretos en los logs de las E2E | S | ☐ (dueño 2026-11-30) | [ver](#cal-9) |
 | 4 | CAL-7 | `tool\flakes.ps1`: los rojos del CI de `develop` agrupados por job, test y causa (`gh run list` + `--log-failed`) | S | ☐ (dueño 2026-12-02, fuera del corte) | |
 
 ## Necesita de otros carriles
@@ -59,11 +58,3 @@ Del repaso de amenazas (SEG-3, 2026-11-30); el detalle y el arreglo de cada uno,
 - Qué: E2E en Android y Windows de lo que protege sin que se vea: lo copiado se borra a los N segundos y al bloquear (hoy
   `_expectClipboard` solo mira que llegue), y el bloqueo por inactividad bloquea de verdad (hoy solo se cambia el ajuste).
 - Si alguna no se cumple, es un hallazgo `SEC-0xx` para C; la E2E entra en rojo marcada y pasa a verde con su arreglo.
-
-### CAL-9
-
-- Qué: al terminar cada E2E, buscar en el logcat (Android, `tool\build.ps1 -E2e` y `e2e-android`) y en la salida de
-  `flutter test` (Windows) la maestra y las contraseñas que usa la prueba; si aparece alguna, rojo con dónde salió.
-- Para qué: la regla "cero secretos en logs" hoy solo la cuida el lint `avoid_print`; un `debugPrint`, un `toString` o un
-  error del núcleo con el valor no lo ve nadie.
-- Probar que falla: meter a propósito un `debugPrint` con la maestra y verlo en rojo.
