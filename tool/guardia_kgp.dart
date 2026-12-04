@@ -6,11 +6,11 @@
 //   dart tool/guardia_kgp.dart <salida de flutter build apk>
 //
 // La lista permitida es [_permitidos]: los que hoy no tienen arreglo en nuestras manos (D.md, PLA-18). Al quitar uno
-// (PLA-11 sube desktop_drop, PLA-21 quita workmanager) se borra de aqui. Si uno permitido deja de salir, solo lo dice.
+// (PLA-21 quito workmanager_android; PLA-11 sube desktop_drop) se borra de aqui. Si uno permitido deja de salir, solo lo dice.
 // Salidas: 0 bien, 1 hay un plugin de mas, 2 uso o no encontre la salida del build.
 import 'dart:io';
 
-const _permitidos = {'desktop_drop', 'workmanager_android'};
+const _permitidos = {'desktop_drop'};
 
 final _aviso = RegExp(r'plugins that apply Kotlin Gradle Plugin \(KGP\):\s*([^\r\n]+)');
 

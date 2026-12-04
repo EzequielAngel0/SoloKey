@@ -7,12 +7,7 @@ el host).
 ## Aprobado, para desarrollar (en orden)
 
 Aprobado por el dueño el 2026-12-02, al cerrar la sesión de PLA-15 a 18 y PLA-9 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
-Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); PLA-19, 22 y 20 ✓ (2026-12-03); PLA-21 no entra
-salvo que el dueño lo diga.
-
-| # | ID | Qué | Esf. | Estado | Detalle |
-|---|---|---|---|---|---|
-| 8 | PLA-21 | Rotación con un WorkManager propio en Kotlin, sin el plugin `workmanager` (el último con KGP sin arreglo arriba, PLA-18) | M | ☐ | [PLA-21](#pla-21) |
+Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); PLA-19, 22, 20 y 21 ✓ (2026-12-03). No queda nada aprobado sin hacer.
 
 ## Hecho, falta el dueño
 
@@ -46,14 +41,6 @@ Nada.
 
 ## Detalle
 
-### PLA-21
-
-- `main.dart` registra hoy `callbackDispatcher` con el plugin (`rotationCheck` cada 24 h) y corre
-  `runBackgroundRotationCheck()` en un isolate de fondo. Un `Worker` de Kotlin puede levantar un `FlutterEngine` sin pantalla
-  con un punto de entrada de Dart, como ya hace `AutofillAuthActivity` con `autofillEntrypoint`. Al quitar el plugin, el aviso
-  de KGP queda solo con `desktop_drop` (PLA-11): se quita `workmanager_android` de `_permitidos` en
-  `tool/guardia_kgp.dart` (la guardia lo avisa).
-
 ### PLA-16 a 18
 
 - PLA-16: `concurrency` por rama o PR con `cancel-in-progress`; en `main` no se cancela nada.
@@ -64,8 +51,8 @@ Nada.
   lo escuchaba nadie (nunca se llamó a `startDiscovery`; el celular toma IP y puerto del QR), y con él el bloqueo de multicast
   de PLA-13 y el permiso `CHANGE_WIFI_MULTICAST_STATE`. Quedan dos, sin arreglo en nuestras manos hoy:
   - `desktop_drop`: la 0.9.2 lo quita (PR #547 de MixinNetwork), pero subir es PLA-11 y espera a `file_picker`.
-  - `workmanager` 0.10: sin versión que lo quite. Arriba, issue #747 abierta (2026-11-25) y PR #744 cerrada sin merge. El
-    dueño aprobó quitarlo con un WorkManager propio (PLA-21, 2026-12-02).
+  - `workmanager` 0.10: sin versión que lo quite (issue #747, PR #744 cerrada sin merge). Se quitó con un WorkManager
+    propio (PLA-21, 2026-12-03).
 
 ### PLA-9 y PLA-10
 
