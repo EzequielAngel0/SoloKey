@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-26, borrar las copias de E2E solas (2026-12-04)**: `tool\borrar-copias-e2e.ps1` borra las carpetas
+  `%USERPROFILE%\SoloKey-e2e-backup-<fecha>` que deja `run_integration_tests.ps1`, pero solo las que cumplen todo: nombre exacto
+  y carpeta; `MANIFEST.json` válido cuyo hash coincide con lo que vive hoy en la bóveda real (`Test-VaultMatchesSnapshot`); y
+  ninguna E2E de Windows corriendo. Nunca toca `SoloKey-respaldo-*`. `-Simular` solo lo dice; salida 0 = no queda copia, 2 = se
+  dejó alguna y dice cuál y por qué. Probado en `tool\probar-respaldo-boveda.ps1` (bóveda falsa en `%TEMP%`, ocho comprobaciones
+  nuevas): simular no borra, borra la que coincide, deja la que ya no coincide, deja la de una E2E en curso, deja la que no tiene
+  manifiesto y respeta `SoloKey-respaldo-*`; en rojo sin la comparación de hash.
 - **PLA-25, guardia de archivos rotos en el pre-commit (2026-12-04)**: `tool/guardia_archivos.sh` mira lo que está en el stage y
   rechaza, en `.dart`, `.ps1`, `.sh` y `.md`, los bytes nulos, el BOM de UTF-16 y los caracteres de control que no son tabulador,
   salto ni retorno (una barra invertida mal escapada deja un `\b` o un `\t` dentro del texto: el `CHANGELOG.md` tenía uno en
