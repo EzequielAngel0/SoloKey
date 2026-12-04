@@ -34,7 +34,8 @@ Los prompts para abrir cada sesión están en [`../PENDIENTES_AGENTE.md`](../PEN
 6. **Máquina**: como mucho DOS sesiones pesadas a la vez (build de Flutter, Rust o emulador) y una ligera (docs, lectura). El
    emulador y el celular de pruebas los comparten otras sesiones: `ListAgents` antes de tomarlos.
 7. **Docs compartidos** (`CHANGELOG.md`, `PENDIENTES_AGENTE.md`, `lib/l10n/*.arb`): cada carril escribe en su parte; quien mergea segundo
-   rebasa y conserva las líneas de los dos.
+   rebasa y conserva las líneas de los dos. `CHANGELOG.md` lo hace git solo (`merge=union`, PLA-23): si dos carriles cambian la
+   misma línea ya escrita quedan las dos versiones y se borra una a mano.
 
 ## Plantilla de un doc de carril
 
