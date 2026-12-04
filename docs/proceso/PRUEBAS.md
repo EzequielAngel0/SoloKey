@@ -82,7 +82,7 @@ runners propios**: nada que encender ni apagar; esperar el resultado con `gh run
 | El celular del dueño | Es su teléfono con su bóveda: **nunca desinstalar la app** (borra la bóveda). Instalar encima con `adb install -r`; si la firma no coincide, parar y preguntarle |
 | Al terminar | Dejar la app corriendo (emulador o Windows) para que él la vea, letra al 100%; sin capturas, solo decirle dónde está |
 
-La prueba física PC y celular de la sync tiene su checklist: [`PRUEBAS_EN_DISPOSITIVOS.md`](PRUEBAS_EN_DISPOSITIVOS.md).
+La prueba física de la v2 en la PC y el emulador (sync incluida) tiene su checklist: [`PRUEBAS_EN_DISPOSITIVOS.md`](PRUEBAS_EN_DISPOSITIVOS.md).
 
 ## Reproducir CI en Linux (Podman)
 

@@ -7,6 +7,8 @@ versión viven en la página de Releases de GitHub.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-04
+
 ### Añadido
 
 - **SEC-007 cerrado: la app lee todo sin secretos (2026-12-03)**: el repositorio de credenciales pide al núcleo la

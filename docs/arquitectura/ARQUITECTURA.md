@@ -1,6 +1,6 @@
-# Arquitectura de SoloKey (v1)
+# Arquitectura de SoloKey (v2)
 
-Cómo está hecha la app **hoy** (v1.1.0). Es el documento central: los demás de esta carpeta amplían un tema y las decisiones
+Cómo está hecha la app **hoy** (v2.0.0). Es el documento central: los demás de esta carpeta amplían un tema y las decisiones
 con su porqué están en [`../adr/`](../adr/README.md). Si algo de aquí no coincide con el código, **manda el código** y se corrige
 este archivo. La v2 cambia esto por fases: [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md).
 
