@@ -3267,14 +3267,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PasswordCheck dco_decode_password_check(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return PasswordCheck(
       id: dco_decode_String(arr[0]),
-      audit: dco_decode_opt_box_autoadd_password_strength(arr[1]),
-      auditReused: dco_decode_bool(arr[2]),
-      weak: dco_decode_bool(arr[3]),
-      reused: dco_decode_bool(arr[4]),
+      strength: dco_decode_opt_box_autoadd_password_strength(arr[1]),
+      reused: dco_decode_bool(arr[2]),
     );
   }
 
@@ -4140,17 +4138,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PasswordCheck sse_decode_password_check(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     final var_id = sse_decode_String(deserializer);
-    final var_audit = sse_decode_opt_box_autoadd_password_strength(
+    final var_strength = sse_decode_opt_box_autoadd_password_strength(
       deserializer,
     );
-    final var_auditReused = sse_decode_bool(deserializer);
-    final var_weak = sse_decode_bool(deserializer);
     final var_reused = sse_decode_bool(deserializer);
     return PasswordCheck(
       id: var_id,
-      audit: var_audit,
-      auditReused: var_auditReused,
-      weak: var_weak,
+      strength: var_strength,
       reused: var_reused,
     );
   }
@@ -4970,9 +4964,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_password_check(PasswordCheck self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
-    sse_encode_opt_box_autoadd_password_strength(self.audit, serializer);
-    sse_encode_bool(self.auditReused, serializer);
-    sse_encode_bool(self.weak, serializer);
+    sse_encode_opt_box_autoadd_password_strength(self.strength, serializer);
     sse_encode_bool(self.reused, serializer);
   }
 

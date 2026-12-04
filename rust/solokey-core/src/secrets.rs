@@ -78,6 +78,14 @@ pub fn secret_at(kind: &str, data: &Value, path: &str) -> Result<Option<String>,
     })
 }
 
+/// El JSON `data` lleva la marca arriba (un valor con el texto "_secrets" no cuenta).
+pub fn has_marker(data: &str) -> bool {
+    serde_json::from_str::<Value>(data)
+        .ok()
+        .and_then(|v| v.as_object().map(|m| m.contains_key(MARKER)))
+        .unwrap_or(false)
+}
+
 /// Prepara para guardar un registro que llega de Dart. Sin [`MARKER`], tal cual. Con marca, cada ruta anotada que
 /// llega `null` toma el valor de `stored` (el guardado); la marca se quita. `NotFound` si hace falta el guardado y
 /// no hay; `Format` si la marca no es una lista de rutas de secretos validas para este registro, o si un campo

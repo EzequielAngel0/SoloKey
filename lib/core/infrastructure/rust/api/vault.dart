@@ -258,33 +258,16 @@ class MigrationSummary {
 class PasswordCheck {
   final String id;
 
-  /// Reglas de la auditoria; `None` si el tipo no se audita (nota, TOTP, passkey, SSH).
-  final PasswordStrength? audit;
+  /// `None` si el tipo no se califica (nota, TOTP, passkey, SSH).
+  final PasswordStrength? strength;
 
-  /// Reusada segun la auditoria (contra todas las credenciales).
-  final bool auditReused;
-
-  /// Debil segun la salud de la lista (solo `password` y `apiKey`).
-  final bool weak;
-
-  /// Reusada segun la salud de la lista.
+  /// Otra credencial de cualquier tipo tiene la misma (solo en contrasenas y claves API).
   final bool reused;
 
-  const PasswordCheck({
-    required this.id,
-    this.audit,
-    required this.auditReused,
-    required this.weak,
-    required this.reused,
-  });
+  const PasswordCheck({required this.id, this.strength, required this.reused});
 
   @override
-  int get hashCode =>
-      id.hashCode ^
-      audit.hashCode ^
-      auditReused.hashCode ^
-      weak.hashCode ^
-      reused.hashCode;
+  int get hashCode => id.hashCode ^ strength.hashCode ^ reused.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -292,14 +275,23 @@ class PasswordCheck {
       other is PasswordCheck &&
           runtimeType == other.runtimeType &&
           id == other.id &&
-          audit == other.audit &&
-          auditReused == other.auditReused &&
-          weak == other.weak &&
+          strength == other.strength &&
           reused == other.reused;
 }
 
-/// Reglas de la auditoria para una contrasena (SEC-007; las de `security_audit_service.dart`).
-enum PasswordStrength { ok, tooShort, lettersOnly, numbersOnly }
+/// Por que una contrasena es debil, o `Ok` (SEC-007, una sola regla desde NUC-13). Ver `password_audit.rs`.
+enum PasswordStrength {
+  ok,
+
+  /// Menos de 8.
+  tooShort,
+
+  /// Solo letras y menos de 12.
+  lettersOnly,
+
+  /// Sin letras pero con digitos.
+  noLetters,
+}
 
 /// Intentos fallidos de la maestra (SEC-015): la cuenta y el plazo viven en el nucleo, con reloj monotono.
 class VaultAttempts {
