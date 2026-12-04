@@ -9,12 +9,7 @@ el host).
 Aprobado por el dueño el 2026-12-02, al cerrar la sesión de PLA-15 a 18 y PLA-9 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
 Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); PLA-19, 22, 20 y 21 ✓ (2026-12-03).
 
-**Primero, aprobado por el dueño el 2026-12-04 (sesión general): PLA-27, el candidato de la v2.0.0. Es lo único que falta del
-corte por el lado del agente.** Todo lo demás del corte está ✓ y el CI de `develop` pasó sus cuatro jobs.
-
-| # | ID | Qué | Esf. |
-|---|---|---|---|
-| 0 | PLA-27 | Candidato de la v2.0.0, en cuatro partes (detalle abajo): versión 2.0.0 y CHANGELOG, notas de la release, checklist de dispositivos de la v2 y ensayo del build con la migración probada sobre una COPIA | M |
+PLA-27 ✓ (2026-12-04, [`D_HECHO.md`](../archive/sesiones/D_HECHO.md)): el candidato de la v2.0.0 está listo; falta el dueño (DUE-11).
 
 Aprobado por el dueño el 2026-12-03, al cerrar la sesión de PLA-21 (ninguna entra al corte de la v2.0.0):
 
@@ -59,26 +54,20 @@ Nada.
 
 ### PLA-27
 
-Pedido por la general el 2026-12-04. **No se publica nada**: `main` y la release son del dueño y de la general, con su permiso.
+Hecho el 2026-12-04 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)). Lo que conviene saber para la próxima vez:
 
-1. **Versión y CHANGELOG**: `pubspec.yaml` de `1.1.0+2` a `2.0.0+3`; `CHANGELOG.md`, lo de `[Unreleased]` pasa a `[2.0.0]` (con
-   fecha) y queda un `[Unreleased]` vacío. Comprobar con `grep` que nada más lleve la versión vieja (instalador Inno, `Version`
-   de `build_release.ps1`, textos de Ajustes).
-2. **Notas de la release** en `docs/publicacion/NOTAS_2.0.0.md` (borrador para humanos, sin jerga): qué trae la v2; **Android:
-   exportar un respaldo desde la 1.x antes de actualizar** (PLA-9, `publicacion/PUBLICAR.md` §"Android desde la 1.x");
-   **actualizar la PC y el celular y volver a emparejar con un QR nuevo** (DUE-10, NUC-3); la v1 y la v2 no sincronizan; la
-   bóveda se migra al desbloquear y deja copia previa (NUC-2, SEC-016). Enlazar, no repetir.
-3. **Checklist de dispositivos de la v2**: reescribir `proceso/PRUEBAS_EN_DISPOSITIVOS.md`, hoy de la v1 (QR de la v1, "tarjeta
-   de última sincronización", "sin FCM"). En tablas, para PC y emulador: instalar encima, migrar, desbloquear, crear y revelar,
-   sync con canal Noise y reemparejar, autofill, bandeja, avisos, letra al 200 % y oscuro, y exportar `.skvault`. Cada fila con
-   su resultado en blanco para el dueño.
-4. **Ensayo del build y de la migración**: `.\build_release.ps1 -Target all -Aab` (Podman; **ListAgents antes** y comprobar la
-   memoria de la VM: el 2026-12-04 `podman machine inspect` daba 2048 MB y la regla es 12 GB), `SHA256SUMS.txt` y
-   `apksigner verify` (v3 con `fe207fbb…`, v2 con `cc9e1130…`). Probar la migración v1 a v2 con una **COPIA** de
-   `%USERPROFILE%\SoloKey-respaldo-20261115-075919` en una carpeta aislada (`SOLOKEY_DATA_DIR`), **nunca con la bóveda real** (DUE-9);
-   si la copia no abre por la llave DPAPI, decirlo y proponer otra vía. Lo que falle va a su carril.
-
-Al cerrar: CHANGELOG, `D_HECHO.md`, el ▶ de `PENDIENTES_AGENTE.md` y `PENDIENTES_DUENO.md` (DUE-11 lista para el dueño).
+- **`podman machine inspect` dice 2048 MB, pero la VM tiene 12 GB**: la máquina es WSL y su memoria sale de `%USERPROFILE%\.wslconfig`
+  (`memory=12GB`). Medirla con `podman info --format "{{.Host.MemTotal}}"` (12,5 GB el 2026-12-04). Subirla no hace falta ni se debe
+  parar la VM: tumba los contenedores de los demás proyectos (`unity-*`).
+- **Un worktree nuevo no tiene `rust/dist`** (la DLL y los `.so`, sin versionar): `.\tool\build.ps1 -Nucleo -Salida rust\dist`
+  (unos 2 min con la imagen ya hecha) antes del primer `flutter test` o commit de `.dart`, o el pre-commit sale en rojo.
+- **`build_release.ps1 -Target inno -Develop` vacía `dist\`** (los artefactos de la entrega salen del mismo directorio): la entrega y
+  el gemelo se compilan por separado y el gemelo después; la sesión general vuelve a generar la entrega al publicar.
+- **Ensayo de la migración con el respaldo real**: con `SOLOKEY_DATA_DIR` la app lee un JSON y no el `.dat` de DPAPI, y un release lo
+  ignora. La vía que no escribe secretos en claro: copiar `vault_guard_db.sqlite`, `flutter_secure_storage.dat` y `secure_files\`
+  del respaldo a `%APPDATA%\Angel Ezequiel Barbosa Lomeli\SoloKey develop\` (el gemelo busca la v1 en su propia carpeta y DPAPI
+  descifra el `.dat` porque es el mismo usuario), abrir el gemelo y que el dueño escriba la maestra. Antes y después, `sha256sum` de
+  los 13 archivos del respaldo de origen.
 
 ### PLA-16 a 18
 

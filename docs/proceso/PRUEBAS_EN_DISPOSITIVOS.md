@@ -11,7 +11,7 @@ falle va como fila al carril que toque ([`../sesiones/`](../sesiones/README.md))
 |---|---|---|---|
 | 0.1 | **DUE-7 hecha**: un `.skvault` de la PC y otro del celular, guardados fuera del equipo | App 1.x, Ajustes, Exportar | |
 | 0.2 | **DUE-9**: nada de esto toca tu bóveda real salvo la fila 1.1 (marcada "real") | [`../PENDIENTES_DUENO.md`](../PENDIENTES_DUENO.md) | |
-| 0.3 | En `dist\`: `SoloKey-2.0.0-setup.exe`, `SoloKey-2.0.0-universal.apk` y `SHA256SUMS.txt` | `.\build_release.ps1 -Target all -Aab` (PLA-27 lo ensayó) | |
+| 0.3 | Los instaladores de la v2 salen de `develop` (la sesión general los genera al publicar; PLA-27 ensayó el build y verificó firmas y sumas) | `.\build_release.ps1 -Target all -Aab` y, para el gemelo, `-Target inno -Develop` por separado (vacía `dist\`) | |
 | 0.4 | Los hashes de `SHA256SUMS.txt` coinciden con los archivos | `Get-FileHash dist\<archivo>` | |
 | 0.5 | PC y celular en el mismo Wi-Fi, sin VPN ni aislamiento de AP; el firewall de Windows deja pasar el puerto 8283 | Acepta la regla cuando Windows la pida | |
 
