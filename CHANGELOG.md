@@ -24,6 +24,15 @@ versión viven en la página de Releases de GitHub.
   falla, el interruptor vuelve a apagado y lo dice: sin huella ni bloqueo de pantalla (celular), sin Windows Hello
   (computadora) o "No se activó. Vuelve a intentarlo"; cancelar no dice nada. Textos en es y en. E2E:
   `biometria_aviso_test` con la llave real en el emulador sin huella ni PIN (`tool/probar-aviso-biometria.sh`).
+- **Las pruebas de Android, en el emulador del equipo (dueño, 2026-12-03)**: `.\tool\e2e-android.ps1` arranca el AVD
+  `SoloKey_E2E` (Android 14 como el CI, 1.5 GB, sin audio ni cámara) limpio en `emulator-5560`, compila el APK de debug en
+  el equipo, pasa la guardia de KGP, corre cada `integration_test/*_test.dart` y el canario (CAL-9), y apaga el emulador
+  pase lo que pase; con `-Script tool/probar-<x>.sh` corre ese script. Sustituye al emulador dentro de Podman
+  (`tool\build.ps1 -E2e`), que junto al build de otra sesión dejaba sin memoria la VM y la tumbaba (la VM pasó de 9 a 12
+  GB). Enmienda de ADR-0012: el APK de debug para pruebas se compila en el equipo; el de entrega y el núcleo Rust siguen
+  en Podman. `probar-llave-sistema.sh` y `probar-extraccion.sh` (SEC-017) corren en Git Bash: `MSYS_NO_PATHCONV`, rutas
+  relativas en vez de `/tmp`, `aapt2.exe` y el manifiesto de vuelta a su sitio aunque el script se corte.
+
 - **SEC-015, lo de C: la espera dice que reiniciar no la acorta (2026-12-03)**: revisado el cableado mínimo de A
   (`unlock_screen` lee `VaultStore.attempts()`); el aviso "Demasiados intentos" suma "Si cierras SoloKey, la espera vuelve a
   empezar" (`unlockLockoutRestarts`, es y en), porque el núcleo mide el plazo con reloj monótono. E2E: `intentos_test`
