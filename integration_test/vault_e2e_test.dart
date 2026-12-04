@@ -23,6 +23,7 @@ import 'package:solokey/features/credentials/application/credential_health_provi
 import 'package:solokey/features/credentials/application/credentials_provider.dart';
 import 'package:solokey/features/credentials/application/vault_view_provider.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
+import 'package:solokey/features/credentials/domain/repositories/i_credential_repository.dart';
 import 'package:solokey/features/credentials/presentation/credential_detail_screen.dart';
 import 'package:solokey/features/credentials/presentation/credential_form_screen.dart';
 import 'package:solokey/features/credentials/presentation/security/security_view.dart';
@@ -501,6 +502,9 @@ Future<void> _formFlow(
       find.descendant(of: find.byType(VaultList), matching: f);
   Credential stored(String title) =>
       creds.state.value!.firstWhere((c) => c.title == title);
+  // SEC-007: the list comes without secrets; the core gives one on request.
+  Future<String?> secret(String title) => getIt<ICredentialRepository>()
+      .revealSecret(stored(title).id, SecretPath.password);
 
   // Create: starts on Password; "Generate" fills the field right away.
   await _openNewForm(tester, l);
@@ -549,7 +553,7 @@ Future<void> _formFlow(
   );
   await _tapTarget(tester, inForm(find.text(l.formCreateCredential)));
   await waitFor(tester, inList(find.text('Correo')));
-  expect(stored('Correo').password, generated);
+  expect(await secret('Correo'), generated);
   expect(stored('Correo').username, 'yo@example.com');
 
   // Edit: the type is fixed (no pills), the change is saved.
@@ -579,7 +583,7 @@ Future<void> _formFlow(
   );
   await _backToVault(tester);
   await _waitInList(tester, 'Correo personal');
-  expect(stored('Correo personal').password, generated, reason: 'untouched');
+  expect(await secret('Correo personal'), generated, reason: 'untouched');
 
   // Authenticator: pasting its link fills the key and the title.
   await _backToVault(tester);
@@ -599,7 +603,7 @@ Future<void> _formFlow(
   await _tapTarget(tester, inForm(find.text(l.formCreateCredential)));
   await _waitInList(tester, 'ana');
   expect(stored('ana').type, CredentialType.totp);
-  expect(stored('ana').password, semillaTotp);
+  expect(await secret('ana'), semillaTotp);
 
   // Leaving with unsaved changes asks first; "Discard" leaves.
   await _backToVault(tester);

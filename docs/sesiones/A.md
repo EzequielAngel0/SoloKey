@@ -9,8 +9,7 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 
 | # | ID | Qué | Esf. | Estado | Detalle |
 |---|---|---|---|---|---|
-| 1 | SEC-007 | El núcleo da el secreto (contraseña, semilla, llave privada) solo al revelar o copiar y lo suelta al ocultar; la lista y el detalle llevan solo lo que se ve, sin `Credential.password` entero en Dart (también el QR de exportar); C cambia las pantallas | L | ◐ parte 1 ✓ (2026-12-03: API del núcleo y presencia en `Credential`); débil y reusada de la auditoría y de la lista ya salen del núcleo (NUC-13); falta la parte 2 (voltear `getAll`, HIBP y "sin contraseña" de la auditoría, autocompletar, lecturas para guardar) tras las pantallas de C | [`SEGURIDAD.md`](../seguridad/SEGURIDAD.md) §2 y [`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md) §RAM |
-| 2 | NUC-5 | Passkeys propias (WebAuthn dirección B: proveedor en Android 14+, luego Windows 11) y exportar/importar con CXF cuando salga de borrador (aprobado 2026-11-30) | XL | ⊘ después de la v2.0.0 | [`WEBAUTHN`](../seguridad/WEBAUTHN.md) y [decisiones](../producto/PASSKEYS_Y_BOVEDA.md) |
+| 1 | NUC-5 | Passkeys propias (WebAuthn dirección B: proveedor en Android 14+, luego Windows 11) y exportar/importar con CXF cuando salga de borrador (aprobado 2026-11-30) | XL | ⊘ después de la v2.0.0 | [`WEBAUTHN`](../seguridad/WEBAUTHN.md) y [decisiones](../producto/PASSKEYS_Y_BOVEDA.md) |
 
 ## Necesita de otros carriles
 

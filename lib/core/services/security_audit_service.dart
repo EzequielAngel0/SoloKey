@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:crypto/crypto.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
@@ -76,10 +75,8 @@ class SecurityAuditService {
         continue;
       }
 
-      final pwd = c.password;
-
-      // Weak password check
-      if (pwd != null && pwd.isNotEmpty) {
+      // Weak password check (SEC-007: la lista llega sin secretos; se mira si hay).
+      if (c.hasPassword) {
         final check = checks[c.id];
         final weak = switch (check?.strength) {
           core.PasswordStrength.tooShort =>
@@ -111,7 +108,7 @@ class SecurityAuditService {
         // HaveIBeenPwned check
         if (checkBreaches) {
           breachChecks.add(() async {
-            final count = await checkBreachCount(pwd);
+            final count = await checkBreachCount(c.id);
             if (count > 0) {
               issues.add(AuditIssue(
                 credential: c,
@@ -175,28 +172,22 @@ class SecurityAuditService {
     return issues;
   }
 
-  Future<int> checkBreachCount(String password) async {
+  /// Veces que la contrasena de la credencial [id] aparece en HIBP (k-anonimato, SEC-007): el nucleo da los 5
+  /// primeros hex del SHA-1 y cuenta en la respuesta; la contrasena no pasa por Dart. 0 sin red o si falla.
+  Future<int> checkBreachCount(String id) async {
     try {
-      final bytes = utf8.encode(password);
-      final digest = sha1.convert(bytes).toString().toUpperCase();
-      final prefix = digest.substring(0, 5);
-      final suffix = digest.substring(5);
-
+      final prefix = await _vault.hibpPrefix(id);
+      if (prefix == null) return 0;
       final client = HttpClient();
       client.connectionTimeout = const Duration(seconds: 5);
-      final request = await client.getUrl(Uri.parse('https://api.pwnedpasswords.com/range/$prefix'));
+      final request = await client
+          .getUrl(Uri.parse('https://api.pwnedpasswords.com/range/$prefix'));
       final response = await request.close();
       if (response.statusCode != 200) {
         return 0;
       }
       final responseBody = await response.transform(utf8.decoder).join();
-      final lines = LineSplitter.split(responseBody);
-      for (final line in lines) {
-        final parts = line.split(':');
-        if (parts.length == 2 && parts[0] == suffix) {
-          return int.tryParse(parts[1]) ?? 0;
-        }
-      }
+      return await _vault.hibpCount(id, responseBody);
     } catch (_) {
       // Return 0 if network is offline or fails
     }

@@ -68,8 +68,8 @@ class TestSecurityAuditService extends SecurityAuditService {
   TestSecurityAuditService(super.credRepo, super.vault);
 
   @override
-  Future<int> checkBreachCount(String password) async {
-    if (password == 'breached123') {
+  Future<int> checkBreachCount(String id) async {
+    if (id == '1') {
       return 15;
     }
     return 0;

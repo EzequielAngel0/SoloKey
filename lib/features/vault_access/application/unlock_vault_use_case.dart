@@ -95,7 +95,7 @@ class UnlockVaultUseCase {
   /// Rehace la agenda de rotacion (sin secretos) que lee el aviso de segundo plano.
   Future<void> _afterOpen() async {
     try {
-      final rows = await _vault.list(RecordKind.credential);
+      final rows = await _vault.listRedacted(RecordKind.credential);
       await _rotation.rebuild([for (final r in rows) CredentialDto.fromRecord(r)]);
     } catch (_) {
       // La agenda es un aviso: si falla, el desbloqueo sigue.
