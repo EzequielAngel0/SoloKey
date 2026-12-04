@@ -5,6 +5,8 @@ import 'package:injectable/injectable.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
 import '../../features/credentials/domain/repositories/i_credential_repository.dart';
+import '../infrastructure/rust/api/vault.dart' as core;
+import '../infrastructure/vault/vault_store.dart';
 
 enum AuditSeverity { critical, warning, info }
 
@@ -51,21 +53,18 @@ class AuditIssue {
 
 @lazySingleton
 class SecurityAuditService {
-  SecurityAuditService(this._credRepo);
+  SecurityAuditService(this._credRepo, this._vault);
 
   final ICredentialRepository _credRepo;
+  final VaultStore _vault;
 
   Future<List<AuditIssue>> runAudit({bool checkBreaches = false}) async {
     final credentials = await _credRepo.getAll();
     final issues = <AuditIssue>[];
 
-    // Build frequency map for password reuse detection
-    final passwordCount = <String, int>{};
-    for (final c in credentials) {
-      if (c.password != null && c.password!.isNotEmpty) {
-        passwordCount[c.password!] = (passwordCount[c.password!] ?? 0) + 1;
-      }
-    }
+    // NUC-13: debil y reusada los decide el nucleo, con la misma regla que el
+    // aviso de la lista.
+    final checks = {for (final k in await _vault.passwordChecks()) k.id: k};
 
     final breachChecks = <Future<void>>[];
 
@@ -81,28 +80,27 @@ class SecurityAuditService {
 
       // Weak password check
       if (pwd != null && pwd.isNotEmpty) {
-        if (pwd.length < 8) {
+        final check = checks[c.id];
+        final weak = switch (check?.strength) {
+          core.PasswordStrength.tooShort =>
+            (AuditSeverity.critical, AuditIssueType.tooShort),
+          core.PasswordStrength.lettersOnly =>
+            (AuditSeverity.warning, AuditIssueType.weakLettersOnly),
+          // Sin letras pero con digitos (`12345678`, `1234!@#$`).
+          core.PasswordStrength.noLetters =>
+            (AuditSeverity.warning, AuditIssueType.weakNumbersOnly),
+          core.PasswordStrength.ok || null => null,
+        };
+        if (weak != null) {
           issues.add(AuditIssue(
             credential: c,
-            severity: AuditSeverity.critical,
-            type: AuditIssueType.tooShort,
-          ));
-        } else if (_isOnlyLetters(pwd)) {
-          issues.add(AuditIssue(
-            credential: c,
-            severity: AuditSeverity.warning,
-            type: AuditIssueType.weakLettersOnly,
-          ));
-        } else if (_isOnlyNumbers(pwd)) {
-          issues.add(AuditIssue(
-            credential: c,
-            severity: AuditSeverity.warning,
-            type: AuditIssueType.weakNumbersOnly,
+            severity: weak.$1,
+            type: weak.$2,
           ));
         }
 
         // Reuse check
-        if ((passwordCount[pwd] ?? 0) > 1) {
+        if (check?.reused ?? false) {
           issues.add(AuditIssue(
             credential: c,
             severity: AuditSeverity.warning,
@@ -204,7 +202,4 @@ class SecurityAuditService {
     }
     return 0;
   }
-
-  bool _isOnlyLetters(String s) => RegExp(r'^[a-zA-Z]+$').hasMatch(s);
-  bool _isOnlyNumbers(String s) => RegExp(r'^\d+$').hasMatch(s);
 }

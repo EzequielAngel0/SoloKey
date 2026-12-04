@@ -3604,15 +3604,12 @@ impl SseDecode for crate::api::vault::PasswordCheck {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_audit = <Option<crate::api::vault::PasswordStrength>>::sse_decode(deserializer);
-        let mut var_auditReused = <bool>::sse_decode(deserializer);
-        let mut var_weak = <bool>::sse_decode(deserializer);
+        let mut var_strength =
+            <Option<crate::api::vault::PasswordStrength>>::sse_decode(deserializer);
         let mut var_reused = <bool>::sse_decode(deserializer);
         return crate::api::vault::PasswordCheck {
             id: var_id,
-            audit: var_audit,
-            audit_reused: var_auditReused,
-            weak: var_weak,
+            strength: var_strength,
             reused: var_reused,
         };
     }
@@ -3626,7 +3623,7 @@ impl SseDecode for crate::api::vault::PasswordStrength {
             0 => crate::api::vault::PasswordStrength::Ok,
             1 => crate::api::vault::PasswordStrength::TooShort,
             2 => crate::api::vault::PasswordStrength::LettersOnly,
-            3 => crate::api::vault::PasswordStrength::NumbersOnly,
+            3 => crate::api::vault::PasswordStrength::NoLetters,
             _ => unreachable!("Invalid variant for PasswordStrength: {}", inner),
         };
     }
@@ -4478,9 +4475,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::vault::PasswordCheck {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
-            self.audit.into_into_dart().into_dart(),
-            self.audit_reused.into_into_dart().into_dart(),
-            self.weak.into_into_dart().into_dart(),
+            self.strength.into_into_dart().into_dart(),
             self.reused.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -4504,7 +4499,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::vault::PasswordStrength {
             Self::Ok => 0.into_dart(),
             Self::TooShort => 1.into_dart(),
             Self::LettersOnly => 2.into_dart(),
-            Self::NumbersOnly => 3.into_dart(),
+            Self::NoLetters => 3.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -5266,9 +5261,7 @@ impl SseEncode for crate::api::vault::PasswordCheck {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
-        <Option<crate::api::vault::PasswordStrength>>::sse_encode(self.audit, serializer);
-        <bool>::sse_encode(self.audit_reused, serializer);
-        <bool>::sse_encode(self.weak, serializer);
+        <Option<crate::api::vault::PasswordStrength>>::sse_encode(self.strength, serializer);
         <bool>::sse_encode(self.reused, serializer);
     }
 }
@@ -5281,7 +5274,7 @@ impl SseEncode for crate::api::vault::PasswordStrength {
                 crate::api::vault::PasswordStrength::Ok => 0,
                 crate::api::vault::PasswordStrength::TooShort => 1,
                 crate::api::vault::PasswordStrength::LettersOnly => 2,
-                crate::api::vault::PasswordStrength::NumbersOnly => 3,
+                crate::api::vault::PasswordStrength::NoLetters => 3,
                 _ => {
                     unimplemented!("");
                 }

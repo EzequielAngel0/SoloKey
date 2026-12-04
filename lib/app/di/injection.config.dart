@@ -184,7 +184,10 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.lazySingleton<_i400.SecurityAuditService>(
-      () => _i400.SecurityAuditService(gh<_i366.ICredentialRepository>()),
+      () => _i400.SecurityAuditService(
+        gh<_i366.ICredentialRepository>(),
+        gh<_i93.VaultStore>(),
+      ),
     );
     gh.lazySingleton<_i332.VaultExportService>(
       () => _i332.VaultExportService(

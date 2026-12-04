@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:solokey/app/di/injection.dart';
+import 'package:solokey/core/infrastructure/rust/api/vault.dart' as core;
 import 'package:solokey/core/infrastructure/security/session_manager.dart';
 import 'package:solokey/core/infrastructure/vault/vault_store.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
@@ -163,7 +164,7 @@ void main() {
 
     // Salud y HIBP sin que la contrasena pase por Dart.
     final checks = {for (final c in await store.passwordChecks()) c.id: c};
-    expect(checks['pw']!.weak, isFalse);
+    expect(checks['pw']!.strength, core.PasswordStrength.ok);
     expect(checks.containsKey('nota'), isFalse);
     expect((await store.hibpPrefix('pw'))!.length, 5);
     expect(await store.hibpCount('pw', ''), 0);
