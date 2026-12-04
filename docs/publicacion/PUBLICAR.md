@@ -39,6 +39,7 @@ La v2.0.0 usa `flutter_secure_storage` 11, que ya no lee lo que la 1.x (la 9) gu
 10 lo migraba, y ningún build publicado la llevó. Un celular que pase de la 1.x directo a la v2.0.0 pierde lo que la v1 tenía en
 el almacén seguro, que es donde vive la configuración de la bóveda. El dueño lo aceptó el 2026-11-30 (su celular ya migró con
 un build de `develop`). **En las notas de la v2.0.0, para Android: exportar un respaldo desde la 1.x antes de actualizar.**
+Si no lo hizo, la app lo avisa en Primer uso y manda a importar el respaldo (PLA-20, `checkUpgradeStatus()`).
 Windows no cambia (DPAPI, sin migración).
 
 ## 🚀 1. Requisitos Técnicos y de Compilación (Release Builds)

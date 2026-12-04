@@ -9,6 +9,14 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-20, aviso si el salto de la 1.x a la v2 perdió la configuración (2026-12-03)**: en Android, al arrancar,
+  `VaultStore.checkV1ConfigLost()` pregunta a `flutter_secure_storage` 11 (`checkUpgradeStatus()`) si no pudo leer lo que
+  la 1.x guardó con `EncryptedSharedPreferences`; si es así, Primer uso dice "No se pudo leer la configuración de la versión
+  anterior. Crea una bóveda nueva e importa el respaldo que exportaste desde la 1.x" (`setupV1ConfigLost`, es y en) en vez
+  de arrancar como si nada. Con la carpeta de datos aislada de las pruebas no pregunta. E2E: `letra_200_test` lo pone y lo
+  busca en Primer uso (Windows en verde tras verlo en rojo); `tool/probar-config-v1.sh` en el emulador del equipo instala
+  el APK limpio (sin aviso), luego la 1.1.0 real, crea una bóveda y encima el APK de ahora: sale el aviso.
+
 - **Las pruebas de Android, en el emulador del equipo (dueño, 2026-12-03)**: `.\tool\e2e-android.ps1` arranca el AVD
   `SoloKey_E2E` (Android 14 como el CI, 1.5 GB, sin audio ni cámara) limpio en `emulator-5560`, compila el APK de debug en
   el equipo, pasa la guardia de KGP, corre cada `integration_test/*_test.dart` y el canario (CAL-9), y apaga el emulador

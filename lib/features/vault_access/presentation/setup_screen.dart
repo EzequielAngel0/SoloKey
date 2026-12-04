@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/di/injection.dart';
+import '../../../core/infrastructure/vault/vault_store.dart' show v1ConfigLost;
 import '../../../core/services/recovery_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../router/app_router.dart';
@@ -101,6 +102,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   List<Widget> _createStep(AppLocalizations l10n) {
     return [
+      // PLA-20: la 1.x dejo su bóveda, pero esta versión no pudo leer su configuración.
+      if (v1ConfigLost.value) ...[
+        Notice(title: l10n.setupV1ConfigLost, icon: Icons.info_outline),
+        const SizedBox(height: AppSpace.lg),
+      ],
       AccessHeader(
         step: _stepLabel(l10n, 1),
         title: l10n.setupStepCreate,

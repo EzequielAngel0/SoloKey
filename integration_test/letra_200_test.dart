@@ -25,6 +25,7 @@ import 'package:solokey/features/vault_access/application/recovery_practice.dart
 import 'package:solokey/features/vault_access/application/vault_state_provider.dart';
 import 'package:solokey/features/vault_access/presentation/recovery_practice_screen.dart';
 import 'package:solokey/features/vault_access/presentation/recovery_screen.dart';
+import 'package:solokey/core/infrastructure/vault/vault_store.dart' show v1ConfigLost;
 import 'package:solokey/features/vault_access/presentation/setup_screen.dart';
 import 'package:solokey/features/vault_access/presentation/unlock_screen.dart';
 import 'package:solokey/l10n/app_localizations.dart';
@@ -58,6 +59,9 @@ void main() {
     (tester) async {
       await resetVault();
       RevisionLetraYTemas.prepararAntesDeArrancar(tester);
+      // PLA-20: el aviso de la config de la 1.x perdida, a la vista en el paso 1 (con datos aislados no se calcula).
+      v1ConfigLost.value = true;
+      addTearDown(() => v1ConfigLost.value = false);
 
       final delTest = FlutterError.onError;
       app.main(
@@ -68,6 +72,7 @@ void main() {
       // --- Primer uso, paso 1: maestra (con el error de confirmacion a la vista) ---
       await waitFor(tester, find.byType(SetupScreen));
       var l = AppLocalizations.of(tester.element(find.byType(SetupScreen)));
+      expect(find.text(l.setupV1ConfigLost), findsOneWidget); // PLA-20
       await rev.revisar(tester, 'Primer uso, paso 1');
 
       await _escribir(tester, l.unlockMasterPasswordHint, maestra);

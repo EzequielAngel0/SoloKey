@@ -581,6 +581,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'It\'s the key to your vault. Pick one you\'ll remember: in the next step you get a code in case you ever forget it.';
 
   @override
+  String get setupV1ConfigLost =>
+      'The settings from the previous version could not be read. Create a new vault and import the backup you exported from 1.x.';
+
+  @override
   String get setupMinChars => 'At least 12 characters';
 
   @override

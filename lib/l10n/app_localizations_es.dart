@@ -586,6 +586,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Es la llave de tu bóveda. Elige una que recuerdes: en el siguiente paso te damos un código por si algún día la olvidas.';
 
   @override
+  String get setupV1ConfigLost =>
+      'No se pudo leer la configuración de la versión anterior. Crea una bóveda nueva e importa el respaldo que exportaste desde la 1.x.';
+
+  @override
   String get setupMinChars => 'Mínimo 12 caracteres';
 
   @override
