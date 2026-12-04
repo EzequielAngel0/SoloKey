@@ -13,7 +13,14 @@ PLA-27 ✓ (2026-12-04, [`D_HECHO.md`](../archive/sesiones/D_HECHO.md)): el cand
 
 Aprobado por el dueño el 2026-12-03, al cerrar la sesión de PLA-21 (ninguna entra al corte de la v2.0.0); PLA-23, 24, 25 y 26 ✓ (2026-12-04):
 
-Nada abierto de lo aprobado (todo ✓).
+Aprobado por el dueño el 2026-12-04, al cerrar la sesión de PLA-27 y PLA-23 a 26 (ninguna entra al corte de la v2.0.0):
+
+| # | ID | Qué | Esf. |
+|---|---|---|---|
+| 1 | PLA-28 | `tool\verificar-entrega.ps1`: tras `build_release.ps1` comprueba `dist\` (SHA256SUMS contra los archivos, huellas de firma v2 y v3 del APK, versión contra `pubspec.yaml`, nombres); hoy PLA-27 lo hizo a mano | S |
+| 2 | PLA-29 | `tool/guardia_archivos.sh` también en el CI (job de análisis, sobre todo el repo): hoy solo vive en el pre-commit y se puede saltar | S |
+| 3 | PLA-30 | La guardia rechaza también no-ASCII en `.ps1` (regla global del equipo; hoy solo revisa nulos, BOM de UTF-16 y control) | S |
+| 4 | PLA-31 | `tool/build.ps1` avisa si `podman info` marca menos de 8 GB para la VM (`podman machine inspect` miente en WSL, hallazgo de PLA-27) | S |
 
 ## Hecho, falta el dueño
 
