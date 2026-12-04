@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-007 cerrado: la app lee todo sin secretos (2026-12-03)**: el repositorio de credenciales pide al núcleo la
+  lista, cada credencial y el historial ya redactados, y la agenda de rotación también; así `credentialsNotifierProvider`
+  no guarda ninguna contraseña. La auditoría mira si hay contraseña sin leerla y consulta HIBP por prefijo (el núcleo da
+  los 5 primeros hex del SHA-1 y cuenta en la respuesta). El autocompletar de Android pide la contraseña solo de lo que
+  va a rellenar. Guardar sigue sin perder secretos: ocultar, mover, reordenar y vaciar una carpeta escriben lo redactado
+  y el núcleo conserva lo guardado (`secretos_test`). Sale la dependencia `crypto`.
 - **SEC-007, lo de C: las pantallas piden cada secreto al núcleo (2026-12-03)**: el detalle revela y copia con
   `revealSecret` (contraseña, clave de API, semilla, llave SSH y su frase, campos propios secretos) y ya no da por hecho
   que el valor vino en la credencial; el cuerpo de una nota segura se pide al abrirla (y saca la ventana de las capturas,

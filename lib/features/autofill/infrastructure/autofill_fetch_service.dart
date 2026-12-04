@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../core/infrastructure/security/session_manager.dart';
 import '../../../core/infrastructure/vault/vault_store.dart';
+import '../../credentials/domain/entities/credential.dart';
 import '../../credentials/domain/repositories/i_credential_repository.dart';
 import '../application/autofill_matcher.dart';
 
@@ -41,13 +42,16 @@ class AutofillFetchService {
       webDomain: domain,
     );
 
-    return matches
-        .map((c) => <String, String>{
-              'title': c.title,
-              'username': c.username ?? '',
-              'password': c.password ?? '',
-            })
-        .toList();
+    // SEC-007: la lista llega sin secretos; la contrasena se pide al nucleo solo para lo que se va a rellenar.
+    return [
+      for (final c in matches)
+        <String, String>{
+          'title': c.title,
+          'username': c.username ?? '',
+          'password':
+              await _credRepo.revealSecret(c.id, SecretPath.password) ?? '',
+        },
+    ];
   }
 
   /// Abre la boveda con la biometria si no esta abierta. Devuelve si quedo abierta.

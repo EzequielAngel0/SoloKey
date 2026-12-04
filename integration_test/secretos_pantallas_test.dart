@@ -155,9 +155,14 @@ void main() {
     await tapVisible(tester, find.text(l.detailTotpExportQr));
     await waitFor(tester, find.byType(QrImageView));
 
-    // Historial: una version redactada se pide al nucleo al copiarla.
+    // Historial: llega redactado (SEC-007 parte 2); cada version se pide al nucleo al copiarla.
     final historia = await repo.getPasswordHistory('pw');
-    final vieja = historia.indexWhere((h) => h.password == claveSecretos);
+    expect(historia.every((h) => h.password.isEmpty), isTrue);
+    final claves = [
+      for (final h in historia)
+        await repo.revealSecret(h.id, SecretPath.password),
+    ];
+    final vieja = claves.indexOf(claveSecretos);
     expect(vieja, isNonNegative);
     await pump(
       const PasswordHistoryScreen(credentialId: 'pw'),
@@ -194,8 +199,14 @@ void main() {
       if (guardada?.title == 'Banco 2') break;
     }
     expect(guardada?.title, 'Banco 2');
-    expect(guardada?.password, claveSecretosNueva);
-    expect(guardada?.customFields.single.value, pinSecretos);
+    expect(
+      await repo.revealSecret('pw', SecretPath.password),
+      claveSecretosNueva,
+    );
+    expect(
+      await repo.revealSecret('pw', SecretPath.customField(0)),
+      pinSecretos,
+    );
 
     await tester.pumpWidget(const SizedBox());
     getIt.unregister<BiometricAuthService>();

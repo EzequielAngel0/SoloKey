@@ -11,6 +11,10 @@ import 'credential_dto.dart';
 
 /// Credenciales en la boveda v2 (NUC-2): un registro `credential` por entrada y un `history` por version guardada.
 /// El nucleo cifra cada registro entero; aqui solo se arma y se lee el JSON.
+///
+/// SEC-007: todo lo que se lee sale redactado (los secretos en `null` y sus rutas en `Credential.redactedSecrets`);
+/// un secreto se pide con [revealSecret] al revelar o copiar, y guardar una credencial redactada conserva lo
+/// guardado (el nucleo lo junta).
 @LazySingleton(as: ICredentialRepository)
 class CredentialRepositoryImpl implements ICredentialRepository {
   const CredentialRepositoryImpl(this._vault, this._rotation);
@@ -23,7 +27,7 @@ class CredentialRepositoryImpl implements ICredentialRepository {
 
   Future<List<Credential>> _all() async {
     final list = <Credential>[];
-    for (final m in await _vault.list(RecordKind.credential)) {
+    for (final m in await _vault.listRedacted(RecordKind.credential)) {
       try {
         list.add(CredentialDto.fromRecord(m));
       } catch (_) {
@@ -50,19 +54,23 @@ class CredentialRepositoryImpl implements ICredentialRepository {
 
   @override
   Future<Credential?> getById(String id) async {
-    final m = await _vault.get(RecordKind.credential, id);
+    final m = await _vault.getRedacted(RecordKind.credential, id);
     return m == null ? null : CredentialDto.fromRecord(m);
   }
 
   @override
   Future<void> save(Credential credential) async {
     await _put([credential]);
-    // Redactada (SEC-007): la version del historial sale de lo guardado, con los secretos que puso el nucleo.
-    final full = credential.isRedacted ? await getById(credential.id) : credential;
+    // Redactada (SEC-007): la version del historial sale de lo guardado, con los secretos que junto el nucleo.
+    // Se lee entero solo aqui, para escribirlo de vuelta.
+    final stored = credential.isRedacted
+        ? await _vault.get(RecordKind.credential, credential.id)
+        : null;
     final historyId = const Uuid().v4();
     await _vault.put(RecordKind.history, {
       historyId: {
-        ...CredentialDto.toPayload(full ?? credential).toJson(),
+        ...?stored,
+        if (stored == null) ...CredentialDto.toPayload(credential).toJson(),
         'id': historyId,
         'credentialId': credential.id,
         'createdAt': DateTime.now().millisecondsSinceEpoch,
@@ -139,7 +147,7 @@ class CredentialRepositoryImpl implements ICredentialRepository {
 
   /// Historial de [credentialId], el mas nuevo primero.
   Future<List<Map<String, dynamic>>> _historyOf(String credentialId) async {
-    final list = (await _vault.list(RecordKind.history))
+    final list = (await _vault.listRedacted(RecordKind.history))
         .where((h) => h['credentialId'] == credentialId)
         .toList()
       ..sort((a, b) =>
@@ -153,6 +161,7 @@ class CredentialRepositoryImpl implements ICredentialRepository {
         for (final h in (await _historyOf(credentialId)).take(_historyKeep))
           PasswordHistory(
             id: h['id'] as String,
+            // Redactada (SEC-007): vacia; la pantalla la pide con revealSecret(id, SecretPath.password).
             password: h['password'] as String? ?? '',
             createdAt: DateTime.fromMillisecondsSinceEpoch(
                 (h['createdAt'] as num).toInt()),

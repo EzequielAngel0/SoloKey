@@ -6,6 +6,7 @@ import 'package:solokey/app/di/injection.dart';
 import 'package:solokey/core/infrastructure/rust/api/vault.dart' as core;
 import 'package:solokey/core/infrastructure/security/session_manager.dart';
 import 'package:solokey/core/infrastructure/vault/vault_store.dart';
+import 'package:solokey/features/autofill/infrastructure/autofill_fetch_service.dart';
 import 'package:solokey/features/credentials/domain/entities/credential.dart';
 import 'package:solokey/features/credentials/domain/repositories/i_credential_repository.dart';
 import 'package:solokey/features/credentials/infrastructure/credential_dto.dart';
@@ -39,6 +40,7 @@ void main() {
         type: CredentialType.password,
         title: 'Banco',
         username: 'ana',
+        website: 'https://banco.example',
         password: claveSecretos,
         notes: 'nota visible',
         customFields: const [
@@ -120,22 +122,60 @@ void main() {
       r['pw']!.copyWith(isHidden: true, folderId: 'f2', sortOrder: 7),
     );
     await repo.update(r['ssh']!.copyWith(isFavorite: true));
+    // Parte 2: el repositorio tambien lee redactado (lista, una, historial).
     final pw = (await repo.getById('pw'))!;
+    expect((pw.password, pw.isHidden, pw.sortOrder), (null, true, 7));
+    expect(pw.hasPassword && pw.isRedacted, isTrue);
     expect(
-      (pw.password, pw.customFields[0].value, pw.isHidden, pw.sortOrder),
-      (claveSecretos, pinSecretos, true, 7),
+      (await repo.getAll()).every(
+        (c) =>
+            c.password == null &&
+            c.sshKeyMetadata?.privateKey != llavePrivadaSecretos,
+      ),
+      isTrue,
     );
     final ssh = (await repo.getById('ssh'))!;
+    expect(ssh.isFavorite, isTrue);
+
+    // Los caminos de la app que escriben lo leido (mover, ocultar, reordenar, vaciar una carpeta) no pierden nada.
+    await repo.moveToFolder('pw', 'carpeta-1');
+    await repo.setHidden('ssh', false);
+    await repo.reorder(['nota', 'ssh', 'pw']);
+    await repo.reassignFolder('carpeta-1', null);
+    Future<void> siguen() async {
+      expect(await repo.revealSecret('pw', SecretPath.password), claveSecretos);
+      expect(
+        await repo.revealSecret('pw', SecretPath.customField(0)),
+        pinSecretos,
+      );
+      expect(
+        await repo.revealSecret('ssh', SecretPath.sshPrivateKey),
+        llavePrivadaSecretos,
+      );
+      expect(
+        await repo.revealSecret('ssh', SecretPath.sshPassphrase),
+        fraseSecretos,
+      );
+      expect(await repo.revealSecret('nota', SecretPath.notes), notaSecretos);
+    }
+
+    await siguen();
+    expect((await repo.getById('pw'))!.categoryId, isNull);
+
+    // La version del historial guarda la contrasena, no el hueco, y tambien se lee redactada.
+    final historial = (await repo.getPasswordHistory('pw')).first;
+    expect(historial.password, isEmpty);
     expect(
-      (
-        ssh.sshKeyMetadata!.privateKey,
-        ssh.sshKeyMetadata!.passphrase,
-        ssh.isFavorite,
-      ),
-      (llavePrivadaSecretos, fraseSecretos, true),
+      await repo.revealSecret(historial.id, SecretPath.password),
+      claveSecretos,
     );
-    // La version del historial guarda la contrasena, no el hueco.
-    expect((await repo.getPasswordHistory('pw')).first.password, claveSecretos);
+
+    // Autocompletar (Android) pide la contrasena al nucleo solo para lo que rellena.
+    final relleno = await getIt<AutofillFetchService>().fetchMatches(
+      package: '',
+      domain: 'banco.example',
+    );
+    expect(relleno.single['password'], claveSecretos);
 
     // Cambiar un secreto sobre lo redactado cambia solo ese; borrar uno es quitarlo de la marca.
     await repo.update(r['pw']!.copyWith(password: claveSecretosNueva));

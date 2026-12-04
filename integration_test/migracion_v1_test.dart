@@ -357,7 +357,13 @@ void main() {
     expect(rc.credentialsImported, 2);
     var todas = await getIt<ICredentialRepository>().getAll();
     final banco = todas.singleWhere((c) => c.title == 'Banco e2e');
-    expect((banco.password, banco.isFavorite), ('clave ñ', true));
+    // SEC-007: la lista llega sin secretos; la contrasena se pide al nucleo.
+    expect(banco.isFavorite, isTrue);
+    expect(
+      await getIt<ICredentialRepository>()
+          .revealSecret(banco.id, SecretPath.password),
+      'clave ñ',
+    );
     // El TOTP del login con 2FA ya no se pierde: queda como campo secreto.
     expect(banco.customFields.single.isSecret, isTrue);
     final dosFa = todas.singleWhere((c) => c.title == 'Solo 2FA e2e');
