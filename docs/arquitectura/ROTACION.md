@@ -93,7 +93,7 @@ class CredentialEntries extends Table {
 La lógica de fondo se ejecuta de la siguiente manera dependiendo de la plataforma:
 
 ### A. En el Móvil (Android/iOS)
-Utilizaremos `workmanager` en conjunto con `flutter_local_notifications` para programar una tarea periódica de fondo (ej. cada 24 horas) con bajo consumo de batería.
+`RotacionWorker` (WorkManager de AndroidX en Kotlin, sin plugin; PLA-21) corre cada 24 horas, levanta un motor de Flutter sin pantalla con `rotationEntrypoint` y avisa con `flutter_local_notifications`.
 
 ### B. En el Escritorio (Windows/macOS/Linux)
 Aprovecharemos que la aplicación de escritorio cuenta con un Daemon en bandeja (`tray_manager` + `window_manager` oculto). 
@@ -116,16 +116,17 @@ Las **notificaciones nativas** ya están implementadas. Mapa de archivos:
 | :--- | :--- |
 | Servicio de notificaciones (singleton DI) | `lib/core/services/notification_service.dart` |
 | Deep-link al detalle de la credencial | `lib/core/services/notification_navigation.dart` (`rootNavigatorKey`) |
-| Arranque + WorkManager + daemon de escritorio | `lib/main.dart` (`callbackDispatcher` top-level) |
+| Arranque, punto de entrada de fondo y daemon de escritorio | `lib/main.dart` (`rotationEntrypoint` top-level) |
+| Trabajo de Android (programa, levanta el motor, tope de 3 min) | `android/app/src/main/kotlin/com/angelezequiel/solokey/RotacionWorker.kt` (lo programa `MainActivity`) |
 | Sello `lastRotationPromptedAt` sin descifrar | `lib/core/infrastructure/database/daos/credential_dao.dart` (`markRotationPrompted`) |
 
 **Decisiones clave:**
 - `findDueRotations()` lee **solo columnas planas** (`updatedAt`, `rotationInterval`, `customRotationDays`, `lastRotationPromptedAt`); nunca descifra el payload, por lo que corre seguro en el isolate de fondo de Android **sin la clave maestra en RAM**.
 - **Cooldown de 24h** por credencial (`lastRotationPromptedAt`) para evitar fatiga de notificaciones.
-- **Android:** `workmanager` periódico cada 24h; el `callbackDispatcher` llama `DartPluginRegistrant.ensureInitialized()` antes de abrir la DB (los plugins no se auto-registran en isolates de fondo).
+- **Android:** `RotacionWorker` periódico cada 24h (único `solokey-rotacion`; al programarse cancela el `solokey-rotation-check` del plugin de la 1.x); `rotationEntrypoint` llama `DartPluginRegistrant.ensureInitialized()` antes de abrir la DB (los plugins no se auto-registran en un motor de fondo) y avisa "listo" por `com.solokey/rotacion` al terminar.
 - **Escritorio:** `flutter_local_notifications` (PLA-17) + `Timer.periodic` cada 6h mientras la app reside en el tray (`startDesktopDaemon()`), con un chequeo inmediato al arrancar.
 
 **Limitaciones conocidas (best-effort, por diseño del SO):**
-- Android puede retrasar/omitir tareas de `workmanager` por Doze u optimizaciones de batería agresivas (Samsung/Xiaomi/Huawei). La frecuencia mínima real es ~15 min y nunca es exacta.
+- Android puede retrasar/omitir tareas de WorkManager por Doze u optimizaciones de batería agresivas (Samsung/Xiaomi/Huawei). La frecuencia mínima real es ~15 min y nunca es exacta.
 - En Windows (PLA-17), `flutter_local_notifications` registra el AppUserModelID del runner y del instalador (`com.angelezequiel.solokey`) en `HKCU\Software\Classes\AppUserModelId`, con el nombre "SoloKey", el icono `data\flutter_assets\assets\logo\solokey_icon.png` junto al `.exe` y su activador COM (GUID fijo en `notification_service.dart`); el desinstalador borra esa clave y la de `PushNotifications\Backup`. El toque trae la ventana y navega como en el celular, solo con la app abierta (o en la bandeja): con la app cerrada, el aviso no la arranca.
 - El deep-link al tocar la notificación abre el detalle solo si la bóveda está desbloqueada; si está bloqueada, el guard redirige a `/unlock` (no continúa automáticamente tras desbloquear).

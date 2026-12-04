@@ -9,6 +9,15 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-21, el aviso de rotación con un WorkManager propio, sin el plugin `workmanager` (2026-12-03)**: `RotacionWorker`
+  (Kotlin, `androidx.work` 2.11.2) levanta un `FlutterEngine` sin pantalla con el punto de entrada `rotationEntrypoint`
+  (`main.dart`), que corre `runBackgroundRotationCheck()` y avisa "listo" por `com.solokey/rotacion`; tope de 3 min y el
+  motor se destruye siempre. `MainActivity` lo programa (único `solokey-rotacion`, cada 24 h, primero a 1 h) y cancela el
+  trabajo del plugin (`solokey-rotation-check`) que dejó la 1.x. Fuera `workmanager` de `pubspec.yaml` y de la lista de
+  la guardia de KGP (queda `desktop_drop`, PLA-11). `tool/probar-rotacion.sh` en el emulador del equipo: de la 1.1.0 al
+  APK de ahora, el trabajo del plugin se cancela y queda `RotacionWorker`; con el reloj adelantado corre sin aviso si no
+  vence nada, y con una rotación vencida saca el aviso y la marca como avisada.
+
 - **DIS-24, lo de D: el icono con tema de Android 13+ (2026-12-03)**: `adaptive_icon_monochrome` apunta a
   `assets/logo/solokey_adaptive_mono.png` (la capa que generó B); `flutter_launcher_icons` sumó `<monochrome>` a
   `mipmap-anydpi-v26/ic_launcher.xml` (con el mismo margen del 16% que el frente) y los `drawable-*/ic_launcher_monochrome.png`.
