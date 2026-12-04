@@ -750,6 +750,10 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **El runner de E2E de Windows deja abierta "SoloKey develop" (2026-12-03)**: `Stop-SoloKey` de
+  `run_integration_tests.ps1` cerraba todo proceso con "SoloKey" en el nombre, también `SoloKey-develop.exe` (PLA-19), que
+  tiene su propia carpeta de datos y almacén seguro y no estorba a la prueba. Ahora la salta.
+
 - **El runner de E2E de Windows no arrancaba tras PLA-19 (2026-12-03)**: `tool/respaldo-boveda.psm1` leia el `ProductName`
   de `Runner.rc` como texto y PLA-19 lo volvio una macro (`APP_NAME`): `run_integration_tests.ps1` paraba antes de
   respaldar (sin tocar la boveda). Ahora resuelve la macro con la rama `#else` (la que compilan las E2E, "SoloKey").
