@@ -23,7 +23,7 @@ integración (Windows y Android, patrones anti-flaky) está en
 | Cobertura del núcleo | `tool/coverage_rust_min.txt` | `.\rust\cobertura.ps1 [-Archivos]` · job `rust` | `cargo-llvm-cov` en Podman (imagen `solokey-cobertura`), sin `frb_generated.rs`; trinquete de líneas |
 | Fuzz del núcleo | `rust/solokey-core/fuzz/` | `.\rust\fuzz.ps1 [-Objetivo <o>] [-Segundos 60]` | En Podman; un fallo deja su entrada en `fuzz/artifacts/<o>/` y se repite con `-Reproducir`. Objetivos: lo que entra de fuera ([`AMENAZAS_V2.md`](../seguridad/AMENAZAS_V2.md)) |
 | Vectores de la v1 | [`vectores/v1/`](../../vectores/v1/LEEME.md) | `.\tool\vectores_v1\verificar.ps1` | Python en Podman, sin Dart; los usan `cargo test` y `migracion_v1_test`. Se regeneran desde `main` |
-| Respaldo del runner | `tool/respaldo-boveda.psm1` | `.\tool\probar-respaldo-boveda.ps1` | Sobre una bóveda falsa en `%TEMP%`; correrla al tocar el módulo o `Runner.rc` |
+| Respaldo del runner | `tool/respaldo-boveda.psm1` | `.\tool\probar-respaldo-boveda.ps1` | Sobre una bóveda falsa en `%TEMP%`; correrla al tocar el módulo o `Runner.rc`. También prueba `tool\borrar-copias-e2e.ps1` (PLA-26), que borra las copias `%USERPROFILE%\SoloKey-e2e-backup-*` solo si la bóveda de hoy coincide con su `MANIFEST.json` (hash) y no corre ninguna E2E; nunca toca `SoloKey-respaldo-*`. `-Simular` solo lo dice; salida 0 = no queda ninguna, 2 = se dejó alguna |
 | Dart de la v1 (se retira) | `test/**` | `flutter test` | Unitarias y de widgets de lo que aún no se reescribe; no se agregan nuevas |
 | Dispositivos | PC + celular en la misma red | a mano | [`PRUEBAS_EN_DISPOSITIVOS.md`](PRUEBAS_EN_DISPOSITIVOS.md) |
 

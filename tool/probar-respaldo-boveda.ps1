@@ -89,6 +89,55 @@ try {
   # --- La verificacion detecta un archivo seguro cambiado ---
   Put (Join-Path $current 'secure_files\a1.enc') 'alterado'
   Check 'detecta un archivo seguro alterado' ((Test-VaultMatchesSnapshot -Manifest $manifest).Count -gt 0)
+
+  # --- PLA-26: tool\borrar-copias-e2e.ps1 solo borra la copia que coincide con la boveda y ninguna E2E corre ---
+  $borrar = Join-Path $repo 'tool\borrar-copias-e2e.ps1'
+  $copias = Join-Path $root 'copias'
+  function Invoke-Borrar([switch]$Simular) {
+    $a = @('-NoProfile', '-File', $borrar, '-Carpeta', $copias)
+    if ($Simular) { $a += '-Simular' }
+    & powershell.exe @a | Out-Null
+    return $LASTEXITCODE
+  }
+  function New-Copia([string]$name) {
+    $d = Join-Path $copias $name
+    $m = New-VaultSnapshot -Targets $targets -BackupDir $d
+    $m | ConvertTo-Json -Depth 6 | Out-File -Encoding utf8 (Join-Path $d 'MANIFEST.json')
+    return , $m
+  }
+  Restore-VaultSnapshot -Manifest $manifest | Out-Null            # la boveda falsa vuelve a su estado limpio
+  $c1 = Join-Path $copias 'SoloKey-e2e-backup-20260101-000000'
+  $m1 = New-Copia 'SoloKey-e2e-backup-20260101-000000'
+  $respaldo = Join-Path $copias 'SoloKey-respaldo-20260101-000000'
+  Put (Join-Path $respaldo 'dato.txt') 'respaldo completo del duenio'
+  Put (Join-Path $respaldo 'MANIFEST.json') '[]'
+  $rc = Invoke-Borrar -Simular
+  Check 'borrar-copias -Simular no borra y sale 0' ((Test-Path -LiteralPath $c1) -and $rc -eq 0) "(salida $rc)"
+  $rc = Invoke-Borrar
+  Check 'borra la copia que coincide con la boveda (salida 0)' ((-not (Test-Path -LiteralPath $c1)) -and $rc -eq 0) "(salida $rc)"
+  Check 'nunca toca SoloKey-respaldo-*' (Test-Path -LiteralPath (Join-Path $respaldo 'dato.txt'))
+
+  $c2 = Join-Path $copias 'SoloKey-e2e-backup-20260102-000000'
+  $m2 = New-Copia 'SoloKey-e2e-backup-20260102-000000'
+  Put (Join-Path $current 'secure_files\a1.enc') 'la boveda cambio despues'
+  $rc = Invoke-Borrar
+  Check 'deja la copia si la boveda ya no coincide (salida 2)' ((Test-Path -LiteralPath $c2) -and $rc -eq 2) "(salida $rc)"
+  Restore-VaultSnapshot -Manifest $m2 | Out-Null
+
+  $espera = Start-Process powershell.exe -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 60 # run_integration_tests.ps1'
+  Start-Sleep -Milliseconds 1500
+  try {
+    $rc = Invoke-Borrar
+    Check 'con una E2E corriendo no borra aunque coincida (salida 2)' ((Test-Path -LiteralPath $c2) -and $rc -eq 2) "(salida $rc)"
+  } finally { Stop-Process -Id $espera.Id -Force -ErrorAction SilentlyContinue }
+  Start-Sleep -Milliseconds 500
+  $rc = Invoke-Borrar
+  Check 'sin la E2E, ya la borra (salida 0)' ((-not (Test-Path -LiteralPath $c2)) -and $rc -eq 0) "(salida $rc)"
+
+  $c3 = Join-Path $copias 'SoloKey-e2e-backup-20260103-000000'
+  Put (Join-Path $c3 'x.txt') 'sin manifiesto'
+  $rc = Invoke-Borrar
+  Check 'una copia sin MANIFEST.json se queda (salida 2)' ((Test-Path -LiteralPath $c3) -and $rc -eq 2) "(salida $rc)"
 }
 finally {
   if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }

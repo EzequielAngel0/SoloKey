@@ -101,7 +101,7 @@ backup antes y restaura después** (snapshot con hash → tests → restore en `
 El script cierra cualquier `SoloKey.exe` abierto, snapshotea `vault_guard_db.sqlite`
 y los `flutter_secure_storage.dat` conocidos en `%USERPROFILE%\SoloKey-e2e-backup-<ts>`,
 corre los tests y **restaura verificando hash** (deja el vault byte-idéntico). Aun
-así, ejecútalo solo cuando tengas ese backup a mano.
+así, ejecútalo solo cuando tengas ese backup a mano. La copia se borra con `.\tool\borrar-copias-e2e.ps1` (`-Simular` antes), que lo hace solo si la bóveda coincide con su manifiesto y no corre ninguna E2E (PLA-26).
 
 **Última corrida validada (2026-07-04, Windows):** `app_boot` verde; `vault_e2e`
 (setup→recovery→unlock) **2/2 verdes**; vault real restaurado y verificado por SHA-256
