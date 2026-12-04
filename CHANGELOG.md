@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-25, guardia de archivos rotos en el pre-commit (2026-12-04)**: `tool/guardia_archivos.sh` mira lo que está en el stage y
+  rechaza, en `.dart`, `.ps1`, `.sh` y `.md`, los bytes nulos, el BOM de UTF-16 y los caracteres de control que no son tabulador,
+  salto ni retorno (una barra invertida mal escapada deja un `\b` o un `\t` dentro del texto: el `CHANGELOG.md` tenía uno en
+  `.\tool\build.ps1`, ya corregido). Corre antes de decidir si hay `.dart`, así también cubre commits de solo scripts o docs.
+  Probado en un clon: limpio pasa; nulo, UTF-16, control y un `.dart` con nulo se bloquean y dicen archivo y motivo; sin el
+  gancho el nulo entra. Los 379 archivos de esas extensiones que hay en el repo pasan.
 - **PLA-23, el CHANGELOG se mezcla sin choques (2026-12-04)**: `CHANGELOG.md merge=union` en `.gitattributes`; si dos ramas agregan
   entradas en el mismo sitio (pasó con PLA-21 y SEC-007), git conserva las líneas de las dos en vez de parar con un conflicto.
   Probado sobre el `CHANGELOG.md` real, con dos ramas que agregan cada una un `### Añadido` con su entrada al inicio de
