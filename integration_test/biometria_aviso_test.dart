@@ -21,7 +21,7 @@ import 'support/secretos_e2e.dart';
 /// SEC-010: si encender la biometria falla, Ajustes lo dice y el interruptor queda apagado. Con la llave real del
 /// sistema (`SOLOKEY_SYSTEM_KEY=1`) en el emulador de Android sin huella ni PIN: el sistema no puede sellar.
 ///
-///   `.\tool\build.ps1 -E2e -Comando 'bash tool/probar-aviso-biometria.sh'`
+///   `.\tool\e2e-android.ps1 -Script tool/probar-aviso-biometria.sh`
 ///
 /// Borra la carpeta aislada: corre solo con `E2E_ALLOW_WIPE=1` y `SOLOKEY_DATA_DIR`.
 const _systemKey = String.fromEnvironment('SOLOKEY_SYSTEM_KEY') == '1';
