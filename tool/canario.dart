@@ -7,7 +7,7 @@
 // bajo una clave que diga "password"), relativos a la raiz del repo (la carpeta padre de tool/). Se busca cada uno
 // tal cual y escapado como JSON; si no es ASCII, tambien su tramo ASCII mas largo (la consola de Windows puede
 // estropear la ñ o un emoji). Se ignoran los de menos de 8 caracteres: un PIN corto sale por azar en un log.
-// Lee UTF-8 o UTF-16 (Tee-Object de PowerShell 5.1 escribe UTF-16). Salidas: 0 limpio, 1 hay secretos, 2 uso.
+// Lee UTF-8 o UTF-16 (Tee-Object de PowerShell 5.1 escribe UTF-16), tambien mezclados. Salidas: 0 limpio, 1 hay secretos, 2 uso.
 import 'dart:convert';
 import 'dart:io';
 
@@ -102,5 +102,7 @@ String _leer(File f) {
     return String.fromCharCodes(u);
   }
   final sinBom = (b.length >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF) ? b.sublist(3) : b;
-  return utf8.decode(sinBom, allowMalformed: true);
+  // Un log que empieza en UTF-8 y sigue en UTF-16 (Tee-Object -Append sobre un archivo con BOM de UTF-8) deja un nulo entre
+  // letra y letra: sin quitarlos, el secreto no casa y el canario dice limpio.
+  return utf8.decode(sinBom, allowMalformed: true).replaceAll('\u0000', '');
 }
