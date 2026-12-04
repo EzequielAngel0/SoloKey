@@ -11,11 +11,9 @@ Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); PLA-19, 22, 
 
 PLA-27 ✓ (2026-12-04, [`D_HECHO.md`](../archive/sesiones/D_HECHO.md)): el candidato de la v2.0.0 está listo; falta el dueño (DUE-11).
 
-Aprobado por el dueño el 2026-12-03, al cerrar la sesión de PLA-21 (ninguna entra al corte de la v2.0.0); PLA-23, 25 y 26 ✓ (2026-12-04):
+Aprobado por el dueño el 2026-12-03, al cerrar la sesión de PLA-21 (ninguna entra al corte de la v2.0.0); PLA-23, 24, 25 y 26 ✓ (2026-12-04):
 
-| # | ID | Qué | Esf. |
-|---|---|---|---|
-| 2 | PLA-24 | Emulador más rápido: `e2e-android.ps1` arranca de una instantánea del AVD `SoloKey_E2E` ya encendido y limpio (hoy `-no-snapshot -wipe-data`, cerca de 1 min por corrida) sin dejar datos de una prueba a la siguiente | S |
+Nada abierto de lo aprobado (todo ✓).
 
 ## Hecho, falta el dueño
 
