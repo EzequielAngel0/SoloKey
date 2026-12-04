@@ -3,6 +3,12 @@
 # Activar una vez con:  git config core.hooksPath .githooks
 # Omite el gate si el commit no toca archivos .dart (docs-only, etc.).
 
+# Guardia de archivos rotos (PLA-25): bytes nulos, UTF-16 y caracteres de control en .dart, .ps1, .sh y .md del stage.
+# Va antes de la salida de abajo: tambien cubre los commits que no tocan .dart.
+if ! sh tool/guardia_archivos.sh; then
+  exit 1
+fi
+
 changed=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.dart$' || true)
 if [ -z "$changed" ]; then
   exit 0
