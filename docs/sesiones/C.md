@@ -11,7 +11,8 @@ PAN-1 a PAN-19 y lo de C de SEC-016, 018, 015, 013, 010 y 007 hechos ([`C_HECHO`
 inglés, **su prueba E2E en Android y Windows** (con el harness de E) y **borra las pruebas Dart viejas** de lo que reemplaza
 ([ADR-0011](../adr/0011-pruebas-e2e-principal.md)).
 
-Nada pendiente: lo aprobado está hecho. Las propuestas (◇) esperan que el dueño las elija.
+Aprobado por el dueño (2026-12-03), en este orden: PAN-21, PAN-20, PAN-22, PAN-24 y PAN-23 (tabla de abajo; las cinco con
+E2E en Android y Windows).
 
 ## Pedido a C por otros carriles
 
@@ -28,7 +29,7 @@ Nada pendiente: lo aprobado está hecho. Las propuestas (◇) esperan que el due
 |---|---|---|
 | B | Revisar lo que PAN-9 sumó al kit sin sesión de B: `NavItem.status` (segundo renglón) y `NavItem.compact`, `CommandItem.actions` con `CommandAction` | Que el kit siga siendo de B |
 
-## Propuestas de la sesión (◇)
+## Aprobadas (dueño 2026-12-03; eran propuestas ◇)
 
 | ID | Qué | Para qué | Esf. |
 |---|---|---|---|
