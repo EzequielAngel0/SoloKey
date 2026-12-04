@@ -105,4 +105,10 @@ name = "importar_otpauth"
 path = "fuzz_targets/importar_otpauth.rs"
 test = false
 doc = false
+
+[[bin]]
+name = "secretos_redaccion"
+path = "fuzz_targets/secretos_redaccion.rs"
+test = false
+doc = false
 bench = false

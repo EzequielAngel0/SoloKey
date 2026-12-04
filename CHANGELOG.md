@@ -895,6 +895,8 @@ versión viven en la página de Releases de GitHub.
 
 ### Seguridad
 
+- **NUC-12, la sync no guarda registros con la marca de secretos (2026-12-03)**: la marca `_secrets` de SEC-007 solo vale al guardar desde Dart; si llega por la sync, el núcleo rechaza la ronda en vez de guardar la contraseña en `null`. Objetivo de fuzz nuevo, `secretos_redaccion`, para la redacción y `merge`.
+
 - **NUC-14, los scripts de PowerShell funcionan lanzados desde Git Bash (2026-12-03)**: PowerShell 5.1 heredaba las rutas de módulos de PowerShell 7 y cargaba su `Microsoft.PowerShell.Utility` ("Get-FileHash not recognized"); el runner de E2E llegó a dejar un respaldo a medias. `tool/modulos-ps51.ps1` deja en 5.1 solo las rutas de Windows PowerShell y lo cargan `run_integration_tests.ps1`, `build_release.ps1`, `tool/build.ps1`, `tool/ci-linux.ps1` y `tool/probar-respaldo-boveda.ps1`.
 
 - **NUC-11, el CI revisa el formato del núcleo (2026-12-03)**: paso `cargo fmt --check` en el job `rust` (`rustfmt` 1.91.1, la misma de Podman). A develop había llegado `attempts.rs` sin formato.

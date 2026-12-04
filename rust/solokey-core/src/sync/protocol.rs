@@ -232,6 +232,10 @@ impl SyncEngine {
             if w.kind.is_empty() || w.kind.starts_with('_') || w.id.is_empty() {
                 return Err(CoreError::Protocol);
             }
+            // NUC-12: la marca de SEC-007 solo vale al guardar desde Dart; guardada dejaria secretos en null.
+            if crate::secrets::has_marker(&w.data) {
+                return Err(CoreError::Protocol);
+            }
             let remote = Record {
                 id: w.id,
                 kind: w.kind,
@@ -472,5 +476,29 @@ mod tests {
         let otro_tipo = br#"{"t":"push","v":1,"records":[{"id":"y","kind":"folder","updatedAt":9,"deleted":false,"data":"{}"}]}"#;
         assert_eq!(e.handle(&mut a, otro_tipo).err(), Some(CoreError::Protocol));
         assert_eq!(a.get("y").unwrap().kind, "credential");
+    }
+
+    /// NUC-12: la marca `_secrets` (SEC-007) solo la manda Dart al guardar algo redactado. Por la sync no
+    /// puede llegar: guardarla dejaria la contrasena en `null` y el registro marcado.
+    #[test]
+    fn la_marca_de_secretos_no_entra_por_la_sync() {
+        let d = tempfile::tempdir().unwrap();
+        let mut a = vault(&d, "a");
+        a.put(rec("c", 1, r#"{"title":"t","password":"vieja"}"#))
+            .unwrap();
+        let marcado = br#"{"t":"push","v":1,"records":[{"id":"c","kind":"credential","updatedAt":9,"deleted":false,"data":"{\"title\":\"t\",\"password\":null,\"_secrets\":[\"password\"]}"}]}"#;
+        assert_eq!(
+            SyncEngine::new().handle(&mut a, marcado).err(),
+            Some(CoreError::Protocol)
+        );
+        assert_eq!(
+            a.get("c").unwrap().data,
+            r#"{"title":"t","password":"vieja"}"#
+        );
+
+        // El texto "_secrets" dentro de un valor no es la marca.
+        let en_titulo = br#"{"t":"push","v":1,"records":[{"id":"c","kind":"credential","updatedAt":9,"deleted":false,"data":"{\"title\":\"_secrets\"}"}]}"#;
+        SyncEngine::new().handle(&mut a, en_titulo).unwrap();
+        assert_eq!(a.get("c").unwrap().data, r#"{"title":"_secrets"}"#);
     }
 }
