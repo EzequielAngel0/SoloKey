@@ -2,7 +2,7 @@
 
 **Lo abierto que hacen las sesiones, en tablas.** Lo del dueño está en [`PENDIENTES_DUENO.md`](PENDIENTES_DUENO.md); lo cerrado
 sale al archivo ([`archive/`](archive/README.md)); lo que cambió en el código, en [`../CHANGELOG.md`](../CHANGELOG.md).
-Regla: [`README.md`](README.md) §"Regla de documentación". **Actualizado: 2026-12-02.**
+Regla: [`README.md`](README.md) §"Regla de documentación". **Actualizado: 2026-12-04.**
 
 Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con todo decidido el 2026-11-15
 ([`diseno/REDISENO_V2.md`](diseno/REDISENO_V2.md) §1, ADR [0008 a 0013](adr/README.md)). Solo se publica la **v2.0.0 al final**.
@@ -18,7 +18,7 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 | 4 | Pantallas (PAN-10, luego PAN-1 a 9) + formato v2 y migración (NUC-2, NUC-6) + harness E2E (CAL-5 ✓ 2026-11-29; CAL-3 ✓) | C, A y E | ◐ PAN-10 y PAN-1 ✓ (2026-11-20), PAN-2 ✓ (2026-11-28), PAN-3 a PAN-7 ✓ (2026-11-29), PAN-8 y PAN-9 ✓ (2026-11-30): **todas las pantallas hechas**; PAN-11 (aviso de única copia) ✓ 2026-11-30; NUC-2 y NUC-6 ✓ (2026-11-20: la app usa la bóveda v2 y migra la v1 al desbloquear; **no abrir un build de develop con una bóveda real**; las E2E van con `SOLOKEY_DATA_DIR`) |
 | 5 | Sync v2 (NUC-3 ✓ 2026-11-20), logo (DIS-4 ✓ 2026-11-20), firma (PLA-1 ✓ 2026-11-20), 200% y fuzz (CAL-1 ✓ 2026-12-03, SEG-2 ✓ 2026-11-30; amenazas SEG-1 ✓) | A, B, D y E | ◐ NUC-3 ✓ (2026-11-20: canal Noise del núcleo; v1 y v2 no sincronizan, hay que volver a emparejar); CAL-1 ✓ (2026-12-03): letra al 200 % y dos temas en cada pantalla, Windows y Android (PAN-12 de C sumó el resto); SEG-2 ✓ (2026-11-19 a 11-30): fuzz de sync (con convergencia), recuperación, cabecera y archivo de bóveda; encontró SEC-012 (✓ arreglado por A, 2026-11-20); `.skvault` ✓ (NUC-7, 2026-11-29: `respaldo_cabecera` y `respaldo_contenido`); campo TOTP ✓ (NUC-8, 2026-11-29: `totp_campo`; CSV y `otpauth://`, `importar_csv` e `importar_otpauth`, NUC-10 2026-11-29); los doce objetivos verdes, y el CI los compila |
 | 6 | Rediseño sin tarjetas, formulario, sync entre celulares e icono (dueño 2026-11-30, [ADR-0014](adr/0014-sin-tarjetas.md)) | B, luego C; D en paralelo | ◐ DIS-15 y 16 ✓ (2026-11-30) → PAN-16 a 19; PLA-12 y 13 |
-| 7 | v2.0.0 a `main`, con el permiso del dueño | General | ⊘ espera al **corte de la v2.0.0** (abajo) |
+| 7 | Candidato de la v2.0.0 (PLA-27: versión, notas, checklist de dispositivos y ensayo del build), luego v2.0.0 a `main` con el permiso del dueño | D, luego General | ◐ el corte está ✓ y el CI de `develop` verde (2026-12-04); **abre D con PLA-27**; después el dueño hace DUE-3, DUE-7 y DUE-11, y una general nueva publica |
 
 ### Corte de la v2.0.0 (dueño 2026-11-30)
 
@@ -30,10 +30,10 @@ Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice
 | A | `snow` 0.10.2 ✓ (RUSTSEC-2026-0626, 2026-12-02), SEC-016 ✓ (2026-12-02, la copia de la migración sin el código viejo), SEC-013 y 010 ✓ en A (2026-12-02, la clave no pasa por Dart; falta la llave del sistema de D), SEC-015 ✓ (2026-12-03, intentos en el núcleo con reloj monótono), SEC-007 ✓ (2026-12-03: el núcleo da los secretos solo al revelar o copiar; la app lee todo redactado), SEC-014 ✓ (2026-12-03, `Debug` sin secretos y la DEK en página bloqueada); NUC-11 a 14 ✓ (2026-12-03: fmt en el CI, la sync rechaza la marca de SEC-007, una sola regla de débil y reusada desde el núcleo, los scripts desde Git Bash) | ✓ (2026-12-03: todo lo del corte de A) |
 | B | DIS-15 sin tarjetas en el kit, DIS-16 campo de contraseña con Generar dentro (8 a 256) | ✓ (2026-11-30) |
 | C | PAN-14 ✓ practicar el código, PAN-15 ✓ tableta, PAN-16 ✓ primer uso, PAN-17 ✓ formulario, PAN-18 ✓ sin tarjetas en el resto, PAN-19 ✓ sync entre celulares, PAN-12 ✓ letra al 200 % en todo, PAN-13 ✓ lector de pantalla; SEC-016 ✓ (aviso y botón para borrar la copia de la v1), SEC-011 (nada de C: lo hace `ClipboardService`) y SEC-018 ✓ (`CaptureShield`), SEC-015 ✓, SEC-013 y 010 ✓ (un solo aviso de biometría, Ajustes dice por qué no se encendió) y 007 ✓ (pantallas que piden el secreto al núcleo) | ✓ (PAN-11 a 19 y SEC-016, 018, 015, 013, 010 y 007); PAN-20 a 24 aprobadas (2026-12-03) |
-| D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto, PLA-15 ✓ APK develop aparte, PLA-17 ✓ avisos de Windows (idioma de la app y abre al tocarlo, visto por el dueño), PLA-19 ✓ "SoloKey develop" en Windows, PLA-22 ✓ guardia de KGP, PLA-20 ✓ aviso si se perdió la config de la 1.x, PLA-21 ✓ rotación sin el plugin `workmanager`; SEC-011 ✓ portapapeles sensible, SEC-018 ✓ canal sin capturas en Windows (C lo enciende), SEC-017 ✓ sin copia de Android a la nube ni a otro equipo, SEC-010 ✓ llave del sistema con biometría | ✓; PLA-23 a 26 aprobadas (dueño 2026-12-03) |
+| D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto, PLA-15 ✓ APK develop aparte, PLA-17 ✓ avisos de Windows (idioma de la app y abre al tocarlo, visto por el dueño), PLA-19 ✓ "SoloKey develop" en Windows, PLA-22 ✓ guardia de KGP, PLA-20 ✓ aviso si se perdió la config de la 1.x, PLA-21 ✓ rotación sin el plugin `workmanager`; SEC-011 ✓ portapapeles sensible, SEC-018 ✓ canal sin capturas en Windows (C lo enciende), SEC-017 ✓ sin copia de Android a la nube ni a otro equipo, SEC-010 ✓ llave del sistema con biometría | ✓; **PLA-27 candidato de la v2.0.0 (dueño 2026-12-04, entra al corte, va primero)**; PLA-23 a 26 aprobadas (dueño 2026-12-03, fuera del corte) |
 | E | CAL-1 ✓ (2026-12-03, cada pantalla al 200 % y en dos temas), CAL-8 ✓ (portapapeles y bloqueo), CAL-9 ✓ (canario de secretos), CAL-6 ✓ (flake de escribir) | ✓ |
-| Dueño | Revisar la app en la PC y en el emulador con [`proceso/PRUEBAS_EN_DISPOSITIVOS.md`](proceso/PRUEBAS_EN_DISPOSITIVOS.md); DUE-3 (llave de firma) y DUE-7 (`.skvault`) | ☐ |
-| General | PR `develop` → `main`, `.\build_release.ps1` y [`publicacion/PUBLICAR.md`](publicacion/PUBLICAR.md), con su permiso | ⊘ |
+| Dueño | DUE-11 (revisar la app en la PC y en el emulador con la checklist de la v2 que deja PLA-27 en [`proceso/PRUEBAS_EN_DISPOSITIVOS.md`](proceso/PRUEBAS_EN_DISPOSITIVOS.md); hoy es la de la v1); DUE-3 (llave de firma) y DUE-7 (`.skvault`) | ☐ |
+| General | PR `develop` → `main`, `.\build_release.ps1` y [`publicacion/PUBLICAR.md`](publicacion/PUBLICAR.md), con su permiso; solo cuando PLA-27 y el dueño estén ✓ | ⊘ |
 
 
 **Flutter 3.50.1 desde el 2026-11-28 (PLA-10)**: el equipo y `develop` usan 3.50.1, con `material_ui` en vez de
@@ -115,8 +115,8 @@ Worktree: git worktree add ..\SoloKey-B -b feat/b-<algo> origin/develop.
 Carga la skill solokey (§3 gustos del dueno) y las skills interface-design, mobile-android-design y flutter-theming-apps. Lee
 docs/sesiones/README.md, docs/sesiones/B.md, docs/adr/0013 y docs/diseno/REDISENO_V2.md §3 y §4. ListAgents y avisa que eres B.
 AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/B.md: DIS-27 (guardia de letra: ningun
-tamano ni peso fijo en las pantallas) y DIS-28 (foco de teclado visible en todas las filas del kit); ofrece tambien los
-propuestos DIS-25 y 26. Si C ya cerro PAN-18 y PaperCard no tiene uso, borrala del kit. Galeria para el dueno: receta en B.md §Detalle. AL TERMINAR,
+tamano ni peso fijo en las pantallas), DIS-28 (foco de teclado visible en todas las filas del kit) y DIS-25 (ver como
+daltonico en la galeria, aprobada el 2026-12-04; DIS-26 no). Si C ya cerro PAN-18 y PaperCard no tiene uso, borrala del kit. Galeria para el dueno: receta en B.md §Detalle. AL TERMINAR,
 propon 3 a 5 mejoras (cada una comprobando que no existe) con AskUserQuestion; lo que elija queda aprobado en B.md.
 - Decidido, no re-preguntar: Tinta y papel, Atkinson Hyperlegible Next y Mono, claro + oscuro + sistema, sin vibraciones,
   todo liso, esquinas de 12, borde fino y sombra suave, sin tarjetas con la forma "Titulo y linea" (ADR-0014, DIS-15).
@@ -163,9 +163,11 @@ SESION D de SoloKey (Plataforma y entrega). Desarrollas COMPLETO lo aprobado de 
 Worktree: git worktree add ..\SoloKey-D -b chore/d-<id> origin/develop (la carpeta principal es de la general).
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/D.md, docs/adr/0011 y 0012, y
 docs/arquitectura/ARQUITECTURA.md. ListAgents y avisa que eres el carril D.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: PLA-23 (CHANGELOG sin choques),
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: PRIMERO PLA-27 (candidato de la
+v2.0.0: version 2.0.0, notas, checklist de dispositivos de la v2 y ensayo del build con la migracion sobre una COPIA; entra al
+corte; no publicas nada), luego PLA-23 (CHANGELOG sin choques),
 PLA-24 (emulador desde instantanea), PLA-25 (guardia de nulos y UTF-16) y PLA-26 (borrar copias de E2E verificadas);
-ninguna PLA entra al corte de la v2.0.0 salvo que el dueno lo diga. Mira tambien
+esas cuatro no entran al corte. Antes del build de PLA-27, ListAgents y la memoria de la VM de Podman. Mira tambien
 si se destrabo algo de "En espera" (PLA-11: una file_picker que acepte cross_file 0.4). AL TERMINAR,
 propon 3 a 5 mejoras de plataforma y entrega (cada una comprobando que no existe) con AskUserQuestion; lo elegido, a D.md.
 - Si `flutter --version` dice 0.0.0-unknown: borra C:\Proyectos\Flutter\flutter\bin\cache\flutter.version.json (CHANGELOG PLA-10).
@@ -203,7 +205,7 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | Carril | Doc | Aprobado, en orden |
 |---|---|---|
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | `snow` 0.10.2 (RUSTSEC-2026-0626), SEC-016, SEC-013 y 010, SEC-015, SEC-007, SEC-014 (dueño 2026-12-02, entran al corte); NUC-5 (con CXF) después de la v2.0.0 (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓) |
-| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-27 guardia de letra y DIS-28 foco de teclado visible (dueño 2026-12-03, fuera del corte); borrar `PaperCard`: C cerró PAN-16 a 18 y ya no la usa nada (DIS-15 a 24 y alias ✓; DIS-24 espera a que D la conecte) |
+| B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-27 guardia de letra, DIS-28 foco de teclado visible (dueño 2026-12-03) y DIS-25 ver como daltónico (dueño 2026-12-04), fuera del corte; borrar `PaperCard`: C cerró PAN-16 a 18 y ya no la usa nada (DIS-15 a 24 y alias ✓; DIS-24 espera a que D la conecte) |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-21, 20, 22, 24 y 23 (dueño 2026-12-03; PAN-1 a 19 y SEC-016, 018, 015, 013, 010 y 007 ✓) |
-| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | SEC-011, 018, 017 y 010 ✓ (corte de la v2.0.0); PLA-19 ✓ "SoloKey develop" en Windows, PLA-22 ✓ guardia de KGP, PLA-20 ✓ aviso si se perdió la config de la 1.x, PLA-21 ✓ WorkManager propio (dueño 2026-12-02); PLA-23 a 26 (dueño 2026-12-03: CHANGELOG sin choques, emulador desde instantánea, guardia de nulos, borrar copias de E2E); PLA-15, 16, 9, 17 y 18 (`nsd`) ✓; PLA-11 en espera |
+| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | **PLA-27 candidato de la v2.0.0 (dueño 2026-12-04, va primero, entra al corte)**; SEC-011, 018, 017 y 010 ✓ (corte de la v2.0.0); PLA-19 ✓ "SoloKey develop" en Windows, PLA-22 ✓ guardia de KGP, PLA-20 ✓ aviso si se perdió la config de la 1.x, PLA-21 ✓ WorkManager propio (dueño 2026-12-02); PLA-23 a 26 (dueño 2026-12-03: CHANGELOG sin choques, emulador desde instantánea, guardia de nulos, borrar copias de E2E); PLA-15, 16, 9, 17 y 18 (`nsd`) ✓; PLA-11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-10, 11, 13, 7, 14 y 12, en ese orden (dueño 2026-12-02 y 12-03, fuera del corte: no bloquean la v2.0.0); revisar cada SEC al cerrarse (SEC-007, 010, 011 y 013 a 018 aprobados en A, C y D, 2026-12-02) (CAL-1 y CAL-8 ✓ 2026-12-03, CAL-6 y CAL-9 ✓ 2026-12-02, SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |
