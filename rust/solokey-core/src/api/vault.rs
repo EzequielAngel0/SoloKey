@@ -120,26 +120,25 @@ pub struct WrappedKey {
     pub key: Vec<u8>,
 }
 
-/// Reglas de la auditoria para una contrasena (SEC-007; las de `security_audit_service.dart`).
+/// Por que una contrasena es debil, o `Ok` (SEC-007, una sola regla desde NUC-13). Ver `password_audit.rs`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PasswordStrength {
     Ok,
+    /// Menos de 8.
     TooShort,
+    /// Solo letras y menos de 12.
     LettersOnly,
-    NumbersOnly,
+    /// Sin letras pero con digitos.
+    NoLetters,
 }
 
 /// Lo que se sabe de la contrasena de una credencial, sin la contrasena (SEC-007). Ver `password_audit.rs`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PasswordCheck {
     pub id: String,
-    /// Reglas de la auditoria; `None` si el tipo no se audita (nota, TOTP, passkey, SSH).
-    pub audit: Option<PasswordStrength>,
-    /// Reusada segun la auditoria (contra todas las credenciales).
-    pub audit_reused: bool,
-    /// Debil segun la salud de la lista (solo `password` y `apiKey`).
-    pub weak: bool,
-    /// Reusada segun la salud de la lista.
+    /// `None` si el tipo no se califica (nota, TOTP, passkey, SSH).
+    pub strength: Option<PasswordStrength>,
+    /// Otra credencial de cualquier tipo tiene la misma (solo en contrasenas y claves API).
     pub reused: bool,
 }
 
@@ -148,14 +147,12 @@ impl From<password_audit::PasswordCheck> for PasswordCheck {
         use password_audit::Strength as S;
         PasswordCheck {
             id: c.id,
-            audit: c.audit.map(|s| match s {
+            strength: c.strength.map(|s| match s {
                 S::Ok => PasswordStrength::Ok,
                 S::TooShort => PasswordStrength::TooShort,
                 S::LettersOnly => PasswordStrength::LettersOnly,
-                S::NumbersOnly => PasswordStrength::NumbersOnly,
+                S::NoLetters => PasswordStrength::NoLetters,
             }),
-            audit_reused: c.audit_reused,
-            weak: c.weak,
             reused: c.reused,
         }
     }
@@ -651,7 +648,7 @@ mod tests {
         // Salud y HIBP sin la contrasena en Dart.
         let checks = v.password_checks().unwrap();
         assert_eq!(checks.len(), 1);
-        assert_eq!(checks[0].audit, Some(PasswordStrength::Ok));
+        assert_eq!(checks[0].strength, Some(PasswordStrength::Ok));
         let prefijo = v.hibp_prefix("c1".into()).unwrap().unwrap();
         assert_eq!(prefijo.len(), 5);
         assert_eq!(v.hibp_count("c1".into(), "nada:1".into()).unwrap(), 0);
