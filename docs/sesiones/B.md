@@ -10,6 +10,7 @@ de partida en [`../diseno/REDISENO_V2.md`](../diseno/REDISENO_V2.md) §3. Antes 
 |---|---|---|---|---|---|
 | 1 | DIS-27 | Guardia de letra: ningún tamaño ni peso de letra fijo en las pantallas, solo el tema | S | ☐ (dueño 2026-12-03) | Ver abajo |
 | 2 | DIS-28 | Foco de teclado visible en todas las filas del kit (anillo de tinta de 2) | S a M | ☐ (dueño 2026-12-03) | Ver abajo |
+| 3 | DIS-25 | "Ver como daltónico" en la galería: Normal, protanopia, deuteranopia y tritanopia sobre todo el kit, para juzgar los estados a ojo y no solo con la guardia de DIS-23. Comprobado: nada en `lib/` simula daltonismo | S | ☐ (dueño 2026-12-04) | |
 
 Fuera del corte de la v2.0.0 salvo que el dueño diga otra cosa. Lo último: DIS-15, DIS-16 y los alias de la v1 ✓
 (2026-11-30); DIS-18, 17, 20, 19, 21, 22, 23 y 24 ✓ (2026-12-02), en [`B_HECHO`](../archive/sesiones/B_HECHO.md). Cuando C termine PAN-18,
@@ -35,8 +36,7 @@ B borra `PaperCard` (PAN-16 y 17 ya no la usan, 2026-12-02; ver abajo).
 
 | ID | Qué | Para qué | Esf. |
 |---|---|---|---|
-| DIS-25 | "Ver como daltónico" en la galería: Normal, protanopia, deuteranopia, tritanopia sobre todo el kit | Juzgar los estados a ojo, no solo con la guardia de DIS-23. Comprobado: nada en `lib/` simula daltonismo | S |
-| DIS-26 | Deletrear en "de a un grupo": una palabra corta bajo cada letra ("T de Toledo") | Dictarla por teléfono sin confundir letras. Comprobado: no existe | S |
+| | Nada (DIS-25 aprobada el 2026-12-04, arriba; DIS-26 no la aprobó el dueño) | | |
 
 ## No reabre
 
@@ -45,6 +45,7 @@ B borra `PaperCard` (PAN-16 y 17 ya no la usan, 2026-12-02; ver abajo).
 | Degradados, vidrio, brillos, biseles | El dueño los rechazó: todo liso |
 | Otra dirección o letra (Tinta azul, Latón, Grafito; Inter, Plex, Geist) | Decidido el 2026-11-15 (ADR-0013) |
 | Temas dim y OLED | DEC-3: solo claro, oscuro y sistema |
+| DIS-26 (deletrear "T de Toledo" en "de a un grupo") | El dueño no la aprobó (2026-12-04); solo si la pide |
 
 ## Detalle
 
