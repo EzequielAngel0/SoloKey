@@ -30,7 +30,7 @@ Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice
 | A | `snow` 0.10.2 ✓ (RUSTSEC-2026-0626, 2026-12-02), SEC-016 ✓ (2026-12-02, la copia de la migración sin el código viejo), SEC-013 y 010 ✓ en A (2026-12-02, la clave no pasa por Dart; falta la llave del sistema de D), SEC-015 ✓ (2026-12-03, intentos en el núcleo con reloj monótono), SEC-007 ◐ (parte 1 ✓ 2026-12-03, API del núcleo; falta voltear `getAll` tras las pantallas de C), SEC-014 ✓ (2026-12-03, `Debug` sin secretos y la DEK en página bloqueada); NUC-11 a 14 ✓ (2026-12-03: fmt en el CI, la sync rechaza la marca de SEC-007, una sola regla de débil y reusada desde el núcleo, los scripts desde Git Bash) | ☐ (dueño 2026-12-02) |
 | B | DIS-15 sin tarjetas en el kit, DIS-16 campo de contraseña con Generar dentro (8 a 256) | ✓ (2026-11-30) |
 | C | PAN-14 ✓ practicar el código, PAN-15 ✓ tableta, PAN-16 ✓ primer uso, PAN-17 ✓ formulario, PAN-18 ✓ sin tarjetas en el resto, PAN-19 ✓ sync entre celulares, PAN-12 ✓ letra al 200 % en todo, PAN-13 ✓ lector de pantalla; SEC-016 ✓ (aviso y botón para borrar la copia de la v1), SEC-011 (nada de C: lo hace `ClipboardService`) y SEC-018 ✓ (`CaptureShield`), SEC-015 ✓, SEC-013 y 010 ✓ (un solo aviso de biometría, Ajustes dice por qué no se encendió) y 007 ✓ (pantallas que piden el secreto al núcleo) | ✓ (PAN-11 a 19 y SEC-016, 018, 015, 013, 010 y 007); PAN-20 a 24 aprobadas (2026-12-03) |
-| D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto, PLA-15 ✓ APK develop aparte, PLA-17 ✓ avisos de Windows (idioma de la app y abre al tocarlo, visto por el dueño), PLA-19 ✓ "SoloKey develop" en Windows, PLA-22 ✓ guardia de KGP, PLA-20 ✓ aviso si se perdió la config de la 1.x, PLA-21 ✓ rotación sin el plugin `workmanager`; SEC-011 ✓ portapapeles sensible, SEC-018 ✓ canal sin capturas en Windows (C lo enciende), SEC-017 ✓ sin copia de Android a la nube ni a otro equipo, SEC-010 ✓ llave del sistema con biometría | ✓ |
+| D | PLA-12 ✓ icono de la barra de tareas, PLA-13 ✓ Android como anfitrión de la sync, el falso positivo de `escaneo-deps` ✓, PLA-14 ✓ CI más corto, PLA-15 ✓ APK develop aparte, PLA-17 ✓ avisos de Windows (idioma de la app y abre al tocarlo, visto por el dueño), PLA-19 ✓ "SoloKey develop" en Windows, PLA-22 ✓ guardia de KGP, PLA-20 ✓ aviso si se perdió la config de la 1.x, PLA-21 ✓ rotación sin el plugin `workmanager`; SEC-011 ✓ portapapeles sensible, SEC-018 ✓ canal sin capturas en Windows (C lo enciende), SEC-017 ✓ sin copia de Android a la nube ni a otro equipo, SEC-010 ✓ llave del sistema con biometría | ✓; PLA-23 a 26 aprobadas (dueño 2026-12-03) |
 | E | CAL-1 ✓ (2026-12-03, cada pantalla al 200 % y en dos temas), CAL-8 ✓ (portapapeles y bloqueo), CAL-9 ✓ (canario de secretos), CAL-6 ✓ (flake de escribir) | ✓ |
 | Dueño | Revisar la app en la PC y en el emulador con [`proceso/PRUEBAS_EN_DISPOSITIVOS.md`](proceso/PRUEBAS_EN_DISPOSITIVOS.md); DUE-3 (llave de firma) y DUE-7 (`.skvault`) | ☐ |
 | General | PR `develop` → `main`, `.\build_release.ps1` y [`publicacion/PUBLICAR.md`](publicacion/PUBLICAR.md), con su permiso | ⊘ |
@@ -156,16 +156,16 @@ docs/producto/PRODUCTO.md si cambio lo que la app hace. Quita tu worktree con .\
 FINAL, con el CI terminado.
 ```
 
-### D · Plataforma y entrega (SEC del corte, luego PLA-19 a 22)
+### D · Plataforma y entrega (PLA-23 a 26)
 
 ```text
 SESION D de SoloKey (Plataforma y entrega). Desarrollas COMPLETO lo aprobado de tu carril y nada de otro.
 Worktree: git worktree add ..\SoloKey-D -b chore/d-<id> origin/develop (la carpeta principal es de la general).
 Carga la skill solokey. Lee docs/sesiones/README.md, docs/sesiones/D.md, docs/adr/0011 y 0012, y
 docs/arquitectura/ARQUITECTURA.md. ListAgents y avisa que eres el carril D.
-AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: los SEC del corte de la v2.0.0 ya estan
-(SEC-011, 018, 017 y 010 en develop) y PLA-19, 22 y 20 tambien; sigue
-PLA-21 (WorkManager propio sin el plugin); ninguna PLA entra al corte de la v2.0.0 salvo que el dueno lo diga. Mira tambien
+AL EMPEZAR, confirma con el dueno (AskUserQuestion) el orden de docs/sesiones/D.md: PLA-23 (CHANGELOG sin choques),
+PLA-24 (emulador desde instantanea), PLA-25 (guardia de nulos y UTF-16) y PLA-26 (borrar copias de E2E verificadas);
+ninguna PLA entra al corte de la v2.0.0 salvo que el dueno lo diga. Mira tambien
 si se destrabo algo de "En espera" (PLA-11: una file_picker que acepte cross_file 0.4). AL TERMINAR,
 propon 3 a 5 mejoras de plataforma y entrega (cada una comprobando que no existe) con AskUserQuestion; lo elegido, a D.md.
 - Si `flutter --version` dice 0.0.0-unknown: borra C:\Proyectos\Flutter\flutter\bin\cache\flutter.version.json (CHANGELOG PLA-10).
@@ -205,5 +205,5 @@ Resumen AL FINAL, con el CI terminado (gh run watch).
 | A · Núcleo | [`sesiones/A.md`](sesiones/A.md) | `snow` 0.10.2 (RUSTSEC-2026-0626), SEC-016, SEC-013 y 010, SEC-015, SEC-007, SEC-014 (dueño 2026-12-02, entran al corte); NUC-5 (con CXF) después de la v2.0.0 (NUC-1, 2, 3, 6, 7, 8, 9 y 10 ✓) |
 | B · Diseño | [`sesiones/B.md`](sesiones/B.md) | DIS-27 guardia de letra y DIS-28 foco de teclado visible (dueño 2026-12-03, fuera del corte); borrar `PaperCard`: C cerró PAN-16 a 18 y ya no la usa nada (DIS-15 a 24 y alias ✓; DIS-24 espera a que D la conecte) |
 | C · Pantallas | [`sesiones/C.md`](sesiones/C.md) | PAN-21, 20, 22, 24 y 23 (dueño 2026-12-03; PAN-1 a 19 y SEC-016, 018, 015, 013, 010 y 007 ✓) |
-| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | SEC-011, 018, 017 y 010 ✓ (corte de la v2.0.0); PLA-19 ✓ "SoloKey develop" en Windows, PLA-22 ✓ guardia de KGP, PLA-20 ✓ aviso si se perdió la config de la 1.x, PLA-21 ✓ WorkManager propio (dueño 2026-12-02); PLA-15, 16, 9, 17 y 18 (`nsd`) ✓; PLA-11 en espera |
+| D · Plataforma y entrega | [`sesiones/D.md`](sesiones/D.md) | SEC-011, 018, 017 y 010 ✓ (corte de la v2.0.0); PLA-19 ✓ "SoloKey develop" en Windows, PLA-22 ✓ guardia de KGP, PLA-20 ✓ aviso si se perdió la config de la 1.x, PLA-21 ✓ WorkManager propio (dueño 2026-12-02); PLA-23 a 26 (dueño 2026-12-03: CHANGELOG sin choques, emulador desde instantánea, guardia de nulos, borrar copias de E2E); PLA-15, 16, 9, 17 y 18 (`nsd`) ✓; PLA-11 en espera |
 | E · Calidad y seguridad | [`sesiones/E.md`](sesiones/E.md) | CAL-10, 11, 13, 7, 14 y 12, en ese orden (dueño 2026-12-02 y 12-03, fuera del corte: no bloquean la v2.0.0); revisar cada SEC al cerrarse (SEC-007, 010, 011 y 013 a 018 aprobados en A, C y D, 2026-12-02) (CAL-1 y CAL-8 ✓ 2026-12-03, CAL-6 y CAL-9 ✓ 2026-12-02, SEG-3 ✓ 2026-11-30, SEG-2, CAL-5, CAL-4, CAL-3, CAL-2 y SEG-1 ✓) |

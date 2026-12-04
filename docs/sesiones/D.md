@@ -7,7 +7,16 @@ el host).
 ## Aprobado, para desarrollar (en orden)
 
 Aprobado por el dueño el 2026-12-02, al cerrar la sesión de PLA-15 a 18 y PLA-9 ([`D_HECHO.md`](../archive/sesiones/D_HECHO.md)).
-Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); PLA-19, 22, 20 y 21 ✓ (2026-12-03). No queda nada aprobado sin hacer.
+Los SEC del corte de la v2.0.0 ya están (SEC-011, 018, 017 y 010); PLA-19, 22, 20 y 21 ✓ (2026-12-03).
+
+Aprobado por el dueño el 2026-12-03, al cerrar la sesión de PLA-21 (ninguna entra al corte de la v2.0.0):
+
+| # | ID | Qué | Esf. |
+|---|---|---|---|
+| 1 | PLA-23 | CHANGELOG sin choques: `CHANGELOG.md merge=union` en `.gitattributes`, para que dos carriles que agregan entradas a la vez no choquen (pasó con PLA-21 y SEC-007). Probar que no duplica ni pierde entradas al mezclar | S |
+| 2 | PLA-24 | Emulador más rápido: `e2e-android.ps1` arranca de una instantánea del AVD `SoloKey_E2E` ya encendido y limpio (hoy `-no-snapshot -wipe-data`, cerca de 1 min por corrida) sin dejar datos de una prueba a la siguiente | S |
+| 3 | PLA-25 | Guardia de archivos rotos en el pre-commit: rechaza texto con bytes nulos o en UTF-16 (`.dart`, `.ps1`, `.sh`, `.md`) en el stage; el 2026-12-03 casi entra un nulo en `tool/canario.dart` | S |
+| 4 | PLA-26 | Borrar las copias de E2E solo: un script que borra `%USERPROFILE%\SoloKey-e2e-backup-*` solo si su hash coincide con la bóveda real y nadie corre una E2E; nunca toca `SoloKey-respaldo-*`. Hoy se hace a mano al cerrar (skill `solokey` §2) | S |
 
 ## Hecho, falta el dueño
 
