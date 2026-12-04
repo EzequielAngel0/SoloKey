@@ -1,109 +1,67 @@
-# ✅ Guía de pruebas en dispositivos reales — R1 / M1 / M3 (+ regresiones)
+# Checklist de la v2.0.0 en dispositivos (DUE-11)
 
-> **Por qué existe este documento:** R1 (reconexión sin QR), M1 (sync continua)
-> y M3 (push de aprobación de login) están **implementados y con tests
-> unitarios/de widget en verde**, pero el flujo cruzado PC↔celular **no puede
-> probarse desde un solo equipo**. Esta es la checklist para validarlos con un
-> PC Windows y un celular Android **en la misma red Wi-Fi**. Hasta completarla,
-> esos tres items siguen abiertos en `../PENDIENTES_DUENO.md` (DUE-2).
->
-> Requisitos: instalar en el PC el `SoloKey-<ver>-setup.exe` y en el celular el
-> `SoloKey-<ver>-universal.apk` de `dist/` (generados con `build_release.ps1`).
-> Mismo Wi-Fi, sin aislamiento de AP (AP isolation) en el router, y sin VPN
-> activa en ninguno de los dos.
+Para el dueño, a mano, **antes de publicar la v2.0.0**. Cada fila tiene su resultado en blanco: pon ✅ o ❌ y una nota. Lo que
+falle va como fila al carril que toque ([`../sesiones/`](../sesiones/README.md)). La checklist de la v1 (QR de la v1, tarjeta de
+última sincronización, "sin FCM") está archivada en
+[`../archive/v1/PRUEBAS_EN_DISPOSITIVOS_V1.md`](../archive/v1/PRUEBAS_EN_DISPOSITIVOS_V1.md) (DUE-2).
 
-## 0. Preparación (una sola vez)
+## Antes de empezar
 
-- [ ] PC: instalar y abrir SoloKey, crear/desbloquear la bóveda.
-- [ ] Celular: instalar el APK, crear/desbloquear la bóveda.
-- [ ] PC: al iniciar el servidor de sync por primera vez, aceptar la regla de
-      firewall si Windows la pide (o crearla manualmente para el rango de
-      puertos 8283+ si el emparejamiento falla).
+| # | Condición | Cómo | Resultado |
+|---|---|---|---|
+| 0.1 | **DUE-7 hecha**: un `.skvault` de la PC y otro del celular, guardados fuera del equipo | App 1.x, Ajustes, Exportar | |
+| 0.2 | **DUE-9**: nada de esto toca tu bóveda real salvo la fila 1.1 (marcada "real") | [`../PENDIENTES_DUENO.md`](../PENDIENTES_DUENO.md) | |
+| 0.3 | Los instaladores de la v2 salen de `develop` (la sesión general los genera al publicar; PLA-27 ensayó el build y verificó firmas y sumas) | `.\build_release.ps1 -Target all -Aab` y, para el gemelo, `-Target inno -Develop` por separado (vacía `dist\`) | |
+| 0.4 | Los hashes de `SHA256SUMS.txt` coinciden con los archivos | `Get-FileHash dist\<archivo>` | |
+| 0.5 | PC y celular en el mismo Wi-Fi, sin VPN ni aislamiento de AP; el firewall de Windows deja pasar el puerto 8283 | Acepta la regla cuando Windows la pida | |
 
-## 1. B2 — Emparejamiento inicial por QR (regresión)
+**Dónde se prueba cada cosa**: la PC usa el gemelo **"SoloKey develop"** (otro `.exe`, otra carpeta de datos: no ve tu bóveda real;
+`.\build_release.ps1 -Target inno -Develop`, [`PRUEBAS.md`](PRUEBAS.md) §"Build y E2E de Android en Podman"). El celular real del
+dueño **no se toca** en SoloKey: se usa el emulador `SoloKey_E2E` (`.\tool\e2e-android.ps1`; método en `PRUEBAS.md`
+§"Dispositivos y emulador"). La única prueba con la bóveda real es la 1.1, y solo con el respaldo de 0.1 en la mano.
 
-- [ ] PC: abrir **Sincronizar** → debe aparecer el **QR**.
-- [ ] Verificar que la IP mostrada bajo el QR es la del adaptador Wi-Fi/Ethernet
-      real (no una IP de VPN/WSL/VirtualBox). Si hay varias, elegir la correcta.
-- [ ] Celular: **Sincronizar → Escanear QR** → escanear → debe quedar
-      **Emparejado** y aparecer el dispositivo en la lista del PC.
-- [ ] Celular: tocar **Sincronizar Bóveda** → los cambios llegan y la bóveda del
-      PC se **auto-actualiza sin cerrar/abrir** (fix `1b740da`).
-- [ ] Ambos: revisar la tarjeta **"Última sincronización"** con el resumen de
-      qué se sincronizó (creadas/actualizadas/borradas).
+## 1. PC (Windows)
 
-## 2. R1 — Reconexión sin QR (handshake resume)
+| # | Prueba | Qué debe pasar | Resultado | Notas |
+|---|---|---|---|---|
+| 1.1 | **Instalar encima** de la 1.x (**real**: solo al publicar, con 0.1 hecho) | Se instala sin desinstalar; la app abre y pide la maestra | | |
+| 1.2 | **Migrar** al primer desbloqueo | Escribes la maestra y entra; junto a tus datos hay una carpeta `respaldo-v1-...` y Ajustes la lista | | |
+| 1.3 | **Código de recuperación nuevo** | La pantalla de actualización de recuperación aparece hasta confirmar un grupo | | |
+| 1.4 | **Desbloquear** de nuevo (bloquear y abrir) | Entra con la maestra; con Windows Hello si lo activas otra vez | | |
+| 1.5 | **Crear una credencial y revelarla** | La contraseña generada no se ve hasta tocar el ojo; copiar la borra del portapapeles a los N segundos | | |
+| 1.6 | **Lo copiado no queda** en Win+V y la ventana sale protegida con un secreto a la vista | Win+V no lo lista; una captura no muestra el secreto | | |
+| 1.7 | **Sync: emparejar** con un QR nuevo | PC: Sincronizar muestra el QR (IP del adaptador real). Celular: escanea y queda emparejado | | |
+| 1.8 | **Sync con canal cifrado** | Lo creado en un lado llega al otro en ~1 minuto sin tocar nada; editar en el otro también | | |
+| 1.9 | **Reconectar sin QR** | Cerrar y abrir las dos apps, o reiniciar el router: reconecta solo | | |
+| 1.10 | **Una 1.x no se mezcla** | Un equipo con la 1.x recibe el aviso de actualizar los dos y no mezcla datos | | |
+| 1.11 | **Desbloquear la PC desde el celular** | Celular: aprobar con huella; la PC abre sola | | |
+| 1.12 | **Bandeja**: cerrar con la X | La ventana queda en la bandeja; abrir desde el acceso directo enfoca la existente (un solo `solokey.exe`) | | |
+| 1.13 | **Avisos**: rotación vencida y "N cambios sincronizados" | Salen con el icono y el nombre "SoloKey"; tocarlos abre la pantalla correcta | | |
+| 1.14 | **Autoarranque** (Ajustes) | Al iniciar sesión arranca en la bandeja, sin ventana | | |
+| 1.15 | **Letra al 200 %** | Texto de Windows al 200 %: sin desbordes ni palabras partidas en Bóveda, Detalle, Ajustes y Sincronizar | | |
+| 1.16 | **Modo oscuro** | Claro, oscuro y sistema: nada de color fijo sobre el fondo | | |
+| 1.17 | **Exportar `.skvault`** e importarlo en otra carpeta de datos | Se abre con su contraseña; la vista previa no muestra secretos; no duplica lo que ya existe | | |
 
-- [ ] Con el emparejamiento del paso 1 hecho, **cerrar ambas apps**.
-- [ ] Abrir el PC (el servidor residente arranca solo — G1).
-- [ ] Abrir el celular → **Sincronizar** → debe reconectar **sin pedir QR**
-      (resume por HMAC challenge con la K_sync persistida).
-- [ ] Repetir tras reiniciar el router (cambia la IP del PC): el celular debe
-      redescubrir o permitir reintentar sin re-emparejar.
+## 2. Emulador Android (`SoloKey_E2E`)
 
-## 3. M1 — Sincronización continua
+| # | Prueba | Qué debe pasar | Resultado | Notas |
+|---|---|---|---|---|
+| 2.1 | **Instalar encima**: APK 1.1.0 (`dist\SoloKey-1.1.0-universal.apk`), crear una bóveda de prueba y luego `adb install -r` del 2.0.0 | Instala encima con la firma rotada (PLA-1), sin desinstalar | | |
+| 2.2 | **Aviso de la 1.x** (PLA-9 y PLA-20) | Si la configuración de la 1.x no se leyó, la app lo dice y manda a importar un respaldo ([`PUBLICAR.md`](../publicacion/PUBLICAR.md) §"Android desde la 1.x") | | |
+| 2.3 | **Migrar** al desbloquear | Con la maestra de la bóveda de prueba entra; hay copia `respaldo-v1-...` y pide código de recuperación nuevo | | |
+| 2.4 | **Crear y revelar** una credencial | Igual que 1.5 | | |
+| 2.5 | **Biometría** | En Ajustes se activa o dice por qué no (sin huella ni bloqueo de pantalla); al desbloquear el aviso sale una sola vez | | |
+| 2.6 | **Autofill del sistema** | Activar SoloKey como servicio; en un campo de otra app ofrece la credencial y la rellena | | |
+| 2.7 | **Sync con la PC** (gemelo develop) | Como 1.7 y 1.8; el emulador alcanza la PC por su IP de la LAN | | |
+| 2.8 | **Avisos**: rotación y sync | Permiso de notificaciones al primer uso; el aviso de rotación sale con una fecha vencida (`tool/probar-rotacion.sh`) | | |
+| 2.9 | **Letra al 200 %** | `adb shell settings put system font_scale 2.0`: sin desbordes; al terminar, `1.0` | | |
+| 2.10 | **Modo oscuro** | `adb shell cmd uimode night yes`: nada de color fijo sobre el fondo; al terminar, `night no` | | |
+| 2.11 | **Exportar `.skvault`** | Ajustes, Exportar: pide contraseña para el respaldo y el archivo se comparte | | |
+| 2.12 | **Segundo plano** | Bloquear el emulador y volver: la app pide la maestra o la biometría | | |
 
-- [ ] Con ambas apps abiertas y conectadas (paso 2), **crear una credencial en
-      el celular** → en ≤ ~60 s debe aparecer en el PC **sin tocar nada**.
-- [ ] **Editar una credencial en el PC** → debe llegar sola al celular.
-- [ ] **Botón "Sincronizar ahora" del PC** (pantalla Sincronizar, panel
-      conectado): al tocarlo, el celular corre la ronda al instante y el PC
-      muestra "Sincronización pedida a N dispositivo(s)". Sin celulares
-      conectados debe decir "No hay dispositivos conectados".
-- [ ] **Archivos seguros:** agregar un archivo en el celular → tras la ronda
-      aparece en Archivos seguros del PC (y viceversa), se puede abrir/exportar
-      con la clave local, y la tarjeta de resumen muestra la fila **Archivos**.
-- [ ] Apagar el Wi-Fi del celular 1 minuto y reencenderlo → la conexión debe
-      **auto-reconectar** (heartbeat + retry) y el siguiente cambio sincronizar.
-- [ ] Notificación nativa "N cambios sincronizados" al aplicar un delta en el
-      dispositivo receptor; al tocarla abre Sincronizar.
-- [ ] Conflicto: editar la MISMA credencial en ambos lados estando
-      desconectados, reconectar → gana la edición más reciente (LWW) sin
-      duplicados.
+## Al terminar
 
-## 4. M3 — Aprobación de login desde el celular (push local, sin FCM)
-
-- [ ] PC: bloquear la bóveda (o abrir la app bloqueada). En la pantalla de
-      desbloqueo, tocar **"Desbloquear desde el celular"** (pedir aprobación).
-- [ ] Celular (app abierta o en segundo plano reciente, conectada por resume):
-      debe sonar/aparecer la **notificación local** de aprobación.
-- [ ] Tocar la notificación → se abre Sincronizar → aprobar con **biometría** →
-      el PC se **desbloquea solo** (el DUK viaja por el canal E2EE; la
-      contraseña maestra nunca sale del celular).
-- [ ] Negativo: con la app del celular **totalmente cerrada**, la petición NO
-      llega (limitación aceptada sin FCM) y el PC muestra "sin dispositivos".
-
-## 5. M2 — Windows Hello (regresión)
-
-- [ ] PC con PIN/Hello configurado: en la pantalla de desbloqueo aparece
-      **"Usar Windows Hello"** como acción primaria y desbloquea con PIN,
-      huella o rostro.
-
-## 6. WiFi-unlock clásico (PULL, regresión)
-
-- [ ] PC bloqueado con el servidor corriendo; celular → Sincronizar →
-      **Desbloquear PC** → biometría → el PC se desbloquea.
-
-## 7. B1 + icono (regresiones de escritorio)
-
-- [ ] Cerrar la ventana del PC con la **X** (queda en bandeja) y volver a abrir
-      desde el acceso directo → se **enfoca la instancia existente**; en el
-      Administrador de tareas hay **UN solo** `solokey.exe`.
-- [ ] La **barra de tareas** muestra el logo de SoloKey en el proceso vivo
-      (fix `RelaunchIconResource`; si tras actualizar sigue genérico, anclar y
-      desanclar el acceso directo una vez para refrescar la caché de iconos).
-
-## Registro de resultados
-
-| # | Prueba | Fecha | Resultado (✅/❌) | Notas |
-| :-- | :--- | :--- | :--- | :--- |
-| 1 | B2 emparejamiento QR | | | |
-| 2 | R1 reconexión sin QR | | | |
-| 3 | M1 sync continua | | | |
-| 4 | M3 aprobación push | | | |
-| 5 | M2 Windows Hello | | | |
-| 6 | WiFi-unlock | | | |
-| 7 | B1 + icono taskbar | | | |
-
-> Al completar la tabla: la sesión general cierra DUE-2 en `../PENDIENTES_DUENO.md` y lo que falle va como fila al carril
-> que toque (`../sesiones/`).
+- Pasa los resultados a la sesión general: todo ✅ cierra DUE-11 en [`../PENDIENTES_DUENO.md`](../PENDIENTES_DUENO.md); cada ❌ va
+  como fila al carril que toque (A núcleo y sync, B diseño, C pantallas, D plataforma, E calidad).
+- Con todo ✅ solo falta que pidas la publicación (`main`, etiqueta y release; DEC-10).
+- Limpieza: el emulador se borra solo en cada arranque; en la PC, desinstala el gemelo develop si ya no lo usas.

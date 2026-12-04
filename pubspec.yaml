@@ -1,7 +1,7 @@
 name: solokey
 description: Local-First Password Manager — Secure Vault for Android.
 publish_to: 'none'
-version: 1.1.0+2
+version: 2.0.0+3
 
 environment:
   sdk: ^3.10.4

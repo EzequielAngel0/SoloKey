@@ -7,7 +7,20 @@ versión viven en la página de Releases de GitHub.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-04
+
 ### Añadido
+
+- **PLA-27, candidato de la v2.0.0 (2026-12-04)**: versión `2.0.0+3` en `pubspec.yaml` y `AppConstants.appVersion` (Ajustes
+  seguía diciendo 1.0.0 desde la 1.1.0); notas de la release para humanos en `docs/publicacion/NOTAS_2.0.0.md` (respaldo antes de
+  actualizar en Android, actualizar PC y celular y reemparejar con un QR nuevo, la migración al desbloquear y su copia previa);
+  checklist de dispositivos de la v2 en `docs/proceso/PRUEBAS_EN_DISPOSITIVOS.md` (la de la v1 pasó a
+  `docs/archive/v1/`). Ensayo con el árbol de `develop`: `.\build_release.ps1 -Target all -Aab` sin errores (APK universal y
+  tres ABI, `.aab`, instalador y portable; `SHA256SUMS.txt` coincide) y `apksigner` en la imagen `solokey-build`: v2 con
+  `cc9e1130…` (Android 7 y 8) y v3 con `fe207fbb…` (Android 9+) en los cuatro APK. Migración v1 a v2 con una COPIA del respaldo
+  `SoloKey-respaldo-20261115-075919` en la carpeta del gemelo "SoloKey develop" (su `.dat` de DPAPI queda cifrado; el dueño
+  escribió la maestra): entra, queda `solokey.vault`, la v1 sale de la carpeta y `respaldo-v1-<fecha>` conserva la BD con el
+  mismo SHA-256 y los 11 archivos seguros; el respaldo de origen quedó idéntico (13 archivos por hash). Nada publicado.
 
 - **SEC-007 cerrado: la app lee todo sin secretos (2026-12-03)**: el repositorio de credenciales pide al núcleo la
   lista, cada credencial y el historial ya redactados, y la agenda de rotación también; así `credentialsNotifierProvider`
@@ -993,7 +1006,7 @@ versión viven en la página de Releases de GitHub.
   de la app de un equipo a otro aunque `allowBackup="false"`. El manifiesto apunta ahora a `android:dataExtractionRules`
   (`res/xml/data_extraction_rules.xml`), que excluye los nueve dominios (`root`, `file`, `database`, `sharedpref`,
   `external` y los `device_*`) en `<cloud-backup>` y en `<device-transfer>`. Prueba: `tool/probar-extraccion.sh` en
-  Podman (`.	ooluild.ps1 -Comando 'bash tool/probar-extraccion.sh'`) arma el APK con y sin la línea del manifiesto y
+  Podman (`.\tool\build.ps1 -Comando 'bash tool/probar-extraccion.sh'`) arma el APK con y sin la línea del manifiesto y
   revisa las reglas con `aapt2`: en rojo sin ella, en verde con ella. Con `-E2e` además intenta la copia con `bmgr`; el
   emulador responde "Backup is not allowed" en los dos modos, con o sin las reglas, así que esa parte solo confirma que
   nada sale. `tool/build.ps1 -E2e -Comando` (nuevo) corre un comando con el emulador arrancado. `*.sh` con LF en
