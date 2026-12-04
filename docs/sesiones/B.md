@@ -19,7 +19,6 @@ B borra `PaperCard` (PAN-16 y 17 ya no la usan, 2026-12-02; ver abajo).
 
 | De | Qué | Para |
 |---|---|---|
-| D | DIS-24: conectar la capa monocroma que ya genera B: `adaptive_icon_monochrome: "assets/logo/solokey_adaptive_mono.png"` en `flutter_launcher_icons` de `pubspec.yaml`, `dart run flutter_launcher_icons` (suma `<monochrome>` a `mipmap-anydpi-v26/ic_launcher.xml` y los `drawable-*/ic_launcher_monochrome.png`) y verlo en el emulador con "Iconos con tema" | Icono con tema en Android 13+ |
 | C | PAN-17: el campo de contraseña con `SecretField(onGenerate:, generateTooltip:)` y el largo con `LengthField` (8 a 256); fuera el botón Generar suelto y el deslizador de `password_generator_panel.dart` (DIS-16) | Formulario |
 | C | PAN-16 a 18: agrupar con `PaperSection` (o `SectionHead` en listas), el código de recuperación con `SecretBlock` y fuera las cajas a mano (`AppRadius.cardAll` con fondo y borde en detalle, formulario, archivos seguros y sync). Al quedar `PaperCard` sin uso, B la borra | Sin tarjetas (DIS-15) |
 | E | E2E de la galería con letra al 200% y los dos temas (CAL-1): montar `KitGalleryApp` | DIS-2 y DIS-3 |

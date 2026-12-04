@@ -134,6 +134,8 @@ flutter_launcher_icons:
   image_path: "assets/logo/solokey_icon.png"
   adaptive_icon_background: "#15171A"
   adaptive_icon_foreground: "assets/logo/solokey_adaptive_fg.png"
+  # DIS-24: la S en un color para los iconos con tema de Android 13+ (misma silueta que el frente).
+  adaptive_icon_monochrome: "assets/logo/solokey_adaptive_mono.png"
   min_sdk_android: 21
   # Los PNG de arriba y los .ico multi-tamano (16 a 256) de Windows salen de
   # `flutter test tool/logo/generar_iconos.dart` (DIS-4). El plugin con
