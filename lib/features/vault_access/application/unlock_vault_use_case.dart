@@ -77,7 +77,7 @@ class UnlockVaultUseCase {
 
     // SEC-010 y 013: el nucleo abre con la envoltura; la DEK no pasa por Dart.
     if (!await _vault.openWithBiometrics()) {
-      throw StateError('Llave biométrica no encontrada');
+      throw const BiometricCancelledException();
     }
     await _afterOpen();
     return VaultSession.unlocked(autoLockMinutes: settings.autoLockMinutes);
@@ -104,4 +104,10 @@ class UnlockVaultUseCase {
   }
 
   void lock() => _vault.lock();
+}
+
+/// SEC-010: el aviso de la biometria se cancelo o la llave del sistema ya no sirve (se borro sola: el siguiente
+/// desbloqueo con la maestra la vuelve a sellar). La pantalla sigue en el desbloqueo sin decir nada.
+class BiometricCancelledException implements Exception {
+  const BiometricCancelledException();
 }

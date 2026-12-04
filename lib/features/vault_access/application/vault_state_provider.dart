@@ -99,6 +99,8 @@ class VaultNotifier extends _$VaultNotifier {
       final useCase = ref.read(unlockVaultUseCaseProvider);
       final session = await useCase.executeBiometrics();
       state = VaultState.unlocked(session);
+    } on BiometricCancelledException {
+      state = const VaultState.locked();
     } catch (e) {
       state = const VaultState.error(kind: VaultErrorKind.biometricFailed);
     }

@@ -317,6 +317,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'La contraseña maestra sigue sirviendo';
 
   @override
+  String get settingsBiometricUnavailable =>
+      'No se activó: este celular no tiene huella ni bloqueo de pantalla. Configúralos en los ajustes del sistema y vuelve a intentarlo.';
+
+  @override
+  String get settingsHelloUnavailable =>
+      'No se activó: Windows Hello no está configurado. Configúralo en la Configuración de Windows y vuelve a intentarlo.';
+
+  @override
+  String get settingsBiometricFailed => 'No se activó. Vuelve a intentarlo.';
+
+  @override
   String get settingsObscureLabel => 'Ocultar al cambiar de app';
 
   @override

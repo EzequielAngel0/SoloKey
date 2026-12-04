@@ -9,6 +9,22 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **SEC-007, lo de C: las pantallas piden cada secreto al núcleo (2026-12-03)**: el detalle revela y copia con
+  `revealSecret` (contraseña, clave de API, semilla, llave SSH y su frase, campos propios secretos) y ya no da por hecho
+  que el valor vino en la credencial; el cuerpo de una nota segura se pide al abrirla (y saca la ventana de las capturas,
+  SEC-018); el QR del autenticador pide la semilla al abrirse. Copiar rápido de la lista y el historial piden el valor
+  tras la huella. El formulario, al editar una credencial redactada, pide todos sus secretos antes de llenar los campos,
+  así guardar, reordenar o borrar campos propios funciona igual. La presencia se mira con `hasPassword` y `hasSecret`.
+  Funciona con credenciales completas y redactadas, listo para que A voltee `getAll`. E2E: `secretos_pantallas_test`
+  con la lista redactada de `VaultStore.listRedacted`.
+- **SEC-010, lo de C: un solo aviso de biometría y Ajustes dice por qué no se encendió (2026-12-03)**: con la llave del
+  sistema de D, abrir ya muestra el aviso de la biometría; el desbloqueo deja de pedirla antes (`_localAuth.authenticate`
+  solo queda donde no hay llave del sistema), así que se pide una vez. Cancelar el aviso, o una llave que el sistema
+  invalidó, deja la pantalla de desbloqueo sin error (`BiometricCancelledException`). Si encender la biometría en Ajustes
+  falla, el interruptor vuelve a apagado y lo dice: sin huella ni bloqueo de pantalla (celular), sin Windows Hello
+  (computadora) o "No se activó. Vuelve a intentarlo"; cancelar no dice nada. Textos en es y en. E2E:
+  `biometria_aviso_test` con la llave real en el emulador sin huella ni PIN (`tool/probar-aviso-biometria.sh`).
+
 - **DIS-24, lo de D: el icono con tema de Android 13+ (2026-12-03)**: `adaptive_icon_monochrome` apunta a
   `assets/logo/solokey_adaptive_mono.png` (la capa que generó B); `flutter_launcher_icons` sumó `<monochrome>` a
   `mipmap-anydpi-v26/ic_launcher.xml` (con el mismo margen del 16% que el frente) y los `drawable-*/ic_launcher_monochrome.png`.

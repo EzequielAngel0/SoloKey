@@ -18,6 +18,7 @@ import '../../application/credential_health_provider.dart';
 import '../../application/credentials_provider.dart';
 import '../../application/vault_view_provider.dart';
 import '../../domain/entities/credential.dart';
+import '../../domain/repositories/i_credential_repository.dart';
 import '../widgets/move_to_folder.dart';
 
 /// La bóveda (PAN-2, REDISENO_V2 §4): búsqueda fija arriba, filtros a la vista
@@ -844,19 +845,25 @@ List<QuickCopy> vaultQuickCopies(
         value: value,
       );
 
-  Future<void> secret(String label, String value) async {
+  // SEC-007: tras la huella se pide el secreto al núcleo (puede venir
+  // redactado); no queda guardado en la lista.
+  Future<void> secret(String label, String path) async {
     final ok = await AuthHelper.requireAuth(
       context,
       reason: l.vaultCopyAuthReason,
     );
     if (!ok || !context.mounted) return;
+    final loaded = c.loadedSecret(path) ?? '';
+    final value = loaded.isNotEmpty
+        ? loaded
+        : await getIt<ICredentialRepository>().revealSecret(c.id, path);
+    if (value == null || value.isEmpty || !context.mounted) return;
     await plain(label, value);
   }
 
   final user = c.username?.trim();
-  final pass = c.password;
   final hasUser = user != null && user.isNotEmpty;
-  final hasPass = pass != null && pass.isNotEmpty;
+  final hasPass = c.hasPassword;
 
   final userCopy = hasUser
       ? QuickCopy(
@@ -873,7 +880,7 @@ List<QuickCopy> vaultQuickCopies(
         QuickCopy(
           tooltip: l.vaultCopyPassword,
           icon: Icons.key_outlined,
-          onCopy: () => secret(l.fieldPassword, pass),
+          onCopy: () => secret(l.fieldPassword, SecretPath.password),
         ),
     ],
     CredentialType.totp => [
@@ -893,7 +900,7 @@ List<QuickCopy> vaultQuickCopies(
       if (hasPass)
         QuickCopy(
           tooltip: l.vaultCopyApiKey,
-          onCopy: () => secret(l.typeApiKey, pass),
+          onCopy: () => secret(l.typeApiKey, SecretPath.password),
         ),
     ],
     CredentialType.sshKey => [

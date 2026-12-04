@@ -17,6 +17,7 @@ import '../../sync/domain/i_sync_service.dart';
 import '../../../shared/widgets/kit/kit.dart';
 import '../application/vault_state_provider.dart';
 import 'widgets/access_layout.dart';
+import '../../../core/infrastructure/security/system_biometric_key.dart';
 import '../../../app/develop_build.dart';
 
 class UnlockScreen extends ConsumerStatefulWidget {
@@ -196,13 +197,16 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
 
   Future<void> _tryBiometric() async {
     try {
-      final authenticated = await _localAuth.authenticate(
-        localizedReason: AppLocalizations.of(context).unlockBiometricReason,
-        // En escritorio permitimos el PIN de Windows Hello (no solo biometria);
-        // en movil exigimos biometria estricta.
-        biometricOnly: !_isDesktopPlatform,
-      );
-      if (!authenticated || !mounted) return;
+      // SEC-010: en Android y Windows la llave del sistema ya muestra el aviso
+      // de la biometria al abrir (un solo aviso). Solo donde no la hay se
+      // pregunta aqui antes.
+      if (!SystemBiometricKey.supported) {
+        final authenticated = await _localAuth.authenticate(
+          localizedReason: AppLocalizations.of(context).unlockBiometricReason,
+          biometricOnly: !_isDesktopPlatform,
+        );
+        if (!authenticated || !mounted) return;
+      }
 
       await ref.read(vaultNotifierProvider.notifier).unlockWithBiometrics();
       if (!mounted) return;

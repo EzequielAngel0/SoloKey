@@ -19,6 +19,7 @@ import '../../folders/domain/entities/folder.dart';
 import '../application/credentials_provider.dart';
 import '../application/duplicate_detector.dart';
 import '../domain/entities/credential.dart';
+import '../domain/repositories/i_credential_repository.dart';
 import '../../../core/infrastructure/rust/api/totp.dart' as core_totp;
 import '../infrastructure/screen_qr_scanner.dart';
 import 'credential_detail_screen.dart' show credentialTypeName;
@@ -152,6 +153,42 @@ class _CredentialFormScreenState extends ConsumerState<CredentialFormScreen> {
     final creds = ref.read(credentialsNotifierProvider).value;
     final c = creds?.where((c) => c.id == widget.existingId).firstOrNull;
     if (c == null) return;
+    // SEC-007: se edita con todo a la vista. Si vino redactada, antes de llenar
+    // se pide al núcleo cada secreto (reordenar o borrar campos propios con
+    // índices redactados no se podría guardar bien).
+    if (c.isRedacted && c.type != CredentialType.passkey) {
+      _revealAll(c).then((full) {
+        if (!mounted) return;
+        setState(() => _fill(full));
+      });
+      return;
+    }
+    _fill(c);
+  }
+
+  Future<Credential> _revealAll(Credential c) async {
+    final repo = getIt<ICredentialRepository>();
+    final v = <String, String>{
+      for (final p in c.redactedSecrets) p: await repo.revealSecret(c.id, p) ?? '',
+    };
+    String? pick(String path, String? loaded) => v[path] ?? loaded;
+    final ssh = c.sshKeyMetadata;
+    return c.copyWith(
+      password: pick(SecretPath.password, c.password),
+      notes: pick(SecretPath.notes, c.notes),
+      sshKeyMetadata: ssh?.copyWith(
+        privateKey: pick(SecretPath.sshPrivateKey, ssh.privateKey) ?? '',
+        passphrase: pick(SecretPath.sshPassphrase, ssh.passphrase),
+      ),
+      customFields: [
+        for (final (i, f) in c.customFields.indexed)
+          f.copyWith(value: pick(SecretPath.customField(i), f.value) ?? ''),
+      ],
+      redactedSecrets: const {},
+    );
+  }
+
+  void _fill(Credential c) {
     _existing = c;
     final cf = {for (final f in c.customFields) f.label: f.value};
     _titleCtrl.text = c.title;
