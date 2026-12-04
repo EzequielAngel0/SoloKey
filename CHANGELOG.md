@@ -9,6 +9,12 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **DIS-24, lo de D: el icono con tema de Android 13+ (2026-12-03)**: `adaptive_icon_monochrome` apunta a
+  `assets/logo/solokey_adaptive_mono.png` (la capa que generó B); `flutter_launcher_icons` sumó `<monochrome>` a
+  `mipmap-anydpi-v26/ic_launcher.xml` (con el mismo margen del 16% que el frente) y los `drawable-*/ic_launcher_monochrome.png`.
+  Visto en el emulador con "Iconos con tema": la S sale en un color, teñida como Teléfono, Mensajes y Chrome; con la
+  opción apagada, el icono de siempre. `aapt2` muestra la capa en el APK.
+
 - **PLA-20, aviso si el salto de la 1.x a la v2 perdió la configuración (2026-12-03)**: en Android, al arrancar,
   `VaultStore.checkV1ConfigLost()` pregunta a `flutter_secure_storage` 11 (`checkUpgradeStatus()`) si no pudo leer lo que
   la 1.x guardó con `EncryptedSharedPreferences`; si es así, Primer uso dice "No se pudo leer la configuración de la versión

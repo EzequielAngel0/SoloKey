@@ -22,7 +22,7 @@ Estado: `main` = v1.1.0 (2026-07-18). `develop` = integración de la **v2**, con
 
 ### Corte de la v2.0.0 (dueño 2026-11-30)
 
-**Cuando todo esto esté ✓, conviene publicar la v2.0.0.** Lo que no está aquí va después (NUC-5 con CXF, PLA-2, PLA-11, PLA-21, conectar el icono monocromo de DIS-24 (D), DIS-27 y 28; DIS-17 a 24 ✓ 2026-12-02).
+**Cuando todo esto esté ✓, conviene publicar la v2.0.0.** Lo que no está aquí va después (NUC-5 con CXF, PLA-2, PLA-11, PLA-21, DIS-27 y 28; DIS-17 a 24 ✓ 2026-12-02).
 Lo nuevo que se apruebe a partir de hoy entra al corte solo si el dueño lo dice. **El 2026-12-02 el dueño metió al corte SEC-007, 010, 011 y 013 a 018** (lo abierto del repaso de amenazas, en A, C y D).
 
 | Quién | Qué | Estado |
