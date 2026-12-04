@@ -80,6 +80,18 @@ $logEmu = Join-Path $Salida 'emulador.txt'
 $proc = Start-Process -FilePath $emu -ArgumentList $argsEmu -PassThru -WindowStyle Hidden `
   -RedirectStandardOutput $logEmu -RedirectStandardError (Join-Path $Salida 'emulador-err.txt')
 
+# PowerShell 5.1 escribe con Tee-Object en UTF-16, y la guardia de KGP y el canario (CAL-9) leen UTF-8: con UTF-16 el
+# canario no ve un secreto (cada letra va separada por un nulo). Cada linea se muestra y se agrega en UTF-8 sin BOM; de
+# stderr se toma el texto original (TargetObject), no "System.Management.Automation.RemoteException".
+$utf8 = New-Object System.Text.UTF8Encoding $false
+function Copiar-A([string]$Archivo) {
+  process {
+    $l = if ($_ -is [System.Management.Automation.ErrorRecord]) { "$($_.TargetObject)" } else { "$_" }
+    Write-Host $l
+    [System.IO.File]::AppendAllText($Archivo, $l + "`n", $utf8)
+  }
+}
+
 $fallo = 0
 try {
   Write-Host '[e2e-android] arrancando SoloKey_E2E...'
@@ -103,7 +115,8 @@ try {
     if ($LASTEXITCODE -ne 0) { $fallo = 1 }
   } else {
     $build = Join-Path $Salida 'build-apk.txt'
-    & flutter build apk --debug --target-platform android-x64 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $build
+    [System.IO.File]::WriteAllText($build, '', $utf8)
+    & flutter build apk --debug --target-platform android-x64 2>&1 | Copiar-A $build
     if ($LASTEXITCODE -ne 0) { throw 'flutter build apk fallo' }
     & dart tool/guardia_kgp.dart $build
     if ($LASTEXITCODE -ne 0) { $fallo = 1 }
@@ -113,8 +126,8 @@ try {
     }
     $salidaTest = Join-Path $Salida 'flutter-test.txt'
     $logcat = Join-Path $Salida 'logcat.txt'
-    Set-Content -Path $salidaTest -Value '' -Encoding UTF8
-    Set-Content -Path $logcat -Value '' -Encoding UTF8
+    [System.IO.File]::WriteAllText($salidaTest, '', $utf8)
+    [System.IO.File]::WriteAllText($logcat, '', $utf8)
     $verdes = 0
     foreach ($f in $Pruebas) {
       # La app pide el permiso de avisos antes de runApp y flutter test la desinstala al acabar: se instala antes
@@ -122,9 +135,10 @@ try {
       & $adb -s $serie install -g build\app\outputs\flutter-apk\app-debug.apk | Out-Null
       & $adb -s $serie logcat -c
       & flutter test $f -d $serie --dart-define=E2E_ALLOW_WIPE=1 --dart-define=TEST_DISABLE_BIOMETRIC=1 `
-        --dart-define=SOLOKEY_DATA_DIR=e2e 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $salidaTest -Append
+        --dart-define=SOLOKEY_DATA_DIR=e2e 2>&1 | Copiar-A $salidaTest
       if ($LASTEXITCODE -eq 0) { $verdes++ } else { $fallo = 1 }
-      & $adb -s $serie logcat -d | Out-File -FilePath $logcat -Append -Encoding UTF8
+      $lineas = & $adb -s $serie logcat -d
+      [System.IO.File]::AppendAllLines($logcat, [string[]]$lineas, $utf8)
     }
     Write-Host "[e2e-android] $verdes de $($Pruebas.Count) verdes"
     # CAL-9: los secretos de la prueba no salen en el logcat ni en la salida (dice el nombre, no el valor).

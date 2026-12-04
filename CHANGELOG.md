@@ -750,6 +750,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Arreglado
 
+- **Los logs de `e2e-android.ps1` en UTF-8 y el canario con logs mezclados (2026-12-03)**: con PowerShell 5.1,
+  `Tee-Object` escribía `build-apk.txt` en UTF-16 (la guardia de KGP no lo podía leer) y `flutter-test.txt` en UTF-16
+  detrás de la marca de UTF-8: el canario (CAL-9) veía un nulo entre letra y letra y decía "limpio" aunque saliera un
+  secreto. Ahora cada línea se agrega en UTF-8 sin marca (de stderr, su texto, no `RemoteException`), y el canario quita
+  los nulos antes de buscar. Probado: con un log mezclado, el canario viejo dice limpio y el nuevo encuentra el secreto;
+  `app_boot_test` en el emulador del equipo, verde, con la guardia y el canario leyendo los tres logs. Lo vio C.
+
 - **El runner de E2E de Windows deja abierta "SoloKey develop" (2026-12-03)**: `Stop-SoloKey` de
   `run_integration_tests.ps1` cerraba todo proceso con "SoloKey" en el nombre, también `SoloKey-develop.exe` (PLA-19), que
   tiene su propia carpeta de datos y almacén seguro y no estorba a la prueba. Ahora la salta.
