@@ -9,6 +9,13 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **PLA-24, emulador de E2E desde una instantánea (2026-12-04)**: `tool\e2e-android.ps1` arranca `SoloKey_E2E` de la instantánea
+  `limpio` del AVD (`-snapshot limpio -no-snapshot-save`: se carga ya asentado y con las animaciones apagadas, y no se guarda
+  al apagar). Medido en este equipo: ~30 s de arranque contra ~150 s en frío, y un cambio hecho en una corrida (una
+  configuración del sistema) no aparece en la siguiente. Si la instantánea no existe se crea sola (arranque en frío con
+  `-wipe-data`, ~2 a 3 min, una vez); si no se puede crear, sigue en frío. `-RehacerInstantanea` la recrea y
+  `-SinInstantanea` conserva el arranque de antes. La prueba falla sin `-no-snapshot-save` (el cambio de la corrida anterior
+  sigue ahí).
 - **PLA-26, borrar las copias de E2E solas (2026-12-04)**: `tool\borrar-copias-e2e.ps1` borra las carpetas
   `%USERPROFILE%\SoloKey-e2e-backup-<fecha>` que deja `run_integration_tests.ps1`, pero solo las que cumplen todo: nombre exacto
   y carpeta; `MANIFEST.json` válido cuyo hash coincide con lo que vive hoy en la bóveda real (`Test-VaultMatchesSnapshot`); y

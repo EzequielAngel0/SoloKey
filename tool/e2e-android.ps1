@@ -8,7 +8,11 @@
   "todo en Podman": Flutter, el SDK, el NDK y el JDK ya estaban. El nucleo Rust (.so) sigue saliendo de Podman
   (.\tool\build.ps1 -Nucleo -Salida rust\dist).
 
-    1) Arranca SoloKey_E2E en emulator-5560 sin ventana, sin instantaneas y con los datos borrados.
+    1) Arranca SoloKey_E2E en emulator-5560 sin ventana, desde la instantanea "limpio" del AVD (PLA-24): un emulador ya
+       encendido, asentado y sin datos. Se carga en ~30 s (en frio son ~150 s) y NO se guarda al apagar, asi cada corrida
+       empieza igual que la anterior sin dejar nada de una prueba a la siguiente. Si no existe, se crea sola la primera
+       vez (arranque en frio, ~3 min). -RehacerInstantanea la vuelve a crear (tras actualizar la imagen del sistema o el
+       emulador); -SinInstantanea vuelve a arrancar en frio y con los datos borrados.
     2) Sin -Script: compila el APK de debug (x86_64), pasa la guardia de KGP (PLA-22) y corre cada
        integration_test/*_test.dart uno por uno, como el job e2e-android del CI; al final el canario (CAL-9).
        Con -Script: corre ese script de bash (tool/probar-*.sh) con el emulador listo.
@@ -32,10 +36,19 @@
 .PARAMETER Ventana
   Muestra la ventana del emulador.
 
+.PARAMETER RehacerInstantanea
+  Borra la instantanea "limpio" y la crea de nuevo (arranque en frio, ~3 min). Para cuando el emulador o la imagen cambian.
+
+.PARAMETER SinInstantanea
+  No usa instantanea: arranca en frio con -wipe-data (el comportamiento de antes de PLA-24; ~150 s).
+
 .EXAMPLE
   .\tool\e2e-android.ps1
   .\tool\e2e-android.ps1 -Pruebas integration_test/vault_e2e_test.dart
   .\tool\e2e-android.ps1 -Script tool/probar-rotacion.sh -Argumentos build/pla21/SoloKey-1.1.0.apk
+
+  .\tool\e2e-android.ps1 -RehacerInstantanea     (tras actualizar el emulador o la imagen del sistema)
+  .\tool\e2e-android.ps1 -SinInstantanea         (arranque en frio como antes de PLA-24)
 
   Salidas: 0 verde, 1 rojo o no arranco.
 #>
@@ -44,7 +57,9 @@ param(
   [string]$Script = '',
   [string[]]$Argumentos = @(),
   [string]$Salida = '',
-  [switch]$Ventana
+  [switch]$Ventana,
+  [switch]$RehacerInstantanea,
+  [switch]$SinInstantanea
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -74,11 +89,74 @@ if ((& $adb devices) -match "^$serie\s") {
 }
 $env:ANDROID_SERIAL = $serie
 
-$argsEmu = @('-avd', 'SoloKey_E2E', '-port', "$puerto", '-no-snapshot', '-wipe-data', '-no-audio', '-no-boot-anim')
-if (-not $Ventana) { $argsEmu += '-no-window' }
+# PLA-24: la instantanea "limpio" vive en la carpeta del AVD. Con el AVD de este equipo (datos en <temp>) el emulador la
+# guarda y la carga sin tocar nada mas; fue probado: ~30 s de arranque contra ~150 s en frio, y un cambio hecho en una
+# corrida no aparece en la siguiente (-no-snapshot-save).
+$avdHome = if ($env:ANDROID_AVD_HOME) { $env:ANDROID_AVD_HOME } else { Join-Path $env:USERPROFILE '.android\avd' }
+$nombreSnap = 'limpio'
+$dirSnap = Join-Path $avdHome "SoloKey_E2E.avd\snapshots\$nombreSnap"
+
+function Start-Emulador([string[]]$Extra, [string]$Prefijo) {
+  $a = @('-avd', 'SoloKey_E2E', '-port', "$puerto", '-no-audio', '-no-boot-anim') + $Extra
+  if (-not $Ventana) { $a += '-no-window' }
+  Start-Process -FilePath $emu -ArgumentList $a -PassThru -WindowStyle Hidden `
+    -RedirectStandardOutput (Join-Path $Salida "$Prefijo.txt") -RedirectStandardError (Join-Path $Salida "$Prefijo-err.txt")
+}
+
+function Wait-Arranque {
+  & $adb -s $serie wait-for-device
+  for ($i = 0; $i -lt 100; $i++) {
+    if (((& $adb -s $serie shell getprop sys.boot_completed) -join '').Trim() -eq '1') { return $true }
+    Start-Sleep -Seconds 3
+  }
+  return $false
+}
+
+function Set-SinAnimaciones {
+  foreach ($s in 'window_animation_scale', 'transition_animation_scale', 'animator_duration_scale') {
+    & $adb -s $serie shell settings put global $s 0
+  }
+}
+
+function Stop-Emulador($p) {
+  & $adb -s $serie emu kill 2>&1 | Out-Null
+  if (-not $p.WaitForExit(30000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+}
+
+# Crea la instantanea: arranque en frio con los datos borrados, interfaz asentada, animaciones apagadas y a guardar.
+function New-Instantanea {
+  if (Test-Path -LiteralPath $dirSnap) {
+    if ((Split-Path -Leaf $dirSnap) -ne $nombreSnap) { return $false }
+    Remove-Item -LiteralPath $dirSnap -Recurse -Force
+  }
+  Write-Host "[e2e-android] creando la instantanea '$nombreSnap' (una sola vez; arranque en frio, unos 3 min)..."
+  $p = Start-Emulador @('-wipe-data', '-no-snapshot-load', '-no-snapshot-save') 'emulador-instantanea'
+  try {
+    if (-not (Wait-Arranque)) { return $false }
+    # Recien arrancado, la interfaz del sistema tarda en asentarse y puede sacar "isn't responding" encima de la app.
+    Start-Sleep -Seconds 20
+    Set-SinAnimaciones
+    & $adb -s $serie emu avd snapshot save $nombreSnap 2>&1 | Out-Null
+  } finally {
+    Stop-Emulador $p
+  }
+  return (Test-Path -LiteralPath $dirSnap)
+}
+
+$usarSnap = -not $SinInstantanea
+if ($usarSnap -and ($RehacerInstantanea -or -not (Test-Path -LiteralPath $dirSnap))) {
+  if (-not (New-Instantanea)) {
+    Write-Host '[e2e-android] no se pudo crear la instantanea; sigo con arranque en frio.' -ForegroundColor Yellow
+    $usarSnap = $false
+  }
+}
+
 $logEmu = Join-Path $Salida 'emulador.txt'
-$proc = Start-Process -FilePath $emu -ArgumentList $argsEmu -PassThru -WindowStyle Hidden `
-  -RedirectStandardOutput $logEmu -RedirectStandardError (Join-Path $Salida 'emulador-err.txt')
+if ($usarSnap) {
+  $proc = Start-Emulador @('-snapshot', $nombreSnap, '-no-snapshot-save') 'emulador'
+} else {
+  $proc = Start-Emulador @('-no-snapshot', '-wipe-data') 'emulador'
+}
 
 # PowerShell 5.1 escribe con Tee-Object en UTF-16, y la guardia de KGP y el canario (CAL-9) leen UTF-8: con UTF-16 el
 # canario no ve un secreto (cada letra va separada por un nulo). Cada linea se muestra y se agrega en UTF-8 sin BOM; de
@@ -95,18 +173,11 @@ function Copiar-A([string]$Archivo) {
 $fallo = 0
 try {
   Write-Host '[e2e-android] arrancando SoloKey_E2E...'
-  & $adb -s $serie wait-for-device
-  $listo = $false
-  for ($i = 0; $i -lt 100; $i++) {
-    if (((& $adb -s $serie shell getprop sys.boot_completed) -join '').Trim() -eq '1') { $listo = $true; break }
-    Start-Sleep -Seconds 3
-  }
-  if (-not $listo) { throw 'El emulador no termino de arrancar (ver emulador.txt en la salida)' }
-  # Recien arrancado, la interfaz del sistema tarda en asentarse y puede sacar "isn't responding" encima de la app.
-  Start-Sleep -Seconds 15
-  foreach ($s in 'window_animation_scale', 'transition_animation_scale', 'animator_duration_scale') {
-    & $adb -s $serie shell settings put global $s 0
-  }
+  if (-not (Wait-Arranque)) { throw 'El emulador no termino de arrancar (ver emulador.txt en la salida)' }
+  # En frio, la interfaz del sistema tarda en asentarse y puede sacar "isn't responding" encima de la app; la
+  # instantanea ya se guardo asentada.
+  if (-not $usarSnap) { Start-Sleep -Seconds 15 }
+  Set-SinAnimaciones
   Write-Host '[e2e-android] emulador listo'
 
   if ($Script) {
@@ -149,8 +220,7 @@ try {
   Write-Host "[e2e-android] $($_.Exception.Message)" -ForegroundColor Red
   $fallo = 1
 } finally {
-  & $adb -s $serie emu kill 2>&1 | Out-Null
-  if (-not $proc.WaitForExit(30000)) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+  Stop-Emulador $proc
   Remove-Item Env:\ANDROID_SERIAL -ErrorAction SilentlyContinue
   Write-Host "[e2e-android] emulador apagado; logs en $Salida"
 }
