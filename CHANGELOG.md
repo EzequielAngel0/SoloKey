@@ -7,6 +7,14 @@ versión viven en la página de Releases de GitHub.
 
 ## [Unreleased]
 
+### Añadido
+
+- **PLA-23, el CHANGELOG se mezcla sin choques (2026-12-04)**: `CHANGELOG.md merge=union` en `.gitattributes`; si dos ramas agregan
+  entradas en el mismo sitio (pasó con PLA-21 y SEC-007), git conserva las líneas de las dos en vez de parar con un conflicto.
+  Probado sobre el `CHANGELOG.md` real, con dos ramas que agregan cada una un `### Añadido` con su entrada al inicio de
+  `[Unreleased]`: sin la línea, conflicto; con ella, merge limpio con cada entrada una vez, sin encabezado repetido ni marcas.
+  Límite: si las dos ramas cambian la MISMA línea ya escrita, quedan las dos versiones y hay que borrar una a mano.
+
 ## [2.0.0] - 2026-12-04
 
 ### Añadido
