@@ -171,11 +171,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: '1.91.1'
-          components: clippy, llvm-tools-preview
+          components: clippy, rustfmt, llvm-tools-preview
 
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust
+
+      # NUC-11: a develop llego codigo sin formato (attempts.rs) porque nadie lo revisaba.
+      - name: Formato
+        run: cargo fmt --check
 
       - name: Test
         run: cargo test --locked

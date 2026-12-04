@@ -61,6 +61,8 @@ param(
   [switch]$KeepBackup
 )
 
+. (Join-Path $PSScriptRoot 'tool\modulos-ps51.ps1')
+
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $MyInvocation.MyCommand.Path
 $docs = [Environment]::GetFolderPath('MyDocuments')

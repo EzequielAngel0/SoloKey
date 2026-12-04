@@ -50,6 +50,8 @@ param(
     [switch]$Develop
 )
 
+. (Join-Path $PSScriptRoot 'tool\modulos-ps51.ps1')
+
 # NOTA: no usamos '$ErrorActionPreference = Stop' global porque en PowerShell 5.1
 # cualquier linea que flutter escriba a stderr (p.ej. "Nuget.exe not found...") se
 # convertiria en error terminante y abortaria el build. En su lugar validamos cada
