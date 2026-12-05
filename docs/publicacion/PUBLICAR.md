@@ -33,6 +33,16 @@ repo**: vive en `%USERPROFILE%\SoloKey-firma\` y el dueño guarda el respaldo de
   la app (no dejar que Play genere otra), para que los APK de fuera de la tienda y los de Play sigan siendo la misma app.
 - Comprobar un APK: `apksigner verify --print-certs -v` dentro de la imagen `solokey-build`: v3 con `fe207fbb…` y v2 con `cc9e1130…`.
 
+- **Respaldo de la carpeta**: `.\tool\respaldar-firma.ps1 -Destino F:\` (a una USB o carpeta) deja un `.7z` cifrado con
+  contraseña, comprobado por restauración de prueba, y un `LEEME-solokey-firma.txt` con su SHA-256. La contraseña va a tu
+  gestor, no a la USB. Hecho el 2026-12-04 (DUE-3).
+
+## Publicar una versión (herramienta)
+
+`.\tool\publicar-release.ps1` verifica y no cambia nada; con `-Publicar` hace el PR `develop` → `main`, el merge, la etiqueta y
+la release de GitHub. Antes: `.\build_release.ps1 -Target all -Aab` y el CI de `develop` en verde. Solo con el permiso del
+dueño en esa sesión (DEC-10). Detalle de lo que revisa: su encabezado.
+
 ## Android desde la 1.x (PLA-9)
 
 La v2.0.0 usa `flutter_secure_storage` 11, que ya no lee lo que la 1.x (la 9) guardó con `EncryptedSharedPreferences`: solo la
