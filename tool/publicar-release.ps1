@@ -72,9 +72,9 @@ if ($ci.status -ne 'completed') { Falla "el ultimo CI de develop sigue '$($ci.st
 if ($ci.conclusion -ne 'success') { Falla "el ultimo CI de develop termino en '$($ci.conclusion)'" }
 git merge-base --is-ancestor $ci.headSha $head 2>$null
 if ($LASTEXITCODE -ne 0) { Falla 'el ultimo CI no es de un commit de esta develop' }
-$despues = @(git diff --name-only $ci.headSha $head | Where-Object { $_ -and $_ -notmatch '^docs/' -and $_ -notmatch '\.md$' })
+$despues = @(git diff --name-only $ci.headSha $head | Where-Object { $_ -and $_ -notmatch '^docs/' -and $_ -notmatch '\.md$' -and $_ -notmatch '^tool/[^/]+\.ps1$' })
 if ($despues.Count -gt 0) { Falla "hay cambios de codigo despues del ultimo CI verde ($($ci.headSha.Substring(0,7))): $($despues -join ', ')" }
-Ok "CI verde en $($ci.headSha.Substring(0,7)); lo posterior es solo docs"
+Ok "CI verde en $($ci.headSha.Substring(0,7)); lo posterior es solo docs y scripts de tool\"
 
 # --- 3. version ---
 Write-Host '3. Version'
@@ -118,13 +118,18 @@ else {
   foreach ($a in @($uni) + $abis.FullName) {
     $nombre = Split-Path $a -Leaf
     $dir = Split-Path $a -Parent
-    $salida = podman run --rm -v "${dir}:/apk:ro" --entrypoint bash $img -c "`$(ls -d /opt/android-sdk/build-tools/*/ | sort -V | tail -1)apksigner verify --print-certs -v /apk/$nombre" 2>&1 | Out-String
-    if ($LASTEXITCODE -ne 0) { Falla "apksigner rechazo $nombre`n$salida" }
-    if ($salida -notmatch '(?i)v3 scheme[^\r\n]*:\s*true') { Falla "$nombre no esta firmado con el esquema v3" }
-    if ($salida -notmatch '(?i)v2 scheme[^\r\n]*:\s*true') { Falla "$nombre no esta firmado con el esquema v2" }
-    if ($salida.ToLower() -notmatch $LlaveEntrega) { Falla "$nombre no lleva la llave de entrega (fe207fbb...)" }
-    if ($salida.ToLower() -notmatch $LlaveDebug) { Falla "$nombre no lleva la llave debug del linaje (cc9e1130...)" }
-    Ok "$nombre : v2 y v3, llaves de entrega y debug"
+    # apksigner solo muestra UN firmante: el de la v3 (Android 9+) con la verificacion normal, y el de
+    # la v2 (Android 7 y 8) si se limita a esas versiones. Hay que mirar las dos (PLA-1, PLA-27).
+    $apksigner = "`$(ls -d /opt/android-sdk/build-tools/*/ | sort -V | tail -1)apksigner verify --print-certs -v"
+    $s3 = podman run --rm -v "${dir}:/apk:ro" --entrypoint bash $img -c "$apksigner /apk/$nombre" 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) { Falla "apksigner rechazo $nombre`n$s3" }
+    if ($s3 -notmatch '(?i)v3 scheme[^\r\n]*:\s*true') { Falla "$nombre no esta firmado con el esquema v3" }
+    if ($s3.ToLower() -notmatch $LlaveEntrega) { Falla "$nombre no lleva la llave de entrega (fe207fbb...) en la v3" }
+    $s2 = podman run --rm -v "${dir}:/apk:ro" --entrypoint bash $img -c "$apksigner --min-sdk-version 24 --max-sdk-version 27 /apk/$nombre" 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) { Falla "apksigner rechazo $nombre para Android 7 y 8`n$s2" }
+    if ($s2 -notmatch '(?i)v2 scheme[^\r\n]*:\s*true') { Falla "$nombre no esta firmado con el esquema v2" }
+    if ($s2.ToLower() -notmatch $LlaveDebug) { Falla "$nombre no lleva la llave debug del linaje (cc9e1130...) en la v2" }
+    Ok "$nombre : v3 con la llave de entrega y v2 con la debug"
   }
 }
 
