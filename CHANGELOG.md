@@ -9,6 +9,11 @@ versión viven en la página de Releases de GitHub.
 
 ### Añadido
 
+- **Publicación de la v2.0.0 y sus herramientas (2026-12-04)**: `tool\respaldar-firma.ps1 -Destino F:\` copia la carpeta de la
+  llave de firma a un `.7z` AES-256 (nombres cifrados), lo abre, comprueba que una contraseña mala no lo abre y lo restaura en
+  prueba contra el original por SHA-256 (DUE-3). `tool\publicar-release.ps1 [-Publicar]` verifica CI verde, versión, `dist\`,
+  sumas y firmas v2 y v3 de cada APK con `apksigner` en Podman; con `-Publicar` hace el PR `develop` → `main`, el merge, la
+  etiqueta `v<versión>` y la release de GitHub con las notas de `docs/publicacion/`.
 - **PLA-24, emulador de E2E desde una instantánea (2026-12-04)**: `tool\e2e-android.ps1` arranca `SoloKey_E2E` de la instantánea
   `limpio` del AVD (`-snapshot limpio -no-snapshot-save`: se carga ya asentado y con las animaciones apagadas, y no se guarda
   al apagar). Medido en este equipo: ~30 s de arranque contra ~150 s en frío, y un cambio hecho en una corrida (una
