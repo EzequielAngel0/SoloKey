@@ -21,6 +21,12 @@ Reglas y plantilla: [`README.md`](README.md). Plan: [`../diseno/REDISENO_V2.md`]
 | E | Los vectores de la v1 se regeneran desde `main` (`generar_vectores.dart` salió de develop con drift) | Saberlo si se rehacen |
 | D | El volumen `solokey-build-target` compartido + `tar` que conserva fechas: cargo puede dar por frescas fuentes cambiadas si otra sesión compiló después. Hoy: `touch` a los `.rs` cambiados antes de `tool/build.ps1 -Nucleo` | Que `rust/dist` no salga viejo ("Content hash ... different") |
 
+## Propuestas de la sesión (◇)
+
+| ID | Qué | Para qué | Esf. |
+|---|---|---|---|
+| ◇ | `escaneo-deps` (2026-12-04) avisa RUSTSEC-2026-0620 en `curve25519-dalek` 4.1.3 (arreglado en 5.1.0, sin severidad en OSV): lo traen `ed25519-dalek` y `x25519-dalek`; `snow` ya usa la 5.1.0. Ver si hay versiones nuevas de esas dos que suban a la 5 y qué toca de la cripto propia | Dejar el escaneo en 0 avisos; no bloquea la v2.0.0 (el dueño decide si entra al corte) | S |
+
 ## No reabre
 
 | Qué | Por qué |

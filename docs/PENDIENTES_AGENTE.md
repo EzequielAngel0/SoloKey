@@ -71,7 +71,9 @@ Carga la skill solokey. ListAgents (el emulador y el celular los comparten otras
    aprobado pasa a "Aprobado, para desarrollar" de su carril, con orden; una decision de fondo, ademas, a docs/adr/ (siguiente
    libre en docs/adr/README.md).
 4. VERIFICACIONES: lo que dejaron los carriles, en la app (Windows y el celular); lo que pida cambiar va a su carril.
-   Checklist PC + celular: docs/proceso/PRUEBAS_EN_DISPOSITIVOS.md.
+   Checklist PC + celular: docs/proceso/PRUEBAS_EN_DISPOSITIVOS.md. Para DUE-11 genera ANTES los builds de develop
+   (build_release.ps1 -Target all -Aab y el gemelo -Target inno -Develop; copiar dist\SoloKey-1.1.0-* fuera de dist\ antes).
+   Si el clasificador bloquea los .ps1: reglas en .claude/settings.local.json o que el dueno los corra con !.
 5. PUBLICAR a main: solo la v2.0.0 y solo con su permiso en esta sesion (PR develop -> main, .\build_release.ps1;
    docs/publicacion/PUBLICAR.md).
 Al cerrar: actualizar el ▶ de docs/PENDIENTES_AGENTE.md, estos prompts y PENDIENTES_DUENO; el resumen para el dueno va AL
