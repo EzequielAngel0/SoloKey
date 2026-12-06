@@ -150,7 +150,7 @@ mod tests {
     }
 
     /// SHA-256 de la privada OpenSSH del TEST 1 (comentario `rfc8032-test1`, checkint 0x01020304) que `ssh-keygen -y`
-    /// de OpenSSH 9.2 leyo y con la que firmo el 2026-11-29. La llave no va al repo (dueno 2026-11-29: ninguna privada,
+    /// de OpenSSH 9.2 leyo y con la que firmo el 2026-11-29. La llave no va al repo (ninguna privada,
     /// ni de prueba); su publica, en `vectores/v2/ssh/rfc8032_test1.pub`.
     const SHA256_PRIVADA_TEST1: &str =
         "7b38ad5f7af63eebe347502c25b46128ed5e3513b3b7f6a8a28e163b9ebff9a8";

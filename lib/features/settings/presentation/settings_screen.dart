@@ -118,7 +118,7 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Ajustes (PAN-8), una lista por intencion con lo que decidio el dueno: acceso y bloqueo, tus datos, entre
+/// Ajustes (PAN-8), una lista por intencion: acceso y bloqueo, tus datos, entre
 /// equipos, apariencia, lo de cada sistema, acerca de y al final la zona peligrosa. Cada fila dice su valor de
 /// hoy; un valor se elige en una hoja con la opcion vigente marcada (nada de deslizadores). Sin [Scaffold]: es
 /// tambien la pestana Ajustes del celular.

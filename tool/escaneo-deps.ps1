@@ -10,9 +10,9 @@
      mayores pendientes (alimentan PLA-4 y PLA-10) y los paquetes descontinuados.
   3) Alertas abiertas de Dependabot en GitHub (gh api). Si estan apagadas es un aviso
      (encendidas desde PLA-7, 2026-11-30).
-  Guarda el resultado del dia en .claude\estado\escaneo-deps.json (local, ignorado) y,
+  Guarda el resultado del dia en .dart_tool\solokey\escaneo-deps.json (ignorado) y,
   si ya hay uno de hoy, lo repite sin volver a medir salvo con -Forzar.
-  Salida: 0 = limpio, 2 = hay algo que contarle al dueno, 1 = error.
+  Salida: 0 = limpio, 2 = hay algo que revisar, 1 = error.
   Sin rastro en el host: el contenedor se borra al salir (--rm). Para borrar la imagen:
     podman rmi ghcr.io/google/osv-scanner:v2.7.0
   Archivo en ASCII (PowerShell 5.1).
@@ -42,7 +42,7 @@ $ErrorActionPreference = 'Continue'
 
 
 $raiz = Split-Path -Parent $PSScriptRoot
-$estadoDir = Join-Path $raiz '.claude\estado'
+$estadoDir = Join-Path $raiz '.dart_tool\solokey'
 $estadoArchivo = Join-Path $estadoDir 'escaneo-deps.json'
 $hoy = (Get-Date).ToString('yyyy-MM-dd')
 
@@ -56,7 +56,7 @@ function Escribir-Resumen($r) {
   Write-Host "  Dependabot: $($r.dependabot.estado), $(@($r.dependabot.abiertas).Count) alertas abiertas"
   foreach ($a in @($r.dependabot.abiertas)) { Write-Host "    ALERTA $a" }
   foreach ($e in @($r.errores)) { Write-Host "  ERROR $e" }
-  $texto = @{ 0 = 'LIMPIO'; 2 = 'HAY ALGO QUE CONTARLE AL DUENO'; 1 = 'ERROR' }[[int]$r.codigo]
+  $texto = @{ 0 = 'LIMPIO'; 2 = 'HAY ALGO QUE REVISAR'; 1 = 'ERROR' }[[int]$r.codigo]
   Write-Host "Resultado: $texto ($($r.codigo))"
 }
 

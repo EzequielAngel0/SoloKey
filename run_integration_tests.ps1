@@ -78,7 +78,7 @@ $supportDirs = Get-SupportDirs -Repo $repo -Roaming $roaming
 function Stop-SoloKey {
   Get-Process -ErrorAction SilentlyContinue |
     # PLA-19: "SoloKey develop" (SoloKey-develop.exe) tiene su propia carpeta de datos y almacen seguro: no estorba y se
-    # deja abierta (el duenio la puede estar usando).
+    # deja abierta (puede estar en uso).
     Where-Object { $_.ProcessName -match 'SoloKey|password_manager' -and $_.ProcessName -ne 'SoloKey-develop' } |
     ForEach-Object { try { Stop-Process -Id $_.Id -Force } catch {} }
   Start-Sleep -Milliseconds 800

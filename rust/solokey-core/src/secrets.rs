@@ -8,7 +8,7 @@
 //!
 //! Secretos por tipo de registro:
 //! - `credential`: `password` (tambien la semilla TOTP y la llave de la passkey), `notes` si es `secureNote` (el
-//!   cuerpo de la nota, decision del dueno 2026-12-03), `sshKeyMetadata.privateKey`, `sshKeyMetadata.passphrase` y
+//!   cuerpo de la nota), `sshKeyMetadata.privateKey`, `sshKeyMetadata.passphrase` y
 //!   `customFields.N` (el `value`) si `isSecret`.
 //! - `history`: lo mismo, y `notes` siempre (el historial no guarda el tipo).
 

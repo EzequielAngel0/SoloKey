@@ -41,7 +41,7 @@
   Crea la llave de release de Android UNA vez (PLA-1) en %USERPROFILE%\SoloKey-firma: el .jks, su
   key.properties con una contrasena al azar (no se imprime), una copia de la llave debug y la prueba
   de rotacion debug -> release (solokey.lineage). Si ya existe, no hace nada: regenerarla dejaria los
-  celulares sin poder actualizar. El duenio respalda la carpeta entera, fuera del equipo y del repo.
+  celulares sin poder actualizar. Respalda la carpeta entera, fuera del equipo y del repo.
 
 .PARAMETER Develop
   APK "SoloKey develop" (PLA-15): id com.angelezequiel.solokey.develop y ese nombre, con su propia

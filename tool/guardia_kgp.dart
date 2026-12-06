@@ -41,7 +41,7 @@ void main(List<String> args) {
   if (deMas.isNotEmpty) {
     stderr.writeln('guardia_kgp: plugins nuevos que aplican KGP: ${deMas.join(', ')}. '
         'Una version futura de Flutter no compilara con ellos: busca una version con Kotlin integrado o '
-        'decide con el dueno si entra a la lista (tool/guardia_kgp.dart).');
+        'decide si entra a la lista (tool/guardia_kgp.dart).');
     exit(1);
   }
   stdout.writeln('guardia_kgp: bien (${hallados.isEmpty ? 'ninguno aplica KGP' : hallados.join(', ')})');

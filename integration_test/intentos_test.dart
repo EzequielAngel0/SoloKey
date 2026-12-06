@@ -105,7 +105,7 @@ void main() {
     await waitFor(tester, find.text(l.unlockLockoutRestarts));
     await tester.pumpWidget(const SizedBox());
 
-    // Borrado tras N fallos (ajuste del dueno): lo decide Dart con la cuenta del nucleo.
+    // Borrado tras N fallos (ajuste del usuario): lo decide Dart con la cuenta del nucleo.
     await resetVault();
     await getIt<SetupVaultUseCase>().execute(maestra);
     session.lock();

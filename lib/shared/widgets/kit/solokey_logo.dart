@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_palette.dart';
 
-/// La marca de SoloKey (DIS-4, elegida por el dueño el 2026-11-20): la S con
+/// La marca de SoloKey (DIS-4): la S con
 /// cerradura de siempre, plana, en un solo color (por defecto, la tinta del
 /// tema). La silueta de `assets/logo/solokey_mark.png` sirve de máscara.
 class SoloKeyMark extends StatelessWidget {

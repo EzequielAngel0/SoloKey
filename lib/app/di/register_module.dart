@@ -10,7 +10,7 @@ import '../../features/sync/infrastructure/sync_service.dart';
 abstract class RegisterModule {
   @lazySingleton
   /// En Android, la 11 (PLA-9) ya no lee lo que la v9 (app 1.x) guardó con
-  /// EncryptedSharedPreferences: solo lo que la 10 ya migró. El dueño eligió
+  /// EncryptedSharedPreferences: solo lo que la 10 ya migró. Se eligió
   /// subir aunque una 1.x que salte la 10 pierda la config de la v1 (2026-11-30).
   /// `resetOnError: false` porque su default borra TODO el almacén ante un
   /// error de lectura, y ahí vive la configuración de la bóveda.
