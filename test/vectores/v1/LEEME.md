@@ -1,7 +1,7 @@
-# Vectores de prueba de la bóveda v1 (CAL-2)
+# Vectores de prueba de la bóveda v1
 
 Lo que la app **v1** escribe en disco, generado con su propio código, para que el núcleo Rust de la v2 demuestre que la lee y
-la migra sin perder nada (NUC-2, [ADR-0009](../../docs/adr/0009-formato-de-boveda-v2.md)). **Es una bóveda de prueba**: las
+la migra sin perder nada ([ADR-0009](../../../docs/adr/0009-formato-de-boveda-v2.md)). **Es una bóveda de prueba**: las
 contraseñas y datos de aquí no son de nadie y pueden estar en un repo público.
 
 ## Qué hay
@@ -12,7 +12,7 @@ contraseñas y datos de aquí no son de nadie y pueden estar en un repo público
 | `boveda/vault_guard_db.sqlite` | La BD drift tal cual (esquema v10, `PRAGMA user_version`) |
 | `boveda/secure_files/*.enc` | Los archivos seguros cifrados (`nonce ‖ ct ‖ tag` con la clave de la bóveda) |
 | `boveda/export.skvault` | Una exportación (`SKVE2`, sal propia, Argon2id 64 MiB, 3, 2) con su contraseña en `vectores.json` |
-| `respaldos/skve1.skvault`, `respaldos/vgvault1.skvault` | El mismo contenido que `export.skvault` cifrado como los formatos viejos de la v1 (marzo y abril de 2026): magia de 8 bytes y AES-GCM con la clave de la bóveda (`derivedKeyHex`), sin sal; el de VGVAULT1 sin la clave `version`. Los genera `tool/vectores_v1/respaldos_viejos.ps1` (Python en Podman) desde `export.skvault` (NUC-7) |
+| `respaldos/skve1.skvault`, `respaldos/vgvault1.skvault` | El mismo contenido que `export.skvault` cifrado como los formatos viejos de la v1 (marzo y abril de 2026): magia de 8 bytes y AES-GCM con la clave de la bóveda (`derivedKeyHex`), sin sal; el de VGVAULT1 sin la clave `version`. Los genera `tool/vectores_v1/respaldos_viejos.ps1` (Python en Podman) desde `export.skvault` |
 
 El almacén seguro (Keystore en Android, DPAPI en Windows) no se puede copiar como archivo fuera de su equipo: va como mapa
 clave → valor en `vectores.json` (`boveda.secureStorage`), que es lo que la migración leerá por el plugin.
@@ -35,24 +35,15 @@ personalizada, historial de contraseñas, carpetas anidadas (y la rareza de la v
 `category_id`, `folder_id` está en desuso), una categoría heredada, texto con acentos, `ñ` y emoji, una nota larga, un archivo
 vacío y uno binario.
 
-## Cómo se regeneran
+## Cómo se comprueban
 
-Desde `main` (la v1; en develop ya no está drift, NUC-2):
+Se generaron con el código real de la v1 (setup, repositorios, exportación, recuperación y doble cifrado) dentro de un
+contenedor. Ese código ya no está en el repo: **no se regeneran**, son la referencia de lo que una bóveda v1 tiene dentro.
 
-```powershell
-.\tool\vectores_v1\generar.ps1
-```
-
-Corre `tool/vectores_v1/generar_vectores.dart` (el código real de setup, repositorios, exportación, recuperación y doble cifrado)
-en la imagen de CI de Linux (`tool/ci-linux.ps1`), donde la bóveda real del dueño no existe. Al final relee todo con la v1
-(desbloqueo desde cero, archivos, exportación, doble cifrado) y falla si algo no vuelve igual. Cada corrida cambia sales, nonces
-e ids aleatorios: regenerar solo si cambia lo que la v1 escribe, nunca para "actualizar".
-
-Para comprobarlos sin Dart (Python en Podman, rederiva y descifra todo y lo compara con `vectores.json`; también los respaldos viejos y el SKVE3 de `vectores/v2/`):
+Los usan las pruebas de Rust del núcleo y la E2E `integration_test/migracion_v1_test.dart`. Para comprobarlos sin Dart
+(Python en Podman: rederiva y descifra todo y lo compara con `vectores.json`, también los respaldos viejos y el SKVE3 de
+[`../v2/`](../v2/LEEME.md)):
 
 ```powershell
 .\tool\vectores_v1\verificar.ps1
 ```
-
-No es una prueba de Dart ni entra en los gates: es la herramienta que
-produce los datos; las pruebas que los usan son las de Rust del núcleo y la E2E `integration_test/migracion_v1_test.dart`.

@@ -2,7 +2,7 @@
 ///
 /// `tool/canario.dart` lee este archivo (cada `const nombre = '...';` de una linea) y los busca en el logcat y en
 /// la salida de `flutter test`: si la app escribe uno en un log, la corrida sale en rojo con el nombre, nunca el
-/// valor. Los de la boveda de la v1 los lee de `vectores/v1/vectores.json`. Un secreto nuevo en una E2E va aqui.
+/// valor. Los de la boveda de la v1 los lee de `test/vectores/v1/vectores.json`. Un secreto nuevo en una E2E va aqui.
 /// Solo comillas simples y sin escapes: el canario no interpreta Dart.
 library;
 

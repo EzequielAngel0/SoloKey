@@ -51,5 +51,5 @@ app.*.map.json
 vault_guard_db*
 
 # Excepcion: la boveda de prueba de los vectores de la v1
-!vectores/v1/boveda/vault_guard_db.sqlite
-!vectores/v1/boveda/export.skvault
+!test/vectores/v1/boveda/vault_guard_db.sqlite
+!test/vectores/v1/boveda/export.skvault

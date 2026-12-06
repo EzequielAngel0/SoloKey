@@ -1,6 +1,6 @@
-"""Verifica vectores/v1 con una implementacion independiente de la v1 (Python, no Dart).
+"""Verifica test/vectores/v1 con una implementacion independiente de la v1 (Python, no Dart).
 
-Corre dentro de Podman con tool/vectores_v1/verificar.ps1; lee /v (vectores/v1, solo lectura).
+Corre dentro de Podman con tool/vectores_v1/verificar.ps1; lee /v (test/vectores/v1, solo lectura).
 Si esto pasa, otro lenguaje (el nucleo Rust) puede leer la boveda v1 con lo que hay en vectores.json.
 """
 import base64, json, sqlite3, sys

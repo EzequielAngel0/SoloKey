@@ -35,7 +35,7 @@ bool get _isWindows => !kIsWeb && Platform.isWindows;
 // aviso con la app cerrada la abre.
 // Con datos aislados (E2E, nunca en release) van otro AUMID y otro GUID: el plugin reescribe su registro en
 // cada arranque y una prueba no debe dejar el de la app instalada apuntando al icono de un build de prueba.
-// "SoloKey develop" (PLA-19) lleva los suyos, los mismos que main.cpp e installer/SoloKey.iss con /DDevelop.
+// "SoloKey develop" (PLA-19) lleva los suyos, los mismos que main.cpp e windows/installer/SoloKey.iss con /DDevelop.
 String get _kWindowsAumid => isIsolatedDataDir
     ? 'com.angelezequiel.solokey.e2e'
     : kDevelopBuild

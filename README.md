@@ -47,7 +47,7 @@ flutter run -d windows                                     # o un dispositivo An
 Para los artefactos de entrega (APK, instalador de Windows con Inno Setup 6):
 
 ```powershell
-.\build_release.ps1 [-Target android|windows|inno|all]     # salida en dist\
+.\tool\build_release.ps1 [-Target android|windows|inno|all]     # salida en dist\
 ```
 
 ## Pruebas
@@ -55,7 +55,7 @@ Para los artefactos de entrega (APK, instalador de Windows con Inno Setup 6):
 ```powershell
 flutter analyze                          # sin avisos
 .\rust\cargo.ps1 test                    # núcleo Rust (en Podman)
-.\run_integration_tests.ps1              # E2E de Windows
+.\tool\run_integration_tests.ps1              # E2E de Windows
 .\tool\e2e-android.ps1                   # E2E de Android (emulador)
 ```
 

@@ -1,4 +1,4 @@
-# Corre cargo dentro de Podman (Rust no va al host). Monta la raiz del repo (las pruebas leen vectores/).
+# Corre cargo dentro de Podman (Rust no va al host). Monta la raiz del repo (las pruebas leen test/vectores/).
 # Uso: .\rust\cargo.ps1 test            .\rust\cargo.ps1 clippy --all-targets -- -D warnings
 # Limpieza: podman volume rm solokey-cargo-registry solokey-cargo-target
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$CargoArgs)

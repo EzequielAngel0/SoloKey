@@ -3,7 +3,7 @@
 //
 //   dart tool/canario.dart <log> [<log>...]
 //
-// Los secretos salen de integration_test/support/secretos_e2e.dart y de vectores/v1/vectores.json (toda cadena
+// Los secretos salen de integration_test/support/secretos_e2e.dart y de test/vectores/v1/vectores.json (toda cadena
 // bajo una clave que diga "password"), relativos a la raiz del repo (la carpeta padre de tool/). Se busca cada uno
 // tal cual y escapado como JSON; si no es ASCII, tambien su tramo ASCII mas largo (la consola de Windows puede
 // estropear la ñ o un emoji). Se ignoran los de menos de 8 caracteres: un PIN corto sale por azar en un log.
@@ -64,7 +64,7 @@ Map<String, String> _deDart(String raiz) {
 }
 
 Map<String, String> _deVectores(String raiz) {
-  final f = File('$raiz/vectores/v1/vectores.json');
+  final f = File('$raiz/test/vectores/v1/vectores.json');
   if (!f.existsSync()) return {};
   final r = <String, String>{};
   void recorrer(Object? n, String ruta) {

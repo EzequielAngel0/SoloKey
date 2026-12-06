@@ -1,7 +1,7 @@
 ; Instalador de SoloKey (escritorio Windows) — Inno Setup 6.
 ; Empaqueta la salida portable de dist/windows en un SoloKey-<ver>-setup.exe.
 ;
-; Compilar:  ISCC.exe /DMyAppVersion=1.0.0 installer\SoloKey.iss
+; Compilar:  ISCC.exe /DMyAppVersion=1.0.0 windows\installer\SoloKey.iss
 ; (build_release.ps1 -Target inno lo hace automaticamente, tras compilar Windows.)
 ;
 ; AppUserModelID en los accesos directos = el mismo que fija el runner nativo
@@ -15,7 +15,7 @@
 ; Carpeta con el build portable de Windows (exe + DLLs + data). build_release.ps1
 ; la pasa con /DSourceDir=<ruta del Release>; por defecto apunta al build local.
 #ifndef SourceDir
-  #define SourceDir SourcePath + "\..\build\windows\x64\runner\Release"
+  #define SourceDir SourcePath + "\..\..\build\windows\x64\runner\Release"
 #endif
 
 #define MyAppPublisher "Angel Ezequiel Barbosa Lomeli"
@@ -49,9 +49,9 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
-OutputDir={#SourcePath}\..\dist
+OutputDir={#SourcePath}\..\..\dist
 OutputBaseFilename={#MyOutputName}
-SetupIconFile={#SourcePath}\..\windows\runner\resources\app_icon.ico
+SetupIconFile={#SourcePath}\..\runner\resources\app_icon.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
