@@ -1,105 +1,55 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
+# Dart y Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub/
+.pub-cache/
+**/doc/api/
 migrate_working_dir/
+/build/
+/coverage/
 
-# IntelliJ related
+# Editores y sistema
 *.iml
 *.ipr
 *.iws
 .idea/
+.history/
+*.swp
+*.log
+*.pyc
+*.class
+.DS_Store
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
-.dart_tool/
-.flutter-plugins-dependencies
-.pub-cache/
-.pub/
-/build/
-/coverage/
-
-# Artefactos de release generados por build_release.ps1
+# Artefactos de release (build_release.ps1) y simbolos de --obfuscate
 /dist/
-# Certificados de firma de desarrollo (contienen llave privada)
-/certs/
-
-# Symbolication related
+/debug_info/
 app.*.symbols
-
-# Obfuscation related
 app.*.map.json
-
-# Android Studio will place build artifacts here
 /android/app/debug
 /android/app/profile
 /android/app/release
 
-# Secretos y simbolos de depuracion de --obfuscate (build_release.ps1)
+# Llaves de firma y secretos: nunca se versionan
+/certs/
 .env
 .env.*
-debug_info/
-
-# Configuracion local de herramientas de desarrollo: no se versiona.
-.claude/
-CLAUDE.md
-.agents/
-AGENTS.md
-GEMINI.md
-
-# Copias de trabajo (worktrees) dentro del repo, si alguien las crea
-/SoloKey-*/
-
-# SoloKey: reglas anadidas por las features
-
-# Seguridad: llaves de firma Android/iOS (NUNCA versionar)
 **/key.properties
 *.jks
 *.keystore
 *.p12
 *.pepk
 
-# Datos sensibles: bovedas exportadas / backups locales (export/import)
+# Datos de usuario: bovedas, respaldos y bases de datos locales
 *.skvault
 *.vgvault
 *.vault
-
-# Bases de datos locales y artefactos de pruebas (drift/sqlite)
 *.sqlite
 *.sqlite3
 *.db
 *.db-journal
 vault_guard_db*
 
-# Flutter: companion deprecado de plugins
-.flutter-plugins
-
-# iOS / CocoaPods (para cuando se agregue soporte iOS)
-**/ios/Pods/
-**/ios/.symlinks/
-**/ios/Flutter/ephemeral/
-# Vectores de la v1 (CAL-2): boveda DE PRUEBA, generada en Podman; la unica excepcion a las reglas de arriba.
+# Excepcion: la boveda de prueba de los vectores de la v1
 !vectores/v1/boveda/vault_guard_db.sqlite
 !vectores/v1/boveda/export.skvault
-
-# Scripts de uso personal del autor: no se versionan.
-/tool/borrar-copias-e2e.ps1
-/tool/escaneo-ramas.ps1
-/tool/quitar-worktree.ps1
-/tool/respaldar-firma.ps1
-/tool/publicar-release.ps1
-/tool/probar-respaldo-boveda.ps1
