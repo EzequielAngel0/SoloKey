@@ -12,7 +12,7 @@ y se sincroniza entre ellos por tu red local, cifrada de extremo a extremo. Cód
   verificación de brechas opcional con k-anonymity).
 - **Sincronización P2P** entre el celular y la PC por la red local: emparejamiento por QR, canal cifrado y sin servidores.
   Desde el celular también se desbloquea o aprueba el inicio en la PC.
-- **Mover tus datos**: exportación cifrada `.skvault` e importación de CSV (Bitwarden, 1Password, Chrome) y de `otpauth://`.
+- **Mover tus datos**: exportación cifrada `.skvault` e importación de CSV (Bitwarden, 1Password, Chrome, Firefox) y de `otpauth://`.
 - **Android**: autofill del sistema y capturas de pantalla bloqueadas. **Windows**: bandeja del sistema, atajos de teclado y
   paleta de comandos.
 - Español e inglés, tema claro y oscuro, y usable con la letra del sistema al 200 %.
@@ -29,7 +29,7 @@ Detalle de lo que hace cada versión: [CHANGELOG.md](CHANGELOG.md) y [docs/produ
 | Sync | WebSocket en la LAN con canal cifrado (Noise) y protocolo versionado |
 
 Más en [docs/arquitectura/ARQUITECTURA.md](docs/arquitectura/ARQUITECTURA.md), las decisiones en [docs/adr/](docs/adr/README.md)
-y el modelo de amenazas en [docs/seguridad/](docs/seguridad/SEGURIDAD.md).
+y la seguridad en [docs/seguridad/](docs/seguridad/SEGURIDAD.md).
 
 ## Compilar
 
@@ -55,11 +55,11 @@ Para los artefactos de entrega (APK, instalador de Windows con Inno Setup 6):
 ```powershell
 flutter analyze                          # sin avisos
 .\rust\cargo.ps1 test                    # núcleo Rust (en Podman)
-.\tool\run_integration_tests.ps1              # E2E de Windows
+.\tool\run_integration_tests.ps1         # E2E de Windows
 .\tool\e2e-android.ps1                   # E2E de Android (emulador)
 ```
 
-`run_integration_tests.ps1` respalda y restaura tu bóveda real: las pruebas E2E borran los datos locales, no las corras con
+`tool\run_integration_tests.ps1` respalda y restaura tu bóveda real: las pruebas E2E borran los datos locales, no las corras con
 `flutter test integration_test` a mano.
 
 ## Seguridad

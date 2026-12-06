@@ -1,10 +1,10 @@
 # ADR-0002: Sin datos personales como tipo de registro
 
-Estado: Vigente (2026-06-28) · Decide: el dueño
+Estado: Vigente (2026-06-28)
 
 ## Contexto
 Otros gestores guardan tarjetas, identidades, cuentas bancarias y "acceso de emergencia". Eso amplía el riesgo legal y de
-diseño (datos personales, herencia) sin ser el uso que el dueño busca.
+diseño (datos personales, herencia) sin ser el uso que busca SoloKey.
 
 ## Decisión
 SoloKey guarda **secretos de acceso**: contraseñas, API keys, notas seguras, TOTP, llaves SSH, passkeys (respaldo) y archivos

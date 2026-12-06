@@ -1,6 +1,6 @@
 # ADR-0008: Núcleo en Rust con interfaz Flutter (v2)
 
-Estado: Vigente (2026-11-15) · Decide: el dueño (DEC-1 = R1, sin prototipo previo)
+Estado: Vigente (2026-11-15)
 
 ## Contexto
 En Dart el borrado de secretos en RAM es "lo mejor posible": el recolector puede copiar un buffer y un `String` no se puede poner
@@ -24,4 +24,4 @@ a cero (SEC-003). La v2 rehace la app entera, así que es el momento de mover la
 
 ## Alternativas descartadas
 R0 Flutter como hoy (la cripto sigue en Dart), R2 todo Rust con Slint (autofill, biometría y bandeja a mano), R3 Tauri (webview,
-superficie XSS en una bóveda), y probar R1 con un prototipo antes de decidir (el dueño prefirió decidir ya).
+superficie XSS en una bóveda), y probar R1 con un prototipo antes de decidir (se prefirió decidir ya).

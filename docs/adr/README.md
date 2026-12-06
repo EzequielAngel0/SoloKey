@@ -1,8 +1,8 @@
 # Decisiones de arquitectura (ADR)
 
 Una decisión que cuesta revertir, con su porqué. **No se reescriben**: si cambia, se agrega una nueva que la reemplaza y la vieja
-pasa a *Reemplazada por ADR-XXXX*. Las de la v2 son la 0008 a la 0014. La siguiente libre es la 0015. Faltan la 0007, la 0011 y la 0012: tratan de cómo se
-prueba y se compila, no de la app, y no se publican.
+pasa a *Reemplazada por ADR-XXXX*. Las de la v2 son de la 0008 en adelante y la siguiente libre es la 0015. La numeración tiene
+huecos (0007, 0011 y 0012).
 
 | ADR | Decisión | Estado |
 |---|---|---|
@@ -24,7 +24,6 @@ prueba y se compila, no de la app, y no se publican.
 # ADR-XXXX: <decisión en una línea>
 
 Estado: Propuesta | Vigente (AAAA-MM-DD) | Reemplazada por ADR-YYYY
-Decide: el dueño
 
 ## Contexto
 ## Decisión
