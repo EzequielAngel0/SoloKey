@@ -1,9 +1,17 @@
 name: tests
 
+# PLA-14: un cambio que solo toca docs/ o archivos .md no corre el CI (tampoco el pre-push).
 on:
   push:
-    branches: [ main ]
+    branches: [ main, develop ]
+    paths-ignore: [ 'docs/**', '**.md' ]
   pull_request:
+    paths-ignore: [ 'docs/**', '**.md' ]
+
+# PLA-16: un push nuevo a la misma rama (o a la misma PR) cancela la corrida que iba; en main no se cancela nada.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   analyze-test-coverage:
@@ -13,21 +21,264 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.4'
+          flutter-version: '3.50.1'
           channel: stable
+          cache: true
+
+      # nativeapi (window_manager 0.7, pla-10): en Linux su build hook compila contra GTK 3, X11 y Xi con
+      # pkg-config, y corre en cada dart run y flutter test.
+      - name: Paquetes de Linux para los build hooks
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libgtk-3-dev libx11-dev libxi-dev
 
       - name: Dependencies
         run: flutter pub get
+
+      # Nucleo Rust (NUC-1): las pruebas que usan la cripto real lo cargan de rust/dist/.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.91.1'
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Nucleo Rust (.so de Linux)
+        working-directory: rust
+        run: |
+          cargo build --release --locked -p solokey-core
+          mkdir -p dist && cp target/release/libsolokey_core.so dist/
 
       # Los archivos generados (.g.dart/.freezed.dart/l10n) estan versionados,
       # asi que no hace falta build_runner/gen-l10n en CI.
       - name: Analyze
         run: flutter analyze
 
-      # Solo unit/widget (test/**). Los integration_test/** necesitan dispositivo
-      # y se corren a demanda en local (ver docs/prompts/PRUEBAS_INTEGRACION.md).
+      # DIS-8: ningun color fijo ni alias de la v1 nuevo fuera de lib/theme (solo baja).
+      - name: Colores fijos
+        run: dart run tool/guardia_colores.dart
+
+      # DIS-14: cada texto de la paleta sobre cada fondo donde va, AA en claro y oscuro.
+      - name: Contraste de la paleta
+        run: dart run tool/guardia_contraste.dart
+
+      # Solo unit/widget (test/**). Los integration_test/** van en los jobs
+      # e2e-windows y e2e-android.
       - name: Test + coverage
         run: flutter test --coverage
 
       - name: Coverage gate
         run: dart run tool/check_coverage.dart "$(cat tool/coverage_min.txt)"
+
+  # E2E de escritorio (CAL-5). vault_e2e_test BORRA la boveda: aqui no hay una real
+  # (runner desechable). En el equipo del duenio, solo con run_integration_tests.ps1.
+  # Un archivo por invocacion (en Windows no se pueden encadenar) y cada corrida en su
+  # paso, para que un fallo de la primera no lo tape la segunda.
+  # windows-2022 = Visual Studio 2022, el mismo del release (build_release.ps1). Con
+  # windows-latest (VS 18, MSVC 14.51) local_auth_windows y
+  # flutter_local_notifications_windows no compilan (error STL1011, <experimental/coroutine>).
+  e2e-windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # Sin cache: true (PLA-14): en Windows restaurar el SDK tardaba 105 s y bajarlo, 71.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+
+      - name: Dependencies
+        run: flutter pub get
+
+      # Nucleo Rust (NUC-1): CMake empaqueta rust/dist/solokey_core.dll junto al .exe. En el runner se
+      # compila nativo; en el equipo del duenio sale cruzada en Podman (tool\build.ps1 -Nucleo).
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.91.1'
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Nucleo Rust (DLL)
+        working-directory: rust
+        shell: bash
+        run: |
+          cargo build --release --locked -p solokey-core
+          mkdir -p dist && cp target/release/solokey_core.dll dist/
+
+      # Datos aislados (NUC-6): la app y resetVault solo tocan esta carpeta. En bash (-eo pipefail) para guardar la
+      # salida en e2e-windows.log sin perder el codigo de flutter test; el canario la revisa al final (CAL-9).
+      - name: E2E app_boot_test (no destructivo)
+        shell: bash
+        run: flutter test integration_test/app_boot_test.dart -d windows "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E captura_test (SEC-018, la ventana sale de las capturas con un secreto a la vista)
+        shell: bash
+        run: flutter test integration_test/captura_test.dart -d windows "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E sync_v2_test (sync v2 contra un par del nucleo, loopback)
+        shell: bash
+        run: flutter test integration_test/sync_v2_test.dart -d windows --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E biometria_test (SEC-010 y 013, la DEK envuelta por el nucleo)
+        shell: bash
+        run: flutter test integration_test/biometria_test.dart -d windows --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E intentos_test (SEC-015, fallos de la maestra y plazo en el nucleo)
+        shell: bash
+        run: flutter test integration_test/intentos_test.dart -d windows --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E secretos_test (SEC-007, la lista sin secretos y escribirla no los borra)
+        shell: bash
+        run: flutter test integration_test/secretos_test.dart -d windows --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E migracion_v1_test (boveda de prueba de vectores/v1)
+        shell: bash
+        run: flutter test integration_test/migracion_v1_test.dart -d windows --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" "--dart-define=SOLOKEY_V1_VECTORS=${{ github.workspace }}\vectores\v1" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E letra_200_test (CAL-1, letra al 200 % en claro y oscuro, es y en)
+        shell: bash
+        run: flutter test integration_test/letra_200_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E seguridad_e2e_test (CAL-8, portapapeles y bloqueo por inactividad)
+        shell: bash
+        run: flutter test integration_test/seguridad_e2e_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E vault_e2e_test (corrida 1 de 2)
+        shell: bash
+        run: flutter test integration_test/vault_e2e_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: E2E vault_e2e_test (corrida 2 de 2, sobre la boveda que dejo la 1)
+        shell: bash
+        run: flutter test integration_test/vault_e2e_test.dart -d windows --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=E2E_ALLOW_WIPE=1 "--dart-define=SOLOKEY_DATA_DIR=${{ runner.temp }}\solokey-e2e" 2>&1 | tee -a e2e-windows.log
+
+      - name: Canario de secretos en la salida (CAL-9)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: dart tool/canario.dart e2e-windows.log
+
+  # Nucleo Rust (ADR-0008): pruebas, clippy y cobertura. La misma toolchain que tool/build/Containerfile.
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.91.1'
+          components: clippy, rustfmt, llvm-tools-preview
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      # NUC-11: a develop llego codigo sin formato (attempts.rs) porque nadie lo revisaba.
+      - name: Formato
+        run: cargo fmt --check
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      # SEG-2: el fuzz corre a mano (rust/fuzz.ps1, nightly), pero sus objetivos deben compilar contra el nucleo de hoy
+      # (NUC-10 cambio BackupFormat y respaldo_cabecera dejo de compilar sin que nadie lo viera).
+      - name: Objetivos de fuzz compilan
+        run: cargo check --locked --manifest-path solokey-core/fuzz/Cargo.toml --bins
+
+      # CAL-5: trinquete de lineas del nucleo, igual que rust/cobertura.ps1 (misma version de cargo-llvm-cov).
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov@0.6.15
+
+      - name: Cobertura (piso en tool/coverage_rust_min.txt)
+        run: cargo llvm-cov --locked --ignore-filename-regex frb_generated --summary-only --fail-under-lines "$(cat ../tool/coverage_rust_min.txt)"
+
+  # E2E en un emulador de Android desechable (PLA-3). Aqui SI se permite borrar
+  # la boveda: el emulador nace vacio y muere con el job.
+  e2e-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      # PLA-14: Gradle (dependencias y wrapper), el NDK que fija Flutter (flutter.ndkVersion) y el CMake que
+      # pide el hook nativo de cnativeapi se bajaban en cada corrida.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Cache del NDK y CMake
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/28.2.13676358
+            /usr/local/lib/android/sdk/cmake/3.22.1
+          key: android-ndk-28.2.13676358-cmake-3.22.1
+
+      - name: Dependencies
+        run: flutter pub get
+
+      # Nucleo Rust (NUC-1): Gradle toma rust/dist/jniLibs/<abi>/libsolokey_core.so. Solo x86_64 (el emulador).
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.91.1'
+          targets: x86_64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Nucleo Rust (.so de Android)
+        working-directory: rust
+        run: |
+          cargo install --locked cargo-ndk
+          cargo ndk -t x86_64 -o dist/jniLibs build --release --locked -p solokey-core
+
+      # PLA-22: el APK se compila antes del emulador y su salida pasa por la guardia de KGP (tool/guardia_kgp.dart):
+      # falla si un plugin nuevo aplica el plugin de Kotlin. Solo x86_64 (PLA-14): sin --target-platform el hook de
+      # cnativeapi compila su C++ para tres ABI.
+      - name: APK de debug + guardia de KGP
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter build apk --debug --target-platform android-x64 2>&1 | tee build-apk.txt
+          dart tool/guardia_kgp.dart build-apk.txt
+
+      - name: E2E
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          # La app pide el permiso de notificaciones antes de runApp y flutter test la desinstala al
+          # acabar cada archivo: uno por uno, instalando antes con -g (permisos concedidos).
+          # El runner corre cada linea por separado (con sh, sin pipefail), por eso el bucle va en una sola y el codigo
+          # de flutter test pasa por rc.txt. CAL-9: el logcat de cada archivo y la salida van al canario al final.
+          # El APK sale del paso anterior (PLA-22).
+          script: |
+            set -e; : > logcat.txt; : > flutter-test.txt; for f in integration_test/*_test.dart; do adb install -g build/app/outputs/flutter-apk/app-debug.apk; adb logcat -c; { timeout 900 flutter test "$f" -d emulator-5554 --dart-define=E2E_ALLOW_WIPE=1 --dart-define=TEST_DISABLE_BIOMETRIC=1 --dart-define=SOLOKEY_DATA_DIR=e2e 2>&1; echo $? > rc.txt; } | tee -a flutter-test.txt; adb logcat -d >> logcat.txt; [ "$(cat rc.txt)" = 0 ]; done; dart tool/canario.dart logcat.txt flutter-test.txt

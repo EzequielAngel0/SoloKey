@@ -49,19 +49,22 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# VautGuard Custom Ignores
+# Secretos y simbolos de depuracion de --obfuscate (build_release.ps1)
 .env
 .env.*
 debug_info/
-# Ignorar configuraciones locales de IA
-.claude/
-.agents/
-CLAUDE.md
-GEMINI.md
-AGENTS.md
-assets/logo/Gemini_Generated_Image_7oldjg7oldjg7old.png
 
-# ── SoloKey: reglas anadidas por features desarrolladas ──
+# Configuracion local de herramientas de desarrollo: no se versiona.
+.claude/
+CLAUDE.md
+.agents/
+AGENTS.md
+GEMINI.md
+
+# Copias de trabajo (worktrees) dentro del repo, si alguien las crea
+/SoloKey-*/
+
+# SoloKey: reglas anadidas por las features
 
 # Seguridad: llaves de firma Android/iOS (NUNCA versionar)
 **/key.properties
@@ -89,3 +92,14 @@ vault_guard_db*
 **/ios/Pods/
 **/ios/.symlinks/
 **/ios/Flutter/ephemeral/
+# Vectores de la v1 (CAL-2): boveda DE PRUEBA, generada en Podman; la unica excepcion a las reglas de arriba.
+!vectores/v1/boveda/vault_guard_db.sqlite
+!vectores/v1/boveda/export.skvault
+
+# Scripts de uso personal del autor: no se versionan.
+/tool/borrar-copias-e2e.ps1
+/tool/escaneo-ramas.ps1
+/tool/quitar-worktree.ps1
+/tool/respaldar-firma.ps1
+/tool/publicar-release.ps1
+/tool/probar-respaldo-boveda.ps1

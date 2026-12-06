@@ -1,93 +1,65 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:otp/otp.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../core/presentation/layouts/desktop_layout_state.dart';
-import '../../../core/presentation/layouts/responsive_layout.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../router/app_router.dart';
-import '../../../shared/widgets/copy_feedback_button.dart';
-import '../../../shared/widgets/detail_group.dart';
-import '../../../shared/widgets/vault_app_bar.dart';
-import '../application/credentials_provider.dart';
-import '../application/credential_health_provider.dart';
-import '../../../shared/widgets/status_chip.dart';
-import '../domain/entities/credential.dart';
-import 'widgets/credential_card.dart' show credentialTypeColor, credentialTypeLabel;
-import '../../../core/utils/auth_helper.dart';
-import '../../../shared/widgets/clipboard_countdown.dart';
+
 import '../../../app/di/injection.dart';
 import '../../../core/infrastructure/security/double_envelope_service.dart';
+import '../../../core/infrastructure/vault/vault_store.dart';
+import '../../../core/presentation/layouts/desktop_layout_state.dart';
+import '../../../core/presentation/layouts/responsive_layout.dart';
 import '../../../core/services/biometric_auth_service.dart';
-import '../../../theme/app_palette.dart';
-import '../../../theme/app_theme.dart';
+import '../../../core/utils/auth_helper.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../router/app_router.dart';
+import '../../../shared/widgets/clipboard_countdown.dart';
+import '../../../shared/widgets/kit/kit.dart';
+import '../application/credential_health_provider.dart';
+import '../application/credentials_provider.dart';
+import '../domain/entities/credential.dart';
+import '../domain/repositories/i_credential_repository.dart';
+import 'widgets/move_to_folder.dart';
+import '../../../shared/widgets/capture_shield.dart';
 
-// ── Type helpers ──────────────────────────────────────────────────────────────
-// Color + localized label are shared with the card (credentialTypeColor /
-// credentialTypeLabel in credential_card.dart) so wording stays consistent.
-// Only the detail-specific icon mapping lives here.
-IconData _typeIcon(CredentialType t) => switch (t) {
-      CredentialType.password => Icons.lock_rounded,
-      CredentialType.apiKey => Icons.key_rounded,
-      CredentialType.secureNote => Icons.note_rounded,
-      CredentialType.totp => Icons.timer_rounded,
-      CredentialType.passkey => Icons.fingerprint_rounded,
-      CredentialType.sshKey => Icons.terminal_rounded,
-    };
+/// El nombre de cada tipo, dicho como lo dice la bóveda.
+String credentialTypeName(CredentialType t, AppLocalizations l) => switch (t) {
+  CredentialType.password => l.typePassword,
+  CredentialType.apiKey => l.typeApiKey,
+  CredentialType.secureNote => l.typeSecureNote,
+  CredentialType.totp => l.typeTotp,
+  CredentialType.passkey => l.typePasskey,
+  CredentialType.sshKey => l.typeSshKey,
+};
 
-/// Normalizes a user-entered site into a launchable https URL and opens it in
-/// the external browser. Shows a localized error snackbar on failure.
-Future<void> _launchSite(BuildContext context, String raw) async {
-  final l10n = AppLocalizations.of(context);
-  var url = raw.trim();
-  if (url.isEmpty) return;
-  if (!url.contains('://')) url = 'https://$url';
-  final uri = Uri.tryParse(url);
-  var ok = false;
-  if (uri != null) {
-    try {
-      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      ok = false;
-    }
-  }
-  if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.detailOpenSiteError),
-        backgroundColor: context.palette.danger,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-}
-
+/// Detalle de una credencial (PAN-3): lo que más se usa de cada tipo, grande y
+/// arriba, con copiar a la vista; las acciones abajo como botones, sin menús.
+/// En el celular es una ruta; en el escritorio, el panel derecho.
 class CredentialDetailScreen extends ConsumerWidget {
   const CredentialDetailScreen({super.key, required this.credentialId});
   final String credentialId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
+    final l = AppLocalizations.of(context);
     final credentialsAsync = ref.watch(credentialsNotifierProvider);
 
     return credentialsAsync.when(
-      loading: () => Scaffold(
-        body: Center(child: CircularProgressIndicator(color: palette.primary)),
-      ),
-      error: (e, _) => Scaffold(
-        body: Center(child: Text(l10n.commonErrorDetail('$e'))),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (e, _) =>
+          Scaffold(body: Center(child: Text(l.commonErrorDetail('$e')))),
       data: (creds) {
         final cred = creds.where((c) => c.id == credentialId).firstOrNull;
         if (cred == null) {
           return Scaffold(
-            appBar: AppBar(),
-            body: Center(child: Text(l10n.detailNotFound)),
+            appBar: const PaperTopBar(title: ''),
+            body: EmptyNote(
+              icon: Icons.search_off_outlined,
+              title: l.detailNotFound,
+            ),
           );
         }
         return _DetailView(credential: cred);
@@ -100,592 +72,407 @@ class _DetailView extends ConsumerWidget {
   const _DetailView({required this.credential});
   final Credential credential;
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
+  bool _desktop(BuildContext context) => ResponsiveLayout.isDesktop(context);
 
-    final primary = _primaryRows(context, l10n);
-    final advanced = _advancedRows(context, l10n);
-    final health = ref.watch(credentialHealthProvider)[credential.id];
-
-    return Scaffold(
-      appBar: VaultAppBar(
-        title: credential.title,
-        // Desktop has no router back stack for the right pane, so give it an
-        // explicit close that clears the selection (mobile keeps the default
-        // router back arrow).
-        leading: ResponsiveLayout.isDesktop(context)
-            ? IconButton(
-                icon: const Icon(Icons.close_rounded),
-                tooltip: l10n.commonClose,
-                onPressed: () {
-                  ref
-                      .read(desktopSelectedCredentialIdProvider.notifier)
-                      .state = null;
-                  ref.read(desktopRightPaneModeProvider.notifier).state =
-                      RightPaneMode.none;
-                },
-              )
-            : null,
-        actions: [
-          IconButton(
-            icon: Icon(
-              credential.isFavorite
-                  ? Icons.star_rounded
-                  : Icons.star_border_rounded,
-              color: palette.warning,
-            ),
-            tooltip: credential.isFavorite
-                ? l10n.detailRemoveFavorite
-                : l10n.detailAddFavorite,
-            onPressed: () {
-              ref.read(credentialsNotifierProvider.notifier).updateCredential(
-                    credential.copyWith(isFavorite: !credential.isFavorite),
-                  );
-            },
-          ),
-          IconButton(
-            icon: Icon(
-              credential.isHidden
-                  ? Icons.visibility_rounded
-                  : Icons.visibility_off_rounded,
-              color: palette.textMuted,
-            ),
-            tooltip: credential.isHidden ? l10n.detailUnhide : l10n.detailHide,
-            onPressed: () {
-              ref
-                  .read(credentialsNotifierProvider.notifier)
-                  .setHidden(credential.id, !credential.isHidden);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(credential.isHidden
-                      ? l10n.detailUnhidden
-                      : l10n.detailHidden),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit_rounded),
-            tooltip: l10n.commonEdit,
-            onPressed: () {
-              if (ResponsiveLayout.isDesktop(context)) {
-                ref.read(desktopRightPaneModeProvider.notifier).state =
-                    RightPaneMode.edit;
-              } else {
-                context.push(
-                  AppRoutes.credentialEdit.replaceFirst(':id', credential.id),
-                );
-              }
-            },
-          ),
-          IconButton(
-            icon: Icon(Icons.delete_outline_rounded, color: palette.danger),
-            tooltip: l10n.commonDelete,
-            onPressed: () => _confirmDelete(context, ref),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-        children: [
-          _DetailHeader(credential: credential),
-          if (health != null) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (health.contains(CredentialHealth.weak))
-                  StatusChip(
-                    label: l10n.strengthWeak,
-                    color: palette.warning,
-                    icon: Icons.warning_amber_rounded,
-                  ),
-                if (health.contains(CredentialHealth.reused))
-                  StatusChip(
-                    label: l10n.healthReused,
-                    color: palette.danger,
-                    icon: Icons.content_copy_rounded,
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 18),
-          // TOTP: the live code is the hero, first thing you see.
-          if (credential.type == CredentialType.totp &&
-              credential.password != null) ...[
-            _TotpTile(
-              secretId: credential.password!,
-              issuer: credential.title,
-              account: credential.username ?? '',
-            ),
-            const SizedBox(height: 14),
-          ],
-          if (primary.isNotEmpty) DetailGroup(children: primary),
-          if (advanced.isNotEmpty) ...[
-            SectionHeader(text: l10n.detailAdvanced),
-            DetailGroup(children: advanced),
-          ],
-          _buildRotationStatusTile(context),
-          const SizedBox(height: 8),
-          Center(
-            child: TextButton.icon(
-              onPressed: () => context.push(
-                AppRoutes.passwordHistory.replaceAll(':id', credential.id),
-              ),
-              icon: const Icon(Icons.history_rounded, size: 18),
-              label: Text(l10n.detailViewHistory),
-              style: TextButton.styleFrom(
-                foregroundColor: palette.primary,
-                textStyle: const TextStyle(fontSize: 13),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+  void _closePane(WidgetRef ref) {
+    ref.read(desktopSelectedCredentialIdProvider.notifier).state = null;
+    ref.read(desktopRightPaneModeProvider.notifier).state = RightPaneMode.none;
   }
 
-  /// Rows shown in the main (always-visible) group, ordered by type so the most
-  /// useful field comes first. Secrets here (e.g. login password) reveal inline.
-  List<Widget> _primaryRows(BuildContext context, AppLocalizations l10n) {
-    final rows = <Widget>[];
-    final c = credential;
-
-    switch (c.type) {
-      case CredentialType.sshKey:
-        if (c.sshKeyMetadata != null) {
-          rows.add(_DetailRow(
-            icon: Icons.vpn_key_rounded,
-            label: l10n.fieldKeyType,
-            value: c.sshKeyMetadata!.keyType,
-            isSecret: false,
-          ));
-          if (c.sshKeyMetadata!.publicKey.isNotEmpty) {
-            rows.add(_DetailRow(
-              icon: Icons.public_rounded,
-              label: l10n.fieldPublicKey,
-              value: c.sshKeyMetadata!.publicKey,
-              isSecret: false,
-              multiline: true,
-              mono: true,
-            ));
-          }
-        }
-        break;
-      case CredentialType.totp:
-        if (c.username != null) {
-          rows.add(_DetailRow(
-            icon: Icons.person_rounded,
-            label: l10n.fieldUsername,
-            value: c.username!,
-            isSecret: false,
-          ));
-        }
-        break;
-      case CredentialType.passkey:
-        // Show the passkey's identifying metadata; the encrypted private-key
-        // handle in [c.password] is an internal blob and is never surfaced.
-        if (c.username != null) {
-          rows.add(_DetailRow(
-            icon: Icons.person_rounded,
-            label: l10n.fieldUsername,
-            value: c.username!,
-            isSecret: false,
-          ));
-        }
-        final m = c.passkeyMetadata;
-        if (m != null) {
-          rows.add(_DetailRow(
-            icon: Icons.language_rounded,
-            label: l10n.passkeyDomain,
-            value: m.rpId,
-            isSecret: false,
-          ));
-          final rpName = m.rpName;
-          if (rpName != null && rpName.isNotEmpty) {
-            rows.add(_DetailRow(
-              icon: Icons.business_rounded,
-              label: l10n.passkeyService,
-              value: rpName,
-              isSecret: false,
-            ));
-          }
-          rows.add(_DetailRow(
-            icon: Icons.badge_rounded,
-            label: l10n.passkeyCredentialId,
-            value: m.credentialId,
-            isSecret: false,
-            mono: true,
-          ));
-        }
-        break;
-      default:
-        if (c.username != null) {
-          rows.add(_DetailRow(
-            icon: Icons.person_rounded,
-            label: l10n.fieldUsername,
-            value: c.username!,
-            isSecret: false,
-          ));
-        }
-        if (c.password != null) {
-          rows.add(_DetailRow(
-            icon: c.type == CredentialType.apiKey
-                ? Icons.key_rounded
-                : Icons.lock_rounded,
-            label: c.type == CredentialType.apiKey
-                ? l10n.typeApiKey
-                : l10n.fieldPassword,
-            value: c.password!,
-            isSecret: true,
-            mono: true,
-            isDoubleEncrypted: c.isDoubleEncrypted,
-            credentialId: c.id,
-          ));
-        }
+  void _edit(BuildContext context, WidgetRef ref) {
+    if (_desktop(context)) {
+      ref.read(desktopRightPaneModeProvider.notifier).state =
+          RightPaneMode.edit;
+    } else {
+      context.push(AppRoutes.credentialEdit.replaceFirst(':id', credential.id));
     }
-
-    if (c.website != null && c.website!.trim().isNotEmpty) {
-      rows.add(_DetailRow(
-        icon: Icons.language_rounded,
-        label: l10n.fieldWebsite,
-        value: c.website!,
-        isSecret: false,
-        openUrl: c.website,
-      ));
-    }
-
-    // Custom fields (e.g. TOTP issuer, API scopes) go in the main group.
-    for (final f in c.customFields) {
-      rows.add(_DetailRow(
-        icon: Icons.code_rounded,
-        label: f.label,
-        value: f.value,
-        isSecret: f.isSecret,
-        mono: f.isSecret,
-        isDoubleEncrypted: c.isDoubleEncrypted,
-        credentialId: c.id,
-      ));
-    }
-
-    if (c.notes != null && c.notes!.isNotEmpty) {
-      rows.add(_DetailRow(
-        icon: Icons.notes_rounded,
-        label: l10n.fieldNotes,
-        value: c.notes!,
-        isSecret: false,
-        multiline: true,
-      ));
-    }
-
-    return rows;
   }
 
-  /// Sensitive material tucked under "Advanced": the TOTP seed and the SSH
-  /// private key / passphrase. Hidden by default; reveal/copy require auth.
-  List<Widget> _advancedRows(BuildContext context, AppLocalizations l10n) {
-    final rows = <Widget>[];
-    final c = credential;
-
-    if (c.type == CredentialType.totp && c.password != null) {
-      rows.add(_DetailRow(
-        icon: Icons.key_rounded,
-        label: l10n.detailTotpSecret,
-        value: c.password!,
-        isSecret: true,
-        mono: true,
-        isDoubleEncrypted: c.isDoubleEncrypted,
-        credentialId: c.id,
-      ));
-    }
-
-    if (c.type == CredentialType.sshKey && c.sshKeyMetadata != null) {
-      rows.add(_DetailRow(
-        icon: Icons.terminal_rounded,
-        label: l10n.fieldPrivateKey,
-        value: c.sshKeyMetadata!.privateKey,
-        isSecret: true,
-        multiline: true,
-        mono: true,
-        isDoubleEncrypted: c.isDoubleEncrypted,
-        credentialId: c.id,
-      ));
-      final pass = c.sshKeyMetadata!.passphrase;
-      if (pass != null && pass.isNotEmpty) {
-        rows.add(_DetailRow(
-          icon: Icons.vpn_key_outlined,
-          label: l10n.fieldKeyPassphrase,
-          value: pass,
-          isSecret: true,
-          mono: true,
-          isDoubleEncrypted: c.isDoubleEncrypted,
-          credentialId: c.id,
-        ));
-      }
-    }
-
-    return rows;
-  }
-
-  Widget _buildRotationStatusTile(BuildContext context) {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
-    if (credential.rotationInterval == 'none') return const SizedBox.shrink();
-
-    final intervalText = switch (credential.rotationInterval) {
-      'monthly' => l10n.rotationMonthly,
-      'quarterly' => l10n.rotationQuarterly,
-      'semiAnnually' => l10n.rotationSemiAnnually,
-      'custom' => l10n.rotationCustom(credential.customRotationDays ?? 30),
-      _ => l10n.rotationNone,
-    };
-
-    final days = switch (credential.rotationInterval) {
-      'monthly' => 30,
-      'quarterly' => 90,
-      'semiAnnually' => 180,
-      'custom' => credential.customRotationDays ?? 30,
-      _ => 0,
-    };
-
-    final lastChanged = credential.updatedAt;
-    final nextRotation = lastChanged.add(Duration(days: days));
-    final daysRemaining = nextRotation.difference(DateTime.now()).inDays;
-    final isOverdue = daysRemaining <= 0;
-    final accent = isOverdue ? palette.danger : palette.secondary;
-
-    return Container(
-      margin: const EdgeInsets.only(top: 4, bottom: 8),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accent.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            isOverdue ? Icons.warning_amber_rounded : Icons.lock_clock_rounded,
-            color: accent,
-            size: 22,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isOverdue
-                      ? l10n.rotationOverdueTitle
-                      : l10n.rotationReminderTitle,
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  isOverdue
-                      ? l10n.rotationOverdueBody(days)
-                      : l10n.rotationReminderBody(daysRemaining, intervalText),
-                  style: TextStyle(
-                    color: palette.textPrimary,
-                    fontSize: 13,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+  void _toggleHidden(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final hide = !credential.isHidden;
+    ref
+        .read(credentialsNotifierProvider.notifier)
+        .setHidden(credential.id, hide);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(hide ? l.detailHidden : l.detailUnhidden)),
     );
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: palette.surface,
-        title: Text(l10n.detailDeleteTitle,
-            style: TextStyle(color: palette.textPrimary)),
-        content: Text(
-          l10n.detailDeleteBody(credential.title),
-          style: TextStyle(color: palette.textMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.commonDelete,
-                style: TextStyle(color: palette.danger)),
-          ),
-        ],
-      ),
+    final l = AppLocalizations.of(context);
+    final confirmed = await showPaperConfirm(
+      context,
+      title: l.detailDeleteTitle,
+      message: l.detailDeleteBody(credential.title),
+      confirmLabel: l.commonDelete,
+      cancelLabel: l.commonCancel,
+      destructive: true,
+      icon: Icons.delete_outline,
     );
-    if (confirmed == true) {
-      if (!context.mounted) return;
-      final auth = await AuthHelper.requireAuth(context,
-          reason: l10n.detailDeleteAuthReason);
-      if (!auth) return;
-
-      await ref
-          .read(credentialsNotifierProvider.notifier)
-          .delete(credential.id);
-      if (context.mounted) {
-        if (ResponsiveLayout.isDesktop(context)) {
-          ref.read(desktopSelectedCredentialIdProvider.notifier).state = null;
-          ref.read(desktopRightPaneModeProvider.notifier).state =
-              RightPaneMode.none;
-        } else {
-          context.pop();
-        }
-      }
+    if (!confirmed || !context.mounted) return;
+    final auth = await AuthHelper.requireAuth(
+      context,
+      reason: l.detailDeleteAuthReason,
+    );
+    if (!auth) return;
+    await ref.read(credentialsNotifierProvider.notifier).delete(credential.id);
+    if (!context.mounted) return;
+    if (_desktop(context)) {
+      _closePane(ref);
+    } else {
+      context.pop();
     }
-  }
-}
-
-/// Compact header: type-colored avatar + title + type/subtitle line.
-class _DetailHeader extends StatelessWidget {
-  const _DetailHeader({required this.credential});
-  final Credential credential;
-
-  String? _subtitle() {
-    if (credential.website != null && credential.website!.isNotEmpty) {
-      return credential.website;
-    }
-    if (credential.username != null && credential.username!.isNotEmpty) {
-      return credential.username;
-    }
-    return null;
   }
 
   @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final l10n = AppLocalizations.of(context);
-    final color = credentialTypeColor(credential.type, p);
-    final subtitle = _subtitle();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final c = credential;
+    final health = ref.watch(credentialHealthProvider)[c.id];
+    final desktop = _desktop(context);
 
-    return Row(
-      children: [
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(14),
+    final fields = _fields(l);
+
+    return Scaffold(
+      appBar: PaperTopBar(
+        title: c.title,
+        textScale: MediaQuery.textScalerOf(context).scale(1),
+        // El panel derecho no tiene pila de rutas: su "atrás" es cerrar.
+        leading: desktop
+            ? IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: l.commonClose,
+                onPressed: () => _closePane(ref),
+              )
+            : null,
+        actions: [
+          IconButton(
+            icon: Icon(c.isFavorite ? Icons.star : Icons.star_border),
+            tooltip: c.isFavorite
+                ? l.detailRemoveFavorite
+                : l.detailAddFavorite,
+            onPressed: () => ref
+                .read(credentialsNotifierProvider.notifier)
+                .updateCredential(c.copyWith(isFavorite: !c.isFavorite)),
           ),
-          child: Icon(_typeIcon(credential.type), color: color, size: 24),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: l.commonEdit,
+            onPressed: () => _edit(context, ref),
+          ),
+        ],
+      ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.xxl,
+            ),
             children: [
-              Text(
-                credential.title,
-                style: TextStyle(
-                  color: p.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
+              _Header(credential: c, health: health),
+              const SizedBox(height: AppSpace.lg),
+              if (c.type == CredentialType.totp && c.hasPassword) ...[
+                _TotpCard(
+                  id: c.id,
+                  secret: c.password ?? '',
+                  issuer: c.title,
+                  account: c.username ?? '',
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 3),
-              Row(
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    child: Text(
-                      credentialTypeLabel(credential.type, l10n),
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        subtitle,
-                        style: TextStyle(color: p.textMuted, fontSize: 12.5),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                const SizedBox(height: AppSpace.lg),
+              ],
+              if (c.type == CredentialType.secureNote &&
+                  c.hasSecret(SecretPath.notes)) ...[
+                _NoteBody(credential: c),
+                const SizedBox(height: AppSpace.lg),
+              ],
+              if (fields.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < fields.length; i++) ...[
+                      if (i > 0)
+                        Divider(height: 1, color: context.palette.ruleSoft),
+                      fields[i],
+                    ],
                   ],
+                ),
+              if (c.type == CredentialType.passkey) ...[
+                const SizedBox(height: AppSpace.md),
+                Text(
+                  l.detailPasskeyHandleNote,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: context.palette.inkSoft,
+                  ),
+                ),
+              ],
+              _RotationNotice(credential: c),
+              const SizedBox(height: AppSpace.xl),
+              Wrap(
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.sm,
+                children: [
+                  PaperButton.secondary(
+                    label: l.cardMoveToFolder,
+                    icon: Icons.drive_file_move_outlined,
+                    onPressed: () => moveCredentialToFolder(context, ref, c),
+                  ),
+                  PaperButton.secondary(
+                    label: c.isHidden ? l.detailUnhide : l.detailHide,
+                    icon: c.isHidden
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    onPressed: () => _toggleHidden(context, ref),
+                  ),
+                  if (c.type == CredentialType.password ||
+                      c.type == CredentialType.apiKey)
+                    PaperButton.secondary(
+                      label: l.detailViewHistory,
+                      icon: Icons.history,
+                      onPressed: () => context.push(
+                        AppRoutes.passwordHistory.replaceAll(':id', c.id),
+                      ),
+                    ),
+                  PaperButton.destructive(
+                    label: l.commonDelete,
+                    icon: Icons.delete_outline,
+                    onPressed: () => _confirmDelete(context, ref),
+                  ),
                 ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Los campos de cada tipo, el más usado primero. Los secretos se revelan y
+  /// se copian con huella o Windows Hello; lo demás se copia directo.
+  List<Widget> _fields(AppLocalizations l) {
+    final c = credential;
+    final rows = <Widget>[];
+    void plain(String label, String? value, {bool mono = false, String? url}) {
+      if (value == null || value.trim().isEmpty) return;
+      rows.add(_Field(label: label, value: value, mono: mono, openUrl: url));
+    }
+
+    // SEC-007: el secreto puede venir redactado (vacío); el campo lo pide al
+    // núcleo por su ruta al revelar o copiar.
+    void secret(String label, String path) {
+      if (!c.hasSecret(path)) return;
+      rows.add(
+        _Field(
+          label: label,
+          value: c.loadedSecret(path) ?? '',
+          path: path,
+          secret: true,
+          doubleEncrypted: c.isDoubleEncrypted,
+          credentialId: c.id,
+        ),
+      );
+    }
+
+    switch (c.type) {
+      case CredentialType.password:
+        plain(l.fieldUsername, c.username);
+        secret(l.fieldPassword, SecretPath.password);
+      case CredentialType.apiKey:
+        plain(l.fieldUsername, c.username);
+        secret(l.typeApiKey, SecretPath.password);
+      case CredentialType.totp:
+        plain(l.fieldUsername, c.username);
+        secret(l.detailTotpSecret, SecretPath.password);
+      case CredentialType.sshKey:
+        final m = c.sshKeyMetadata;
+        if (m != null) {
+          plain(l.fieldKeyType, m.keyType);
+          plain(l.fieldPublicKey, m.publicKey, mono: true);
+          secret(l.fieldPrivateKey, SecretPath.sshPrivateKey);
+          secret(l.fieldKeyPassphrase, SecretPath.sshPassphrase);
+        }
+      case CredentialType.passkey:
+        // El identificador cifrado de la llave privada (c.password) nunca se
+        // muestra: es un dato interno.
+        plain(l.fieldUsername, c.username);
+        final m = c.passkeyMetadata;
+        if (m != null) {
+          plain(l.passkeyDomain, m.rpId);
+          plain(l.passkeyService, m.rpName);
+          plain(l.passkeyCredentialId, m.credentialId, mono: true);
+        }
+      case CredentialType.secureNote:
+        break;
+    }
+
+    final site = c.website;
+    if (site != null && site.trim().isNotEmpty) {
+      plain(l.fieldWebsite, site, url: site);
+    }
+    for (final (i, f) in c.customFields.indexed) {
+      if (f.isSecret) {
+        secret(f.label, SecretPath.customField(i));
+      } else {
+        plain(f.label, f.value);
+      }
+    }
+    if (c.type != CredentialType.secureNote) plain(l.fieldNotes, c.notes);
+    return rows;
+  }
+}
+
+/// Icono del tipo, su nombre y los estados (débil, repetida) en pastillas.
+class _Header extends StatelessWidget {
+  const _Header({required this.credential, required this.health});
+  final Credential credential;
+  final Set<CredentialHealth>? health;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
+    final weak = health?.contains(CredentialHealth.weak) ?? false;
+    final reused = health?.contains(CredentialHealth.reused) ?? false;
+
+    return Wrap(
+      spacing: AppSpace.md,
+      runSpacing: AppSpace.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppSpace.md),
+          decoration: BoxDecoration(
+            color: p.inset,
+            borderRadius: AppRadius.cardAll,
+          ),
+          child: Icon(credentialTypeIcon(credential.type), color: p.ink),
+        ),
+        Text(
+          credentialTypeName(credential.type, l),
+          style: t.titleSmall?.copyWith(color: p.inkSoft),
+        ),
+        if (reused) StatePill(label: l.healthReused, tone: SafetyTone.weak),
+        if (weak) StatePill(label: l.strengthWeak, tone: SafetyTone.weak),
       ],
     );
   }
 }
 
-/// Dense key/value row. Handles plain values, inline secrets (reveal + copy with
-/// auth) and double-encrypted fields (PIN/biometric decrypt on demand).
-class _DetailRow extends StatefulWidget {
-  const _DetailRow({
-    required this.icon,
+/// El cuerpo de una nota segura, lo que se abrió para leer. Es secreto
+/// (SEC-007): si vino redactado se pide al núcleo al abrir y vive solo en
+/// este estado; mientras se ve, la ventana sale de las capturas (SEC-018).
+class _NoteBody extends StatefulWidget {
+  const _NoteBody({required this.credential});
+  final Credential credential;
+
+  @override
+  State<_NoteBody> createState() => _NoteBodyState();
+}
+
+class _NoteBodyState extends State<_NoteBody> {
+  String? _body;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _NoteBody old) {
+    super.didUpdateWidget(old);
+    if (old.credential.id != widget.credential.id ||
+        old.credential.notes != widget.credential.notes) {
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    final c = widget.credential;
+    final loaded = c.notes ?? '';
+    if (loaded.isNotEmpty) return setState(() => _body = loaded);
+    setState(() => _body = null);
+    final body = await getIt<ICredentialRepository>().revealSecret(
+      c.id,
+      SecretPath.notes,
+    );
+    if (mounted && widget.credential.id == c.id) setState(() => _body = body);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final body = _body;
+    return CaptureShield(
+      active: body != null && body.isNotEmpty,
+      child: PaperSection(
+        title: l.fieldNotes,
+        trailing: body == null || body.isEmpty
+            ? null
+            : CopyButton(
+                tooltip: l.detailCopyField(l.fieldNotes),
+                onCopy: () => showClipboardCountdownSnackBar(
+                  context: context,
+                  label: l.fieldNotes,
+                  value: body,
+                ),
+              ),
+        child: SelectableText(
+          body ?? '',
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+      ),
+    );
+  }
+}
+
+/// Un campo: su nombre arriba, el valor completo abajo (baja de renglón en vez
+/// de cortarse) y a la derecha sus acciones a la vista.
+class _Field extends StatefulWidget {
+  const _Field({
     required this.label,
     required this.value,
-    required this.isSecret,
-    this.multiline = false,
+    this.secret = false,
     this.mono = false,
-    this.isDoubleEncrypted = false,
+    this.doubleEncrypted = false,
     this.credentialId = '',
+    this.path,
     this.openUrl,
   });
 
-  final IconData icon;
   final String label;
-  final String value;
-  final bool isSecret;
-  final bool multiline;
-  final bool mono;
-  final bool isDoubleEncrypted;
-  final String credentialId;
 
-  /// When set, an "open site" action is shown that launches this URL externally.
+  /// El valor cargado; vacío si el secreto vino redactado (SEC-007).
+  final String value;
+
+  /// Ruta del secreto en el núcleo ([SecretPath]) para pedirlo al revelar.
+  final String? path;
+  final bool secret;
+  final bool mono;
+  final bool doubleEncrypted;
+  final String credentialId;
   final String? openUrl;
 
   @override
-  State<_DetailRow> createState() => _DetailRowState();
+  State<_Field> createState() => _FieldState();
 }
 
-class _DetailRowState extends State<_DetailRow> with WidgetsBindingObserver {
-  // Revealed secrets auto-hide after this window (and immediately on background),
-  // so plaintext never lingers on screen or in RAM.
-  static const _revealHold = Duration(seconds: 30);
+class _FieldState extends State<_Field> with WidgetsBindingObserver {
+  // Un secreto revelado se vuelve a ocultar a los 30 s (y al ir a segundo
+  // plano): el texto en claro no se queda en pantalla ni en RAM.
+  static const _revealHold = 30;
 
   bool _revealed = false;
-  String? _decryptedValue;
+  String? _plain;
   bool _decrypting = false;
-  Timer? _hideTimer;
-  int _secondsLeft = 0;
+  Timer? _timer;
+  int _left = 0;
 
   @override
   void initState() {
@@ -694,146 +481,137 @@ class _DetailRowState extends State<_DetailRow> with WidgetsBindingObserver {
   }
 
   @override
+  void didUpdateWidget(covariant _Field old) {
+    super.didUpdateWidget(old);
+    // El escritorio reusa este estado al cambiar de credencial.
+    if (old.value != widget.value ||
+        old.credentialId != widget.credentialId ||
+        old.path != widget.path) {
+      _hide();
+    }
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _hideTimer?.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Scrub any revealed plaintext the moment the app leaves the foreground.
-    if (state != AppLifecycleState.resumed && _revealed) {
-      _hideNow();
-    }
+    if (state != AppLifecycleState.resumed && _revealed) _hide();
   }
 
-  /// Hides the value and wipes the decrypted plaintext from RAM. Single choke
-  /// point for every hide path (manual toggle, countdown, background).
-  void _hideNow() {
-    _hideTimer?.cancel();
-    _hideTimer = null;
+  /// Único lugar que oculta y borra el texto descifrado.
+  void _hide() {
+    _timer?.cancel();
+    _timer = null;
     if (!mounted) return;
     setState(() {
       _revealed = false;
-      _decryptedValue = null;
-      _secondsLeft = 0;
+      _plain = null;
+      _left = 0;
     });
   }
 
-  void _startHideCountdown() {
-    _hideTimer?.cancel();
-    _secondsLeft = _revealHold.inSeconds;
-    _hideTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) {
-        t.cancel();
-        return;
-      }
-      setState(() => _secondsLeft--);
-      if (_secondsLeft <= 0) _hideNow();
-    });
+  /// SEC-007: el valor guardado (en claro o con doble cifrado). Si vino
+  /// redactado, se pide al núcleo en este momento y no queda en el estado.
+  Future<String?> _stored() async {
+    if (widget.value.isNotEmpty) return widget.value;
+    final path = widget.path;
+    if (path == null) return null;
+    return getIt<ICredentialRepository>().revealSecret(
+      widget.credentialId,
+      path,
+    );
   }
 
-  Future<String?> _getPlainValue(BuildContext context) async {
-    if (!widget.isDoubleEncrypted ||
-        !widget.value.startsWith('double_enc_v1:')) {
-      return widget.value;
-    }
-    if (_decryptedValue != null) {
-      return _decryptedValue;
-    }
-
-    final l10n = AppLocalizations.of(context);
+  /// El valor en claro, ya autorizado: los de doble cifrado piden huella o el
+  /// PIN de la entrada; los demás, la huella o Windows Hello ([reason]).
+  Future<String?> _plainValue(String reason) async {
+    if (widget.doubleEncrypted && _plain != null) return _plain;
+    final l = AppLocalizations.of(context);
     setState(() => _decrypting = true);
     try {
-      final doubleEnvelopeService = getIt<DoubleEnvelopeService>();
-      final bioService = getIt<BiometricAuthService>();
-
-      final savedPin = await doubleEnvelopeService
-          .getPinFromSecureStorage(widget.credentialId);
-      if (savedPin != null) {
-        final auth =
-            await bioService.authenticate(reason: l10n.secretDecryptAuthReason);
-        if (auth) {
-          final plain = await doubleEnvelopeService.decryptField(
-            encryptedValue: widget.value,
-            pin: savedPin,
-          );
-          if (mounted) setState(() => _decryptedValue = plain);
-          return plain;
-        }
+      final stored = await _stored();
+      if (stored == null || stored.isEmpty || !mounted) return null;
+      if (!widget.doubleEncrypted || !stored.startsWith('double_enc_v1:')) {
+        setState(() => _decrypting = false);
+        final ok = await AuthHelper.requireAuth(context, reason: reason);
+        return ok ? stored : null;
       }
-
-      if (!context.mounted) return null;
-      final pin = await _showPinDialog(context);
-      if (pin != null && pin.isNotEmpty) {
-        final plain = await doubleEnvelopeService.decryptField(
-          encryptedValue: widget.value,
-          pin: pin,
+      final envelope = getIt<DoubleEnvelopeService>();
+      final savedPin = await envelope.getPinFromSecureStorage(
+        widget.credentialId,
+      );
+      if (savedPin != null &&
+          await getIt<BiometricAuthService>().authenticate(
+            reason: l.secretDecryptAuthReason,
+          )) {
+        final plain = await envelope.decryptField(
+          encryptedValue: stored,
+          pin: savedPin,
         );
-        if (mounted) setState(() => _decryptedValue = plain);
+        if (mounted) setState(() => _plain = plain);
         return plain;
       }
+      if (!mounted) return null;
+      final pin = await _askPin();
+      if (pin == null || pin.isEmpty) return null;
+      final plain = await envelope.decryptField(
+        encryptedValue: stored,
+        pin: pin,
+      );
+      if (mounted) setState(() => _plain = plain);
+      return plain;
     } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.secretDecryptError('$e')),
-            backgroundColor: context.palette.danger,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.secretDecryptError('$e'))));
       }
+      return null;
     } finally {
       if (mounted) setState(() => _decrypting = false);
     }
-    return null;
   }
 
-  Future<String?> _showPinDialog(BuildContext context) async {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
+  Future<String?> _askPin() {
+    final l = AppLocalizations.of(context);
     final controller = TextEditingController();
     return showDialog<String>(
       context: context,
-      builder: (diagContext) => AlertDialog(
-        backgroundColor: palette.surface,
-        title: Text(l10n.pinDialogTitle,
-            style: TextStyle(color: palette.textPrimary, fontSize: 16)),
+      builder: (dialog) => AlertDialog(
+        title: Text(l.pinDialogTitle),
         content: TextField(
           controller: controller,
           obscureText: true,
           autofocus: true,
           keyboardType: TextInputType.number,
-          style: TextStyle(color: palette.textPrimary),
-          decoration: InputDecoration(labelText: l10n.pinDialogLabel),
+          decoration: InputDecoration(labelText: l.pinDialogLabel),
+          onSubmitted: (v) => Navigator.pop(dialog, v),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(diagContext),
-            child: Text(l10n.commonCancel),
+          PaperButton.quiet(
+            label: l.commonCancel,
+            onPressed: () => Navigator.pop(dialog),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(diagContext, controller.text),
-            child: Text(l10n.commonAccept),
+          PaperButton(
+            label: l.commonAccept,
+            onPressed: () => Navigator.pop(dialog, controller.text),
           ),
         ],
       ),
-    );
+    ).whenComplete(controller.dispose);
   }
 
-  Future<void> _copy(BuildContext context) async {
-    // Double-encrypted fields authenticate inside _getPlainValue (bio + PIN);
-    // gating here too would prompt twice. Plain secrets have no inner gate.
-    if (widget.isSecret && !widget.isDoubleEncrypted) {
-      final auth = await AuthHelper.requireAuth(context);
-      if (!auth) return;
-    }
-    if (!context.mounted) return;
-
-    final plain = await _getPlainValue(context);
-    if (plain == null || !context.mounted) return;
-
+  Future<void> _copy() async {
+    final l = AppLocalizations.of(context);
+    final plain = widget.secret
+        ? await _plainValue(l.vaultCopyAuthReason)
+        : widget.value;
+    if (plain == null || !mounted) return;
     await showClipboardCountdownSnackBar(
       context: context,
       label: widget.label,
@@ -842,209 +620,160 @@ class _DetailRowState extends State<_DetailRow> with WidgetsBindingObserver {
   }
 
   Future<void> _toggleReveal() async {
-    if (_revealed) {
-      _hideNow();
-      return;
+    if (_revealed) return _hide();
+    final plain = await _plainValue(
+      AppLocalizations.of(context).detailRevealAuthReason,
+    );
+    if (plain == null || !mounted) return;
+    setState(() {
+      _plain = plain;
+      _revealed = true;
+      _left = _revealHold;
+    });
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() => _left--);
+      if (_left <= 0) _hide();
+    });
+  }
+
+  Future<void> _open() async {
+    final l = AppLocalizations.of(context);
+    var url = widget.openUrl!.trim();
+    if (!url.contains('://')) url = 'https://$url';
+    final uri = Uri.tryParse(url);
+    var ok = false;
+    if (uri != null) {
+      try {
+        ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (_) {
+        ok = false;
+      }
     }
-    // Revealing a secret requires auth. Non double-encrypted values are returned
-    // in the clear by _getPlainValue, so gate them here; double-encrypted ones
-    // are authed inside _getPlainValue.
-    if (widget.isSecret && !widget.isDoubleEncrypted) {
-      final l10n = AppLocalizations.of(context);
-      final auth = await AuthHelper.requireAuth(
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(
         context,
-        reason: l10n.detailRevealAuthReason,
-      );
-      if (!auth || !mounted) return;
-    }
-    final plain = await _getPlainValue(context);
-    if (plain != null && mounted) {
-      setState(() => _revealed = true);
-      _startHideCountdown();
+      ).showSnackBar(SnackBar(content: Text(l.detailOpenSiteError)));
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      CaptureShield(active: widget.secret && _revealed, child: _build(context));
+
+  Widget _build(BuildContext context) {
     final p = context.palette;
-    final l10n = AppLocalizations.of(context);
-    final hidden = widget.isSecret && !_revealed && !_decrypting;
-    final display = _decrypting
-        ? AppLocalizations.of(context).secretDecrypting
-        : (hidden ? '••••••••••••' : (_decryptedValue ?? widget.value));
+    final t = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
 
-    final valueStyle = TextStyle(
-      color: p.textPrimary,
-      fontSize: 14,
-      height: widget.multiline ? 1.45 : 1.2,
-      fontFamily: (widget.mono || (widget.isSecret && !hidden))
-          ? AppTheme.monoFamily
-          : null,
-      letterSpacing: hidden ? 2 : 0,
-    );
-
-    final labelWidget = Text(
-      widget.label,
-      style: TextStyle(
-        color: p.textMuted,
-        fontSize: 11.5,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.3,
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-
-    final actions = <Widget>[
-      if (widget.openUrl != null)
-        Semantics(
-          button: true,
-          label: l10n.detailOpenSite,
-          child: IconButton(
-            icon: Icon(Icons.open_in_new_rounded, color: p.primary, size: 18),
-            tooltip: l10n.detailOpenSite,
-            onPressed: () => _launchSite(context, widget.openUrl!),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-          ),
-        ),
-      if (widget.isSecret && _revealed && _secondsLeft > 0)
-        Semantics(
-          label: l10n.detailHideCountdown(_secondsLeft),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: p.card,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: p.divider),
-            ),
-            child: Text(
-              '${_secondsLeft}s',
-              style: TextStyle(
-                color: p.textMuted,
-                fontSize: 10.5,
-                fontFamily: AppTheme.monoFamily,
-              ),
-            ),
-          ),
-        ),
-      if (widget.isSecret)
-        Semantics(
-          button: true,
-          label: _revealed ? l10n.detailHideSecret : l10n.detailRevealSecret,
-          child: IconButton(
-            icon: Icon(
-              _revealed
-                  ? Icons.visibility_off_rounded
-                  : Icons.visibility_rounded,
-              color: p.textMuted,
-              size: 18,
-            ),
-            tooltip: _revealed ? l10n.detailHideSecret : l10n.detailRevealSecret,
-            onPressed: _toggleReveal,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-          ),
-        ),
-      Padding(
-        padding: const EdgeInsets.only(left: 4, right: 2),
-        child: Semantics(
-          button: true,
-          label: l10n.detailCopyField(widget.label),
-          child: CopyFeedbackButton(onCopy: () => _copy(context)),
-        ),
-      ),
-    ];
-
-    if (widget.multiline) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(widget.icon, color: p.textMuted, size: 16),
-                const SizedBox(width: 8),
-                Expanded(child: labelWidget),
-                ...actions,
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(display, style: valueStyle),
-          ],
-        ),
+    final Widget value;
+    if (_decrypting) {
+      value = Text(l.secretDecrypting, style: t.bodyLarge);
+    } else if (widget.secret) {
+      value = SecretText(
+        value: _plain ?? widget.value,
+        revealed: _revealed,
+        style: t.bodyLarge,
+      );
+    } else {
+      value = SelectableText(
+        widget.value,
+        style: widget.mono ? AppTheme.mono(t.bodyLarge) : t.bodyLarge,
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.lg,
+        vertical: AppSpace.md,
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(widget.icon, color: p.textMuted, size: 16),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 84,
-            child: labelWidget,
-          ),
-          const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              display,
-              style: valueStyle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.label,
+                  style: t.labelMedium?.copyWith(color: p.inkSoft),
+                ),
+                const SizedBox(height: AppSpace.xs),
+                value,
+                if (_revealed && _left > 0) ...[
+                  const SizedBox(height: AppSpace.xs),
+                  Text(
+                    l.detailHideCountdown(_left),
+                    style: t.bodySmall?.copyWith(color: p.inkFaint),
+                  ),
+                ],
+              ],
             ),
           ),
-          ...actions,
+          if (widget.openUrl != null)
+            IconButton(
+              icon: const Icon(Icons.open_in_new),
+              tooltip: l.detailOpenSite,
+              onPressed: _open,
+            ),
+          if (widget.secret)
+            IconButton(
+              icon: Icon(
+                _revealed
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+              ),
+              tooltip: _revealed ? l.detailHideSecret : l.detailRevealSecret,
+              onPressed: _toggleReveal,
+            ),
+          CopyButton(tooltip: l.detailCopyField(widget.label), onCopy: _copy),
         ],
       ),
     );
   }
 }
 
-/// The live TOTP code — the hero of a TOTP credential's detail.
-class _TotpTile extends StatefulWidget {
-  const _TotpTile({
-    required this.secretId,
-    this.issuer = '',
-    this.account = '',
+/// El código TOTP en vivo, lo primero que se ve. Copiar el código no pide
+/// huella (decisión del dueño, como en la lista); mostrar el QR sí.
+class _TotpCard extends StatefulWidget {
+  const _TotpCard({
+    required this.id,
+    required this.secret,
+    required this.issuer,
+    required this.account,
   });
 
-  final String secretId;
+  final String id;
 
-  /// Used to build the `otpauth://` URI for the QR export.
+  /// Solo para el QR de exportar (vacio si vino redactado: se pide al nucleo
+  /// al abrirlo, SEC-007); el codigo lo calcula el nucleo con [id].
+  final String secret;
   final String issuer;
   final String account;
 
   @override
-  State<_TotpTile> createState() => _TotpTileState();
+  State<_TotpCard> createState() => _TotpCardState();
 }
 
-class _TotpTileState extends State<_TotpTile> {
-  // Internal sentinel for an unparseable secret; rendered as a localized label.
-  static const _kInvalid = '__invalid__';
-
+class _TotpCardState extends State<_TotpCard> {
   late Timer _timer;
-  String _code = '--- ---';
-  double _progress = 1.0;
-  int _remaining = 30;
+  bool _ready = false;
+  String? _code;
+  int _left = 30;
+  int _period = 30;
 
   @override
   void initState() {
     super.initState();
-    _updateCode();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _updateProgress());
+    _tick();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
   @override
-  void didUpdateWidget(covariant _TotpTile old) {
+  void didUpdateWidget(covariant _TotpCard old) {
     super.didUpdateWidget(old);
-    // Desktop reuses this State when the selected credential changes; recompute
-    // so it doesn't keep showing the previous TOTP's code.
-    if (old.secretId != widget.secretId) {
-      _updateCode();
-    }
+    if (old.secret != widget.secret || old.id != widget.id) _tick();
   }
 
   @override
@@ -1053,67 +782,31 @@ class _TotpTileState extends State<_TotpTile> {
     super.dispose();
   }
 
-  void _updateProgress() {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final remaining = 30 - ((now / 1000).round() % 30);
-    if (remaining == 30) {
-      _updateCode();
-    }
+  /// El codigo y lo que le queda los da el nucleo (NUC-8).
+  Future<void> _tick() async {
+    final now = await getIt<VaultStore>().totpNow(widget.id);
+    if (!mounted) return;
     setState(() {
-      _remaining = remaining;
-      _progress = remaining / 30.0;
+      _ready = true;
+      _code = now?.code;
+      if (now != null) {
+        _left = now.secondsLeft;
+        _period = now.period;
+      }
     });
   }
 
-  void _updateCode() {
-    try {
-      final cleanSecret =
-          widget.secretId.replaceAll(RegExp(r'\s|-'), '').toUpperCase();
-      final code = OTP.generateTOTPCodeString(
-        cleanSecret,
-        DateTime.now().millisecondsSinceEpoch,
-        algorithm: Algorithm.SHA1,
-        isGoogle: true,
-      );
-      setState(() {
-        _code = '${code.substring(0, 3)} ${code.substring(3)}';
-      });
-    } catch (_) {
-      setState(() {
-        _code = _kInvalid;
-      });
-    }
-  }
-
-  String get _cleanSecret =>
-      widget.secretId.replaceAll(RegExp(r'\s|-'), '').toUpperCase();
-
-  Future<void> _copy(BuildContext context) async {
-    if (_code == _kInvalid || _code == '--- ---') return;
-
-    final l10n = AppLocalizations.of(context);
-    final auth = await AuthHelper.requireAuth(context);
-    if (!auth) return;
-    if (!context.mounted) return;
-
-    final cleanCode = _code.replaceAll(' ', '');
-    await showClipboardCountdownSnackBar(
-      context: context,
-      label: l10n.totpClipboardLabel,
-      value: cleanCode,
-    );
-  }
-
-  /// Builds the standard `otpauth://totp/...` provisioning URI so another
-  /// authenticator can import this seed by scanning the QR.
-  String _otpauthUri() {
+  /// `otpauth://totp/...` para que otro autenticador importe la semilla.
+  String _otpauthUri(String seed) {
+    // Si el campo ya es el enlace (importado de un CSV), va tal cual: trae su algoritmo, digitos y periodo.
+    final stored = seed.trim();
+    if (stored.toLowerCase().startsWith('otpauth://')) return stored;
     final issuer = widget.issuer.trim();
     final account = widget.account.trim();
-    final labelSource =
-        account.isEmpty ? issuer : '$issuer:$account';
-    final label = Uri.encodeComponent(labelSource.isEmpty ? 'TOTP' : labelSource);
-    final params = <String>[
-      'secret=$_cleanSecret',
+    final source = account.isEmpty ? issuer : '$issuer:$account';
+    final label = Uri.encodeComponent(source.isEmpty ? 'TOTP' : source);
+    final params = [
+      'secret=${stored.replaceAll(RegExp(r'\s|-'), '').toUpperCase()}',
       if (issuer.isNotEmpty) 'issuer=${Uri.encodeComponent(issuer)}',
       'algorithm=SHA1',
       'digits=6',
@@ -1122,72 +815,60 @@ class _TotpTileState extends State<_TotpTile> {
     return 'otpauth://totp/$label?${params.join('&')}';
   }
 
-  /// Shows the seed as a QR — sensitive, so it is gated behind auth and carries
-  /// a privacy warning. The seed is never logged.
-  Future<void> _showQr(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final auth = await AuthHelper.requireAuth(
+  Future<void> _showQr() async {
+    final l = AppLocalizations.of(context);
+    final ok = await AuthHelper.requireAuth(
       context,
-      reason: l10n.detailTotpExportQrAuthReason,
+      reason: l.detailTotpExportQrAuthReason,
     );
-    if (!auth || !context.mounted) return;
-
-    final p = context.palette;
-    final uri = _otpauthUri();
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: p.drawer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.detailTotpExportQrTitle,
-                style: TextStyle(
-                  color: p.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+    if (!ok || !mounted) return;
+    // SEC-007: la semilla se pide al nucleo al abrir y solo vive en la hoja.
+    final seed = widget.secret.isNotEmpty
+        ? widget.secret
+        : await getIt<ICredentialRepository>().revealSecret(
+            widget.id,
+            SecretPath.password,
+          );
+    if (seed == null || seed.isEmpty || !mounted) return;
+    // El QR se lee mejor oscuro sobre claro: va siempre en la hoja del tema
+    // claro, también en oscuro (un token, no un color fijo).
+    const qr = AppPalette.light;
+    final uri = _otpauthUri(seed);
+    await showPaperSheet<void>(
+      context,
+      title: l.detailTotpExportQrTitle,
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpace.lg),
+              decoration: BoxDecoration(
+                color: qr.sheet,
+                borderRadius: AppRadius.cardAll,
               ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white, // QR needs a light background to scan.
-                  borderRadius: BorderRadius.circular(12),
-                ),
+              child: CaptureShield(
+                // SEC-018: el QR lleva la semilla del autenticador.
+                active: true,
                 child: QrImageView(
                   data: uri,
-                  version: QrVersions.auto,
                   size: 220,
-                  backgroundColor: Colors.white,
+                  backgroundColor: qr.sheet,
+                  eyeStyle: QrEyeStyle(
+                    eyeShape: QrEyeShape.square,
+                    color: qr.ink,
+                  ),
+                  dataModuleStyle: QrDataModuleStyle(
+                    dataModuleShape: QrDataModuleShape.square,
+                    color: qr.ink,
+                  ),
                 ),
               ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Icon(Icons.warning_amber_rounded,
-                      color: p.warning, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.detailTotpExportQrWarning,
-                      style: TextStyle(
-                        color: p.textMuted,
-                        fontSize: 12.5,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: AppSpace.lg),
+            Notice(title: l.detailTotpExportQrWarning, tone: SafetyTone.weak),
+          ],
         ),
       ),
     );
@@ -1195,103 +876,85 @@ class _TotpTileState extends State<_TotpTile> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final l10n = AppLocalizations.of(context);
-    final accent = p.typeTotp;
-    final invalid = _code == _kInvalid;
-    final displayCode = invalid ? l10n.totpInvalid : _code;
-
-    return Material(
-      color: accent.withValues(alpha: 0.10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: accent.withValues(alpha: 0.35)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: invalid ? null : () => _copy(context),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 14, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.totpTitle.toUpperCase(),
-                style: TextStyle(
-                  color: accent,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      displayCode,
-                      style: TextStyle(
-                        color: invalid ? p.danger : p.textPrimary,
-                        fontSize: invalid ? 18 : 34,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: invalid ? 0 : 5,
-                        fontFamily: AppTheme.monoFamily,
-                      ),
-                    ),
+    final l = AppLocalizations.of(context);
+    final code = _code;
+    return PaperSection(
+      title: l.totpTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!_ready)
+            const SizedBox.shrink()
+          else if (code == null)
+            Notice(title: l.totpInvalid, tone: SafetyTone.breach)
+          else
+            TotpCode(code: code, secondsLeft: _left, period: _period),
+          if (code != null) ...[
+            const SizedBox(height: AppSpace.lg),
+            Wrap(
+              spacing: AppSpace.sm,
+              runSpacing: AppSpace.sm,
+              children: [
+                PaperButton(
+                  label: l.detailCopyCode,
+                  icon: Icons.content_copy_outlined,
+                  onPressed: () => showClipboardCountdownSnackBar(
+                    context: context,
+                    label: l.totpClipboardLabel,
+                    value: code,
                   ),
-                  if (!invalid) ...[
-                    SizedBox(
-                      width: 34,
-                      height: 34,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SizedBox(
-                            width: 34,
-                            height: 34,
-                            child: CircularProgressIndicator(
-                              value: _progress,
-                              backgroundColor: accent.withValues(alpha: 0.2),
-                              color: accent,
-                              strokeWidth: 3,
-                            ),
-                          ),
-                          Text(
-                            '$_remaining',
-                            style: TextStyle(
-                              color: p.textBody,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: AppTheme.monoFamily,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Semantics(
-                      button: true,
-                      label: l10n.detailTotpExportQr,
-                      child: IconButton(
-                        icon: Icon(Icons.qr_code_2_rounded,
-                            color: accent, size: 20),
-                        tooltip: l10n.detailTotpExportQr,
-                        onPressed: () => _showQr(context),
-                        padding: EdgeInsets.zero,
-                        constraints:
-                            const BoxConstraints(minWidth: 34, minHeight: 34),
-                      ),
-                    ),
-                    CopyFeedbackButton(
-                      onCopy: () => _copy(context),
-                      color: accent,
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-        ),
+                ),
+                PaperButton.quiet(
+                  label: l.detailTotpExportQr,
+                  icon: Icons.qr_code_2,
+                  onPressed: _showQr,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Recordatorio de cambio: ámbar si ya venció, neutro si falta.
+class _RotationNotice extends StatelessWidget {
+  const _RotationNotice({required this.credential});
+  final Credential credential;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = credential;
+    final days = switch (c.rotationInterval) {
+      'monthly' => 30,
+      'quarterly' => 90,
+      'semiAnnually' => 180,
+      'custom' => c.customRotationDays ?? 30,
+      _ => 0,
+    };
+    if (days == 0) return const SizedBox.shrink();
+    final interval = switch (c.rotationInterval) {
+      'monthly' => l.rotationMonthly,
+      'quarterly' => l.rotationQuarterly,
+      'semiAnnually' => l.rotationSemiAnnually,
+      _ => l.rotationCustom(days),
+    };
+    final left = c.updatedAt
+        .add(Duration(days: days))
+        .difference(DateTime.now())
+        .inDays;
+    final overdue = left <= 0;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.lg),
+      child: Notice(
+        tone: overdue ? SafetyTone.weak : SafetyTone.neutral,
+        icon: overdue ? null : Icons.schedule_outlined,
+        title: overdue ? l.rotationOverdueTitle : l.rotationReminderTitle,
+        message: overdue
+            ? l.rotationOverdueBody(days)
+            : l.rotationReminderBody(left, interval),
       ),
     );
   }

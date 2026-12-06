@@ -1,274 +1,255 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/extensions/color_extensions.dart';
-import '../../../theme/app_palette.dart';
+import '../../../shared/widgets/kit/kit.dart';
 import '../../credentials/application/credentials_provider.dart';
 import '../application/folders_provider.dart';
 import '../domain/entities/folder.dart';
 
-/// Curated folder colors. These are folder *data* (persisted as hex on the model
-/// and rendered on the tree/cards/picker), not app chrome — so a fixed hex
-/// palette is their right home, not a theme token.
-const List<String> kFolderColors = [
-  '#6C63FF', // indigo (default)
-  '#3B82F6', // blue
-  '#06B6D4', // cyan
-  '#10B981', // emerald
-  '#84CC16', // lime
-  '#F59E0B', // amber
-  '#EF4444', // red
-  '#EC4899', // pink
-  '#8B5CF6', // violet
-  '#64748B', // slate
-];
+/// Los flujos de carpeta en UN lugar (PAN-5): crear, renombrar, administrar y
+/// borrar, con el kit, iguales en el celular y en el escritorio. Las carpetas
+/// van en tinta: en Tinta y papel el único color es el estado de seguridad
+/// (ADR-0013), así que ya no se elige color.
 
-/// Where a deleted folder's subfolders and credentials are moved to.
-enum FolderDeleteChoice { toParent, toVault }
-
-/// Shared folder CRUD flows so mobile ([FolderScreen]/[FolderListView]) and
-/// desktop ([DesktopMainLayout]/[FolderTree]) use ONE implementation of each
-/// dialog and never orphan data on delete.
-
-/// Prompts for a folder name + color and creates it under [parentId]
-/// (`null` = root). Returns the created [Folder], or `null` if cancelled/empty.
+/// Pide el nombre y crea la carpeta bajo [parentId] (`null` = raíz). Devuelve
+/// la carpeta nueva, o `null` si se canceló o quedó vacío.
 Future<Folder?> promptCreateFolder(
   BuildContext context,
   WidgetRef ref, {
   String? parentId,
 }) async {
-  final l10n = AppLocalizations.of(context);
-  final result = await _promptFolder(
+  final l = AppLocalizations.of(context);
+  final name = await promptFolderName(
     context,
-    title: parentId == null ? l10n.folderDialogTitle : l10n.folderNewSubfolder,
-    confirmLabel: l10n.commonCreate,
-    initialColor: kFolderColors.first,
+    title: parentId == null ? l.folderNew : l.folderNewSubfolder,
+    confirmLabel: l.commonCreate,
   );
-  if (result == null || result.name.isEmpty) return null;
-  return ref.read(foldersNotifierProvider.notifier).createFolder(
-        name: result.name,
-        parentId: parentId,
-        colorHex: result.colorHex,
-      );
+  if (name == null) return null;
+  return ref
+      .read(foldersNotifierProvider.notifier)
+      .createFolder(name: name, parentId: parentId);
 }
 
-/// Opens the folder editor (name + color) pre-filled from [folder] and saves the
-/// changes. Kept named "rename" for its call sites, but now edits the color too.
+/// Pide el nombre nuevo de [folder] y lo guarda.
 Future<void> promptRenameFolder(
   BuildContext context,
   WidgetRef ref,
   Folder folder,
 ) async {
-  final l10n = AppLocalizations.of(context);
-  final result = await _promptFolder(
+  final l = AppLocalizations.of(context);
+  final name = await promptFolderName(
     context,
-    title: l10n.folderEditTitle,
-    confirmLabel: l10n.commonSave,
-    initialName: folder.name,
-    initialColor: folder.colorHex,
+    title: l.folderRenameTitle,
+    confirmLabel: l.commonSave,
+    initial: folder.name,
   );
-  if (result != null && result.name.isNotEmpty) {
-    await ref.read(foldersNotifierProvider.notifier).updateFolder(
-          folder.copyWith(name: result.name, colorHex: result.colorHex),
-        );
-  }
+  if (name == null || name == folder.name) return;
+  await ref
+      .read(foldersNotifierProvider.notifier)
+      .updateFolder(folder.copyWith(name: name));
 }
 
-/// Confirms and deletes [folder], re-parenting its subfolders and reassigning
-/// its credentials (never deleting them) to the destination the user picks:
-/// the parent folder or the vault root. Runs [onDeleted] after a successful
-/// delete (e.g. to pop the route or clear the desktop selection).
+/// La hoja de una carpeta, con todo a la vista: renombrar, crear subcarpeta,
+/// favorita y borrar (lo último, en rojo). [onDeleted] corre si se borró.
+Future<void> showFolderManageSheet(
+  BuildContext context,
+  WidgetRef ref,
+  Folder folder, {
+  VoidCallback? onDeleted,
+}) {
+  final l = AppLocalizations.of(context);
+  return showPaperActions(
+    context,
+    title: folder.name,
+    actions: [
+      SheetAction(
+        label: l.folderRename,
+        icon: Icons.edit_outlined,
+        onSelected: () => promptRenameFolder(context, ref, folder),
+      ),
+      SheetAction(
+        label: l.folderNewSubfolder,
+        icon: Icons.create_new_folder_outlined,
+        onSelected: () => promptCreateFolder(context, ref, parentId: folder.id),
+      ),
+      SheetAction(
+        label: folder.isFavorite ? l.detailRemoveFavorite : l.detailAddFavorite,
+        icon: folder.isFavorite ? Icons.star : Icons.star_border,
+        onSelected: () => ref
+            .read(foldersNotifierProvider.notifier)
+            .toggleFavorite(folder.id),
+      ),
+      SheetAction(
+        label: l.folderDeleteTitle,
+        icon: Icons.delete_outline,
+        detail: l.folderDeleteKeepsItems,
+        destructive: true,
+        onSelected: () =>
+            confirmDeleteFolder(context, ref, folder, onDeleted: onDeleted),
+      ),
+    ],
+  );
+}
+
+/// Borra [folder] sin borrar nada de adentro: se elige a dónde pasan sus
+/// subcarpetas y credenciales (la carpeta de arriba o la bóveda). Corre
+/// [onDeleted] tras borrar.
 Future<void> confirmDeleteFolder(
   BuildContext context,
   WidgetRef ref,
   Folder folder, {
   VoidCallback? onDeleted,
 }) async {
-  final palette = context.palette;
-  final l10n = AppLocalizations.of(context);
-  final hasParent = folder.parentId != null;
-  // Captured up front so the confirmation still shows after [onDeleted] pops the
-  // folder route (its own context would be unmounted by then).
-  final messenger = ScaffoldMessenger.of(context);
+  final l = AppLocalizations.of(context);
+  final folders = ref.read(foldersNotifierProvider).value ?? const <Folder>[];
+  final parent = folder.parentId == null
+      ? null
+      : folders.where((f) => f.id == folder.parentId).firstOrNull;
+  // Se toma antes: si [onDeleted] cierra la pantalla, el aviso igual sale.
+  final messenger = ScaffoldMessenger.maybeOf(context);
 
-  final choice = await showDialog<FolderDeleteChoice>(
-    context: context,
-    builder: (_) => AlertDialog(
-      backgroundColor: palette.drawer,
-      title: Text(l10n.folderDeleteTitle,
-          style: TextStyle(color: palette.textPrimary)),
-      content: Text(l10n.folderDeleteKeepBody(folder.name),
-          style: TextStyle(color: palette.textMuted)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.commonCancel),
+  String? destination;
+  var chosen = false;
+  await showPaperActions(
+    context,
+    title: l.folderDeleteTitle,
+    message: l.folderDeleteKeepBody(folder.name),
+    actions: [
+      if (parent != null)
+        SheetAction(
+          label: l.folderDeleteMoveTo(parent.name),
+          icon: Icons.drive_file_move_outline,
+          destructive: true,
+          onSelected: () {
+            chosen = true;
+            destination = parent.id;
+          },
         ),
-        if (hasParent)
-          TextButton(
-            onPressed: () =>
-                Navigator.pop(context, FolderDeleteChoice.toParent),
-            child: Text(l10n.folderDeleteMoveToParent),
-          ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, FolderDeleteChoice.toVault),
-          child: Text(
-            hasParent ? l10n.folderDeleteMoveToVault : l10n.commonDelete,
-            style: TextStyle(color: palette.danger),
-          ),
-        ),
-      ],
-    ),
+      SheetAction(
+        label: l.folderDeleteMoveToVault,
+        icon: Icons.inventory_2_outlined,
+        destructive: true,
+        onSelected: () => chosen = true,
+      ),
+    ],
   );
-  if (choice == null) return;
+  if (!chosen) return;
 
-  final destination =
-      choice == FolderDeleteChoice.toParent ? folder.parentId : null;
-
-  // Reassign credentials FIRST (plain-column move, bumps updatedAt so it syncs),
-  // then re-parent subfolders and drop the folder row.
+  // Primero las credenciales (cambio de columna, sube updatedAt para el sync),
+  // luego las subcarpetas y la fila de la carpeta.
   await ref
       .read(credentialsNotifierProvider.notifier)
       .reassignFolder(folder.id, destination);
   await ref
       .read(foldersNotifierProvider.notifier)
       .deleteFolder(folder.id, reparentSubfoldersTo: destination);
-
   onDeleted?.call();
-  messenger.showSnackBar(SnackBar(
-    content: Text(l10n.folderDeleted),
-    backgroundColor: palette.success,
-  ));
+  messenger?.showSnackBar(SnackBar(content: Text(l.folderDeleted)));
 }
 
-Future<({String name, String colorHex})?> _promptFolder(
+/// Diálogo de un solo campo para el nombre de una carpeta. Devuelve el nombre
+/// sin espacios a los lados, o `null` si se canceló o quedó vacío.
+Future<String?> promptFolderName(
   BuildContext context, {
   required String title,
   required String confirmLabel,
-  String initialName = '',
-  String initialColor = '#6C63FF',
-}) {
-  return showDialog<({String name, String colorHex})>(
+  String initial = '',
+}) async {
+  final name = await showDialog<String>(
     context: context,
-    builder: (_) => _FolderEditorDialog(
+    animationStyle: AppMotion.style(context),
+    builder: (_) => _FolderNameDialog(
       title: title,
       confirmLabel: confirmLabel,
-      initialName: initialName,
-      initialColor: initialColor,
+      initial: initial,
     ),
   );
+  final trimmed = name?.trim();
+  return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
-/// Name + color editor shared by folder create and edit.
-class _FolderEditorDialog extends StatefulWidget {
-  const _FolderEditorDialog({
+class _FolderNameDialog extends StatefulWidget {
+  const _FolderNameDialog({
     required this.title,
     required this.confirmLabel,
-    required this.initialName,
-    required this.initialColor,
+    required this.initial,
   });
 
   final String title;
   final String confirmLabel;
-  final String initialName;
-  final String initialColor;
+  final String initial;
 
   @override
-  State<_FolderEditorDialog> createState() => _FolderEditorDialogState();
+  State<_FolderNameDialog> createState() => _FolderNameDialogState();
 }
 
-class _FolderEditorDialogState extends State<_FolderEditorDialog> {
-  late final TextEditingController _ctrl =
-      TextEditingController(text: widget.initialName);
-  late String _color = widget.initialColor;
+class _FolderNameDialogState extends State<_FolderNameDialog> {
+  late final TextEditingController _name = TextEditingController(
+    text: widget.initial,
+  );
 
   @override
   void dispose() {
-    _ctrl.dispose();
+    _name.dispose();
     super.dispose();
   }
 
-  void _submit() =>
-      Navigator.pop(context, (name: _ctrl.text.trim(), colorHex: _color));
+  void _submit() {
+    if (_name.text.trim().isNotEmpty) Navigator.of(context).pop(_name.text);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
-    // Keep a non-preset current color selectable too.
-    final colors =
-        kFolderColors.contains(_color) ? kFolderColors : [_color, ...kFolderColors];
-
-    return AlertDialog(
-      backgroundColor: palette.drawer,
-      title: Text(widget.title, style: TextStyle(color: palette.textPrimary)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            controller: _ctrl,
-            autofocus: true,
-            style: TextStyle(color: palette.textPrimary),
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              labelText: l10n.folderNameLabel,
-              hintText: l10n.folderNameHint,
-            ),
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    return Dialog(
+      insetPadding: const EdgeInsets.all(AppSpace.lg),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpace.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(widget.title, style: t.titleLarge),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              TextField(
+                controller: _name,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  labelText: l.folderNameLabel,
+                  hintText: l.folderNameHint,
+                ),
+              ),
+              const SizedBox(height: AppSpace.xl),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _name,
+                builder: (context, value, _) => Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: AppSpace.sm,
+                  runSpacing: AppSpace.sm,
+                  children: [
+                    PaperButton.quiet(
+                      label: l.commonCancel,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    PaperButton(
+                      label: widget.confirmLabel,
+                      onPressed: value.text.trim().isEmpty ? null : _submit,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
-          Text(
-            l10n.folderColorTitle.toUpperCase(),
-            style: TextStyle(
-              color: palette.textMuted,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [for (final hex in colors) _swatch(hex, palette)],
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.commonCancel),
-        ),
-        TextButton(onPressed: _submit, child: Text(widget.confirmLabel)),
-      ],
-    );
-  }
-
-  Widget _swatch(String hex, AppPalette palette) {
-    final selected = _color == hex;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: GestureDetector(
-        key: ValueKey('folder-color-$hex'),
-        onTap: () => setState(() => _color = hex),
-        child: Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: hex.toColor(),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: selected ? palette.textPrimary : palette.divider,
-              width: selected ? 2.5 : 1,
-            ),
-          ),
-          // White check reads on any swatch color (justified Colors.white use).
-          child: selected
-              ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
-              : null,
         ),
       ),
     );

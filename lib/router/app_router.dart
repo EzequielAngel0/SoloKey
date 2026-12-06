@@ -2,49 +2,52 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../app/di/injection.dart';
+import '../core/infrastructure/vault/vault_store.dart';
 import '../core/services/notification_navigation.dart';
 import '../features/credentials/presentation/credential_detail_screen.dart';
 import '../features/credentials/presentation/credential_form_screen.dart';
 import '../features/credentials/presentation/home_screen.dart';
 import '../features/credentials/presentation/password_history_screen.dart';
-import '../features/credentials/presentation/security_audit_screen.dart';
 import '../features/autofill/presentation/autofill_onboarding_screen.dart';
 import '../features/autofill/presentation/quick_fill_screen.dart';
-import '../features/passkeys/presentation/passkeys_screen.dart';
-import '../features/vault_transfer/presentation/transfer_screen.dart';
+import '../features/vault_transfer/presentation/backup_flow_screen.dart';
+import '../features/vault_transfer/presentation/import_flow_screen.dart';
 import '../features/secure_files/presentation/secure_files_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/vault_access/application/recovery_practice.dart';
 import '../features/vault_access/application/vault_state_provider.dart';
+import '../features/vault_access/presentation/recovery_practice_screen.dart';
 import '../features/vault_access/presentation/recovery_screen.dart';
+import '../features/vault_access/presentation/recovery_update_screen.dart';
 import '../features/vault_access/presentation/setup_screen.dart';
 import '../features/vault_access/presentation/splash_screen.dart';
 import '../features/vault_access/presentation/unlock_screen.dart';
 import '../features/credentials/presentation/qr_scanner_screen.dart';
-import '../features/folders/presentation/folder_screen.dart';
-import '../features/sync/presentation/pairing_screen.dart';
+import '../features/sync/presentation/sync_screen.dart';
 
 // ── Route constants ───────────────────────────────────────────────────────────
 
 abstract final class AppRoutes {
-  static const splash           = '/';
-  static const setup            = '/setup';
-  static const unlock           = '/unlock';
-  static const recovery         = '/recovery';
-  static const home             = '/home';
+  static const splash = '/';
+  static const setup = '/setup';
+  static const unlock = '/unlock';
+  static const recovery = '/recovery';
+  static const recoveryUpdate = '/recovery-update';
+  static const recoveryPractice = '/recovery-practice';
+  static const home = '/home';
   static const credentialDetail = '/credentials/:id';
-  static const passwordHistory  = '/credentials/:id/history';
-  static const credentialEdit   = '/credentials/:id/edit';
+  static const passwordHistory = '/credentials/:id/history';
+  static const credentialEdit = '/credentials/:id/edit';
   static const credentialCreate = '/credentials/create';
-  static const folderDetail     = '/folders/:id';
-  static const settings         = '/settings';
-  static const securityAudit      = '/security-audit';
-  static const qrScanner           = '/qr-scanner';
-  static const transfer            = '/transfer';
-  static const secureFiles         = '/secure-files';
-  static const autofillOnboarding  = '/autofill-onboarding';
-  static const quickFill           = '/quick-fill';
-  static const passkeys            = '/passkeys';
-  static const sync                = '/sync';
+  static const settings = '/settings';
+  static const qrScanner = '/qr-scanner';
+  static const backup = '/backup';
+  static const importData = '/import';
+  static const secureFiles = '/secure-files';
+  static const autofillOnboarding = '/autofill-onboarding';
+  static const quickFill = '/quick-fill';
+  static const sync = '/sync';
 }
 
 // ── RouterNotifier ────────────────────────────────────────────────────────────
@@ -53,10 +56,7 @@ abstract final class AppRoutes {
 
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(this._ref) {
-    _ref.listen<VaultState>(
-      vaultNotifierProvider,
-      (_, _) => notifyListeners(),
-    );
+    _ref.listen<VaultState>(vaultNotifierProvider, (_, _) => notifyListeners());
   }
 
   final Ref _ref;
@@ -80,24 +80,50 @@ class _RouterNotifier extends ChangeNotifier {
 
     final loc = routerState.matchedLocation;
 
-    final onProtected = loc.startsWith('/home') ||
+    final onProtected =
+        loc.startsWith('/home') ||
         loc.startsWith('/credentials') ||
         loc.startsWith('/password') ||
         loc.startsWith('/settings') ||
-        loc.startsWith('/security-audit') ||
         loc.startsWith('/qr-scanner') ||
-        loc.startsWith('/transfer') ||
+        loc.startsWith('/backup') ||
+        loc.startsWith('/import') ||
         loc.startsWith('/secure-files') ||
         loc.startsWith('/autofill-onboarding') ||
         loc.startsWith('/quick-fill') ||
-        loc.startsWith('/sync');
+        loc.startsWith('/sync') ||
+        loc == AppRoutes.recoveryUpdate ||
+        loc == AppRoutes.recoveryPractice;
 
     // Redirect to unlock if trying to access protected routes while locked
     if (onProtected && !isUnlocked) return AppRoutes.unlock;
 
+    // Tras migrar una v1 con código de recuperación, nada se abre hasta guardar
+    // el nuevo (ni atajos ni notificaciones).
+    if (isUnlocked) {
+      final pending = getIt.isRegistered<VaultStore>() &&
+          getIt<VaultStore>().recoveryUpdatePending;
+      if (pending) {
+        return loc == AppRoutes.recoveryUpdate ? null : AppRoutes.recoveryUpdate;
+      }
+      if (loc == AppRoutes.recoveryUpdate) return AppRoutes.home;
+    }
+
+    // PAN-14: cada tres meses, al entrar a la bóveda, practicar el código de
+    // recuperación. Solo al ir a la bóveda: atajos, autocompletar y avisos
+    // siguen directo.
+    final practiceDue = isUnlocked &&
+        getIt.isRegistered<RecoveryPractice>() &&
+        getIt<RecoveryPractice>().due;
+    if (practiceDue &&
+        (loc == AppRoutes.unlock ||
+            loc == AppRoutes.splash ||
+            loc == AppRoutes.home)) {
+      return AppRoutes.recoveryPractice;
+    }
+
     // If already unlocked and still on unlock/splash, go home
-    if (isUnlocked &&
-        (loc == AppRoutes.unlock || loc == AppRoutes.splash)) {
+    if (isUnlocked && (loc == AppRoutes.unlock || loc == AppRoutes.splash)) {
       return AppRoutes.home;
     }
 
@@ -117,69 +143,56 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: notifier,
     redirect: notifier.redirect,
     routes: [
-      GoRoute(
-        path: AppRoutes.splash,
-        builder: (_, _) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.setup,
-        builder: (_, _) => const SetupScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.unlock,
-        builder: (_, _) => const UnlockScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (_, _) => const HomeScreen(),
-      ),
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: AppRoutes.setup, builder: (_, _) => const SetupScreen()),
+      GoRoute(path: AppRoutes.unlock, builder: (_, _) => const UnlockScreen()),
+      GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
       GoRoute(
         path: AppRoutes.credentialCreate,
         builder: (_, _) => const CredentialFormScreen(),
       ),
       GoRoute(
         path: AppRoutes.credentialDetail,
-        builder: (context, state) => CredentialDetailScreen(
-          credentialId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            CredentialDetailScreen(credentialId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.passwordHistory,
-        builder: (context, state) => PasswordHistoryScreen(
-          credentialId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            PasswordHistoryScreen(credentialId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.credentialEdit,
-        builder: (_, state) => CredentialFormScreen(
-          existingId: state.pathParameters['id'],
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.folderDetail,
-        builder: (context, state) => FolderScreen(
-          folderId: state.pathParameters['id']!,
-        ),
+        builder: (_, state) =>
+            CredentialFormScreen(existingId: state.pathParameters['id']),
       ),
       GoRoute(
         path: AppRoutes.settings,
         builder: (_, _) => const SettingsScreen(),
       ),
       GoRoute(
-        path: AppRoutes.securityAudit,
-        builder: (_, _) => const SecurityAuditScreen(),
-      ),
-      GoRoute(
         path: AppRoutes.recovery,
         builder: (_, _) => const RecoveryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.recoveryUpdate,
+        builder: (_, _) => const RecoveryUpdateScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.recoveryPractice,
+        builder: (_, _) => const RecoveryPracticeScreen(),
       ),
       GoRoute(
         path: AppRoutes.qrScanner,
         builder: (_, _) => const QrScannerScreen(),
       ),
       GoRoute(
-        path: AppRoutes.transfer,
-        builder: (_, _) => const TransferScreen(),
+        path: AppRoutes.backup,
+        builder: (_, _) => const BackupFlowScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.importData,
+        builder: (_, _) => const ImportFlowScreen(),
       ),
       GoRoute(
         path: AppRoutes.secureFiles,
@@ -193,14 +206,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.quickFill,
         builder: (_, _) => const QuickFillScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.passkeys,
-        builder: (_, _) => const PasskeysScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.sync,
-        builder: (_, _) => const PairingScreen(),
-      ),
+      GoRoute(path: AppRoutes.sync, builder: (_, _) => const SyncScreen()),
     ],
   );
 

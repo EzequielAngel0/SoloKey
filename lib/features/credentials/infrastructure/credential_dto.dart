@@ -1,13 +1,11 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
-import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../core/infrastructure/database/app_database.dart';
 import '../domain/entities/credential.dart';
 
-/// Sensitive fields serialised to JSON before encryption.
-/// Only this payload gets AES-256-GCM encrypted.
+/// Campos sensibles de una credencial (los mismos nombres que el payload cifrado de la v1).
 class CredentialSensitivePayload {
   const CredentialSensitivePayload({
     this.username,
@@ -43,13 +41,15 @@ class CredentialSensitivePayload {
         password: json['password'] as String?,
         website: json['website'] as String?,
         notes: json['notes'] as String?,
-        customFields: (json['customFields'] as List<dynamic>)
+        customFields: ((json['customFields'] as List<dynamic>?) ?? const [])
             .cast<Map<String, dynamic>>(),
         passkeyMetadata: json['passkeyMetadata'] != null
-            ? PasskeyMetadata.fromJson(json['passkeyMetadata'] as Map<String, dynamic>)
+            ? PasskeyMetadata.fromJson(
+                json['passkeyMetadata'] as Map<String, dynamic>)
             : null,
         sshKeyMetadata: json['sshKeyMetadata'] != null
-            ? SshKeyMetadata.fromJson(json['sshKeyMetadata'] as Map<String, dynamic>)
+            ? SshKeyMetadata.fromJson(
+                json['sshKeyMetadata'] as Map<String, dynamic>)
             : null,
       );
 
@@ -61,67 +61,106 @@ class CredentialSensitivePayload {
       );
 }
 
-/// Maps between [Credential] domain entity and [CredentialEntriesCompanion] (Drift).
+/// [Credential] <-> registro `credential` de la boveda v2: un solo objeto JSON con el payload y los metadatos, con
+/// las claves que deja la migracion de la v1 (`migrate_v1.rs`). El nucleo lo cifra entero.
+///
+/// Registro redactado (SEC-007): los secretos llegan `null` y sus rutas en `_secrets` (de ahi
+/// [Credential.redactedSecrets]). Al escribirlo, cada ruta que siga vacia va `null` y anotada, y el nucleo pone el
+/// valor guardado.
 abstract final class CredentialDto {
-  static CredentialEntriesCompanion toCompanion({
-    required Credential credential,
-    required Uint8List encryptedPayload,
-  }) =>
-      CredentialEntriesCompanion(
-        id: Value(credential.id),
-        title: Value(credential.title),
-        type: Value(credential.type.name),
-        categoryId: Value(credential.categoryId),
-        isFavorite: Value(credential.isFavorite),
-        isDoubleEncrypted: Value(credential.isDoubleEncrypted),
-        isHidden: Value(credential.isHidden),
-        sortOrder: Value(credential.sortOrder),
-        encryptedPayload: Value(encryptedPayload),
-        createdAt: Value(credential.createdAt.millisecondsSinceEpoch),
-        updatedAt: Value(credential.updatedAt.millisecondsSinceEpoch),
-        rotationInterval: Value(credential.rotationInterval),
-        customRotationDays: Value(credential.customRotationDays),
-        lastRotationPromptedAt: Value(
-          credential.lastRotationPromptedAt?.millisecondsSinceEpoch,
-        ),
-      );
+  static const _marker = '_secrets';
 
-  static Credential fromEntry({
-    required CredentialEntry entry,
-    required CredentialSensitivePayload payload,
-  }) =>
-      Credential(
-        id: entry.id,
-        type: CredentialType.values.byName(entry.type),
-        title: entry.title,
-        username: payload.username,
-        password: payload.password,
-        website: payload.website,
-        notes: payload.notes,
-        customFields: payload.customFields
-            .map(
-              (f) => CustomField(
-                label: f['label'] as String,
-                value: f['value'] as String,
-                isSecret: f['isSecret'] as bool? ?? false,
-              ),
-            )
-            .toList(),
-        categoryId: entry.categoryId,
-        isFavorite: entry.isFavorite,
-        isDoubleEncrypted: entry.isDoubleEncrypted,
-        isHidden: entry.isHidden,
-        sortOrder: entry.sortOrder,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(entry.createdAt),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(entry.updatedAt),
-        passkeyMetadata: payload.passkeyMetadata,
-        sshKeyMetadata: payload.sshKeyMetadata,
-        rotationInterval: entry.rotationInterval,
-        customRotationDays: entry.customRotationDays,
-        lastRotationPromptedAt: entry.lastRotationPromptedAt != null
-            ? DateTime.fromMillisecondsSinceEpoch(entry.lastRotationPromptedAt!)
-            : null,
-      );
+  static Map<String, dynamic> toRecord(Credential c) {
+    final m = _toRecord(c);
+    final keep = [
+      for (final p in c.redactedSecrets)
+        if (c.loadedSecret(p)?.isNotEmpty != true) p,
+    ];
+    if (keep.isEmpty) return m;
+    for (final p in keep) {
+      _clear(m, p);
+    }
+    return {...m, _marker: keep};
+  }
+
+  /// Pone en `null` el valor de [path] (ver `SecretPath`).
+  static void _clear(Map<String, dynamic> m, String path) {
+    final dot = path.indexOf('.');
+    if (dot < 0) {
+      m[path] = null;
+      return;
+    }
+    final head = path.substring(0, dot), tail = path.substring(dot + 1);
+    if (head == 'customFields') {
+      final fields = m['customFields'] as List;
+      final i = int.parse(tail);
+      if (i < fields.length) (fields[i] as Map<String, dynamic>)['value'] = null;
+    } else if (m[head] is Map<String, dynamic>) {
+      (m[head] as Map<String, dynamic>)[tail] = null;
+    }
+  }
+
+  static Map<String, dynamic> _toRecord(Credential c) => {
+        ...toPayload(c).toJson(),
+        'id': c.id,
+        'type': c.type.name,
+        'title': c.title,
+        'categoryId': c.categoryId,
+        'folderId': c.folderId,
+        'isFavorite': c.isFavorite,
+        'isDoubleEncrypted': c.isDoubleEncrypted,
+        'isHidden': c.isHidden,
+        'sortOrder': c.sortOrder,
+        'createdAt': c.createdAt.millisecondsSinceEpoch,
+        'updatedAt': c.updatedAt.millisecondsSinceEpoch,
+        'rotationInterval': c.rotationInterval,
+        'customRotationDays': c.customRotationDays,
+        'lastRotationPromptedAt': c.lastRotationPromptedAt?.millisecondsSinceEpoch,
+      };
+
+  static Credential fromRecord(Map<String, dynamic> m) {
+    final ssh = m['sshKeyMetadata'];
+    if (ssh is Map<String, dynamic> && ssh['privateKey'] == null) {
+      m = {...m, 'sshKeyMetadata': {...ssh, 'privateKey': ''}};
+    }
+    final payload = CredentialSensitivePayload.fromJson(m);
+    DateTime? date(String k) => m[k] == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch((m[k] as num).toInt());
+    return Credential(
+      id: m['id'] as String,
+      type: CredentialType.values.byName(m['type'] as String),
+      title: m['title'] as String? ?? '',
+      username: payload.username,
+      password: payload.password,
+      website: payload.website,
+      notes: payload.notes,
+      customFields: payload.customFields
+          .map(
+            (f) => CustomField(
+              label: f['label'] as String,
+              value: f['value'] as String? ?? '',
+              isSecret: f['isSecret'] as bool? ?? false,
+            ),
+          )
+          .toList(),
+      categoryId: m['categoryId'] as String?,
+      folderId: m['folderId'] as String?,
+      isFavorite: m['isFavorite'] as bool? ?? false,
+      isDoubleEncrypted: m['isDoubleEncrypted'] as bool? ?? false,
+      isHidden: m['isHidden'] as bool? ?? false,
+      sortOrder: (m['sortOrder'] as num?)?.toInt() ?? 0,
+      createdAt: date('createdAt')!,
+      updatedAt: date('updatedAt')!,
+      passkeyMetadata: payload.passkeyMetadata,
+      sshKeyMetadata: payload.sshKeyMetadata,
+      rotationInterval: m['rotationInterval'] as String? ?? 'none',
+      customRotationDays: (m['customRotationDays'] as num?)?.toInt(),
+      lastRotationPromptedAt: date('lastRotationPromptedAt'),
+      redactedSecrets:
+          ((m[_marker] as List<dynamic>?) ?? const []).cast<String>().toSet(),
+    );
+  }
 
   static CredentialSensitivePayload toPayload(Credential c) =>
       CredentialSensitivePayload(
@@ -130,7 +169,7 @@ abstract final class CredentialDto {
         website: c.website,
         notes: c.notes,
         customFields: c.customFields
-            .map((f) => {
+            .map((f) => <String, dynamic>{
                   'label': f.label,
                   'value': f.value,
                   'isSecret': f.isSecret,

@@ -3,14 +3,36 @@
 # Activar una vez con:  git config core.hooksPath .githooks
 # Omite el gate si el commit no toca archivos .dart (docs-only, etc.).
 
+# Guardia de archivos rotos (PLA-25): bytes nulos, UTF-16 y caracteres de control en .dart, .ps1, .sh y .md del stage.
+# Va antes de la salida de abajo: tambien cubre los commits que no tocan .dart.
+if ! sh tool/guardia_archivos.sh; then
+  exit 1
+fi
+
 changed=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.dart$' || true)
 if [ -z "$changed" ]; then
   exit 0
 fi
 
+# Flutter 3.50 calcula su version con git: con el GIT_DIR o GIT_INDEX_FILE del hook mira este repo
+# y guarda "0.0.0-unknown" en su cache, que rompe pub get en todo el equipo (pla-10).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+
 echo "[pre-commit] flutter analyze..."
 if ! flutter analyze; then
   echo "[pre-commit] BLOQUEADO: 'flutter analyze' con issues. Corrige o usa --no-verify si es intencional." >&2
+  exit 1
+fi
+
+echo "[pre-commit] guardia de colores fijos (DIS-8)..."
+if ! dart run tool/guardia_colores.dart; then
+  echo "[pre-commit] BLOQUEADO: color fijo o alias de la v1 nuevo; usa los tokens de context.palette." >&2
+  exit 1
+fi
+
+echo "[pre-commit] guardia de contraste (DIS-14)..."
+if ! dart run tool/guardia_contraste.dart; then
+  echo "[pre-commit] BLOQUEADO: un texto de la paleta baja de AA sobre su fondo; ajusta el tono en lib/theme/app_palette.dart." >&2
   exit 1
 fi
 

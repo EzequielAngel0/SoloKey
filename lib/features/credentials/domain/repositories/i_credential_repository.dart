@@ -1,6 +1,6 @@
-import 'package:password_manager/features/credentials/domain/entities/category.dart';
-import 'package:password_manager/features/credentials/domain/entities/credential.dart';
-import 'package:password_manager/features/credentials/domain/entities/password_history.dart';
+import 'package:solokey/features/credentials/domain/entities/category.dart';
+import 'package:solokey/features/credentials/domain/entities/credential.dart';
+import 'package:solokey/features/credentials/domain/entities/password_history.dart';
 
 abstract interface class ICredentialRepository {
   Future<List<Credential>> getAll();
@@ -12,6 +12,10 @@ abstract interface class ICredentialRepository {
   Future<List<Credential>> getFavorites();
   Future<List<Credential>> search(String query);
   Future<List<PasswordHistory>> getPasswordHistory(String credentialId);
+
+  /// SEC-007: el secreto [path] (`SecretPath`) de la credencial o version del historial [id], al revelar o
+  /// copiar. null si esta vacio.
+  Future<String?> revealSecret(String id, String path);
 
   /// Hides/unhides a credential (archive). Plain-column update, no re-encryption.
   Future<void> setHidden(String id, bool hidden);

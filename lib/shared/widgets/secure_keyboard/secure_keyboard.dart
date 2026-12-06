@@ -1,11 +1,12 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_palette.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/app_tokens.dart';
 
 /// A secure, on-screen keyboard widget for entering sensitive text.
 ///
@@ -72,8 +73,7 @@ enum _Tab { lower, upper, digits, symbols }
 
 // ── State ─────────────────────────────────────────────────────────────────────
 
-class _SecureKeyboardState extends State<SecureKeyboard>
-    with SingleTickerProviderStateMixin {
+class _SecureKeyboardState extends State<SecureKeyboard> {
   // Internal buffer — never exposes a String directly
   final List<String> _buffer = [];
   bool _showInput = false;
@@ -82,35 +82,39 @@ class _SecureKeyboardState extends State<SecureKeyboard>
   // Scrambled layouts per tab — generated once per session
   late final Map<_Tab, List<String>> _layouts;
 
-  late final AnimationController _feedbackController;
-  String? _lastPressedKey;
-
   @override
   void initState() {
     super.initState();
-    _feedbackController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 120),
-    );
     _layouts = _buildLayouts();
   }
 
   @override
   void dispose() {
     // Zero the buffer on dispose — security hygiene
+    _clearBuffer();
+    super.dispose();
+  }
+
+  void _clearBuffer() {
     for (var i = 0; i < _buffer.length; i++) {
       _buffer[i] = '\x00';
     }
     _buffer.clear();
-    _feedbackController.dispose();
-    super.dispose();
   }
 
   /// Shuffles each character group independently.
+  ///
+  /// Test seam: `--dart-define=SECURE_KEYBOARD_ORDERED=1` keeps the keys in
+  /// order so the emulator can be driven by automation. Release builds always
+  /// shuffle, whatever the define says.
   Map<_Tab, List<String>> _buildLayouts() {
+    const orderedFlag = String.fromEnvironment('SECURE_KEYBOARD_ORDERED');
+    const ordered =
+        !kReleaseMode && (orderedFlag == '1' || orderedFlag == 'true');
+
     List<String> shuffle(String src) {
       final chars = src.split('');
-      chars.shuffle(Random.secure());
+      if (!ordered) chars.shuffle(Random.secure());
       return chars;
     }
 
@@ -126,17 +130,11 @@ class _SecureKeyboardState extends State<SecureKeyboard>
 
   void _onKey(String key) {
     if (_buffer.length >= widget.maxLength) return;
-    HapticFeedback.lightImpact();
-    setState(() {
-      _buffer.add(key);
-      _lastPressedKey = key;
-    });
-    _feedbackController.forward(from: 0);
+    setState(() => _buffer.add(key));
   }
 
   void _onDelete() {
     if (_buffer.isEmpty) return;
-    HapticFeedback.lightImpact();
     setState(() {
       _buffer.last = '\x00';
       _buffer.removeLast();
@@ -150,24 +148,27 @@ class _SecureKeyboardState extends State<SecureKeyboard>
   }
 
   // ── Build ──────────────────────────────────────────────────────────────────
+  // Tinta y papel (DIS-7): teclas como hojas con borde fino, la pestaña activa
+  // y Confirmar en tinta con letra de papel. Sin degradados, sin sombra por
+  // tecla y sin animación al pulsar (la onda de Material basta).
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
+    final p = context.palette;
     return Container(
-      color: palette.background,
+      color: p.paper,
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildHandle(),
             _buildInputDisplay(),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             _buildTabBar(),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             _buildActiveTabKeys(),
             _buildBottomRow(),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.sm),
           ],
         ),
       ),
@@ -177,37 +178,44 @@ class _SecureKeyboardState extends State<SecureKeyboard>
   // ── Handle / header ────────────────────────────────────────────────────────
 
   Widget _buildHandle() {
-    final palette = context.palette;
+    final p = context.palette;
+    final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+      padding: const EdgeInsets.fromLTRB(AppSpace.xs, AppSpace.xs, AppSpace.xs, 0),
       child: Row(
         children: [
           if (widget.onCancel != null)
-            GestureDetector(
-              onTap: widget.onCancel,
-              child: Icon(Icons.close, color: palette.textMuted, size: 20),
+            IconButton(
+              onPressed: widget.onCancel,
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              icon: Icon(Icons.close, color: p.inkSoft),
             )
           else
-            const SizedBox(width: 20),
-          const Spacer(),
-          Text(
-            widget.hintText,
-            style: TextStyle(color: palette.textMuted, fontSize: 13),
+            const SizedBox(width: AppSpace.touch),
+          Expanded(
+            child: Text(
+              widget.hintText,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall!.copyWith(color: p.inkSoft),
+            ),
           ),
-          const Spacer(),
           if (widget.mode == SecureKeyboardMode.password)
-            GestureDetector(
-              onTap: () => setState(() => _showInput = !_showInput),
-              child: Icon(
+            IconButton(
+              onPressed: () => setState(() => _showInput = !_showInput),
+              tooltip: _showInput
+                  ? l10n.detailHideSecret
+                  : l10n.detailRevealSecret,
+              icon: Icon(
                 _showInput
-                    ? Icons.visibility_off_rounded
-                    : Icons.visibility_rounded,
-                color: palette.textMuted,
-                size: 20,
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                color: p.inkSoft,
               ),
             )
           else
-            const SizedBox(width: 20),
+            const SizedBox(width: AppSpace.touch),
         ],
       ),
     );
@@ -216,7 +224,8 @@ class _SecureKeyboardState extends State<SecureKeyboard>
   // ── Input display ──────────────────────────────────────────────────────────
 
   Widget _buildInputDisplay() {
-    final palette = context.palette;
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
     final text = _buffer.map((c) {
       if (widget.mode == SecureKeyboardMode.password && !_showInput) {
         return '●';
@@ -225,15 +234,20 @@ class _SecureKeyboardState extends State<SecureKeyboard>
     }).join();
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpace.lg,
+        vertical: AppSpace.xs,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.lg,
+        vertical: AppSpace.md,
+      ),
       decoration: BoxDecoration(
-        color: palette.card,
-        borderRadius: BorderRadius.circular(12),
+        color: p.inset,
+        borderRadius: AppRadius.controlAll,
         border: Border.all(
-          color: _buffer.isEmpty
-              ? palette.divider
-              : palette.accent.withValues(alpha: 0.6),
+          color: _buffer.isEmpty ? p.ruleStrong : p.focus,
+          width: _buffer.isEmpty ? AppDepth.hairline : AppDepth.focusRing,
         ),
       ),
       child: Row(
@@ -242,25 +256,23 @@ class _SecureKeyboardState extends State<SecureKeyboard>
             child: _buffer.isEmpty
                 ? Text(
                     widget.hintText,
-                    style: TextStyle(
-                      color: palette.textDisabled,
-                      fontSize: 15,
-                    ),
+                    style: t.bodyLarge!.copyWith(color: p.inkGhost),
                   )
                 : Text(
                     text,
-                    style: TextStyle(
-                      color: palette.textPrimary,
-                      fontSize: 18,
+                    style: t.titleMedium!.copyWith(
+                      color: p.ink,
                       letterSpacing: 2,
+                      fontFamily: AppTheme.monoFamily,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
           ),
+          const SizedBox(width: AppSpace.sm),
           Text(
             '${_buffer.length}/${widget.maxLength}',
-            style: TextStyle(color: palette.textDisabled, fontSize: 11),
+            style: t.labelSmall!.copyWith(color: p.inkFaint),
           ),
         ],
       ),
@@ -277,35 +289,29 @@ class _SecureKeyboardState extends State<SecureKeyboard>
   };
 
   Widget _buildTabBar() {
-    final palette = context.palette;
+    final p = context.palette;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm),
       child: Row(
         children: _Tab.values.map((tab) {
-          final isActive = tab == _activeTab;
+          final active = tab == _activeTab;
           return Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() => _activeTab = tab),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  color: isActive ? palette.accent : palette.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: isActive ? palette.accent : palette.divider,
-                    width: 0.8,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  _tabLabels[tab]!,
-                  style: TextStyle(
-                    color: isActive ? palette.textPrimary : palette.textMuted,
-                    fontSize: 13,
-                    fontWeight:
-                        isActive ? FontWeight.bold : FontWeight.normal,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Semantics(
+                selected: active,
+                button: true,
+                child: _Key(
+                  height: 40,
+                  fill: active ? p.ink : p.sheet,
+                  border: active ? p.ink : p.ruleStrong,
+                  onTap: () => setState(() => _activeTab = tab),
+                  child: Text(
+                    _tabLabels[tab]!,
+                    style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                      color: active ? p.onInk : p.inkSoft,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w400,
+                    ),
                   ),
                 ),
               ),
@@ -335,7 +341,7 @@ class _SecureKeyboardState extends State<SecureKeyboard>
 
   Widget _buildKeyRow(List<String> chars) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs, vertical: 2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: chars.map(_buildKeyTile).toList(),
@@ -344,44 +350,19 @@ class _SecureKeyboardState extends State<SecureKeyboard>
   }
 
   Widget _buildKeyTile(String char) {
-    final palette = context.palette;
-    final isLastPressed = _lastPressedKey == char;
+    final p = context.palette;
     return Expanded(
-      child: AnimatedBuilder(
-        animation: _feedbackController,
-        builder: (_, child) {
-          final scale =
-              isLastPressed ? 1.0 - (_feedbackController.value * 0.14) : 1.0;
-          return Transform.scale(scale: scale, child: child);
-        },
-        child: GestureDetector(
+      child: Padding(
+        padding: const EdgeInsets.all(2.5),
+        child: _Key(
+          fill: p.sheet,
+          border: p.rule,
           onTap: () => _onKey(char),
-          child: Container(
-            margin: const EdgeInsets.all(2.5),
-            height: 46,
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: palette.divider,
-                width: 0.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: palette.scrim,
-                  blurRadius: 2,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              char,
-              style: TextStyle(
-                color: palette.textPrimary,
-                fontSize: 15,
-                fontFamily: AppTheme.monoFamily,
-              ),
+          child: Text(
+            char,
+            style: Theme.of(context).textTheme.titleMedium!.copyWith(
+              color: p.ink,
+              fontFamily: AppTheme.monoFamily,
             ),
           ),
         ),
@@ -392,31 +373,25 @@ class _SecureKeyboardState extends State<SecureKeyboard>
   // ── Bottom action row ──────────────────────────────────────────────────────
 
   Widget _buildBottomRow() {
-    final palette = context.palette;
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
+    final empty = _buffer.isEmpty;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
+      padding: const EdgeInsets.fromLTRB(AppSpace.xs, AppSpace.xs, AppSpace.xs, 2),
       child: Row(
         children: [
           // Space bar
           Expanded(
             flex: 3,
-            child: GestureDetector(
-              onTap: () => _onKey(' '),
-              child: Container(
-                height: 46,
-                margin: const EdgeInsets.all(2.5),
-                decoration: BoxDecoration(
-                  color: palette.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: palette.divider,
-                    width: 0.5,
-                  ),
-                ),
-                alignment: Alignment.center,
+            child: Padding(
+              padding: const EdgeInsets.all(2.5),
+              child: _Key(
+                fill: p.sheet,
+                border: p.rule,
+                onTap: () => _onKey(' '),
                 child: Text(
                   AppLocalizations.of(context).keyboardSpace,
-                  style: TextStyle(color: palette.textMuted, fontSize: 12),
+                  style: t.labelMedium!.copyWith(color: p.inkSoft),
                 ),
               ),
             ),
@@ -424,33 +399,19 @@ class _SecureKeyboardState extends State<SecureKeyboard>
 
           // Delete (long-press clears all)
           Expanded(
-            child: GestureDetector(
-              onTap: _onDelete,
-              onLongPress: () {
-                HapticFeedback.heavyImpact();
-                setState(() {
-                  for (var i = 0; i < _buffer.length; i++) {
-                    _buffer[i] = '\x00';
-                  }
-                  _buffer.clear();
-                });
-              },
-              child: Container(
-                height: 46,
-                margin: const EdgeInsets.all(2.5),
-                decoration: BoxDecoration(
-                  color: palette.drawer,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: palette.divider,
-                    width: 0.5,
-                  ),
-                ),
-                alignment: Alignment.center,
+            child: Padding(
+              padding: const EdgeInsets.all(2.5),
+              child: _Key(
+                fill: p.inset,
+                border: p.rule,
+                onTap: _onDelete,
+                onLongPress: () => setState(_clearBuffer),
                 child: Icon(
-                  Icons.backspace_rounded,
-                  color: palette.danger,
-                  size: 18,
+                  Icons.backspace_outlined,
+                  color: p.ink,
+                  size: 20,
+                  semanticLabel:
+                      MaterialLocalizations.of(context).deleteButtonTooltip,
                 ),
               ),
             ),
@@ -459,39 +420,68 @@ class _SecureKeyboardState extends State<SecureKeyboard>
           // Confirm
           Expanded(
             flex: 2,
-            child: GestureDetector(
-              onTap: _buffer.isEmpty ? null : _onConfirm,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                height: 46,
-                margin: const EdgeInsets.all(2.5),
-                decoration: BoxDecoration(
-                  gradient: _buffer.isEmpty
-                      ? null
-                      : LinearGradient(
-                          colors: [
-                            palette.accent,
-                            palette.accent.withValues(alpha: 0.7),
-                          ],
-                        ),
-                  color: _buffer.isEmpty ? palette.drawer : null,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                alignment: Alignment.center,
+            child: Padding(
+              padding: const EdgeInsets.all(2.5),
+              child: _Key(
+                fill: empty ? p.rule : p.ink,
+                border: empty ? p.rule : p.ink,
+                onTap: empty ? null : _onConfirm,
                 child: Text(
                   widget.confirmLabel,
-                  style: TextStyle(
-                    color: _buffer.isEmpty
-                        ? palette.textDisabled
-                        : palette.textPrimary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: t.labelLarge!.copyWith(
+                    color: empty ? p.inkGhost : p.onInk,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Una tecla: hoja lisa con borde fino y esquinas de 12. La onda de Material
+/// es la única respuesta al toque (sin vibración, DEC-5).
+class _Key extends StatelessWidget {
+  const _Key({
+    required this.fill,
+    required this.border,
+    required this.onTap,
+    required this.child,
+    this.onLongPress,
+    this.height = 46,
+  });
+
+  final Color fill;
+  final Color border;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final Widget child;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: fill,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.controlAll,
+        side: BorderSide(color: border, width: AppDepth.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: height),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+              child: child,
+            ),
+          ),
+        ),
       ),
     );
   }

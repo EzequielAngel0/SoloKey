@@ -1,9 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:screen_capturer/screen_capturer.dart';
+import 'package:flutter/services.dart';
 
 import 'qr_image_decoder.dart';
 
@@ -41,9 +38,9 @@ class ScreenQrResult {
 typedef ScreenRegionCapturer = Future<Uint8List?> Function();
 
 /// Captures a user-selected region of the desktop screen and decodes any QR
-/// code inside it — the Windows/desktop counterpart to the mobile camera
-/// scanner. The screenshot is transient: it is written to a temp file only long
-/// enough to read its bytes, then deleted; nothing is persisted or logged.
+/// code inside it — the Windows counterpart to the mobile camera scanner. The
+/// clip only lives in memory: it is never written to disk, logged or left on the
+/// clipboard.
 ///
 /// Both the capture step and the decode step are injectable so the pure-Dart
 /// decode pipeline can be unit-tested without a real screen or platform channel.
@@ -55,13 +52,15 @@ class ScreenQrScanner {
   final ScreenRegionCapturer? _capture;
   final QrImageDecoder _decode;
 
-  /// Only desktop platforms have a practical "screen capture" affordance.
-  static bool get isSupported =>
-      Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+  /// Only Windows has the screen-clip channel (the app ships for Android and Windows).
+  static bool get isSupported => Platform.isWindows;
 
   /// Prompts the user to select a screen region, then decodes a QR from it.
   Future<ScreenQrResult> captureAndDecode() async {
-    if (!isSupported) return const ScreenQrResult(ScreenQrStatus.unsupported);
+    // La plataforma solo cuenta para la captura real: con una inyectada (pruebas) se decodifica igual.
+    if (_capture == null && !isSupported) {
+      return const ScreenQrResult(ScreenQrStatus.unsupported);
+    }
 
     final Uint8List? bytes;
     try {
@@ -80,33 +79,32 @@ class ScreenQrScanner {
     return ScreenQrResult(ScreenQrStatus.ok, payload);
   }
 
-  /// Default capture via `screen_capturer`: region mode, no clipboard copy (the
-  /// screenshot may embed a secret), reading bytes from a temp PNG we delete
-  /// immediately afterwards.
+  static const _channel = MethodChannel('solokey/screen_clip');
+
+  /// Default capture on Windows: the system snipping tool (`ms-screenclip`) through the runner's
+  /// `solokey/screen_clip` channel (`windows/runner/screen_clip.cpp`). The runner hands back the
+  /// clip as BMP bytes and empties the clipboard right away (the clip may hold a secret); nothing
+  /// touches the disk. `null` when the user closes the tool without a clip.
   Future<Uint8List?> _captureRegion() async {
-    final dir = await getTemporaryDirectory();
-    final file = File(
-      p.join(dir.path, 'solokey_qr_${DateTime.now().microsecondsSinceEpoch}.png'),
-    );
-    try {
-      final data = await screenCapturer.capture(
-        mode: CaptureMode.region,
-        imagePath: file.path,
-        copyToClipboard: false,
-        silent: true,
-      );
-      if (data == null) return null; // cancelled
-      if (data.imageBytes != null && data.imageBytes!.isNotEmpty) {
-        return data.imageBytes;
+    if (!Platform.isWindows) throw UnsupportedError('screen clip');
+    final seq = await _channel.invokeMethod<int>('begin');
+    // The tool takes a moment to come to the foreground.
+    await Future<void>.delayed(const Duration(seconds: 1));
+    final start = DateTime.now();
+    var seen = false;
+    var closedPolls = 0;
+    while (DateTime.now().difference(start) < const Duration(minutes: 2)) {
+      final r = await _channel.invokeMethod<Object>('poll', seq);
+      if (r is Uint8List) return r;
+      if (r == true) {
+        seen = true;
+        closedPolls = 0;
+      } else if (seen || DateTime.now().difference(start) > const Duration(seconds: 5)) {
+        // Closed: a few more polls let the clipboard catch up before calling it a cancel.
+        if (++closedPolls > 3) return null;
       }
-      if (file.existsSync()) return file.readAsBytesSync();
-      return null;
-    } finally {
-      try {
-        if (file.existsSync()) file.deleteSync();
-      } catch (_) {
-        // Best-effort cleanup; ignore.
-      }
+      await Future<void>.delayed(const Duration(milliseconds: 200));
     }
+    return null;
   }
 }

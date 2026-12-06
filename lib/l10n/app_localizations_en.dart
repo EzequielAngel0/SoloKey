@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -7,6 +9,104 @@ import 'app_localizations.dart';
 /// The translations for English (`en`).
 class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get authDefaultReason => 'Verify your identity to continue';
+
+  @override
+  String get authCancelled => 'Your identity was not verified';
+
+  @override
+  String get vaultFilterTotp => 'Authenticators';
+
+  @override
+  String get vaultFilterPasskeys => 'Passkeys';
+
+  @override
+  String get vaultFilterSsh => 'SSH keys';
+
+  @override
+  String get vaultFilterApiKeys => 'API keys';
+
+  @override
+  String get vaultFilterNotes => 'Notes';
+
+  @override
+  String get vaultFilterHidden => 'Hidden';
+
+  @override
+  String get vaultFilterFolder => 'Folder';
+
+  @override
+  String get vaultFiltersLabel => 'Vault filters';
+
+  @override
+  String vaultSortPill(String order) {
+    return 'Order: $order';
+  }
+
+  @override
+  String get vaultSortManualShort => 'manual';
+
+  @override
+  String get vaultSortTitleShort => 'A-Z';
+
+  @override
+  String get vaultSortRecentShort => 'recent';
+
+  @override
+  String get vaultSortSheetTitle => 'Sort the vault';
+
+  @override
+  String vaultReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to review',
+      one: '1 to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultReviewOpen => 'Open Security';
+
+  @override
+  String get vaultPathLabel => 'Folder path';
+
+  @override
+  String get vaultManageFolder => 'Manage folder';
+
+  @override
+  String get vaultCopyUser => 'Copy username';
+
+  @override
+  String get vaultCopyPassword => 'Copy password';
+
+  @override
+  String get vaultCopyApiKey => 'Copy API key';
+
+  @override
+  String get vaultCopyPublicKey => 'Copy public key';
+
+  @override
+  String get vaultCopyAuthReason => 'Verify it\'s you to copy';
+
+  @override
+  String get vaultEmptyHint =>
+      'Save passwords, codes and keys; everything stays encrypted on this device.';
+
+  @override
+  String get vaultEmptyAdd => 'Add the first one';
+
+  @override
+  String get vaultNoResultsHint => 'Try another search or clear the filters.';
+
+  @override
+  String get vaultClearFilters => 'Clear filters';
+
+  @override
+  String get vaultFolderEmpty => 'Nothing in this folder';
 
   @override
   String get commonCancel => 'Cancel';
@@ -42,7 +142,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formDeleteField => 'Delete field';
 
   @override
-  String get unlockSubtitle => 'Enter your master password';
+  String get unlockSubtitle => 'Your vault is locked';
 
   @override
   String get unlockMasterPasswordHint => 'Master password';
@@ -56,10 +156,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get unlockUseBiometrics => 'Use biometrics';
-
-  @override
-  String get unlockWifiAvailable => 'WiFi unlock available';
+  String get unlockWifiAvailable => 'Approve from your phone';
 
   @override
   String get unlockForgotPassword => 'Forgot your master password?';
@@ -73,7 +170,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get unlockTapToEnter => 'Tap to enter your password';
+  String get unlockLockoutRestarts =>
+      'If you close SoloKey, the wait starts over.';
 
   @override
   String unlockRemoteFailed(String msg) {
@@ -105,13 +203,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlockGenericError => 'Could not unlock the vault.';
 
   @override
+  String get unlockMigrating => 'Updating your vault';
+
+  @override
+  String get unlockMigrationFailed =>
+      'Couldn\'t update it; your previous vault is still intact.';
+
+  @override
+  String get recoveryUpdateTitle => 'Your vault was updated';
+
+  @override
+  String get recoveryUpdateBody =>
+      'Your old recovery code no longer works. Save this new one: it is the only way back in if you forget your master password.';
+
+  @override
+  String get recoveryPracticeTitle => 'Do you still have your recovery code?';
+
+  @override
+  String get recoveryPracticeBody =>
+      'Every three months we ask you to type it, without showing it, to check you still have it at hand. It is the only way back in if you forget your master password.';
+
+  @override
+  String get recoveryPracticeCheck => 'Check';
+
+  @override
+  String get recoveryPracticeLater => 'Not now';
+
+  @override
+  String get recoveryPracticeWrong => 'It does not match';
+
+  @override
+  String get recoveryPracticeWrongBody =>
+      'Check where you saved it and try again. If you no longer have it, make a new one: the old one will stop working.';
+
+  @override
+  String get recoveryPracticeNewCode => 'Make a new one';
+
+  @override
+  String get recoveryPracticeNewTitle => 'Your new code';
+
+  @override
+  String get recoveryPracticeNewBody =>
+      'The old one no longer works. Save this one: it is the only way back in if you forget your master password.';
+
+  @override
+  String get recoveryPracticeOk =>
+      'Your code works. We will ask again in three months.';
+
+  @override
   String get unlockWithWindowsHello => 'Unlock with Windows Hello';
 
   @override
   String get unlockWithBiometrics => 'Unlock with biometrics';
 
   @override
-  String get unlockOrUseMasterPassword => 'or use your master password';
+  String get unlockOrUseMasterPassword => 'or type your master password';
 
   @override
   String unlockAttemptsBeforeLockout(int count) {
@@ -142,19 +288,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionLanguage => 'Language';
 
   @override
-  String get settingsSectionAutoLock => 'Auto-lock';
-
-  @override
-  String get settingsSectionClipboard => 'Clipboard';
-
-  @override
-  String get settingsSectionPrivacy => 'Privacy';
-
-  @override
   String get settingsSectionQuickFill => 'Quick-Fill';
 
   @override
-  String get settingsAutoLockLabel => 'Lock on inactivity';
+  String get settingsAutoLockLabel => 'Auto-lock';
 
   @override
   String settingsAutoLockValue(int minutes) {
@@ -162,48 +299,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsClearClipboardLabel => 'Clear clipboard';
+  String get settingsClearClipboardLabel => 'Clear what you copy';
 
   @override
   String settingsClearClipboardValue(int seconds) {
-    return '${seconds}s';
+    return '$seconds s';
   }
 
   @override
-  String get settingsBiometricLabel => 'Biometric unlock';
+  String get settingsBiometricLabel => 'Unlock with fingerprint or face';
 
   @override
-  String get settingsBiometricSubtitle => 'Use fingerprint or face';
+  String get settingsBiometricSubtitle => 'The master password still works';
 
   @override
-  String get settingsObscureLabel => 'Hide in background';
+  String get settingsBiometricUnavailable =>
+      'Not turned on: this phone has no fingerprint or screen lock. Set them up in the system settings and try again.';
+
+  @override
+  String get settingsHelloUnavailable =>
+      'Not turned on: Windows Hello is not set up. Set it up in Windows Settings and try again.';
+
+  @override
+  String get settingsBiometricFailed => 'Not turned on. Try again.';
+
+  @override
+  String get settingsObscureLabel => 'Hide when switching apps';
 
   @override
   String get settingsObscureSubtitle =>
-      'Apply a privacy screen when switching apps';
+      'Recent apps and screenshots don\'t show your data';
 
   @override
-  String get settingsAutostartLabel => 'Start with the system';
+  String get settingsAutostartLabel => 'Start with Windows';
 
   @override
-  String get settingsAutostartSubtitle =>
-      'Starts minimised in the tray when the device boots';
+  String get settingsAutostartSubtitle => 'Starts minimized in the tray';
 
   @override
   String get settingsQuickFillDescription =>
-      'Press the shortcut from any app to open SoloKey and copy the username/password to the clipboard (it clears itself).';
-
-  @override
-  String get settingsQuickFillTryNow => 'Try now';
+      'With the shortcut, from any app: search and copy username or password';
 
   @override
   String get commonDisabled => 'Disabled';
-
-  @override
-  String get settingsSectionSecurity => 'Security';
-
-  @override
-  String get settingsSectionData => 'Data';
 
   @override
   String get settingsSectionAbout => 'About';
@@ -212,7 +350,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionDanger => 'Danger zone';
 
   @override
-  String get settingsThemeTitle => 'App theme';
+  String get settingsThemeTitle => 'Theme';
 
   @override
   String get settingsDensityTitle => 'Density';
@@ -233,42 +371,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
-  String get themeDim => 'Dim';
-
-  @override
-  String get themeOled => 'OLED';
-
-  @override
-  String get settingsWipeTitle => 'Wipe vault after failed attempts';
+  String get settingsWipeTitle => 'Erase the vault after failed attempts';
 
   @override
   String get settingsWipeSubtitle =>
-      'Anti brute-force protection (irreversible)';
+      'If someone tries many passwords, everything is erased. It can\'t be undone.';
 
   @override
-  String get settingsSyncComputerTitle => 'Sync computer';
+  String get settingsSyncComputerTitle => 'Sync';
 
   @override
-  String get settingsSyncComputerSubtitle => 'Pair with desktop SoloKey';
+  String get settingsSyncComputerSubtitle =>
+      'Your phone and your computer, on the same network';
 
   @override
-  String get settingsExportImportTitle => 'Export / Import';
+  String get settingsAutofillTitle => 'Autofill in other apps';
 
   @override
-  String get settingsExportImportSubtitle =>
-      'Make encrypted backups of your vault';
-
-  @override
-  String get settingsAutofillTitle => 'System autofill';
-
-  @override
-  String get settingsAutofillSubtitle => 'Fill passwords in other apps';
-
-  @override
-  String get settingsPasskeysTitle => 'Passkey backup';
-
-  @override
-  String get settingsPasskeysSubtitle => 'Store your passkey backups';
+  String get settingsAutofillSubtitle =>
+      'SoloKey fills username and password in apps and the browser';
 
   @override
   String get settingsBackupTitle => 'Automatic backup';
@@ -288,35 +409,94 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsBackupNoFolder => 'no folder';
+  String get settingsBackupFrequency => 'How often';
 
   @override
-  String get settingsBackupFrequency => 'Frequency';
-
-  @override
-  String get settingsBackupChooseFolder => 'Choose destination folder';
+  String get settingsBackupChooseFolder => 'Choose folder';
 
   @override
   String get settingsBackupPassword => 'Backup password';
 
   @override
   String get settingsBackupPasswordKeep =>
-      'Backup password (leave empty = keep)';
+      'Backup password (leave empty to keep it)';
 
   @override
   String get settingsLockNowTitle => 'Lock now';
 
   @override
-  String get settingsLockNowSubtitle => 'Close the session immediately';
+  String get settingsLockNowSubtitle => 'Closes the vault right away';
 
   @override
   String get settingsVersionLabel => 'Version';
 
   @override
-  String get settingsAboutTagline => 'Local-first password manager';
+  String get settingsAboutTagline => 'Your passwords, only on your devices';
 
   @override
   String get settingsSectionShortcuts => 'Keyboard shortcuts';
+
+  @override
+  String get settingsGroupAccess => 'Access and lock';
+
+  @override
+  String get settingsGroupData => 'Your data';
+
+  @override
+  String get settingsGroupDevices => 'Between devices';
+
+  @override
+  String get settingsGroupAndroid => 'On Android';
+
+  @override
+  String get settingsGroupWindows => 'On Windows';
+
+  @override
+  String get settingsHelloLabel => 'Unlock with Windows Hello';
+
+  @override
+  String get settingsAutoLockDetail => 'After that long without using the app';
+
+  @override
+  String get settingsClearClipboardDetail =>
+      'What you copy is cleared on its own after that long';
+
+  @override
+  String settingsBackupFolder(String name) {
+    return 'In the folder $name';
+  }
+
+  @override
+  String get settingsBackupNoFolderYet => 'Choose a folder first';
+
+  @override
+  String get settingsBackupChangeFolder => 'Change folder';
+
+  @override
+  String get settingsBackupNeedsAll =>
+      'To turn it on, choose the folder and a password.';
+
+  @override
+  String get settingsPasskeysNote =>
+      'Passkeys are kept as a backup: find them in the vault with the type filter.';
+
+  @override
+  String settingsWipeValue(int count) {
+    return 'After $count attempts';
+  }
+
+  @override
+  String settingsWipeConfirmTitle(int count) {
+    return 'Erase after $count attempts?';
+  }
+
+  @override
+  String settingsWipeConfirmMessage(int count) {
+    return 'If the master password is typed wrong $count times in a row, this device\'s vault is erased and can\'t be recovered. Keep your backup up to date.';
+  }
+
+  @override
+  String get settingsWipeConfirm => 'Turn on';
 
   @override
   String get shortcutCommandPalette => 'Command palette';
@@ -347,6 +527,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'That combination is already used by another shortcut';
 
   @override
+  String get shortcutCopyUsername => 'Copy username';
+
+  @override
+  String get shortcutCopyPassword => 'Copy password';
+
+  @override
+  String get shortcutSearch => 'Search the vault';
+
+  @override
+  String get shortcutHelp => 'Show the shortcuts';
+
+  @override
+  String get shortcutsSheetTitle => 'Keyboard shortcuts';
+
+  @override
+  String get shortcutsListMove => 'Move through the list';
+
+  @override
+  String get shortcutsCloseDetail => 'Close the detail';
+
+  @override
+  String get shortcutsQuickFill => 'Quick-Fill from any app';
+
+  @override
+  String get shortcutsBringFront => 'Bring SoloKey to the front from any app';
+
+  @override
+  String get shortcutsChange => 'Change shortcuts';
+
+  @override
+  String get commandSearchHint => 'Search a credential or an action';
+
+  @override
+  String get syncNavError => 'Failed';
+
+  @override
+  String get desktopPickCredential => 'Pick a credential';
+
+  @override
+  String get desktopPickCredentialHint =>
+      'Use ↑ ↓ to move through the list and Ctrl + / to see every shortcut.';
+
+  @override
+  String get desktopSidebarFold => 'Fold the sidebar';
+
+  @override
+  String get desktopSidebarUnfold => 'Open the sidebar';
+
+  @override
   String get languageSystem => 'Follow system';
 
   @override
@@ -359,11 +588,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashTagline => 'Your secure vault';
 
   @override
-  String get setupTitle => 'Create master\npassword';
+  String get setupSubtitle =>
+      'It\'s the key to your vault. Pick one you\'ll remember: in the next step you get a code in case you ever forget it.';
 
   @override
-  String get setupSubtitle =>
-      'This password protects your entire vault. It cannot be recovered if you forget it.';
+  String get setupV1ConfigLost =>
+      'The settings from the previous version could not be read. Create a new vault and import the backup you exported from 1.x.';
 
   @override
   String get setupMinChars => 'At least 12 characters';
@@ -414,7 +644,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navFolders => 'Folders';
 
   @override
-  String get navFavorites => 'Favourites';
+  String get navFavorites => 'Favorites';
 
   @override
   String get navVault => 'Vault';
@@ -441,13 +671,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securityHubGeneratorDesc => 'Create strong, unique passwords';
 
   @override
-  String get securityHubTransferDesc => 'Export or import your vault';
-
-  @override
   String get securityHubSecureFilesDesc => 'Encrypted documents and images';
-
-  @override
-  String get securityHubPasskeysDesc => 'Manage your encrypted passkey backups';
 
   @override
   String get securityHubSyncDesc => 'Pair this device over your network';
@@ -477,10 +701,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commandHintClose => 'Close';
 
   @override
-  String get detailAdvanced => 'Advanced';
-
-  @override
-  String get detailTotpSecret => 'Secret (seed)';
+  String get detailTotpSecret => 'Secret key';
 
   @override
   String get detailCopyCode => 'Copy code';
@@ -506,53 +727,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFabNew => 'New';
 
   @override
-  String get homeFabFolder => 'Folder';
-
-  @override
   String homeLoadError(String msg) {
     return 'Error: $msg';
   }
 
   @override
   String get homeEmptyVault => 'Your vault is empty';
-
-  @override
-  String homeCredentialCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count credentials',
-      one: '1 credential',
-      zero: 'No credentials',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String homeIssuesChip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count issues',
-      one: '1 issue',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get homeGreetingMorning => 'Good morning';
-
-  @override
-  String get homeGreetingAfternoon => 'Good afternoon';
-
-  @override
-  String get homeGreetingEvening => 'Good evening';
-
-  @override
-  String get homeHealthTooltip => 'Vault health — tap for details';
-
-  @override
-  String get homeSortTooltip => 'Sort';
 
   @override
   String get sortManual => 'Manual order';
@@ -571,12 +751,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeReorderHint => 'Drag the handle to reorder';
-
-  @override
-  String get emptyAddFirst => 'Add your first credential';
-
-  @override
-  String get emptyAddCredential => 'Add credential';
 
   @override
   String get folderDialogTitle => 'Folder';
@@ -599,10 +773,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailNotFound => 'Credential not found';
 
   @override
-  String get detailRemoveFavorite => 'Remove from favourites';
+  String get detailRemoveFavorite => 'Remove from favorites';
 
   @override
-  String get detailAddFavorite => 'Add to favourites';
+  String get detailAddFavorite => 'Add to favorites';
 
   @override
   String get detailViewHistory => 'View password history';
@@ -651,7 +825,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailTotpExportQr => 'Export as QR';
 
   @override
-  String get detailTotpExportQrAuthReason => 'Authenticate to show the TOTP QR';
+  String get detailTotpExportQrAuthReason =>
+      'Confirm it\'s you to show the authenticator QR';
 
   @override
   String get detailTotpExportQrTitle => 'Scan on another device';
@@ -694,7 +869,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeSecureNote => 'Secure note';
 
   @override
-  String get typeTotp => 'TOTP / 2FA';
+  String get typeTotp => 'Authenticator (2FA)';
 
   @override
   String get typePasskey => 'Passkey backup';
@@ -717,13 +892,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rotationNone => 'None';
+  String get rotationOverdueTitle => 'Time to change this password';
 
   @override
-  String get rotationOverdueTitle => 'PASSWORD ROTATION OVERDUE';
-
-  @override
-  String get rotationReminderTitle => 'ROTATION REMINDER';
+  String get rotationReminderTitle => 'Change reminder';
 
   @override
   String rotationOverdueBody(int days) {
@@ -750,19 +922,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinDialogTitle => 'Enter secondary PIN';
 
   @override
-  String get pinDialogLabel => 'Double-envelope PIN';
+  String get pinDialogLabel => 'Secondary PIN';
 
   @override
   String get totpTitle => 'Verification code (2FA)';
 
   @override
-  String get totpClipboardLabel => 'TOTP code';
+  String get totpClipboardLabel => 'Verification code';
 
   @override
   String get totpInvalid => 'Invalid';
 
   @override
-  String get a11yFavorite => 'Favourite';
+  String get a11yFavorite => 'Favorite';
 
   @override
   String get a11yDoubleEncrypted => 'Double-encrypted';
@@ -808,7 +980,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recoveryCodeDescription =>
-      'The recovery code was generated when you set up your vault. If you saved it, enter it here to reset your master password.';
+      'Type the code you saved when you created your vault. With it you choose a new master password.';
 
   @override
   String get recoveryEnterCode => 'Enter the recovery code';
@@ -840,13 +1012,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recoveryCodeWarning =>
-      'Save this code somewhere safe! It is shown ONLY ONCE and cannot be recovered.';
+      'It\'s shown only this once. Keep it off this device, on paper for example.';
 
   @override
   String get recoveryCopyCode => 'Copy code';
 
   @override
-  String get recoveryCodeSavedContinue => 'I saved it, continue';
+  String get singleCopyTitle => 'Don\'t let SoloKey be your only copy';
+
+  @override
+  String get singleCopyBody =>
+      'SoloKey hasn\'t passed an external audit yet. Keep a separate copy, on paper for example, of what you can\'t lose: your recovery code, your 2FA seeds and your accounts\' recovery keys.';
 
   @override
   String accessStepOf(int current, int total) {
@@ -864,6 +1040,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupStepSaveCode => 'Save your recovery code';
+
+  @override
+  String get setupStepImport => 'Bring your passwords';
+
+  @override
+  String get setupCodeIntro =>
+      'If you forget your master password, this code is the only way back in.';
+
+  @override
+  String setupCodeConfirmLabel(int group) {
+    return 'Type group $group of the code';
+  }
+
+  @override
+  String get setupCodeConfirmHelp => 'So we know you saved it right.';
+
+  @override
+  String setupCodeConfirmWrong(int group) {
+    return 'It doesn\'t match group $group. Check the code.';
+  }
+
+  @override
+  String get setupCodeConfirmButton => 'Confirm and continue';
+
+  @override
+  String get setupImportBody =>
+      'Were you using another password manager? Bring your passwords now or later from Settings.';
+
+  @override
+  String get setupImportButton => 'Import passwords';
+
+  @override
+  String get setupImportDone => 'Go to my vault';
+
+  @override
+  String get unlockUseSecureKeyboard => 'Use the secure keyboard';
 
   @override
   String get autofillOnboardingTitle => 'Autofill';
@@ -889,7 +1101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autofillVerifyStatus => 'I enabled it, check status';
 
   @override
-  String get autofillFeatureDetection => 'Automatic login form detection';
+  String get autofillFeatureDetection => 'Finds sign-in forms on its own';
 
   @override
   String get autofillFeatureBiometric =>
@@ -927,23 +1139,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickFillTitle => 'Quick-Fill';
 
   @override
-  String get quickFillCloseTooltip => 'Close (Esc)';
-
-  @override
-  String get quickFillSearchHint => 'Search credential…';
-
-  @override
-  String get quickFillLoadError => 'Could not load credentials';
-
-  @override
-  String get quickFillNoMatches => 'No matches';
-
-  @override
-  String get quickFillFooter =>
-      'Copy the value and paste it (Ctrl+V) into the field · it clears itself from the clipboard';
-
-  @override
-  String get quickFillCopyUser => 'Copy username';
+  String get quickFillSearchHint => 'Search a credential';
 
   @override
   String get quickFillCopyPassword => 'Copy password';
@@ -969,7 +1165,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditBreachDesc =>
-      'Uses k-Anonymity (HaveIBeenPwned) to look up exposed passwords without revealing your real password.';
+      'Checks HaveIBeenPwned for your passwords in known leaks, without ever sending your password.';
 
   @override
   String get auditAllGoodTitle => 'All good!';
@@ -985,37 +1181,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditSeverityInfo => 'Info';
-
-  @override
-  String get passkeysTitle => 'Passkey backups';
-
-  @override
-  String get passkeysAdd => 'Add passkey';
-
-  @override
-  String get passkeysHowToTitle => 'How to register a passkey?';
-
-  @override
-  String get passkeysHowToBody =>
-      'Passkeys are registered directly on each web service (e.g. Google, GitHub, Apple).\n\n1. Go to the service\'s website\n2. Look for \"Passkeys\" under Security\n3. The system will register and sync the passkey automatically\n\nSoloKey will store the passkey information in your vault, encrypted, so you can manage it.';
-
-  @override
-  String get passkeysEmptyTitle => 'No passkey backups';
-
-  @override
-  String get passkeysEmptyDesc =>
-      'Passkeys are the future of authentication: passwordless, safer and faster. Register them on your favourite services and SoloKey will keep an encrypted backup here.';
-
-  @override
-  String get passkeysEncryptedBadge => 'Encrypted backup in your vault';
-
-  @override
-  String passkeysUpdated(String date) {
-    return 'Updated: $date';
-  }
-
-  @override
-  String get passkeysViewDetails => 'View details';
 
   @override
   String get passkeyDomain => 'Domain (RP ID)';
@@ -1049,20 +1214,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The private key never leaves the device. Only the identifying information is stored.';
 
   @override
-  String get passkeysDeleteTitle => 'Delete passkey';
-
-  @override
-  String passkeysDeleteBody(String title, String service) {
-    return 'Delete the passkey \"$title\"?\n\nNote: you must also remove it from the corresponding web service ($service).';
-  }
-
-  @override
-  String get passkeysSiteFallback => 'the site';
-
-  @override
-  String get passkeysDeleteAuthReason => 'Verify to delete this passkey';
-
-  @override
   String get formNewTitle => 'New credential';
 
   @override
@@ -1092,7 +1243,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the secondary PIN to disable double encryption';
 
   @override
-  String get formQrNotTotp => 'The QR code is not a valid TOTP.';
+  String get formQrNotTotp => 'The QR code isn\'t from an authenticator.';
 
   @override
   String get formQrScanned => 'QR code scanned successfully';
@@ -1104,7 +1255,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formQrReadError => 'Error reading the QR code.';
 
   @override
-  String get formSshGenerated => 'Ed25519 key pair generated';
+  String get formSshGenerated => 'SSH keys generated (Ed25519)';
 
   @override
   String get formSshGenError => 'Error generating the SSH key.';
@@ -1182,7 +1333,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formContentRequired => 'Content is required';
 
   @override
-  String get formSectionOrganization => 'Organisation';
+  String get formSectionOrganization => 'Organization';
 
   @override
   String get formFolderLabel => 'Folder';
@@ -1197,7 +1348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formHintApiKey => 'e.g. OpenAI, Stripe, AWS';
 
   @override
-  String get formHintSecureNote => 'e.g. Server keys, Seeds';
+  String get formHintSecureNote => 'e.g. Server keys, recovery phrase';
 
   @override
   String get formHintTotp => 'e.g. GitHub 2FA, Google';
@@ -1206,7 +1357,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formHintPasskey => 'e.g. google.com Passkey';
 
   @override
-  String get formHintSshKey => 'e.g. Production Server, GitHub SSH Key';
+  String get formHintSshKey => 'e.g. Production server, GitHub';
 
   @override
   String get formSectionLogin => 'Login credentials';
@@ -1233,10 +1384,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formServiceNameHint => 'e.g. OpenAI, Stripe, Supabase';
 
   @override
-  String get formApiKeyLabel => 'API Key / Token';
+  String get formApiKeyLabel => 'API key';
 
   @override
-  String get formEndpointLabel => 'Endpoint URL';
+  String get formEndpointLabel => 'Service address (URL)';
 
   @override
   String get formScopesLabel => 'Permissions / Scopes';
@@ -1246,7 +1397,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formTotpDesc =>
-      'Enter the TOTP secret key (Base32) of your account. You\'ll find it when enabling 2FA on the website, or you can scan the QR code directly.';
+      'Enter the secret key the website gives you when you turn on two-step verification, or scan its QR code.';
 
   @override
   String get formScanQr => 'Scan QR code';
@@ -1261,10 +1412,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formQrScreenError => 'Couldn\'t capture the screen.';
 
   @override
-  String get formTotpNonStandard =>
-      'TOTP detected, but with non-standard parameters (SoloKey generates SHA1, 6 digits, 30s); the code may not match.';
-
-  @override
   String get formOrManually => 'or enter manually';
 
   @override
@@ -1274,24 +1421,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formAccountIssuerHint => 'e.g. GitHub, Google, AWS';
 
   @override
-  String get formTotpSecretLabel => 'TOTP secret key (Base32)';
+  String get formTotpSecretLabel => 'Secret key';
 
   @override
-  String get formSectionPasskey => 'Passkey (FIDO2)';
+  String get formSectionPasskey => 'Passkey';
 
   @override
   String get formPasskeyDesc =>
-      'Passkeys are registered directly with the device\'s FIDO2 platform.';
+      'Passkeys are created on each website, from your phone or your computer.';
 
   @override
   String get formPasskeyHint =>
-      'Use the Passkeys screen in Settings to register or manage your passkeys.';
+      'SoloKey keeps an encrypted backup of its details here.';
 
   @override
-  String get formSectionSsh => 'SSH key configuration';
+  String get formSectionSsh => 'SSH key';
 
   @override
-  String get formGenerateSsh => 'Generate Ed25519 key pair';
+  String get formGenerateSsh => 'Generate SSH keys (Ed25519)';
 
   @override
   String get formPrivateKeyRequired => 'The private key is required';
@@ -1303,18 +1450,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formKeyPassphraseOptional => 'Key passphrase (Optional)';
 
   @override
-  String get formSectionDoubleEnc => 'Double-envelope encryption';
+  String get formSectionDoubleEnc => 'Double encryption';
 
   @override
-  String get formEnableDoubleEnc => 'Enable double encryption';
+  String get formEnableDoubleEnc => 'Turn on double encryption';
 
   @override
   String get formDoubleEncDesc =>
-      'Protects this entry\'s secrets with a secondary PIN. They will be encrypted additionally.';
+      'Asks for an extra PIN to see this entry\'s secrets.';
 
   @override
   String get formPinSecondaryEditLabel =>
-      'Secondary PIN (Leave empty to keep current, or enter to change)';
+      'Secondary PIN (leave empty to keep it)';
 
   @override
   String get formPinSecondaryLabel => 'Secondary PIN';
@@ -1323,11 +1470,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formPinSecondaryRequired => 'The secondary PIN is required';
 
   @override
-  String get formBiometricUnlock => 'Biometric unlock';
+  String get formBiometricUnlock => 'Unlock with fingerprint or face';
 
   @override
   String get formBiometricUnlockSub =>
-      'Store the encrypted PIN to unlock quickly with fingerprint/face.';
+      'Keeps the PIN encrypted so you can open it fast with your fingerprint or face.';
 
   @override
   String get formSectionRotation => 'Rotation reminder';
@@ -1367,19 +1514,249 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formDiscardLeave => 'Discard';
 
   @override
-  String get formErrInvalidUrl => 'Enter a valid URL';
+  String get formErrInvalidUrl => 'Enter a valid web address';
 
   @override
-  String get formErrInvalidTotp => 'Invalid Base32 secret (only A–Z and 2–7)';
+  String get formErrInvalidTotp =>
+      'Invalid secret key: only letters A to Z and numbers 2 to 7';
 
   @override
-  String get formPasteTotp => 'Paste otpauth link';
+  String get formPasteTotp => 'Paste authenticator link';
 
   @override
-  String get formPasteApplied => 'TOTP filled from clipboard';
+  String get formPasteApplied => 'Authenticator filled from the clipboard';
 
   @override
-  String get formPasteNoOtpauth => 'No valid otpauth:// link in the clipboard';
+  String get formPasteNoOtpauth =>
+      'The clipboard has no authenticator link (otpauth://)';
+
+  @override
+  String get formGenerate => 'Generate';
+
+  @override
+  String get formGenerateTooltip => 'Generate a password';
+
+  @override
+  String get formTypeLabel => 'Type';
+
+  @override
+  String get formFavorite => 'Favorite';
+
+  @override
+  String get formMoreOptions => 'More options';
+
+  @override
+  String get formMoreOptionsHint =>
+      'Your own fields, extra PIN and change reminder';
+
+  @override
+  String get formMoreOptionsHintNoRotation => 'Your own fields and extra PIN';
+
+  @override
+  String get formPinDigitsOnly => 'Numbers only';
+
+  @override
+  String get qrScanHint => 'Point the camera at the QR code';
+
+  @override
+  String get qrScanInvalid => 'This QR code doesn\'t work here';
+
+  @override
+  String get folderDeleteKeepsItems => 'What\'s inside isn\'t deleted';
+
+  @override
+  String folderDeleteMoveTo(String name) {
+    return 'Move what\'s inside to \"$name\"';
+  }
+
+  @override
+  String get vaultPickFolderTitle => 'Show a folder';
+
+  @override
+  String get vaultPickFolderAll => 'Whole vault';
+
+  @override
+  String vaultMoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count to a folder',
+      one: 'Move to a folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vaultMovedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Moved $count to the folder',
+      one: 'Moved to the folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelect => 'Select';
+
+  @override
+  String vaultSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+      zero: 'None selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSelectAll => 'Select all';
+
+  @override
+  String get sidebarFoldersEmpty => 'No folders yet';
+
+  @override
+  String securityScoreLabel(int score) {
+    return 'Score $score out of 100';
+  }
+
+  @override
+  String get securityGroupBreached => 'Compromised';
+
+  @override
+  String get securityGroupWeak => 'Weak';
+
+  @override
+  String get securityGroupReused => 'Reused';
+
+  @override
+  String get securityGroupRotation => 'Due for a change';
+
+  @override
+  String get securityGroupSound => 'Healthy';
+
+  @override
+  String get securityGroupEmpty => 'Nothing in this group';
+
+  @override
+  String get securityShowAll => 'Show all';
+
+  @override
+  String securityVerdictBreached(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Change the $count compromised ones first',
+      one: 'Change the compromised one first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictWeak(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Strengthen the $count weak passwords',
+      one: 'Strengthen the weak password',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictReused(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passwords are shared between accounts',
+      one: 'One password is used in another account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityVerdictRotation(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passwords are due for a change',
+      one: 'One password is due for a change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityVerdictAllGood => 'All in order';
+
+  @override
+  String get securityCheckedOffline =>
+      'Checked on this device, without looking for online breaches';
+
+  @override
+  String get securityCheckedOnline =>
+      'Checked on this device and against known breaches';
+
+  @override
+  String securityReasonBreached(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count breaches',
+      one: 'In one breach',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityReasonShort => 'Too short';
+
+  @override
+  String get securityReasonNoPassword => 'No password';
+
+  @override
+  String securityReasonRotation(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Overdue by $days days',
+      one: 'Overdue by 1 day',
+      zero: 'Due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String securityReasonStale(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Unchanged for $days days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityOnlineTitle => 'Online breaches';
+
+  @override
+  String get securityOnlineToggle => 'Look for online breaches';
+
+  @override
+  String get securityOnlineDetail =>
+      'Asks Have I Been Pwned whether your passwords showed up in a breach';
+
+  @override
+  String get securityOnlineFootnote =>
+      'Only the start of each password\'s fingerprint (hash) leaves, never the password. Off, nothing leaves the device.';
+
+  @override
+  String get securityToolsTitle => 'Tools';
+
+  @override
+  String get securityGeneratorCopy => 'Copy';
 
   @override
   String get formDupTitle => 'Possible duplicate';
@@ -1406,17 +1783,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String folderDeleteKeepBody(String name) {
-    return 'Remove \"$name\"? Its subfolders and credentials are kept — choose where to move them. Nothing is deleted.';
+    return '\"$name\" is removed. Its subfolders and credentials aren\'t deleted: choose where they go.';
   }
 
   @override
   String get folderDeleteMoveToParent => 'Move contents to parent folder';
 
   @override
-  String get folderDeleteMoveToVault => 'Move contents to vault root';
+  String get folderDeleteMoveToVault => 'Move what\'s inside to the vault';
 
   @override
-  String get folderDeleted => 'Folder deleted';
+  String get folderDeleted => 'Folder removed';
 
   @override
   String get folderRename => 'Rename';
@@ -1435,21 +1812,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get folderEmptyDesc => 'There are no subfolders or credentials here.';
-
-  @override
-  String get folderNoFolders => 'No folders';
-
-  @override
-  String get folderOrganize => 'Organise your credentials';
-
-  @override
-  String get folderCreateRoot => 'Create root folder';
-
-  @override
-  String get folderNewRoot => 'New root folder';
-
-  @override
-  String get folderUnassigned => 'No folder assigned';
 
   @override
   String get folderNew => 'New folder';
@@ -1489,19 +1851,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folderNoneMainVault => 'None (Main vault)';
 
   @override
-  String get favoritesEmptyTitle => 'No favourites yet';
-
-  @override
-  String get favoritesEmptyDesc => 'Star folders or credentials';
-
-  @override
-  String get favoritesFoldersHeader => 'Favourite folders';
-
-  @override
-  String get favoritesCredentialsHeader => 'Favourite credentials';
-
-  @override
-  String get favoriteToggleLabel => 'Mark as favourite';
+  String get favoriteToggleLabel => 'Mark as favorite';
 
   @override
   String get commonEdit => 'Edit';
@@ -1528,7 +1878,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeSelNote => 'Note';
 
   @override
-  String get typeSelTotp => 'TOTP';
+  String get typeSelTotp => 'Authenticator';
 
   @override
   String get typeSelPasskey => 'Passkey';
@@ -1537,9 +1887,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get genRegenerate => 'Regenerate';
 
   @override
-  String genLength(int n) {
-    return 'Length: $n';
-  }
+  String get genLengthLabel => 'Length';
+
+  @override
+  String get genLengthHint => 'Slide from 8 to 64 or type up to 256';
 
   @override
   String get genGeneratedPassword => 'Generated password';
@@ -1571,61 +1922,190 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyboardSpace => 'Space';
 
   @override
-  String get transferTitle => 'Transfer data';
+  String get settingsBackupCreateTitle => 'Create backup';
 
   @override
-  String get transferTabExport => 'Export';
+  String get settingsBackupCreateSubtitle =>
+      'An encrypted copy of your vault in a file';
 
   @override
-  String get transferTabImport => 'Import';
+  String get settingsImportTitle => 'Import';
 
   @override
-  String get transferErrorTitle => 'Error';
+  String get settingsImportSubtitle => 'From a SoloKey backup or another app';
+
+  @override
+  String get backupWhatTitle => 'What goes in the backup?';
+
+  @override
+  String get backupWhatSubtitle => 'Usually the whole vault.';
+
+  @override
+  String get backupAll => 'The whole vault';
+
+  @override
+  String get backupSomeFolders => 'Only some folders';
+
+  @override
+  String get backupPickFolders => 'Tap the folders that go in.';
+
+  @override
+  String backupFolderCount(String name, int count) {
+    return '$name · $count';
+  }
+
+  @override
+  String get backupNothingPicked => 'Pick at least one folder.';
+
+  @override
+  String get backupStale => 'It\'s been a while since your last backup.';
+
+  @override
+  String get backupPasswordTitle => 'Give it a password';
+
+  @override
+  String get backupPasswordSubtitle =>
+      'It\'s asked for when opening it on any device. If you forget it, the backup won\'t open.';
+
+  @override
+  String get backupPasswordRepeat => 'Repeat the password';
+
+  @override
+  String get backupPasswordMismatch => 'The two passwords don\'t match.';
+
+  @override
+  String get backupCreate => 'Create backup';
+
+  @override
+  String get backupDoneTitle => 'Backup ready';
+
+  @override
+  String get backupDoneShared => 'Keep it somewhere safe, off this device.';
+
+  @override
+  String get flowNext => 'Next';
+
+  @override
+  String get flowDone => 'Done';
+
+  @override
+  String get importFromTitle => 'Where are they from?';
+
+  @override
+  String get importFromSubtitle =>
+      'Nothing is saved until you pick what goes in.';
+
+  @override
+  String get importFromBackup => 'A SoloKey backup';
+
+  @override
+  String get importFromBackupDetail => 'A .skvault file, with its password';
+
+  @override
+  String get importFromCsv => 'Passwords from another app';
+
+  @override
+  String get importFromCsvDetail =>
+      'A CSV from Chrome, Firefox, Bitwarden or 1Password';
+
+  @override
+  String get importFromOtp => 'Authenticators';
+
+  @override
+  String get importFromOtpDetail => 'A file with otpauth:// links';
+
+  @override
+  String get importChooseFile => 'Choose the file';
+
+  @override
+  String get importWhatTitle => 'What goes in?';
+
+  @override
+  String importWhatSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The file has $count items.',
+      one: 'The file has 1 item.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries weren\'t understood and won\'t go in.',
+      one: '1 entry wasn\'t understood and won\'t go in.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importModeMerge => 'Add to what I have';
+
+  @override
+  String get importModeReplace => 'Replace everything';
+
+  @override
+  String get importModeReplaceDetail =>
+      'Erases what\'s in the vault and keeps only what\'s in the file.';
+
+  @override
+  String get importNothing => 'The file has nothing SoloKey understands.';
+
+  @override
+  String get importDoneTitle => 'Import done';
+
+  @override
+  String get transferErrNoPassword => 'The password is missing.';
+
+  @override
+  String get transferErrWrongPassword =>
+      'That\'s not the backup\'s password, or the file is damaged.';
+
+  @override
+  String get transferErrLegacy =>
+      'This backup is from v1 and only opens in the vault it came from.';
+
+  @override
+  String get transferErrNewer =>
+      'The backup is from a newer SoloKey. Update the app.';
+
+  @override
+  String get transferErrCorrupt =>
+      'The file isn\'t a SoloKey backup or it\'s damaged.';
+
+  @override
+  String get transferErrUnreadable =>
+      'The file can\'t be read: it must be UTF-8 text up to 16 MiB.';
+
+  @override
+  String get transferErrLocked => 'The vault is locked.';
+
+  @override
+  String transferErrOther(String detail) {
+    return 'It didn\'t work: $detail';
+  }
 
   @override
   String get transferTypePasswords => 'Passwords';
 
   @override
-  String get transferTypeApiKeys => 'API Keys';
+  String get transferTypeApiKeys => 'API keys';
 
   @override
   String get transferTypeSecureNotes => 'Secure notes';
 
   @override
-  String get transferTypeTotp => 'Authenticators (TOTP)';
+  String get transferTypeTotp => 'Authenticators';
 
   @override
   String get transferTypePasskeys => 'Passkeys';
 
   @override
   String get transferTypeSshKeys => 'SSH keys';
-
-  @override
-  String get transferExportPasswordRequired => 'Enter an export password';
-
-  @override
-  String get transferSelectAtLeastOneType =>
-      'Select at least one credential type';
-
-  @override
-  String transferExportedSummary(int creds, int folders) {
-    return 'Exported $creds credentials · $folders folders';
-  }
-
-  @override
-  String transferExportError(String msg) {
-    return 'Export error: $msg';
-  }
-
-  @override
-  String transferImportError(String msg) {
-    return 'Import error: $msg';
-  }
-
-  @override
-  String transferImportCsvError(String msg) {
-    return 'CSV import error: $msg';
-  }
 
   @override
   String get transferOverwriteTitle => 'Overwrite vault?';
@@ -1638,31 +2118,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferOverwriteConfirm => 'Overwrite';
 
   @override
-  String get transferExportPasswordLabel => 'Export password';
-
-  @override
-  String get transferExportPasswordInfo =>
-      'Create a password to protect this backup. You\'ll need it when importing on any device.';
-
-  @override
-  String get transferExportPasswordHint => 'e.g.: \"my-backup-key-2025\"';
-
-  @override
-  String get transferSelectWhatToExport => 'Choose what to export';
-
-  @override
   String get transferEncryptionInfo =>
-      'The file is encrypted with AES-256-GCM + Argon2id. Only someone who knows the export password can open it.';
-
-  @override
-  String get transferExportButton => 'Export vault';
-
-  @override
-  String get transferExportDone => 'Export completed';
-
-  @override
-  String get transferBackupReminder =>
-      'It\'s been a while since your last backup. Export an encrypted copy and keep it somewhere safe.';
+      'The file is encrypted: only someone who knows the export password can open it.';
 
   @override
   String transferSavedTo(String path) {
@@ -1679,44 +2136,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferImportPasswordInfo =>
-      'Enter the password you used when exporting the backup. If you import a backup of your own from the same device you can leave this field empty.';
-
-  @override
-  String get transferImportPasswordHint =>
-      'Leave empty for same-device backups';
+      'Enter the password you used when exporting. If the backup is from this same device, you can leave it empty.';
 
   @override
   String get transferImportModeLabel => 'Import mode';
 
   @override
-  String get transferModeMerge => 'Merge';
-
-  @override
-  String get transferModeMergeSub =>
-      'Add without deleting your current credentials';
-
-  @override
-  String get transferModeOverwrite => 'Overwrite';
-
-  @override
-  String get transferModeOverwriteSub =>
-      'Will delete everything and replace with the file';
-
-  @override
-  String get transferSelectFile => 'Select file (.skvault)';
-
-  @override
-  String get transferImportCsv => 'Import from CSV (Bitwarden/Chrome/1Pass)';
-
-  @override
-  String get transferImportOtpauth => 'Import authenticators (otpauth)';
-
-  @override
-  String get transferOtpauthNone => 'No otpauth:// links found in that file';
+  String get transferOtpauthNone =>
+      'That file has no authenticators (otpauth:// links)';
 
   @override
   String get transferOtpauthMigrationUnsupported =>
-      'Google Authenticator export QRs aren\'t supported. Export individual otpauth:// links instead.';
+      'Google Authenticator export QRs aren\'t supported. Export each account separately.';
 
   @override
   String transferDuplicatesWarning(int count) {
@@ -1730,16 +2161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get transferImportDone => 'Import completed';
-
-  @override
-  String get transferExportSelectFolders => 'Folders to export';
-
-  @override
   String get transferNoFolder => 'No folder';
-
-  @override
-  String get transferImportSelectTitle => 'Select what to import';
 
   @override
   String get transferSectionTypes => 'Credential types';
@@ -1754,81 +2176,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferNothingSelected => 'Select at least one item to import';
 
   @override
-  String get transferSelectAll => 'Select all';
-
-  @override
-  String get transferSelectCredentials => 'Select what to export';
-
-  @override
-  String get transferSelectAtLeastOneCredential =>
-      'Select at least one credential';
-
-  @override
   String get commonSearch => 'Search…';
 
   @override
   String get navSync => 'Sync';
 
   @override
-  String get desktopEmptyVault => 'Empty vault';
-
-  @override
-  String get desktopCreateFolder => 'Create folder';
-
-  @override
-  String get desktopNoCredentials => 'No credentials';
-
-  @override
-  String get desktopNoFavorites => 'No favourites';
-
-  @override
-  String get desktopSelectFolderTitle => 'Select a folder';
-
-  @override
-  String get desktopSelectFolderSub =>
-      'Click a folder in the list to see its contents here.';
-
-  @override
-  String get desktopSecureVaultTitle => 'Secure Vault';
-
-  @override
-  String get desktopSelectCredentialSub =>
-      'Select a credential from the list to view or edit its details.';
-
-  @override
   String get desktopNewFolderTooltip => 'New folder';
 
   @override
   String get desktopNewCredentialTooltip => 'New credential';
-
-  @override
-  String get desktopLockVault => 'Lock vault';
-
-  @override
-  String get desktopSectionVault => 'Vault';
-
-  @override
-  String get desktopSectionSecurity => 'Security';
-
-  @override
-  String get desktopSectionDevices => 'Devices';
-
-  @override
-  String get desktopCollapseSidebar => 'Collapse sidebar';
-
-  @override
-  String get desktopExpandSidebar => 'Expand sidebar';
-
-  @override
-  String desktopWatchtowerBadge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items need attention',
-      one: '$count item needs attention',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trayShowVault => 'Show vault';
@@ -1843,17 +2200,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get secureFilesTitle => 'Secure files';
 
   @override
+  String get secureFilesOpen => 'Open';
+
+  @override
+  String get secureFilesDropLine => 'You can also drag them into this window.';
+
+  @override
   String get secureFilesEmptyTitle => 'No files yet';
 
   @override
   String get secureFilesEmptyDesc =>
-      'Store SSH private keys, credentials.json or any other file, encrypted with your master key.';
+      'Store SSH private keys, credentials.json or any other file, encrypted with your master password.';
 
   @override
   String get secureFilesAdd => 'Add file';
 
   @override
-  String get secureFilesExport => 'Export / Save';
+  String get secureFilesExport => 'Save copy';
 
   @override
   String get secureFilesDelete => 'Delete';
@@ -1925,10 +2288,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get secureFilesMoveTitle => 'Move to folder';
 
   @override
-  String get secureFilesFavorite => 'Favourite';
+  String get secureFilesFavorite => 'Favorite';
 
   @override
-  String get secureFilesDropHint => 'Drop files here to add them';
+  String get secureFilesDropHint =>
+      'Drop the files here to keep them encrypted';
 
   @override
   String secureFilesAddedCount(int count) {
@@ -1955,12 +2319,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String secureFilesProcessing(int done, int total) {
     return 'Encrypting $done of $total…';
   }
-
-  @override
-  String get secureFilesOptions => 'Options';
-
-  @override
-  String get secureFilesPreview => 'Preview';
 
   @override
   String secureFilesPreviewError(String msg) {
@@ -2016,12 +2374,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeShowHidden => 'Show hidden';
-
-  @override
-  String get homeShowActive => 'Show active';
-
-  @override
   String get homeNoHidden => 'You have no hidden credentials';
 
   @override
@@ -2045,205 +2397,340 @@ class AppLocalizationsEn extends AppLocalizations {
       'No phone connected. Open SoloKey on your phone on the same Wi-Fi network.';
 
   @override
-  String get syncTitle => 'Sync device';
+  String get syncTitle => 'Sync';
 
   @override
-  String get syncServerActive =>
-      'Server active. Waiting for the phone to connect…';
+  String get syncV1Title => 'Link your devices again';
 
   @override
-  String get syncServerOff => 'Server off.';
+  String get syncV1Message =>
+      'This device was linked with SoloKey 1. SoloKey 2 uses a new connection: link them again with the QR code.';
 
   @override
-  String get syncClientConnecting => 'Phone connecting…';
+  String get syncPeerV1 =>
+      'The other device has SoloKey 1. Update both to SoloKey 2 to sync.';
 
   @override
-  String get syncClientDisconnected => 'Phone disconnected. Server waiting…';
+  String get syncPeerOther =>
+      'The other device has a different SoloKey version. Update both to the same one to sync.';
 
   @override
-  String get syncPairedOk => 'Pairing completed successfully!';
+  String get syncPeerV2Reply =>
+      'The computer has SoloKey 2. Update this device to SoloKey 2 to sync.';
 
   @override
-  String get syncComparing => 'Comparing local data with the phone…';
+  String get syncLinkedTitle => 'Linked';
 
   @override
-  String get syncBidirOk => 'Two-way sync successful!';
+  String syncLastSync(String when) {
+    return 'Last sync: $when';
+  }
 
   @override
-  String get syncErrorGeneric => 'Error during sync.';
+  String get syncNeverSynced => 'Not synced yet';
 
   @override
-  String get syncRemoteUnlockReceived => 'Remote unlock request received.';
+  String get syncNow => 'Sync now';
 
   @override
-  String get syncPairTitle => 'Pair with mobile app';
-
-  @override
-  String get syncPairSubtitle =>
-      'Sync your passwords in real time securely and unlock this vault using your phone\'s biometrics.';
-
-  @override
-  String get syncGenerateQr => 'Generate QR code';
-
-  @override
-  String get syncStartingServer => 'Starting local server…';
-
-  @override
-  String get syncScanThisQr => 'Scan this QR code';
-
-  @override
-  String get syncScanThisQrSub =>
-      'Open SoloKey on your phone, go to Sync and scan this code.';
-
-  @override
-  String get syncConnectingDevice => 'Connecting to the mobile device…';
-
-  @override
-  String get syncLinkedTitle => 'Linked successfully!';
-
-  @override
-  String get syncLinkedSub => 'The devices are now securely linked.';
-
-  @override
-  String get syncUnderstood => 'Got it';
-
-  @override
-  String get syncErrorTitle => 'Pairing error';
-
-  @override
-  String get syncUnexpectedError => 'An unexpected error occurred.';
-
-  @override
-  String get syncRetry => 'Retry';
-
-  @override
-  String get syncComputerLinked => 'Computer linked';
-
-  @override
-  String get syncComputerLinkedSub =>
-      'This computer is securely paired. You can connect several devices at once by scanning the same QR.';
-
-  @override
-  String get syncServerE2eeActive => 'Local E2EE server active';
-
-  @override
-  String get syncRemoveLink => 'Remove link';
-
-  @override
-  String get syncShowQr => 'Show QR';
-
-  @override
-  String get syncNowButton => 'Sync now';
+  String get syncSyncing => 'Syncing…';
 
   @override
   String syncNowRequested(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Sync requested from $count devices',
-      one: 'Sync requested from 1 device',
+      other: 'Sync requested from $count phones',
+      one: 'Sync requested from 1 phone',
     );
     return '$_temp0';
   }
 
   @override
-  String get syncNowNoDevices => 'No devices connected';
+  String get syncNowNoDevices =>
+      'No phones connected. Open SoloKey on the phone, on the same Wi-Fi network.';
 
   @override
-  String get syncWaitingDevices => 'Waiting for devices…';
+  String get syncDone => 'Done: both devices now match.';
 
   @override
-  String get syncStatusSyncing => 'Syncing…';
+  String get syncDevicesTitle => 'Devices';
 
   @override
-  String get syncStatusSynced => 'Synced';
+  String get syncNoDevices =>
+      'No phone connected right now. It connects on its own when SoloKey is open on the same Wi-Fi network.';
 
   @override
-  String get syncStatusConnected => 'Connected';
+  String get syncDeviceConnected => 'Connected';
 
   @override
-  String get syncStarting => 'Starting sync…';
+  String get syncDeviceSyncing => 'Syncing';
 
   @override
-  String get syncSendingLocal => 'Sending local changes…';
+  String get syncDeviceSynced => 'Up to date';
 
   @override
-  String syncSuccessStats(String stats) {
-    return 'Sync successful! ($stats)';
+  String get syncDeviceOffline => 'Offline';
+
+  @override
+  String get syncLastRoundTitle => 'Last synced';
+
+  @override
+  String get syncRelativeNow => 'just now';
+
+  @override
+  String syncRelativeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min ago',
+      one: '1 min ago',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get syncBiometricReason => 'Authenticate to unlock your computer';
+  String syncRelativeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count h ago',
+      one: '1 h ago',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncLinkComputer => 'Pair computer';
+  String syncRelativeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncLinkComputerSub =>
-      'Scan the QR code generated by the SoloKey app on your computer to sync local data.';
+  String syncFrom(String when, String device) {
+    return '$when, from $device';
+  }
 
   @override
-  String get syncScanQrButton => 'Scan QR code';
+  String syncCountAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new',
+      one: '1 new',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncNegotiating => 'Negotiating encryption keys…';
+  String syncCountUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changed',
+      one: '1 changed',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncComputerLinkedExcl => 'Computer linked!';
+  String syncCountRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deleted',
+      one: '1 deleted',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get syncComputerLinkedExclSub =>
-      'Data will now sync securely between devices.';
+  String get syncNoChanges => 'No changes: they already matched';
 
   @override
-  String get syncBack => 'Back';
+  String get syncHistoryTitle => 'Recent syncs';
 
   @override
-  String get syncCouldNotConnect => 'Could not connect to the computer.';
+  String get syncActionAdded => 'New';
 
   @override
-  String get syncRetryButton => 'Try again';
+  String get syncActionUpdated => 'Changed';
 
   @override
-  String get syncRemoteUnlockTitle => 'Remote unlock';
+  String get syncActionRemoved => 'Deleted';
 
   @override
-  String get syncRemoteUnlockSub =>
-      'Unlock your computer\'s vault using this device\'s biometrics.';
+  String get syncKindCredential => 'Credential';
 
   @override
-  String get syncSending => 'Sending…';
+  String get syncKindFolder => 'Folder';
 
   @override
-  String get syncUnlockComputer => 'Unlock computer';
+  String get syncKindFile => 'File';
 
   @override
-  String get syncUnlockSentBanner => 'Request sent! The vault should unlock.';
+  String get syncLinkPhoneTitle => 'Link a phone';
 
   @override
-  String get syncAuthCancelled => 'Biometric authentication cancelled.';
+  String get syncLinkAnotherPhone => 'Link another phone';
 
   @override
-  String get syncNoToken =>
-      'Pair again with the desktop UNLOCKED to enable remote unlock.';
+  String get syncQrHelp =>
+      'On the phone open SoloKey, go to Settings, Sync and tap Scan QR.';
 
   @override
-  String get syncVaultTitle => 'Sync vault';
+  String syncQrExpiresIn(String time) {
+    return 'Expires in $time';
+  }
 
   @override
-  String get syncVaultSub =>
-      'Exchange and update your credentials both ways on the local network.';
+  String syncQrAddress(String ip, int port) {
+    return '$ip · port $port';
+  }
+
+  @override
+  String get syncQrPreparing => 'Preparing the code…';
+
+  @override
+  String get syncQrExpired => 'The code expired';
+
+  @override
+  String get syncQrExpiredDetail =>
+      'Each code lasts 10 minutes. Ask for a new one to link.';
+
+  @override
+  String get syncQrUsed => 'Done, the phone is linked';
+
+  @override
+  String get syncQrUsedDetail =>
+      'Each code works once. For another phone, ask for a new one.';
+
+  @override
+  String get syncQrNew => 'New QR';
+
+  @override
+  String get syncQrShow => 'Show QR';
+
+  @override
+  String get syncQrReconnectNote =>
+      'When you ask for a new QR, connected phones reconnect on their own.';
+
+  @override
+  String get syncLinkDeviceTitle => 'Link with another device';
+
+  @override
+  String get syncLinkAnotherDevice => 'Link another device';
+
+  @override
+  String get syncLinkDeviceHelp =>
+      'Scan the QR code your computer shows in Sync. Between two phones, one taps Show my QR and the other scans it.';
+
+  @override
+  String get syncShowMyQr => 'Show my QR';
+
+  @override
+  String get syncQrHelpPhone =>
+      'On the other phone open SoloKey, go to Sync and tap Scan QR. Keep this screen open while they sync.';
+
+  @override
+  String get syncNoDevicesPhone =>
+      'No phone connected right now. Open Sync on both, on the same Wi-Fi network.';
+
+  @override
+  String get syncScanQr => 'Scan QR';
+
+  @override
+  String get syncConnecting => 'Connecting securely…';
+
+  @override
+  String get syncPairFailed => 'Could not link';
+
+  @override
+  String get syncPairFailedToken =>
+      'The code was already used or expired. Ask for a new QR on the computer.';
+
+  @override
+  String get syncBadQr => 'That QR code is not from SoloKey.';
+
+  @override
+  String get syncServerFailed =>
+      'Could not prepare the code. Check that you are connected to a network.';
+
+  @override
+  String get syncCouldNotConnect =>
+      'Could not reach the computer. Check that it is on and on the same Wi-Fi network.';
 
   @override
   String get syncNotPairedYet =>
-      'You haven\'t paired yet. Scan the QR on the desktop.';
+      'Not linked yet. Scan the QR code on the computer.';
 
   @override
-  String get syncConnectingComputer => 'Connecting to the computer…';
+  String get syncLocked => 'Unlock SoloKey to sync.';
 
   @override
-  String get syncConnectFailCheck =>
-      'Could not connect. Make sure the PC is on and on the same Wi-Fi network.';
+  String get syncErrorGeneric => 'Could not sync. Try again.';
+
+  @override
+  String get syncRetry => 'Try again';
+
+  @override
+  String get syncUnlockTitle => 'Unlock the computer';
+
+  @override
+  String get syncUnlockDetail =>
+      'With your fingerprint, without typing the password on the computer';
+
+  @override
+  String get syncBiometricReason => 'Confirm to unlock your computer';
+
+  @override
+  String get syncUnlockSent => 'Sent. The computer should unlock.';
+
+  @override
+  String get syncUnlockRelink =>
+      'The computer no longer recognizes this phone for unlocking. Remove the link and link again with the computer unlocked.';
+
+  @override
+  String get syncUnlockFailed =>
+      'The computer did not unlock. Type the master password on it.';
+
+  @override
+  String get syncAuthCancelled => 'Fingerprint check cancelled.';
+
+  @override
+  String get syncNoToken =>
+      'Link again with the computer unlocked to use this.';
+
+  @override
+  String get syncRemoteUnlockReceived => 'A phone unlocked this computer.';
+
+  @override
+  String get syncClientConnecting => 'A phone is connecting…';
+
+  @override
+  String get syncLinkSection => 'Link';
+
+  @override
+  String get syncRemoveLink => 'Remove link';
+
+  @override
+  String get syncRemoveLinkDetail =>
+      'The devices stop syncing. Your data stays.';
+
+  @override
+  String get syncRemoveConfirmTitle => 'Remove the link?';
+
+  @override
+  String get syncRemoveConfirmMessage =>
+      'To sync again you will need to link again with the QR code.';
+
+  @override
+  String get syncRemove => 'Remove';
 
   @override
   String get auditIssueTooShortTitle => 'Password too short';
@@ -2315,6 +2802,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notifRotationBodyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count passwords are due for a change. Open SoloKey to see which.',
+      one: 'A password is due for a change. Open SoloKey to see which.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notifActionChangePassword => 'Change password';
 
   @override
@@ -2333,146 +2832,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get syncSummaryTitle => 'Last sync';
-
-  @override
-  String get syncSummaryNoChanges =>
-      'No changes — everything was already up to date';
-
-  @override
-  String syncSummaryFrom(String device) {
-    return 'from $device';
-  }
-
-  @override
-  String get syncOtherDevice => 'the other device';
-
-  @override
-  String get syncCredentialsLabel => 'Credentials';
-
-  @override
-  String get syncFoldersLabel => 'Folders';
-
-  @override
-  String get syncFilesLabel => 'Files';
-
-  @override
-  String syncCountAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count new',
-      one: '1 new',
-      zero: '0 new',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncCountUpdated(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count updated',
-      one: '1 updated',
-      zero: '0 updated',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncCountRemoved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count removed',
-      one: '1 removed',
-      zero: '0 removed',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get syncItemsShow => 'Show items';
-
-  @override
-  String get syncItemsHide => 'Hide items';
-
-  @override
-  String get syncActionAdded => 'Added';
-
-  @override
-  String get syncActionUpdated => 'Updated';
-
-  @override
-  String get syncActionRemoved => 'Removed';
-
-  @override
-  String get syncHistoryTitle => 'Recent syncs';
-
-  @override
-  String get syncHistoryEmpty => 'No syncs recorded yet';
-
-  @override
-  String get syncRelativeNow => 'just now';
-
-  @override
-  String syncRelativeMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count min ago',
-      one: '1 min ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncRelativeHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count h ago',
-      one: '1 h ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String syncRelativeDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count d ago',
-      one: '1 d ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get syncBadgeSyncing => 'Syncing…';
-
-  @override
-  String get syncBadgeSynced => 'In sync';
-
-  @override
-  String get syncBadgeError => 'Sync error';
-
-  @override
-  String get syncPairedDevicesTitle => 'Linked devices';
-
-  @override
-  String get syncNeverSynced => 'Never synced';
-
-  @override
-  String syncLastSyncLabel(String when) {
-    return 'Last sync: $when';
-  }
-
-  @override
-  String get syncUnlinkDevice => 'Unlink';
-
-  @override
   String get notifSyncTitle => 'Vault synced';
 
   @override
@@ -2485,4 +2844,36 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get v1CopyTitle => 'A copy of the previous version was kept';
+
+  @override
+  String v1CopyBody(String path) {
+    return 'When updating, SoloKey kept the old vault exactly as it was, in $path. It opens with that day\'s master password and recovery code: if everything is in place, delete it.';
+  }
+
+  @override
+  String get v1CopyHomeBody =>
+      'Check it in Settings and delete it if you no longer need it.';
+
+  @override
+  String get v1CopySee => 'See in Settings';
+
+  @override
+  String get v1CopyDelete => 'Delete the copy';
+
+  @override
+  String get v1CopyDeleteConfirmTitle =>
+      'Delete the copy of the previous version?';
+
+  @override
+  String get v1CopyDeleteConfirmMessage =>
+      'This can\'t be undone. Your current vault doesn\'t change.';
+
+  @override
+  String get v1CopyDeleted => 'Copy deleted';
+
+  @override
+  String get v1CopyDeleteFailed => 'The copy couldn\'t be deleted. Try again.';
 }

@@ -1,0 +1,43 @@
+[package]
+name = "solokey-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Nucleo de SoloKey: cripto, formato de boveda, BD y sync (ADR-0008)"
+publish = false
+
+[lib]
+name = "solokey_core"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+flutter_rust_bridge = "=2.11.1"
+aes-gcm = { version = "0.10", features = ["zeroize"] }
+base64 = "0.22"
+ed25519-dalek = { version = "2", default-features = false, features = ["std", "zeroize"] }
+argon2 = { version = "0.5", features = ["zeroize"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha1 = "0.10"
+sha2 = "0.10"
+hmac = "0.12"
+snow = { version = "=0.10.2", default-features = false, features = ["std", "use-chacha20poly1305", "use-sha2", "use-curve25519", "use-getrandom"] }
+thiserror = "2"
+zeroize = { version = "1.8", features = ["derive"] }
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+
+# Bloquear la DEK en RAM (SEC-014, `locked.rs`); las dos ya estaban en el arbol de dependencias.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Memory", "Win32_System_SystemInformation"] }
+
+[dev-dependencies]
+hex = "0.4"
+tempfile = "3"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(frb_expand)"] }

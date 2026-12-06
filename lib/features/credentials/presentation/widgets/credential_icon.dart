@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/credential.dart';
 
 /// Type avatar for a credential: a rounded, accent-tinted square with the

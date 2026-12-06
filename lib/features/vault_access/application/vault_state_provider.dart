@@ -1,6 +1,4 @@
-import 'dart:typed_data';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -34,12 +32,15 @@ enum VaultErrorKind {
   /// WiFi/remote unlock failed.
   remoteFailed,
 
+  /// Migrating the v1 vault failed with the right password (v1 left intact).
+  migrationFailed,
+
   /// Any other/unexpected failure ([message] carries the raw detail, if any).
   generic,
 }
 
 @freezed
-class VaultState with _$VaultState {
+abstract class VaultState with _$VaultState {
   const factory VaultState.initial() = _Initial;
   const factory VaultState.loading() = _Loading;
   const factory VaultState.unlocked(VaultSession session) = _Unlocked;
@@ -83,6 +84,8 @@ class VaultNotifier extends _$VaultNotifier {
       );
     } on VaultWipedException {
       state = const VaultState.error(kind: VaultErrorKind.wiped);
+    } on VaultMigrationFailedException {
+      state = const VaultState.error(kind: VaultErrorKind.migrationFailed);
     } on ArgumentError {
       state = const VaultState.error(kind: VaultErrorKind.wrongPassword);
     } catch (e) {
@@ -96,17 +99,19 @@ class VaultNotifier extends _$VaultNotifier {
       final useCase = ref.read(unlockVaultUseCaseProvider);
       final session = await useCase.executeBiometrics();
       state = VaultState.unlocked(session);
+    } on BiometricCancelledException {
+      state = const VaultState.locked();
     } catch (e) {
       state = const VaultState.error(kind: VaultErrorKind.biometricFailed);
     }
   }
 
-  /// Unlocks with a raw master key obtained via WiFi remote-unlock (DUK).
-  Future<void> unlockWithRawKey(Uint8List key) async {
+  /// La sync ya abrio la boveda con el DUK del celular (WiFi remote-unlock, SEC-013): solo termina el desbloqueo.
+  Future<void> completeRemoteUnlock() async {
     state = const VaultState.loading();
     try {
       final useCase = ref.read(unlockVaultUseCaseProvider);
-      final session = await useCase.executeWithRawKey(key);
+      final session = await useCase.completeRemoteUnlock();
       state = VaultState.unlocked(session);
     } catch (e) {
       state = const VaultState.error(kind: VaultErrorKind.remoteFailed);

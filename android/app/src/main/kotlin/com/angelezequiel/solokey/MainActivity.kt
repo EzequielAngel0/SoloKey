@@ -15,12 +15,31 @@ class MainActivity : FlutterFragmentActivity() {
 
     private val SECURITY_CHANNEL = "com.solokey/security"
     private val AUTOFILL_CHANNEL  = "com.solokey/autofill_settings"
+    private var syncHost: SyncHostHandler? = null
+
+    // Si la actividad se cierra con el servidor abierto, no se quedan tomados el Wi-Fi ni la pantalla.
+    override fun onDestroy() {
+        syncHost?.release()
+        super.onDestroy()
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
         // ── Passkey channel ───────────────────────────────────────────────────
         PasskeyHandler.register(flutterEngine, this)
+
+        // ── Anfitrion de la sync (PLA-13) ─────────────────────────────────────
+        syncHost = SyncHostHandler.register(flutterEngine, this)
+
+        // ── Portapapeles sensible (SEC-011) ───────────────────────────────────
+        SensitiveClipboardHandler.register(flutterEngine, applicationContext)
+
+        // ── Llave del sistema con biometria (SEC-010) ─────────────────────────
+        BiometricKeyHandler.register(flutterEngine.dartExecutor.binaryMessenger, this)
+
+        // ── Aviso diario de rotacion (PLA-21, WorkManager propio) ─────────────
+        RotacionWorker.programar(applicationContext)
 
         // ── Security channel ──────────────────────────────────────────────────
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECURITY_CHANNEL)

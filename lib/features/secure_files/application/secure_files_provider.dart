@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../domain/entities/secure_file.dart';
@@ -15,11 +14,15 @@ class SecureFilesNotifier extends _$SecureFilesNotifier {
     return ref.read(secureFileRepositoryProvider).getAll();
   }
 
+  // Riverpod 3.5 lanza si se escribe el estado de un provider ya desechado (la pantalla que lo
+  // escuchaba se cerro durante el await): la escritura ya quedo guardada, solo se omite el refresco.
   Future<void> refresh() async {
+    if (!ref.mounted) return;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
+    final next = await AsyncValue.guard(
       () => ref.read(secureFileRepositoryProvider).getAll(),
     );
+    if (ref.mounted) state = next;
   }
 
   Future<SecureFile> addFile({

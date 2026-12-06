@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:solokey/app/di/provider_retry.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:password_manager/l10n/app_localizations.dart';
-import 'package:password_manager/theme/app_theme.dart';
+import 'package:solokey/l10n/app_localizations.dart';
+import 'package:solokey/l10n/app_delegates.dart';
+import 'package:solokey/theme/app_theme.dart';
 
 /// Minimal shell every SoloKey widget test needs, in one place:
 ///  - a [ProviderScope] with the given [overrides] (use-case providers throw
@@ -11,7 +14,7 @@ import 'package:password_manager/theme/app_theme.dart';
 ///    so `context.palette` resolves;
 ///  - the i18n delegates so `AppLocalizations.of(context)` works.
 ///
-/// Reminders (see docs/prompts/95_pruebas.md):
+/// Reminders:
 ///  - Do NOT `pumpAndSettle` when a `Timer.periodic` is alive (e.g. the TOTP
 ///    card) — bump frames with `tester.pump(Duration(...))` instead.
 ///  - After typing in the search field, advance > 250 ms to fire the debounce.
@@ -28,10 +31,11 @@ Future<void> pumpApp(
   }
   await tester.pumpWidget(
     ProviderScope(
+      retry: noProviderRetry,
       overrides: overrides,
       child: MaterialApp(
         theme: theme ?? AppTheme.dark(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: child,
       ),

@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:crypto/crypto.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../features/credentials/domain/entities/credential.dart';
 import '../../features/credentials/domain/repositories/i_credential_repository.dart';
+import '../infrastructure/rust/api/vault.dart' as core;
+import '../infrastructure/vault/vault_store.dart';
 
 enum AuditSeverity { critical, warning, info }
 
@@ -51,21 +52,18 @@ class AuditIssue {
 
 @lazySingleton
 class SecurityAuditService {
-  SecurityAuditService(this._credRepo);
+  SecurityAuditService(this._credRepo, this._vault);
 
   final ICredentialRepository _credRepo;
+  final VaultStore _vault;
 
   Future<List<AuditIssue>> runAudit({bool checkBreaches = false}) async {
     final credentials = await _credRepo.getAll();
     final issues = <AuditIssue>[];
 
-    // Build frequency map for password reuse detection
-    final passwordCount = <String, int>{};
-    for (final c in credentials) {
-      if (c.password != null && c.password!.isNotEmpty) {
-        passwordCount[c.password!] = (passwordCount[c.password!] ?? 0) + 1;
-      }
-    }
+    // NUC-13: debil y reusada los decide el nucleo, con la misma regla que el
+    // aviso de la lista.
+    final checks = {for (final k in await _vault.passwordChecks()) k.id: k};
 
     final breachChecks = <Future<void>>[];
 
@@ -77,32 +75,29 @@ class SecurityAuditService {
         continue;
       }
 
-      final pwd = c.password;
-
-      // Weak password check
-      if (pwd != null && pwd.isNotEmpty) {
-        if (pwd.length < 8) {
+      // Weak password check (SEC-007: la lista llega sin secretos; se mira si hay).
+      if (c.hasPassword) {
+        final check = checks[c.id];
+        final weak = switch (check?.strength) {
+          core.PasswordStrength.tooShort =>
+            (AuditSeverity.critical, AuditIssueType.tooShort),
+          core.PasswordStrength.lettersOnly =>
+            (AuditSeverity.warning, AuditIssueType.weakLettersOnly),
+          // Sin letras pero con digitos (`12345678`, `1234!@#$`).
+          core.PasswordStrength.noLetters =>
+            (AuditSeverity.warning, AuditIssueType.weakNumbersOnly),
+          core.PasswordStrength.ok || null => null,
+        };
+        if (weak != null) {
           issues.add(AuditIssue(
             credential: c,
-            severity: AuditSeverity.critical,
-            type: AuditIssueType.tooShort,
-          ));
-        } else if (_isOnlyLetters(pwd)) {
-          issues.add(AuditIssue(
-            credential: c,
-            severity: AuditSeverity.warning,
-            type: AuditIssueType.weakLettersOnly,
-          ));
-        } else if (_isOnlyNumbers(pwd)) {
-          issues.add(AuditIssue(
-            credential: c,
-            severity: AuditSeverity.warning,
-            type: AuditIssueType.weakNumbersOnly,
+            severity: weak.$1,
+            type: weak.$2,
           ));
         }
 
         // Reuse check
-        if ((passwordCount[pwd] ?? 0) > 1) {
+        if (check?.reused ?? false) {
           issues.add(AuditIssue(
             credential: c,
             severity: AuditSeverity.warning,
@@ -113,7 +108,7 @@ class SecurityAuditService {
         // HaveIBeenPwned check
         if (checkBreaches) {
           breachChecks.add(() async {
-            final count = await checkBreachCount(pwd);
+            final count = await checkBreachCount(c.id);
             if (count > 0) {
               issues.add(AuditIssue(
                 credential: c,
@@ -177,34 +172,25 @@ class SecurityAuditService {
     return issues;
   }
 
-  Future<int> checkBreachCount(String password) async {
+  /// Veces que la contrasena de la credencial [id] aparece en HIBP (k-anonimato, SEC-007): el nucleo da los 5
+  /// primeros hex del SHA-1 y cuenta en la respuesta; la contrasena no pasa por Dart. 0 sin red o si falla.
+  Future<int> checkBreachCount(String id) async {
     try {
-      final bytes = utf8.encode(password);
-      final digest = sha1.convert(bytes).toString().toUpperCase();
-      final prefix = digest.substring(0, 5);
-      final suffix = digest.substring(5);
-
+      final prefix = await _vault.hibpPrefix(id);
+      if (prefix == null) return 0;
       final client = HttpClient();
       client.connectionTimeout = const Duration(seconds: 5);
-      final request = await client.getUrl(Uri.parse('https://api.pwnedpasswords.com/range/$prefix'));
+      final request = await client
+          .getUrl(Uri.parse('https://api.pwnedpasswords.com/range/$prefix'));
       final response = await request.close();
       if (response.statusCode != 200) {
         return 0;
       }
       final responseBody = await response.transform(utf8.decoder).join();
-      final lines = LineSplitter.split(responseBody);
-      for (final line in lines) {
-        final parts = line.split(':');
-        if (parts.length == 2 && parts[0] == suffix) {
-          return int.tryParse(parts[1]) ?? 0;
-        }
-      }
+      return await _vault.hibpCount(id, responseBody);
     } catch (_) {
       // Return 0 if network is offline or fails
     }
     return 0;
   }
-
-  bool _isOnlyLetters(String s) => RegExp(r'^[a-zA-Z]+$').hasMatch(s);
-  bool _isOnlyNumbers(String s) => RegExp(r'^\d+$').hasMatch(s);
 }

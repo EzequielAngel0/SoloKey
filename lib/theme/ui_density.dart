@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// UI density the user can pick in Settings, persisted as a string in
 /// `AppSecuritySettings.uiDensity` via [key].

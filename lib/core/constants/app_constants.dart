@@ -14,5 +14,5 @@ abstract final class AppConstants {
   static const int kDefaultClipboardClearSeconds = 30;
 
   // App metadata (mantener en sync con `version:` de pubspec.yaml).
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '2.0.0';
 }

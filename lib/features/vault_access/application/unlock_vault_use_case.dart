@@ -1,133 +1,113 @@
-import 'dart:convert';
-import 'dart:typed_data';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../app/di/injection.dart';
-
-import '../../../core/infrastructure/security/i_security_service.dart';
+import '../../../core/infrastructure/rust/api/error.dart';
 import '../../../core/infrastructure/security/session_manager.dart';
-import '../../../core/services/brute_force_guard.dart';
-import '../domain/entities/vault_session.dart';
-import '../domain/repositories/i_vault_repository.dart';
+import '../../../core/infrastructure/vault/vault_store.dart';
+import '../../../core/services/rotation_schedule.dart';
+import '../../credentials/infrastructure/credential_dto.dart';
 import '../../settings/domain/repositories/i_settings_repository.dart';
+import '../domain/entities/vault_session.dart';
+import 'recovery_practice.dart';
 import 'vault_exceptions.dart';
 import 'wipe_vault_use_case.dart';
 
+/// Abre la boveda v2 del nucleo Rust (NUC-2). La primera vez con una v1 en el equipo, la migra antes.
 @lazySingleton
 class UnlockVaultUseCase {
   const UnlockVaultUseCase(
-    this._vaultRepo,
+    this._vault,
     this._settingsRepo,
-    this._security,
     this._session,
-    this._guard,
     this._wipe,
+    this._rotation,
+    this._practice,
   );
 
-  final IVaultRepository _vaultRepo;
+  final VaultStore _vault;
   final ISettingsRepository _settingsRepo;
-  final ISecurityService _security;
   final SessionManager _session;
-  final BruteForceGuard _guard;
   final WipeVaultUseCase _wipe;
+  final RotationSchedule _rotation;
+  final RecoveryPractice _practice;
 
   Future<VaultSession> execute(String masterPassword) async {
-    // Anti brute-force: reject attempts while in a lockout window.
-    final guardState = await _guard.currentState();
-    if (guardState.isLockedOut) {
-      throw VaultLockedOutException(guardState.lockoutRemaining);
-    }
-
-    final config = await _vaultRepo.getMasterKeyConfig();
-    if (config == null) throw StateError('Vault not initialized');
-
-    // SEC-003: Convertir a bytes inmediatamente y borrar el buffer tras el KDF
-    // para minimizar el tiempo que la contraseña en texto plano ocupa el heap.
-    // Nota: el String original en el call-stack no se puede borrar por ser
-    // inmutable en Dart (limitación documentada del runtime).
-    final passwordBytes = Uint8List.fromList(utf8.encode(masterPassword));
-
-    late final Uint8List keyBytes;
-    try {
-      keyBytes = await _security.deriveKey(
-        password: String.fromCharCodes(passwordBytes), // KDF recibe String
-        saltBase64: config.salt,
-        memory: config.kdfParams.memory,
-        iterations: config.kdfParams.iterations,
-        parallelism: config.kdfParams.parallelism,
-      );
-    } finally {
-      // Borrar el buffer de bytes de la contraseña, aunque el String original
-      // puede seguir vivo hasta el próximo GC.
-      passwordBytes.fillRange(0, passwordBytes.length, 0);
-    }
-
-    final isValid = await _security.verifyKey(keyBytes, config.verificationData);
     final settings = await _settingsRepo.getSettings();
-
-    if (!isValid) {
-      // Zero the derived (wrong) key before bailing out.
-      keyBytes.fillRange(0, keyBytes.length, 0);
-      final state = await _guard.recordFailure();
-      if (BruteForceGuard.shouldWipe(
-          state.failedAttempts, settings.wipeAfterFailedAttempts)) {
+    final migrating = await _vault.needsMigration();
+    try {
+      await _vault.open(masterPassword);
+    } on CoreFailure catch (e) {
+      // SEC-015: el nucleo cuenta los fallos y pone el plazo (reloj monotono); con plazo ni prueba la maestra.
+      if (e.code == FailureCode.lockedOut) {
+        final a = await _vault.attempts();
+        throw VaultLockedOutException(
+            Duration(milliseconds: a.lockoutRemainingMs.toInt()));
+      }
+      if (e.code != FailureCode.wrongPassword) {
+        if (migrating) throw const VaultMigrationFailedException();
+        rethrow;
+      }
+      final a = await _vault.attempts();
+      final wipeAt = settings.wipeAfterFailedAttempts;
+      if (wipeAt > 0 && a.failed >= wipeAt) {
         await _wipe.execute();
         throw const VaultWipedException();
       }
-      throw WrongMasterPasswordException(state.lockoutRemaining);
+      throw WrongMasterPasswordException(
+          Duration(milliseconds: a.lockoutRemainingMs.toInt()));
+    } catch (_) {
+      if (migrating) throw const VaultMigrationFailedException();
+      rethrow;
     }
-
-    // Correct password: clear the brute-force counter.
-    await _guard.recordSuccess();
-    _session.storeKey(keyBytes);
 
     if (settings.biometricEnabled) {
-      await getIt<FlutterSecureStorage>()
-          .write(key: 'bio_master_key', value: base64Encode(keyBytes));
+      await _vault.ensureBiometrics();
     } else {
-      await getIt<FlutterSecureStorage>().delete(key: 'bio_master_key');
+      await _vault.disableBiometrics();
     }
-    // El WiFi-unlock ya NO usa la contrasena en texto plano (usa un token DUK);
-    // limpiamos cualquier 'master_password' heredado de versiones anteriores.
-    await getIt<FlutterSecureStorage>().delete(key: 'master_password');
-
+    await _afterOpen();
     return VaultSession.unlocked(autoLockMinutes: settings.autoLockMinutes);
   }
+
+  /// Desbloquear con la maestra migrara la v1 (la pantalla lo dice en el boton).
+  Future<bool> willMigrate() => _vault.needsMigration();
 
   Future<VaultSession> executeBiometrics() async {
     final settings = await _settingsRepo.getSettings();
     if (!settings.biometricEnabled) throw StateError('Biometría desactivada');
 
-    final keyBase64 =
-        await getIt<FlutterSecureStorage>().read(key: 'bio_master_key');
-    if (keyBase64 == null) throw StateError('Llave biométrica no encontrada');
-
-    final keyBytes = base64Decode(keyBase64);
-    _session.storeKey(keyBytes);
-
+    // SEC-010 y 013: el nucleo abre con la envoltura; la DEK no pasa por Dart.
+    if (!await _vault.openWithBiometrics()) {
+      throw const BiometricCancelledException();
+    }
+    await _afterOpen();
     return VaultSession.unlocked(autoLockMinutes: settings.autoLockMinutes);
   }
 
-  /// Unlocks the vault with a raw master key (e.g. from a WiFi remote-unlock DUK
-  /// that decrypted the locally-wrapped key). Verifies the key against the
-  /// stored verification data before storing it in the session.
-  Future<VaultSession> executeWithRawKey(Uint8List keyBytes) async {
-    final config = await _vaultRepo.getMasterKeyConfig();
-    if (config == null) throw StateError('Vault not initialized');
-
-    final isValid = await _security.verifyKey(keyBytes, config.verificationData);
-    if (!isValid) {
-      keyBytes.fillRange(0, keyBytes.length, 0);
-      throw ArgumentError('Invalid master key');
-    }
-
-    await _guard.recordSuccess();
-    _session.storeKey(keyBytes);
-
+  /// Termina el desbloqueo remoto por WiFi: la sync ya abrio la boveda en el nucleo con el DUK del celular
+  /// (SEC-013, evento `remote_unlocked`); la clave no pasa por aqui.
+  Future<VaultSession> completeRemoteUnlock() async {
+    if (!_session.hasActiveKey) throw StateError('Vault is locked');
+    await _afterOpen();
     final settings = await _settingsRepo.getSettings();
     return VaultSession.unlocked(autoLockMinutes: settings.autoLockMinutes);
   }
 
-  void lock() => _session.lock();
+  /// Rehace la agenda de rotacion (sin secretos) que lee el aviso de segundo plano.
+  Future<void> _afterOpen() async {
+    try {
+      final rows = await _vault.listRedacted(RecordKind.credential);
+      await _rotation.rebuild([for (final r in rows) CredentialDto.fromRecord(r)]);
+    } catch (_) {
+      // La agenda es un aviso: si falla, el desbloqueo sigue.
+    }
+    await _practice.load(); // PAN-14: si toca practicar el codigo
+  }
+
+  void lock() => _vault.lock();
+}
+
+/// SEC-010: el aviso de la biometria se cancelo o la llave del sistema ya no sirve (se borro sola: el siguiente
+/// desbloqueo con la maestra la vuelve a sellar). La pantalla sigue en el desbloqueo sin decir nada.
+class BiometricCancelledException implements Exception {
+  const BiometricCancelledException();
 }

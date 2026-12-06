@@ -1,0 +1,2 @@
+# Base de tool/guardia_colores.dart (DIS-8). Solo baja: dart run tool/guardia_colores.dart --actualizar
+# <archivo> <cuantos>

@@ -5,6 +5,12 @@ project(password_manager LANGUAGES CXX)
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
 set(BINARY_NAME "SoloKey")
+# "SoloKey develop" (PLA-19): con SOLOKEY_DEVELOP=1 en el entorno (build_release.ps1 -Develop) sale otro .exe y
+# SOLOKEY_DEVELOP llega al runner y a Runner.rc (nombre, AUMID y la carpeta de datos, que sale de ProductName).
+if("$ENV{SOLOKEY_DEVELOP}" STREQUAL "1")
+  set(BINARY_NAME "SoloKey-develop")
+  add_compile_definitions(SOLOKEY_DEVELOP)
+endif()
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -65,7 +71,9 @@ include(flutter/generated_plugins.cmake)
 set(BUILD_BUNDLE_DIR "$<TARGET_FILE_DIR:${BINARY_NAME}>")
 # Make the "install" step default, as it's required to run.
 set(CMAKE_VS_INCLUDE_INSTALL_TO_DEFAULT_BUILD 1)
-if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+# PLA-19: el cache guarda la carpeta con el nombre del .exe; si cambia (SoloKey / SoloKey-develop) se recalcula.
+if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT OR
+   (CMAKE_INSTALL_PREFIX MATCHES "TARGET_FILE_DIR:" AND NOT CMAKE_INSTALL_PREFIX STREQUAL BUILD_BUNDLE_DIR))
   set(CMAKE_INSTALL_PREFIX "${BUILD_BUNDLE_DIR}" CACHE PATH "..." FORCE)
 endif()
 
@@ -86,6 +94,15 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endif()
+
+# Nucleo Rust (ADR-0008, NUC-1): solokey_core.dll, cruzada en Podman con
+# .\tool\build.ps1 -Nucleo -Salida rust\dist. Va junto al .exe.
+set(SOLOKEY_CORE_DLL "${CMAKE_CURRENT_SOURCE_DIR}/../rust/dist/solokey_core.dll")
+if(NOT EXISTS "${SOLOKEY_CORE_DLL}")
+  message(FATAL_ERROR "Falta ${SOLOKEY_CORE_DLL}: corre .\\tool\\build.ps1 -Nucleo -Salida rust\\dist")
+endif()
+install(FILES "${SOLOKEY_CORE_DLL}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
 
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
