@@ -1,86 +1,63 @@
-# Política de Privacidad — SoloKey
+# Aviso de privacidad de SoloKey
 
-**Última actualización:** 18 de julio de 2026
-
-> ⚠️ **Nota para el autor (no publicar):** este documento es una plantilla
-> redactada a partir del comportamiento real de la app en su versión 1.0.0.
-> Revísala (idealmente con asesoría legal de tu jurisdicción), completa los
-> campos entre corchetes y elimínale esta nota antes de subirla a la landing.
-> Si en el futuro agregas analytics, crash reporting o descargas con registro,
-> esta política debe actualizarse ANTES de activar esas funciones.
-
----
+**Última actualización:** 6 de diciembre de 2026 (versión 2.0.0)
 
 ## Resumen en una línea
 
-SoloKey no recopila, no transmite y no vende ningún dato tuyo. Tu bóveda vive
-cifrada en tus dispositivos y solo en tus dispositivos.
+SoloKey no recopila, no transmite al desarrollador y no vende ningún dato tuyo. Tu bóveda vive cifrada en tus dispositivos.
 
-## 1. Quiénes somos
+## 1. Responsable
 
-SoloKey es una aplicación desarrollada por **Ángel Ezequiel Barbosa Lomelí**
-("el desarrollador"). Contacto: **[CORREO DE CONTACTO]**.
+SoloKey es una aplicación de código abierto desarrollada por **Ángel Ezequiel Barbosa Lomelí** ("el desarrollador"). El
+contacto está en la sección 8.
 
 ## 2. Qué datos recopilamos
 
 **Ninguno.** SoloKey:
 
-- No requiere crear una cuenta ni proporcionar datos personales.
-- No incluye telemetría, analytics, identificadores de publicidad ni rastreo.
-- No envía tu bóveda, tus contraseñas ni tus archivos a ningún servidor del
-  desarrollador ni de terceros. No existe ningún servidor de SoloKey.
+- No requiere crear una cuenta ni dar datos personales.
+- No incluye telemetría, analítica, identificadores de publicidad ni rastreo.
+- No envía tu bóveda, tus contraseñas ni tus archivos a ningún servidor. No existe ningún servidor de SoloKey.
 
 ## 3. Dónde viven tus datos
 
-- Toda tu información (credenciales, códigos TOTP, archivos seguros, ajustes)
-  se guarda **localmente** en tu dispositivo, cifrada con AES-256-GCM. La
-  clave se deriva de tu contraseña maestra con Argon2id y nunca se almacena.
-- El desarrollador **no puede** acceder a tu bóveda ni recuperarla. Si olvidas
-  tu contraseña maestra y tu código de recuperación, los datos son
-  irrecuperables por diseño.
+- Todo (credenciales, códigos TOTP, archivos seguros) se guarda **en tu dispositivo**, cifrado con AES-256-GCM. La clave se
+  protege con tu contraseña maestra por medio de Argon2id; la contraseña no se guarda.
+- Los respaldos que exportes quedan donde tú los guardes.
+- El desarrollador **no puede** abrir ni recuperar tu bóveda. Si pierdes la contraseña maestra y el código de recuperación, los
+  datos son irrecuperables por diseño.
 
-## 4. Funciones que usan la red (y qué viaja exactamente)
+## 4. Funciones que usan la red
 
-SoloKey funciona completamente sin internet. Las únicas funciones que tocan la
-red son las siguientes, y solo si tú las usas o activas:
+SoloKey funciona sin internet. Solo estas funciones usan la red, y solo si las activas:
 
-| Función | ¿Activada por defecto? | Qué viaja y a dónde |
-| :--- | :--- | :--- |
-| **Sincronización P2P** entre tus dispositivos | Solo si emparejas dispositivos | Tus datos viajan **directamente entre tu PC y tu celular por tu red local**, cifrados de extremo a extremo (X25519 + AES-256-GCM). Nunca pasan por internet ni por servidores de nadie. |
-| **Verificación de filtraciones** (Have I Been Pwned) | **No** (opt-in) | Solo un **prefijo anónimo de 5 caracteres** del hash SHA-1 de cada contraseña se envía a `api.pwnedpasswords.com` (técnica de k-anonymity). Tu contraseña completa nunca sale del dispositivo y el servicio no puede reconstruirla. |
-| **Iconos de sitios (favicons)** | **No** (opt-in) | Si lo activas, se solicita el favicon del dominio guardado al servicio `google.com/s2/favicons`. Ese proveedor recibe el **dominio** del sitio (nunca usuarios ni contraseñas). |
+| Función | De fábrica | Qué viaja y a dónde |
+|---|---|---|
+| Sincronización entre tus dispositivos (incluye desbloquear la computadora desde el celular) | Apagada hasta que emparejas | Tus datos van **directo de un dispositivo al otro por tu red local**, en un canal cifrado de extremo a extremo (protocolo Noise). No pasan por internet ni por servidores de nadie |
+| Búsqueda de filtraciones (Have I Been Pwned) | Apagada | A `api.pwnedpasswords.com` se envían solo **5 caracteres** del hash SHA-1 de cada contraseña (k-anonimato). La contraseña no sale del dispositivo |
 
-Al usar las funciones de HIBP o favicons, las solicitudes quedan sujetas a las
-políticas de privacidad de esos terceros (Have I Been Pwned y Google,
-respectivamente). SoloKey no les añade ningún identificador tuyo.
+La búsqueda de filtraciones queda sujeta a la política de privacidad de Have I Been Pwned. SoloKey no añade ningún
+identificador tuyo.
 
-## 5. Permisos que solicita la app
+## 5. Permisos que usa la app
 
-- **Biometría / Windows Hello:** para desbloquear la bóveda. La validación la
-  hace el sistema operativo; SoloKey nunca ve ni almacena tu huella o rostro.
-- **Cámara (Android):** solo para escanear códigos QR (emparejamiento y TOTP).
-  Las imágenes no se guardan ni se envían.
-- **Notificaciones:** recordatorios de rotación de contraseñas y avisos de
-  sincronización. Se generan localmente.
-- **Red local:** exclusivamente para la sincronización P2P entre tus propios
-  dispositivos.
+| Permiso | Para qué |
+|---|---|
+| Huella, rostro o Windows Hello | Abrir la bóveda. Lo valida el sistema operativo; SoloKey nunca ve tu huella ni tu rostro |
+| Cámara (Android) | Leer códigos QR (emparejar y TOTP). Las imágenes no se guardan ni se envían |
+| Notificaciones | Recordatorios de cambio de contraseña y avisos de sincronización, generados en el dispositivo |
+| Red | La sincronización en tu red local y la búsqueda de filtraciones |
+| Autocompletar (Android) | Rellenar usuario y contraseña en otras apps, solo si eliges a SoloKey como servicio del sistema |
 
-## 6. Sitio web / landing
+## 6. Menores de edad
 
-La página de descarga de SoloKey es un sitio estático. No usa cookies propias
-ni analytics. **[AJUSTAR SI EL HOSTING REGISTRA LOGS O SI AGREGAS ANALYTICS:
-indicar proveedor, qué registra (p. ej. IP en logs del servidor) y su
-finalidad.]**
+SoloKey no recopila datos de nadie, incluidos menores de edad.
 
-## 7. Menores de edad
+## 7. Cambios a este aviso
 
-SoloKey no recopila datos de ningún usuario, incluidos menores de edad.
+Los cambios se publican en este documento, con la fecha del encabezado actualizada.
 
-## 8. Cambios a esta política
+## 8. Contacto
 
-Publicaremos cualquier cambio en esta misma página, actualizando la fecha del
-encabezado. Los cambios sustanciales se destacarán en las notas de la versión.
-
-## 9. Contacto
-
-Preguntas sobre privacidad: **[CORREO DE CONTACTO]**.
+Preguntas sobre privacidad: abre un [issue en GitHub](https://github.com/EzequielAngel0/SoloKey/issues) (es público, no pongas
+datos sensibles) o escribe por los datos de contacto del [perfil del desarrollador](https://github.com/EzequielAngel0).

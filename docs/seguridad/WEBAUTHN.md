@@ -1,112 +1,51 @@
-# WebAuthn / FIDO2 real — evaluacion de esfuerzo y plan por fases
+# Passkeys reales (WebAuthn / FIDO2): plan por fases
 
-> Origen: "Feature grande: WebAuthn/FIDO2 real via Windows Hello / Android Credential Manager, no solo respaldo".
-> Este documento **evalua** el esfuerzo y propone un plan; **no** se implemento
-> en la pasada del prompt 51 (guardarrail: no romper cripto/persistencia/sync).
+Evaluación de lo que cuesta pasar del respaldo actual a passkeys que de verdad firman. **Nada de esto está construido**; la
+dirección y el orden elegidos están en [`../producto/PASSKEYS_Y_BOVEDA.md`](../producto/PASSKEYS_Y_BOVEDA.md).
 
-## 1. Estado actual (que hay hoy)
+## 1. Qué hay hoy
 
-- `CredentialType.passkey` + `PasskeyMetadata` (rpId, credentialId, verificacion…).
-- Las passkeys viven en la bóveda como un tipo más (la pantalla propia se quitó
-  en PAN-8): **solo son metadatos cifrados** (respaldo). La "clave privada" almacenada en
-  `Credential.password` es un handle opaco: **no se firma ninguna ceremonia**.
-- Es decir: SoloKey **no es** todavia un autenticador FIDO2 ni un cliente RP.
-  Es un cuaderno cifrado de "aqui registre una passkey".
+- Un tipo de credencial "passkey" con sus datos (`PasskeyMetadata`: rpId, credentialId, verificación).
+- Son **solo datos cifrados de respaldo**: la "clave privada" guardada es un identificador opaco y **no se firma ninguna
+  ceremonia**. SoloKey no es todavía un autenticador ni un cliente de un servicio.
 
-## 2. Que implica "WebAuthn real" (y por que es grande)
+## 2. Qué implica
 
-WebAuthn define dos ceremonias entre un **Relying Party (RP)** y un
-**authenticator**:
+| Ceremonia | Qué hace el autenticador |
+|---|---|
+| Registro (`navigator.credentials.create`) | Genera un par de llaves (normalmente ES256 P-256, a veces EdDSA), guarda la privada y devuelve la pública con un `attestationObject` (CBOR/COSE) |
+| Autenticación (`navigator.credentials.get`) | Firma el `clientDataHash` con la privada y devuelve `authenticatorData` y firma |
 
-- **Registro** (`navigator.credentials.create`): el authenticator genera un par
-  de llaves (normalmente **ES256 / P-256**, a veces **EdDSA**), guarda la privada
-  y devuelve la publica + un `attestationObject` (CBOR/COSE).
-- **Autenticacion** (`navigator.credentials.get`): el authenticator **firma** un
-  `clientDataHash` con la privada -> `assertion` (authenticatorData + signature).
+Además de la criptografía (ECDSA, llaves COSE, CBOR, `authenticatorData` con el hash del RP ID, banderas y contador), exige
+código nativo por plataforma (Kotlin en Android, FFI o C++ en Windows) y garantías de seguridad: la privada **nunca** sale en
+claro (idealmente en StrongBox o TPM), `signCount` contra clonaciones y verificación del usuario atada a cada firma.
 
-Hacer esto "de verdad" exige, ademas de la criptografia (ECDSA P-256, COSE keys,
-codificacion **CBOR**, `authenticatorData` con RP ID hash + flags + counter):
+## 3. Dos direcciones de producto
 
-1. **Decidir el rol del producto** (ver §3) — es la decision clave.
-2. **Codigo nativo por plataforma** — Flutter no expone estas APIs; hace falta
-   Kotlin (Android) y FFI/C++ (Windows) tras un `MethodChannel`.
-3. **Garantias de seguridad** — la privada **nunca** sale en claro; idealmente
-   vive en hardware (StrongBox/TPM); manejo de `signCount` anti-clonacion;
-   User Verification (biometria/PIN) real ligada a la firma.
-
-## 3. Dos direcciones de producto (no son lo mismo)
-
-| | A. Cliente RP | B. Proveedor / autenticador |
+| | A. Cliente | B. Proveedor (autenticador) |
 |---|---|---|
-| Que hace | Usa passkeys del **sistema** para loguear en servicios | SoloKey **crea, guarda y firma** con sus propias passkeys (como 1Password/Bitwarden) |
-| Android | `androidx.credentials` **GetCredential** (API 28+) | **CredentialProviderService** (`androidx.credentials.provider`, **API 34+**) |
-| Windows | `webauthn.dll` (`WebAuthNAuthenticatorGetAssertion`) via FFI | **Plugin authenticator** (Win11 **24H2+**, Eap/plugin API — muy nuevo) |
-| Valor para un gestor | Bajo (el navegador/OS ya lo hace) | **Alto** — es la funcion diferenciadora |
-| Esfuerzo | Medio | **Muy alto** (multi-mes, seguridad critica) |
-
-**Conclusion:** lo que aporta valor a un password manager es **B (proveedor)**,
-y es justamente lo mas caro y de APIs mas recientes. La opcion A es relativamente
-barata pero casi redundante con lo que ya hacen el navegador y el OS.
+| Qué hace | Usa passkeys del **sistema** para entrar a servicios | SoloKey **crea, guarda y firma** con sus propias passkeys |
+| Android | `androidx.credentials`, `GetCredential` (API 28+) | `CredentialProviderService` (**API 34+**) |
+| Windows | `webauthn.dll` (`WebAuthNAuthenticatorGetAssertion`) | Plugin de autenticador de Windows 11 **24H2+**, muy nuevo |
+| Valor para un gestor | Bajo: el navegador y el sistema ya lo hacen | **Alto** |
+| Esfuerzo | Medio | **Muy alto** (varios meses, seguridad crítica) |
 
 ## 4. Riesgos y restricciones
 
-- **Superficie nativa grande** por plataforma; poco reutilizable entre Android y
-  Windows; iOS/macOS (ASAuthorization / ASCredentialProviderExtension) quedaria
-  como tercera implementacion.
-- **Seguridad critica**: un bug filtra o clona una llave FIDO2 -> anula la ventaja
-  de las passkeys. Debe respetar el **dominio ciego**: toda la cripto en la capa
-  data/infra (nuevo `IPasskeyAuthenticator` implementado con canal nativo), nunca
-  en presentation/domain.
-- **Sync E2EE**: si SoloKey es proveedor, las **privadas de passkey** entrarian al
-  sync P2P; hay que cifrarlas con el mismo sobre AES-256-GCM y decidir politica de
-  `signCount` entre dispositivos (riesgo de falsos positivos de clonacion).
-- **Requisitos de OS altos** (Android 14 / Windows 11 24H2) recortan el publico
-  hoy; conviene degradar con elegancia al modo "respaldo" actual.
-- **Attestation**: la mayoria de RPs acepta `none`; hacer packed/self-attestation
-  correcto es trabajo extra si algun RP la exige.
+| Riesgo | Detalle |
+|---|---|
+| Superficie nativa grande | Poco se reutiliza entre Android y Windows |
+| Seguridad crítica | Un fallo filtra o clona una llave FIDO2. La cripto va en el núcleo y en el código nativo, nunca en la presentación |
+| Sincronización | Las privadas entrarían a la sync: mismo canal cifrado y una política de `signCount` entre equipos para no dar falsos positivos de clonación |
+| Versiones altas del sistema | Android 14 y Windows 11 24H2 recortan el público; en lo viejo se queda el respaldo actual |
+| Attestation | La mayoría de servicios acepta `none`; `packed` es trabajo extra si alguno lo exige |
 
-## 5. Plan por fases (incremental, cada fase entregable y con gates verdes)
+## 5. Fases
 
-### Fase 0 — Preparacion sin nativo (bajo esfuerzo)
-- Endurecer el **respaldo** actual (ya iniciado en el prompt 51: kit compartido,
-  a11y, copiar credential ID, fecha relativa).
-- Introducir la abstraccion `IPasskeyAuthenticator` en `features/passkeys/domain`
-  con `Future<PasskeyRegistration> register(...)` y
-  `Future<PasskeyAssertion> assert(...)`, y una impl `UnsupportedPasskeyAuthenticator`
-  que hoy lanza `UnsupportedError`. Deja el sitio listo sin cambiar comportamiento.
-- Tests unit del contrato (fakes).
-
-### Fase 1 — Cliente RP en Android (medio)
-- `MethodChannel` `com.solokey/webauthn` + Kotlin usando `CredentialManager`
-  (`GetCredentialRequest` con `GetPublicKeyCredentialOption`).
-- Permite **usar** passkeys del sistema desde flujos propios de la app.
-- Sin custodia de llaves propias todavia. Degradar si API < 28.
-
-### Fase 2 — Proveedor Android (alto)  ← funcion diferenciadora
-- `CredentialProviderService` (API 34+): registrar SoloKey como proveedor de
-  passkeys del sistema.
-- Generacion de par **ES256** en la capa infra (idealmente StrongBox), guardado de
-  la privada **cifrada** con la sesion/master key, `authenticatorData` + firma,
-  COSE/CBOR (evaluar `cbor`/`pointycastle` o via nativo).
-- User Verification real (biometria) ligada a cada assertion. Manejo de `signCount`.
-- Integracion con el **sync E2EE** de las privadas + politica de contador.
-
-### Fase 3 — Windows (alto, API muy nueva)
-- Corto plazo: cliente RP via `webauthn.dll` (FFI) para **usar** Windows Hello.
-- Largo plazo: **plugin authenticator** de Win11 24H2 para ser proveedor (evaluar
-  madurez/estabilidad de la API antes de comprometer).
-
-### Fase 4 — iOS/macOS (diferido)
-- `ASAuthorizationController` (cliente) y `ASCredentialProviderExtension`
-  (proveedor). Tercera implementacion nativa; fuera del alcance actual del host.
-
-## 6. Recomendacion
-
-**No abordar B (proveedor real) en esta pasada.** Es un proyecto multi-mes,
-nativo por plataforma, con APIs de OS muy recientes y seguridad critica que toca
-el sync E2EE. El retorno de A (cliente RP) es bajo porque el OS ya cubre ese caso.
-
-Accion recomendada ahora: **quedarse en Fase 0** — mantener el respaldo cifrado
-(ya endurecido) y dejar plantada la abstraccion `IPasskeyAuthenticator` para que
-Fase 1/2 no requieran refactor de la UI. Reevaluar Fase 2 cuando Android 14+ tenga
-penetracion suficiente y la API de proveedor de Windows este estable.
+| Fase | Qué | Esfuerzo |
+|---|---|---|
+| 0. Preparación | Contrato `IPasskeyAuthenticator` (`register`, `assert`) en `features/passkeys`, con una implementación que responde "no disponible" | Bajo |
+| 1. Cliente en Android | `CredentialManager` por un `MethodChannel`; sin custodiar llaves. **No se hará** (aporta poco) | Medio |
+| 2. Proveedor en Android 14+ | `CredentialProviderService`; par ES256, privada cifrada en la bóveda, firma, CBOR/COSE, biometría por cada firma y `signCount` | Alto |
+| 3. Windows | Plugin de autenticador de Windows 11 24H2, cuando su API esté estable | Alto |
+| 4. iOS y macOS | `ASCredentialProviderExtension`. Fuera de alcance mientras esas plataformas no se compilen | Alto |

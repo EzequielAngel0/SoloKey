@@ -1,10 +1,10 @@
 # ADR-0001: Local-first, sin servidor ni cuentas
 
-Estado: Vigente (2026-03-30) · Decide: el dueño
+Estado: Vigente (2026-03-30)
 
 ## Contexto
-Un gestor de contraseñas con nube concentra el riesgo en un servidor ajeno y exige cuentas, pagos y disponibilidad. El dueño
-quiere control total de sus datos.
+Un gestor de contraseñas con nube concentra el riesgo en un servidor ajeno y exige cuentas, pagos y disponibilidad. Se busca control
+total de los datos propios.
 
 ## Decisión
 - La bóveda vive solo en los equipos del usuario. No hay backend, cuentas, telemetría ni analítica.

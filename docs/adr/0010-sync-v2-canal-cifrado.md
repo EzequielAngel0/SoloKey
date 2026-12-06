@@ -1,6 +1,6 @@
 # ADR-0010: Sync de la v2 con el canal entero cifrado y protocolo versionado
 
-Estado: Vigente (2026-11-15) · Decide: el dueño · Reemplaza a [ADR-0006](0006-sync-p2p-en-la-lan.md) en la v2
+Estado: Vigente (2026-11-15) · Reemplaza a [ADR-0006](0006-sync-p2p-en-la-lan.md) en la v2
 
 ## Contexto
 En la v1 cada mensaje va cifrado, pero el canal es `ws://`: en la red se ven tamaños, horas y la forma del intercambio (SEC-008).
