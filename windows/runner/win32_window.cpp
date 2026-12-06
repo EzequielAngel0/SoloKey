@@ -63,6 +63,13 @@ void EnableFullDpiSupportIfAvailable(HWND hwnd) {
 // the live process resolves its icon from these properties or from a pinned
 // shortcut — not from WM_SETICON — so without RelaunchIconResource the taskbar
 // can stay generic even though the title bar shows the right icon.
+// "SoloKey develop" (PLA-19) se nombra distinto en la barra de tareas.
+#ifdef SOLOKEY_DEVELOP
+constexpr const wchar_t kRelaunchName[] = L"SoloKey develop";
+#else
+constexpr const wchar_t kRelaunchName[] = L"SoloKey";
+#endif
+
 void SetRelaunchProperties(HWND window) {
   wchar_t exe_path[MAX_PATH];
   if (GetModuleFileName(nullptr, exe_path, MAX_PATH) == 0) {
@@ -78,7 +85,7 @@ void SetRelaunchProperties(HWND window) {
     store->SetValue(PKEY_AppUserModel_RelaunchCommand, var);
     PropVariantClear(&var);
   }
-  if (SUCCEEDED(InitPropVariantFromString(L"SoloKey", &var))) {
+  if (SUCCEEDED(InitPropVariantFromString(kRelaunchName, &var))) {
     store->SetValue(PKEY_AppUserModel_RelaunchDisplayNameResource, var);
     PropVariantClear(&var);
   }

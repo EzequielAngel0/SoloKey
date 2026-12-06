@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:password_manager/features/credentials/domain/entities/credential.dart';
-import 'package:password_manager/features/credentials/domain/entities/password_history.dart';
-import 'package:password_manager/features/credentials/domain/repositories/i_credential_repository.dart';
+import 'package:solokey/features/credentials/domain/entities/credential.dart';
+import 'package:solokey/features/credentials/domain/entities/password_history.dart';
+import 'package:solokey/features/credentials/domain/repositories/i_credential_repository.dart';
 
 /// Minimal in-memory [ICredentialRepository] for logic/widget tests. Holds a
 /// fixed list; mutating methods are no-ops unless a test needs otherwise.
@@ -56,6 +56,14 @@ class FakeCredentialRepository implements ICredentialRepository {
   @override
   Future<List<PasswordHistory>> getPasswordHistory(String credentialId) async =>
       [];
+
+  @override
+  Future<String?> revealSecret(String id, String path) async {
+    for (final c in credentials) {
+      if (c.id == id) return c.loadedSecret(path);
+    }
+    return null;
+  }
 
   @override
   Future<void> setHidden(String id, bool hidden) async {}

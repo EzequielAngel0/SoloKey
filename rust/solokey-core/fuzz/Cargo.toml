@@ -1,0 +1,114 @@
+# Fuzz del nucleo (SEG-2). Va aparte del workspace de rust/ (cargo-fuzz necesita nightly) y solo
+# corre en Podman: ..\..\fuzz.ps1. Objetivos: lo que llega de fuera al nucleo (AMENAZAS_V2.md).
+[package]
+name = "solokey-core-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tempfile = "3"
+# La misma version que el nucleo: el objetivo cabecera_kdf cambia la cabecera a mano.
+rusqlite = { version = "0.41", features = ["bundled"] }
+solokey-core = { path = ".." }
+serde_json = "1"
+
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "sync_trama"
+path = "fuzz_targets/sync_trama.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sync_mensaje"
+path = "fuzz_targets/sync_mensaje.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "codigo_recuperacion"
+path = "fuzz_targets/codigo_recuperacion.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cabecera_boveda"
+path = "fuzz_targets/cabecera_boveda.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cabecera_kdf"
+path = "fuzz_targets/cabecera_kdf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "boveda_archivo"
+path = "fuzz_targets/boveda_archivo.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sync_converge"
+path = "fuzz_targets/sync_converge.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "respaldo_cabecera"
+path = "fuzz_targets/respaldo_cabecera.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "respaldo_contenido"
+path = "fuzz_targets/respaldo_contenido.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "totp_campo"
+path = "fuzz_targets/totp_campo.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "importar_csv"
+path = "fuzz_targets/importar_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "importar_otpauth"
+path = "fuzz_targets/importar_otpauth.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "secretos_redaccion"
+path = "fuzz_targets/secretos_redaccion.rs"
+test = false
+doc = false
+bench = false

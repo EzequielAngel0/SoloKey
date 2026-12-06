@@ -1,16 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di/injection.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/vault_app_bar.dart';
-import '../../../theme/app_palette.dart';
+import '../../../shared/widgets/kit/kit.dart';
+import '../../vault_access/presentation/widgets/access_layout.dart';
 import '../infrastructure/autofill_settings_service.dart';
 
-/// Onboarding screen that guides the user through activating SoloKey
-/// as the system Autofill provider in Android settings.
-///
-/// This screen is shown from Settings and checks the current state
-/// on resume so it can update the UI if the user just enabled autofill.
+/// Autocompletar en otras apps (Android, PAN-8): si SoloKey ya es el servicio del sistema, y si no, los tres
+/// pasos y el boton a los ajustes de Android. Al volver de ellos se comprueba solo.
 class AutofillOnboardingScreen extends StatefulWidget {
   const AutofillOnboardingScreen({super.key});
 
@@ -22,14 +19,14 @@ class AutofillOnboardingScreen extends StatefulWidget {
 class _AutofillOnboardingScreenState extends State<AutofillOnboardingScreen>
     with WidgetsBindingObserver {
   final _service = getIt<AutofillSettingsService>();
-  bool _isEnabled = false;
+  bool _enabled = false;
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _checkStatus();
+    _check();
   }
 
   @override
@@ -38,327 +35,166 @@ class _AutofillOnboardingScreenState extends State<AutofillOnboardingScreen>
     super.dispose();
   }
 
-  // Re-check when the user returns from the system settings page
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _checkStatus();
+    if (state == AppLifecycleState.resumed) _check();
   }
 
-  Future<void> _checkStatus() async {
+  Future<void> _check() async {
     setState(() => _loading = true);
     final enabled = await _service.isAutofillEnabled();
     if (mounted) {
       setState(() {
-        _isEnabled = enabled;
+        _enabled = enabled;
         _loading = false;
       });
     }
   }
 
-  Future<void> _openSettings() => _service.openAutofillSettings();
-
-  // ── Build ──────────────────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: VaultAppBar(title: l10n.autofillOnboardingTitle),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Status badge
-            _StatusBadge(enabled: _isEnabled, loading: _loading),
+    final l = AppLocalizations.of(context);
+    final p = context.palette;
+    final t = Theme.of(context).textTheme;
 
-            const SizedBox(height: 32),
-
-            // Illustration
-            _IllustrationBox(),
-
-            const SizedBox(height: 32),
-
-            // Title
-            Text(
-              _isEnabled
-                  ? l10n.autofillActiveTitle
-                  : l10n.autofillEnableTitle,
-              style: TextStyle(
-                color: palette.textPrimary,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-              ),
-              textAlign: TextAlign.center,
-            ),
-
-            const SizedBox(height: 12),
-
-            Text(
-              _isEnabled ? l10n.autofillActiveDesc : l10n.autofillEnableDesc,
-              style: TextStyle(
-                color: palette.textMuted,
-                fontSize: 14,
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-
-            if (!_isEnabled) ...[
-              const SizedBox(height: 40),
-              const _StepList(),
-              const SizedBox(height: 32),
-              ElevatedButton.icon(
-                onPressed: _openSettings,
-                icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                label: Text(l10n.autofillOpenSettings),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  backgroundColor: palette.accent,
-                  foregroundColor: palette.onPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: _checkStatus,
-                child: Text(
-                  l10n.autofillVerifyStatus,
-                  style: TextStyle(color: palette.textMuted),
-                ),
-              ),
-            ],
-
-            if (_isEnabled) ...[
-              const SizedBox(height: 32),
-              _FeatureChip(
-                icon: Icons.bolt_rounded,
-                label: l10n.autofillFeatureDetection,
-              ),
-              const SizedBox(height: 10),
-              _FeatureChip(
-                icon: Icons.fingerprint_rounded,
-                label: l10n.autofillFeatureBiometric,
-              ),
-              const SizedBox(height: 10),
-              _FeatureChip(
-                icon: Icons.shield_rounded,
-                label: l10n.autofillFeatureNeverExposed,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Sub-widgets ───────────────────────────────────────────────────────────────
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.enabled, required this.loading});
-  final bool enabled;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    if (loading) {
-      return Center(
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: palette.accent,
-          ),
-        ),
-      );
-    }
-    final l10n = AppLocalizations.of(context);
-    final color = enabled ? palette.success : palette.danger;
-    final label = enabled ? l10n.autofillStatusActive : l10n.autofillStatusInactive;
-    final icon  = enabled ? Icons.check_circle_rounded : Icons.cancel_rounded;
-
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: 0.4)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 16),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _IllustrationBox extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Container(
-      height: 140,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [palette.card, palette.drawer],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Background decorative circles
-          Positioned(
-            right: 30,
-            top: 20,
-            child: Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: palette.accent.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Positioned(
-            left: 20,
-            bottom: 15,
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: palette.success.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          // Main icon
-          Icon(
-            Icons.auto_fix_high_rounded,
-            size: 64,
-            color: palette.accent,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StepList extends StatelessWidget {
-  const _StepList();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
     final steps = [
-      ('1', l10n.autofillStep1Title, l10n.autofillStep1Sub),
-      ('2', l10n.autofillStep2Title, l10n.autofillStep2Sub),
-      ('3', l10n.autofillStep3Title, l10n.autofillStep3Sub),
+      (l.autofillStep1Title, l.autofillStep1Sub),
+      (l.autofillStep2Title, l.autofillStep2Sub),
+      (l.autofillStep3Title, l.autofillStep3Sub),
+    ];
+    final features = [
+      (Icons.bolt_outlined, l.autofillFeatureDetection),
+      (Icons.fingerprint, l.autofillFeatureBiometric),
+      (Icons.shield_outlined, l.autofillFeatureNeverExposed),
     ];
 
-    return Column(
-      children: steps.map((s) {
-        final (num, title, sub) = s;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Scaffold(
+      appBar: PaperTopBar(
+        title: l.autofillOnboardingTitle,
+        textScale: MediaQuery.textScalerOf(context).scale(1),
+      ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.lg,
+              AppSpace.xxl,
+            ),
             children: [
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: palette.accent,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  num,
-                  style: TextStyle(
-                    color: palette.onPrimary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _loading
+                    ? SizedBox.square(
+                        dimension: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: p.ink,
+                        ),
+                      )
+                    : StatePill(
+                        label: _enabled
+                            ? l.autofillStatusActive
+                            : l.autofillStatusInactive,
+                        tone: _enabled ? SafetyTone.sound : SafetyTone.neutral,
+                        icon: _enabled ? Icons.check : Icons.remove,
+                      ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: AppSpace.lg),
+              AccessHeader(
+                showMark: false,
+                title: _enabled ? l.autofillActiveTitle : l.autofillEnableTitle,
+                subtitle: _enabled
+                    ? l.autofillActiveDesc
+                    : l.autofillEnableDesc,
+              ),
+              const SizedBox(height: AppSpace.xl),
+              if (!_enabled) ...[
+                Column(
                   children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: palette.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                    for (final (i, (title, sub)) in steps.indexed) ...[
+                      if (i > 0) const SizedBox(height: AppSpace.md),
+                      // Número, título y explicación en un solo anuncio.
+                      MergeSemantics(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 28,
+                              height: 28,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: p.ink,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '${i + 1}',
+                                style: t.labelLarge!.copyWith(color: p.onInk),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpace.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: t.titleSmall!.copyWith(color: p.ink),
+                                  ),
+                                  Text(
+                                    sub,
+                                    style: t.bodySmall!.copyWith(
+                                      color: p.inkSoft,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Text(
-                      sub,
-                      style: TextStyle(
-                        color: palette.textMuted,
-                        fontSize: 12,
-                      ),
-                    ),
+                    ],
                   ],
                 ),
-              ),
+                const SizedBox(height: AppSpace.xl),
+                PaperButton(
+                  label: l.autofillOpenSettings,
+                  icon: Icons.open_in_new,
+                  expand: true,
+                  onPressed: _service.openAutofillSettings,
+                ),
+                const SizedBox(height: AppSpace.sm),
+                PaperButton.quiet(
+                  label: l.autofillVerifyStatus,
+                  expand: true,
+                  onPressed: _loading ? null : _check,
+                ),
+              ] else
+                Column(
+                  children: [
+                    for (final (i, (icon, label)) in features.indexed) ...[
+                      if (i > 0) const SizedBox(height: AppSpace.md),
+                      Row(
+                        children: [
+                          Icon(icon, color: p.inkSoft, size: 20),
+                          const SizedBox(width: AppSpace.md),
+                          Expanded(
+                            child: Text(
+                              label,
+                              style: t.bodyMedium!.copyWith(color: p.ink),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
             ],
           ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-class _FeatureChip extends StatelessWidget {
-  const _FeatureChip({required this.icon, required this.label});
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: palette.card,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: palette.accent, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(color: palette.textMuted, fontSize: 13),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

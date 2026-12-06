@@ -3,27 +3,23 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:password_manager/features/credentials/domain/otpauth.dart';
-import 'package:password_manager/features/credentials/infrastructure/qr_image_decoder.dart';
+import 'package:solokey/features/credentials/infrastructure/qr_image_decoder.dart';
 
 void main() {
   group('decodeQrFromImageBytes', () {
-    test('decodes an otpauth QR from a PNG fixture and it parses back', () {
-      // Fixture generated from
-      // otpauth://totp/SoloKey:tester@example.com?secret=JBSWY3DPEHPK3PXP&issuer=SoloKey
+    test('decodes an otpauth QR from a PNG fixture', () {
+      // Fixture: un QR con este enlace (SHA-1, 6 digitos y 30 s).
       final bytes = File('test/fixtures/totp_qr.png').readAsBytesSync();
 
       final text = decodeQrFromImageBytes(bytes);
 
       expect(text, isNotNull, reason: 'the fixture QR should decode');
-      expect(text, startsWith('otpauth://totp/'));
-
-      final otp = OtpauthParser.parse(text!);
-      expect(otp, isNotNull);
-      expect(otp!.secret, 'JBSWY3DPEHPK3PXP');
-      expect(otp.issuer, 'SoloKey');
-      expect(otp.accountName, 'tester@example.com');
-      expect(otp.isStandard, isTrue);
+      // El enlace lo lee el nucleo (NUC-10, `importer::parse_link`); aqui solo el QR.
+      expect(
+        text,
+        'otpauth://totp/SoloKey:tester@example.com?secret=JBSWY3DPEHPK3PXP'
+        '&issuer=SoloKey&algorithm=SHA1&digits=6&period=30',
+      );
     });
 
     test('returns null for an image that contains no QR code', () {

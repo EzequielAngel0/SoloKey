@@ -1,7 +1,7 @@
-name: password_manager
+name: solokey
 description: Local-First Password Manager — Secure Vault for Android.
 publish_to: 'none'
-version: 1.1.0+2
+version: 2.0.0+3
 
 environment:
   sdk: ^3.10.4
@@ -14,72 +14,69 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+  # Material fuera del SDK desde Flutter 3.47 (package:flutter/material.dart obsoleto, pla-10).
+  material_ui: ^1.11.0
+
   # ── State Management ──────────────────────────────────────────
-  flutter_riverpod: ^2.6.1
-  riverpod_annotation: ^2.3.5
+  flutter_riverpod: ^3.0.0
+  riverpod_annotation: ^4.0.0
 
   # ── Immutable Models ──────────────────────────────────────────
-  freezed_annotation: ^2.4.4
-  json_annotation: ^4.9.0
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
 
   # ── Dependency Injection ──────────────────────────────────────
-  get_it: ^8.0.3
-  injectable: ^2.5.0
+  get_it: ^9.0.0
+  injectable: ^3.0.0
 
   # ── Navigation ────────────────────────────────────────────────
-  go_router: ^14.8.1
-
-  # ── Database (Drift / SQLite) ─────────────────────────────────
-  drift: ^2.23.1
-  drift_flutter: ^0.2.4
+  go_router: ^18.1.4
 
   # ── Secure Storage (Android Keystore) ────────────────────────
-  flutter_secure_storage: ^9.2.2
+  flutter_secure_storage: ^11.2.0
 
-  # ── Cryptography (AES-256-GCM + Argon2id) ────────────────────
-  cryptography: ^2.7.0
+  # ── Nucleo Rust (ADR-0008): cripto de la boveda. Misma version que el crate ──
+  flutter_rust_bridge: 2.11.1
+
+  # ── Cryptography (solo SSH y la sync de la v1; la boveda va por el nucleo) ──
 
   # ── Biometrics ────────────────────────────────────────────────
-  local_auth: ^2.3.0
+  local_auth: ^3.0.2
 
   # ── Screen Security (FLAG_SECURE) ────────────────────────────
 
   # ── Utilities ─────────────────────────────────────────────────
   uuid: ^4.5.1
-  equatable: ^2.0.7
-  crypto: ^3.0.0   # SHA-1 k-Anonymity (HaveIBeenPwned) en SecurityAuditService
+  equatable: ^3.0.0
   path_provider: ^2.1.5
   path: ^1.9.1
   intl: ^0.20.2
-  screen_protector: ^1.5.1
-  otp: ^3.2.0
-  share_plus: ^12.0.2
-  file_picker: ^10.3.10
+  share_plus: ^13.0.0
+  file_picker: ^13.3.3
   mobile_scanner: ^7.2.0
   url_launcher: ^6.3.2   # "Abrir sitio" desde el detalle de credencial
 
   # ── Desktop & Sync & P2P ──────────────────────────────────────
-  window_manager: ^0.3.9
-  tray_manager: ^0.2.1
-  nsd: ^5.0.0
+  window_manager: 0.7.0
+  tray_manager: 0.9.0
   shelf: ^1.4.1
   shelf_web_socket: ^2.0.0
   shelf_router: ^1.1.4
-  context_menus: ^1.0.1
   qr_flutter: ^4.1.0
   web_socket_channel: ^3.0.3
-  desktop_drop: ^0.5.0
+  # 0.9 pide cross_file 0.4 y file_picker 13 fija 0.3: se sube cuando file_picker lo suelte (pla-10).
+  desktop_drop: 0.8.4
 
   # ── Native Notifications & Background Services ─────────────────
-  flutter_local_notifications: ^20.1.0
-  local_notifier: ^0.1.6
-  workmanager: ^0.9.0+3
-  launch_at_startup: ^0.5.1
-  hotkey_manager: ^0.2.3
+  # 23 pide compileSdk 37 (android/app/build.gradle.kts) y AGP 9.1 (pla-10).
+  flutter_local_notifications: 23.0.2
+  # Arranque con Windows (lib/app/autostart.dart, pla-10: launch_at_startup fijaba win32 5).
+  win32_registry: ^3.0.3
+  hotkey_manager: 0.4.0
   windows_single_instance: ^1.1.0
 
   # ── Captura de QR de pantalla en escritorio (TOTP) ────────────
-  screen_capturer: ^0.2.3   # captura de region de pantalla (Windows/macOS/Linux)
+  # La captura la hace el runner de Windows (windows/runner/screen_clip.cpp, pla-10).
   zxing2: ^0.2.4            # decodificador de QR puro Dart sobre la imagen
   image: ^4.8.0            # decodifica el PNG capturado a pixeles para zxing2
 
@@ -92,12 +89,11 @@ dev_dependencies:
     sdk: flutter
 
   # ── Code Generation ───────────────────────────────────────────
-  build_runner: ^2.4.15
-  freezed: ^2.5.7
+  build_runner: ^2.7.0
+  freezed: ^4.0.3
   json_serializable: ^6.9.0
-  riverpod_generator: ^2.4.3
-  injectable_generator: ^2.6.2
-  drift_dev: ^2.23.1
+  riverpod_generator: ^4.0.0
+  injectable_generator: ^3.1.3
 
   # ── Linting ───────────────────────────────────────────────────
   flutter_lints: ^6.0.0
@@ -110,25 +106,38 @@ flutter:
     - assets/logo/
 
   # Tipografia bundleada offline (sin red, coherente con local-first).
-  # Variable fonts: Flutter mapea fontWeight al eje `wght` del .ttf.
+  # Tinta y papel (DIS-1): Atkinson Hyperlegible Next y Mono (OFL), un .ttf fijo
+  # por peso, sacados de la variable de google/fonts (ver CHANGELOG).
   fonts:
-    - family: Inter
+    - family: Atkinson Hyperlegible Next
       fonts:
-        - asset: assets/fonts/Inter.ttf
-    - family: JetBrains Mono
+        - asset: assets/fonts/AtkinsonHyperlegibleNext-400.ttf
+        - asset: assets/fonts/AtkinsonHyperlegibleNext-500.ttf
+          weight: 500
+        - asset: assets/fonts/AtkinsonHyperlegibleNext-600.ttf
+          weight: 600
+        - asset: assets/fonts/AtkinsonHyperlegibleNext-700.ttf
+          weight: 700
+    - family: Atkinson Hyperlegible Mono
       fonts:
-        - asset: assets/fonts/JetBrainsMono.ttf
+        - asset: assets/fonts/AtkinsonHyperlegibleMono-400.ttf
+        - asset: assets/fonts/AtkinsonHyperlegibleMono-500.ttf
+          weight: 500
+        - asset: assets/fonts/AtkinsonHyperlegibleMono-700.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/logo/solokey_icon.png"
-  adaptive_icon_background: "#0E0E13"
+  adaptive_icon_background: "#15171A"
   adaptive_icon_foreground: "assets/logo/solokey_adaptive_fg.png"
+  # DIS-24: la S en un color para los iconos con tema de Android 13+ (misma silueta que el frente).
+  adaptive_icon_monochrome: "assets/logo/solokey_adaptive_mono.png"
   min_sdk_android: 21
-  # Windows: el .ico del runner (windows/runner/resources/app_icon.ico) se genera
-  # MANUALMENTE multi-tamano (16,24,32,48,64,128,256). El plugin con icon_size:256
-  # solo metia UN frame 256, por lo que el icono salia en blanco en la barra de
-  # titulo y la barra de tareas. Por eso aqui generate:false y no lo tocamos.
+  # Los PNG de arriba y los .ico multi-tamano (16 a 256) de Windows salen de
+  # `flutter test tool/logo/generar_iconos.dart` (DIS-4). El plugin con
+  # icon_size:256 solo metia UN frame 256 y el icono salia en blanco en la barra
+  # de titulo y la de tareas; por eso aqui generate:false.
   windows:
     generate: false

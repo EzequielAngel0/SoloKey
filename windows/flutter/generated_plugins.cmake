@@ -5,22 +5,15 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   desktop_drop
   flutter_secure_storage_windows
-  hotkey_manager_windows
   local_auth_windows
-  local_notifier
-  nsd_windows
-  screen_capturer_windows
-  screen_retriever
-  share_plus
-  sqlite3_flutter_libs
-  tray_manager
   url_launcher_windows
-  window_manager
+  share_plus
   windows_single_instance
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
   flutter_local_notifications_windows
+  jni
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

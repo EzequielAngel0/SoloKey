@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../domain/entities/credential.dart';
@@ -13,11 +12,15 @@ class CredentialsNotifier extends _$CredentialsNotifier {
     return ref.read(getCredentialsUseCaseProvider).all();
   }
 
+  // Riverpod 3.5 lanza si se escribe el estado de un provider ya desechado (la pantalla que lo
+  // escuchaba se cerro durante el await): la escritura ya quedo guardada, solo se omite el refresco.
   Future<void> refresh() async {
+    if (!ref.mounted) return;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
+    final next = await AsyncValue.guard(
       () => ref.read(getCredentialsUseCaseProvider).all(),
     );
+    if (ref.mounted) state = next;
   }
 
   Future<void> save(Credential credential) async {
@@ -50,6 +53,16 @@ class CredentialsNotifier extends _$CredentialsNotifier {
   /// Moves one credential to [folderId] (`null` = vault root) and refreshes.
   Future<void> moveToFolder(String id, String? folderId) async {
     await ref.read(saveCredentialUseCaseProvider).moveToFolder(id, folderId);
+    await refresh();
+  }
+
+  /// Mueve varias a [folderId] (`null` = la bóveda) y refresca una sola vez
+  /// (PAN-5, elegir varias en la bóveda).
+  Future<void> moveManyToFolder(Iterable<String> ids, String? folderId) async {
+    final useCase = ref.read(saveCredentialUseCaseProvider);
+    for (final id in ids) {
+      await useCase.moveToFolder(id, folderId);
+    }
     await refresh();
   }
 

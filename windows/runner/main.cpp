@@ -10,7 +10,14 @@
 // acceso directo que crea el instalador (Inno Setup), para que las
 // notificaciones (toasts) y el agrupado en la barra de tareas usen la identidad
 // e icono correctos de "SoloKey".
+// "SoloKey develop" (PLA-19) lleva el suyo: el mismo que installer/SoloKey.iss con /DDevelop y notification_service.dart.
+#ifdef SOLOKEY_DEVELOP
+static const wchar_t kAppUserModelId[] = L"com.angelezequiel.solokey.develop";
+static const wchar_t kWindowTitle[] = L"SoloKey develop";
+#else
 static const wchar_t kAppUserModelId[] = L"com.angelezequiel.solokey";
+static const wchar_t kWindowTitle[] = L"SoloKey";
+#endif
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
@@ -37,7 +44,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"SoloKey", origin, size)) {
+  if (!window.Create(kWindowTitle, origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

@@ -1,9 +1,43 @@
 # Changelog
 
-Registro técnico de cambios de SoloKey. Formato inspirado en
-[Keep a Changelog](https://keepachangelog.com/es/) y versionado
-[SemVer](https://semver.org/lang/es/). Las notas "para humanos" de cada
-versión viven en la página de Releases de GitHub.
+Registro de cambios de SoloKey, por versión. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es/) y
+versionado [SemVer](https://semver.org/lang/es/). Las notas de cada versión también están en la página de Releases.
+
+## [2.0.0] - 2026-12-06
+
+Rehecha por dentro y por fuera. **Tu bóveda de la 1.x se migra sola** al primer desbloqueo con la contraseña maestra, sin perder
+nada, y un archivo de vectores de prueba (`vectores/`) demuestra que las bóvedas de la v1 se siguen abriendo.
+
+### Añadido
+
+- **Núcleo en Rust** (`rust/solokey-core`): el cifrado, el formato de la bóveda, la base de datos, los intentos fallidos, el
+  análisis de contraseñas y la sincronización salen de Dart. La clave de la bóveda ya no pasa por Dart y los secretos se ponen
+  a cero en memoria de forma garantizada.
+- **Formato de bóveda nuevo y versionado**, con los metadatos cifrados y la clave de la bóveda envuelta por la contraseña
+  maestra y por el código de recuperación.
+- **Biometría atada al sistema**: la llave de la biometría se sella con el Keystore de Android (con autenticación) o con
+  Windows Hello, y se invalida si cambian las huellas. Un solo aviso al desbloquear.
+- **Sincronización con el canal entero cifrado** (protocolo Noise) y protocolo versionado. Un equipo con la 1.x y otro con la
+  2.0 no se mezclan: la app lo dice claro.
+- **Nuevo diseño "Tinta y papel"**: sin tarjetas, el color solo indica el estado de seguridad, letra Atkinson Hyperlegible,
+  tema claro, oscuro o el del sistema, y sin sonidos ni vibraciones dentro de la app. Funciona con la letra del sistema al 200 %.
+- **Primer uso en tres pasos**, bóveda con búsqueda fija y filtros a la vista, escritorio en tres paneles, tableta y plegables.
+- **Aviso de que no seas la única copia** de tus secretos críticos mientras no haya una auditoría externa.
+- Los secretos revelados se ocultan solos y al pasar a segundo plano; el portapapeles se marca como sensible; en Windows la
+  ventana no sale en capturas ni grabaciones de pantalla.
+- **"SoloKey develop"**: una segunda app, con su propia bóveda, que se instala junto a la publicada para probar sin tocar tus datos.
+- Rotación de contraseñas con un aviso agrupado y sin nombres, en segundo plano en ambas plataformas.
+
+### Cambiado
+
+- Los intentos fallidos y el plazo de espera los cuenta el núcleo con un reloj que no se puede atrasar.
+- Android ya no copia tus datos a la nube ni a otro equipo.
+- Español como idioma fuente de los textos y sin jerga técnica.
+
+### Arreglado
+
+- Desbloquear con Windows Hello o la huella salía como "fallida o no configurada" aunque abría la bóveda: la llave se ponía a
+  cero con una lista de solo lectura y eso lanzaba un error después de abrir. Ahora se copia antes.
 
 ## [1.1.0] — 2026-07-18
 

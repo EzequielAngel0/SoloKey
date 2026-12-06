@@ -15,7 +15,7 @@
 
 .PARAMETER Target
   Que compilar: android | windows | inno | all. Por defecto: all (android + inno).
-    android -> solo APKs (+ aab si -Aab)
+    android -> solo APKs (+ aab si -Aab), compilados en Podman con tool\build.ps1 (PLA-3)
     windows -> solo el .exe + portable .zip
     inno    -> windows + instalador .exe
     all     -> android + inno
@@ -25,11 +25,15 @@
 .PARAMETER Obfuscate   Compila con --obfuscate --split-debug-info (recomendado para release).
 .PARAMETER SkipPubGet  Salta 'flutter pub get'.
 .PARAMETER Version     Sobrescribe la version (por defecto, la de pubspec.yaml).
+.PARAMETER Develop     "SoloKey develop" (PLA-15 y 19): otra app que se instala junto a la publicada sin tocar su
+                       boveda (otro id en Android; otro .exe, nombre, carpeta de datos, AppId y AUMID en Windows).
+                       Los artefactos salen como SoloKey-develop-<ver>-...
 
 .EXAMPLE
   ./build_release.ps1
   ./build_release.ps1 -Target android -Aab -Obfuscate
   ./build_release.ps1 -Target inno -Clean
+  ./build_release.ps1 -Target inno -Develop
 
 .NOTES
   Si Windows bloquea el script:  powershell -ExecutionPolicy Bypass -File .\build_release.ps1
@@ -42,8 +46,11 @@ param(
     [switch]$Aab,
     [switch]$Obfuscate,
     [switch]$SkipPubGet,
-    [string]$Version
+    [string]$Version,
+    [switch]$Develop
 )
+
+. (Join-Path $PSScriptRoot 'tool\modulos-ps51.ps1')
 
 # NOTA: no usamos '$ErrorActionPreference = Stop' global porque en PowerShell 5.1
 # cualquier linea que flutter escriba a stderr (p.ej. "Nuget.exe not found...") se
@@ -55,6 +62,14 @@ Set-Location $Root
 
 # ── Metadatos (nombre fijo + version desde pubspec.yaml, salvo -Version) ──────────
 $AppName = 'SoloKey'
+# PLA-19: SOLOKEY_DEVELOP=1 lo leen windows\CMakeLists.txt (otro .exe y Runner.rc) y Gradle; el dart-define, la app.
+# Sin -Develop se quita, para que un build normal nunca herede el de uno anterior en la misma consola.
+if ($Develop) {
+    $AppName = 'SoloKey-develop'
+    $env:SOLOKEY_DEVELOP = '1'
+} else {
+    Remove-Item Env:SOLOKEY_DEVELOP -ErrorAction SilentlyContinue
+}
 if (-not $Version) {
     $pubspec = Get-Content (Join-Path $Root 'pubspec.yaml') -Raw
     if ($pubspec -match '(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+)') {
@@ -88,6 +103,7 @@ function Invoke-Flutter([string[]]$FlutterArgs, [string]$What) {
 function Get-ReleaseFlags() {
     $flags = @()
     if ($Obfuscate) { $flags += @('--obfuscate', "--split-debug-info=$DebugSymbols") }
+    if ($Develop) { $flags += @('--dart-define=SOLOKEY_DEVELOP=1') }
     return , $flags
 }
 
@@ -123,11 +139,26 @@ function Find-Iscc {
 
 # ── Android ──────────────────────────────────────────────────────────────────────
 function Build-Android {
-    $apkSrc = Join-Path $Root 'build\app\outputs\flutter-apk'
-    $flags = Get-ReleaseFlags
+    # Android se compila en Podman (PLA-3): el SDK y el NDK no van al host. tool\build.ps1
+    # copia el arbol al contenedor y deja los APK (y el .aab y los simbolos) en build\podman.
+    # Firma (PLA-1): el entregable exige la llave de release; tool\build.ps1 la monta y `firmar`
+    # agrega la rotacion desde la debug para instalar encima de la app ya instalada.
+    $firma = Join-Path $env:USERPROFILE 'SoloKey-firma\key.properties'
+    if (-not (Test-Path $firma)) { throw "Falta la llave de release ($firma). Se crea una sola vez con .\tool\build.ps1 -GenerarLlave; si la tienes respaldada, restaura la carpeta SoloKey-firma." }
+    $apkSrc = Join-Path $Root 'build\podman'
+    if (Test-Path $apkSrc) { Remove-Item $apkSrc -Recurse -Force -ErrorAction Stop }
+    $flags = ''
+    if ($Obfuscate) { $flags = ' --obfuscate --split-debug-info=$SALIDA/debug-symbols' }
+    if ($Develop) { $flags += ' --dart-define=SOLOKEY_DEVELOP=1' }
+    $cmd = "flutter build apk --release$flags && cp build/app/outputs/flutter-apk/app-release.apk `$SALIDA/ && " +
+           "flutter build apk --release --split-per-abi$flags && cp build/app/outputs/flutter-apk/app-*-release.apk `$SALIDA/ && " +
+           "for a in `$SALIDA/*.apk; do firmar `"`$a`"; done"
+    if ($Aab) { $cmd += " && flutter build appbundle --release$flags && cp build/app/outputs/bundle/release/app-release.aab `$SALIDA/" }
+    Write-Step 'Compilando Android en Podman (APK universal, split-per-abi y .aab con -Aab)'
+    & (Join-Path $Root 'tool\build.ps1') -Comando $cmd -Salida $apkSrc -Develop:$Develop
+    if ($LASTEXITCODE -ne 0) { throw "Fallo el build de Android en Podman (exit $LASTEXITCODE). Detalle arriba y en dist\build-$Version.log." }
 
-    # 1. APK universal (release). Se copia ANTES del split para no perderlo.
-    Invoke-Flutter (@('build', 'apk', '--release') + $flags) 'Compilando APK universal (release)'
+    # 1. APK universal (release).
     Confirm-Dir $Dist
     $universalSrc = Join-Path $apkSrc 'app-release.apk'
     if (Test-Path $universalSrc) {
@@ -135,9 +166,12 @@ function Build-Android {
     } else {
         Write-Warning "No se encontro app-release.apk en $apkSrc"
     }
+    if ($Obfuscate -and (Test-Path (Join-Path $apkSrc 'debug-symbols'))) {
+        Confirm-Dir $DebugSymbols
+        Copy-Item (Join-Path $apkSrc 'debug-symbols\*') $DebugSymbols -Recurse -Force -ErrorAction Stop
+    }
 
     # 2. APKs split-per-abi (release).
-    Invoke-Flutter (@('build', 'apk', '--release', '--split-per-abi') + $flags) 'Compilando APKs split-per-abi (release)'
     foreach ($abi in @('arm64-v8a', 'armeabi-v7a', 'x86_64')) {
         $src = Join-Path $apkSrc "app-$abi-release.apk"
         if (Test-Path $src) {
@@ -151,8 +185,7 @@ function Build-Android {
 
     # 3. App Bundle (opcional, para Play Store).
     if ($Aab) {
-        Invoke-Flutter (@('build', 'appbundle', '--release') + $flags) 'Compilando App Bundle (.aab)'
-        $aabSrc = Join-Path $Root 'build\app\outputs\bundle\release\app-release.aab'
+        $aabSrc = Join-Path $apkSrc 'app-release.aab'
         if (Test-Path $aabSrc) {
             Copy-Item $aabSrc (Join-Path $Dist "$AppName-$Version.aab") -Force -ErrorAction Stop
         } else {
@@ -166,6 +199,12 @@ function Build-Android {
 # ── Windows (.exe portable) ──────────────────────────────────────────────────────
 function Build-Windows {
     $flags = Get-ReleaseFlags
+    # PLA-19: SoloKey.exe y SoloKey-develop.exe salen a la misma carpeta Release; sin borrarla, el instalador de uno
+    # se llevaria el .exe del otro. CMake la vuelve a llenar entera.
+    foreach ($old in @('build\windows\x64\runner\Release', 'build\windows\runner\Release')) {
+        $oldDir = Join-Path $Root $old
+        if (Test-Path $oldDir) { Remove-Item $oldDir -Recurse -Force -ErrorAction Stop }
+    }
     Invoke-Flutter (@('build', 'windows', '--release') + $flags) 'Compilando Windows (.exe, release)'
     $relDir = Find-WindowsRelease
 
@@ -187,7 +226,9 @@ function Build-Inno {
     $relDir = Find-WindowsRelease
     if (-not $script:Iscc) { $script:Iscc = Find-Iscc }
     Write-Step 'Generando instalador con Inno Setup (SoloKey-setup.exe)'
-    & $script:Iscc "/DMyAppVersion=$Version" "/DSourceDir=$relDir" (Join-Path $Root 'installer\SoloKey.iss')
+    $isccArgs = @("/DMyAppVersion=$Version", "/DSourceDir=$relDir")
+    if ($Develop) { $isccArgs += '/DDevelop' }
+    & $script:Iscc @isccArgs (Join-Path $Root 'installer\SoloKey.iss')
     if ($LASTEXITCODE -ne 0) { throw "Fallo ISCC / Inno Setup (exit $LASTEXITCODE)." }
     Write-Host "Instalador -> $(Join-Path $Dist "$AppName-$Version-setup.exe")" -ForegroundColor Green
 }
@@ -230,10 +271,15 @@ Confirm-Dir $Dist
 Start-Transcript -Path (Join-Path $Dist "build-$Version.log") | Out-Null
 
 try {
-    Write-Host "SoloKey $Version  |  Target: $Target  |  Obfuscate: $Obfuscate  |  Aab: $Aab" -ForegroundColor Yellow
+    Write-Host "$AppName $Version  |  Target: $Target  |  Obfuscate: $Obfuscate  |  Aab: $Aab  |  Develop: $Develop" -ForegroundColor Yellow
 
     if ($Clean) { Invoke-Flutter @('clean') 'flutter clean' }
     if (-not $SkipPubGet) { Invoke-Flutter @('pub', 'get') 'flutter pub get' }
+
+    # Nucleo Rust (NUC-1): DLL y .so frescos en rust\dist, de donde los toman CMake y Gradle.
+    Write-Step 'Nucleo Rust en Podman (tool\build.ps1 -Nucleo)'
+    & (Join-Path $Root 'tool\build.ps1') -Nucleo -Salida (Join-Path $Root 'rust\dist')
+    if ($LASTEXITCODE -ne 0) { throw 'Fallo el build del nucleo Rust' }
 
     switch ($Target) {
         'android' { Build-Android }

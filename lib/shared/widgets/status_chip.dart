@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Small flat pill conveying a status/health (weak · reused · breached · sync
-/// state). Always pairs color WITH an icon + label so meaning never relies on
-/// color alone (a11y / colour-blind). UX overhaul L0 kit.
+import '../../theme/app_tokens.dart';
+
+/// v1: pastilla de estado con un color que da la pantalla. Lleva icono además
+/// del color. Al rehacer cada pantalla, C usa `StatePill` del kit con su
+/// `SafetyTone`.
 class StatusChip extends StatelessWidget {
   const StatusChip({
     super.key,
@@ -19,26 +21,30 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 7 : 9, vertical: dense ? 3 : 4),
+      padding: EdgeInsets.symmetric(
+        horizontal: dense ? AppSpace.sm - 2 : AppSpace.sm,
+        vertical: dense ? 2 : AppSpace.xs,
+      ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(7),
+        color: color.withValues(alpha: 0.14),
+        borderRadius: AppRadius.pillAll,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, color: color, size: dense ? 11 : 13),
-            const SizedBox(width: 5),
+            Icon(icon, color: color, size: dense ? 12 : 14),
+            const SizedBox(width: AppSpace.xs),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: dense ? 10.5 : 11.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
+          Flexible(
+            child: Text(
+              label,
+              style: (dense ? t.labelSmall : t.labelMedium)!.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

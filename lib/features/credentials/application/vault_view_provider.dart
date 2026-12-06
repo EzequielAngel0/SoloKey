@@ -1,27 +1,44 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/entities/credential.dart';
 
-/// Pill filters shown on the Vault destination. Favorites is a filter chip
-/// instead of a whole navigation tab.
-enum VaultFilter { all, favorites, password, totp, passkey, ssh }
+/// Filtros de la bóveda (PAN-2): todo, favoritas, un tipo u ocultas. Las
+/// carpetas no son pestaña sino otro filtro ([vaultFolderProvider], DEC-7).
+enum VaultFilter {
+  all,
+  favorites,
+  password,
+  totp,
+  passkey,
+  ssh,
+  apiKey,
+  note,
+  hidden,
+}
 
 /// User-selectable ordering for the Vault list. [manual] respects the drag
 /// order (`sortOrder`); the others are computed. Only [manual] allows drag
 /// reordering (reordering a computed order makes no sense).
 enum VaultSort { manual, titleAsc, updatedDesc }
 
-/// True when [c] belongs to filter [f]. Pure so it can be unit-tested and reused
-/// by mobile and desktop without duplicating the switch.
-bool matchesVaultFilter(Credential c, VaultFilter f) => switch (f) {
-      VaultFilter.all => true,
-      VaultFilter.favorites => c.isFavorite,
-      VaultFilter.password => c.type == CredentialType.password,
-      VaultFilter.totp => c.type == CredentialType.totp,
-      VaultFilter.passkey => c.type == CredentialType.passkey,
-      VaultFilter.ssh => c.type == CredentialType.sshKey,
-    };
+/// True when [c] belongs to filter [f]. Las ocultas solo salen con
+/// [VaultFilter.hidden]; los demás filtros las dejan fuera. Compartido por el
+/// celular y el escritorio.
+bool matchesVaultFilter(Credential c, VaultFilter f) {
+  if (f == VaultFilter.hidden) return c.isHidden;
+  if (c.isHidden) return false;
+  return switch (f) {
+    VaultFilter.all || VaultFilter.hidden => true,
+    VaultFilter.favorites => c.isFavorite,
+    VaultFilter.password => c.type == CredentialType.password,
+    VaultFilter.totp => c.type == CredentialType.totp,
+    VaultFilter.passkey => c.type == CredentialType.passkey,
+    VaultFilter.ssh => c.type == CredentialType.sshKey,
+    VaultFilter.apiKey => c.type == CredentialType.apiKey,
+    VaultFilter.note => c.type == CredentialType.secureNote,
+  };
+}
 
 /// Returns a NEW list ordered per [sort]. Never mutates [credentials]. [manual]
 /// keeps the persisted drag order (`sortOrder` asc, tie-break by title) so the
@@ -66,6 +83,19 @@ class VaultFilterNotifier extends Notifier<VaultFilter> {
   VaultFilter build() => VaultFilter.all;
 
   void set(VaultFilter filter) => state = filter;
+}
+
+/// Carpeta elegida como filtro de la bóveda (`null` = toda la bóveda). Muestra
+/// solo lo que vive directo en esa carpeta; sus subcarpetas salen como
+/// pastillas para bajar, y la ruta queda a la vista para subir.
+final vaultFolderProvider =
+    NotifierProvider<VaultFolderNotifier, String?>(VaultFolderNotifier.new);
+
+class VaultFolderNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? folderId) => state = folderId;
 }
 
 /// Whether the Vault list is in drag-to-reorder mode. Off by default so the

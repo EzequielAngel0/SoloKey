@@ -3,8 +3,31 @@
 # Activar una vez con:  git config core.hooksPath .githooks
 # El umbral minimo vive en tool/coverage_min.txt (subelo al agregar tests).
 
+# Un push que solo borra ramas no comparte codigo: nada que probar (pla-8, escaneo-ramas -Limpiar).
+# Uno que solo cambia docs/ o archivos .md tampoco (pla-14, igual que el paths-ignore de tests.yml).
+cambiados=""
+while read -r _ sha _ remoto; do
+  case "$sha" in *[!0]*) ;; *) continue ;; esac
+  case "$remoto" in
+    *[!0]*) lista=$(git diff --name-only "$remoto" "$sha" 2>/dev/null || echo '(sin base)') ;;
+    # Rama nueva: lo que traen sus commits que no esta en ningun remoto (-m: tambien lo de los merges).
+    *) lista=$(git log -m --format= --name-only "$sha" --not --remotes) ;;
+  esac
+  cambiados="$cambiados
+$lista"
+done
+codigo=$(printf '%s\n' "$cambiados" | grep -v '^$' | grep -vE '^docs/|\.md$')
+if [ -z "$codigo" ]; then
+  echo "[pre-push] nada fuera de docs/ y .md: sin pruebas (pla-8, pla-14)."
+  exit 0
+fi
+
 min=$(cat tool/coverage_min.txt 2>/dev/null | tr -d '[:space:]')
 if [ -z "$min" ]; then min=0; fi
+
+# Flutter 3.50 calcula su version con git: con el GIT_DIR o GIT_INDEX_FILE del hook mira este repo
+# y guarda "0.0.0-unknown" en su cache, que rompe pub get en todo el equipo (pla-10).
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 
 echo "[pre-push] flutter test --coverage (minimo ${min}%)..."
 if ! flutter test --coverage; then
