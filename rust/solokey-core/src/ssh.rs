@@ -150,8 +150,8 @@ mod tests {
     }
 
     /// SHA-256 de la privada OpenSSH del TEST 1 (comentario `rfc8032-test1`, checkint 0x01020304) que `ssh-keygen -y`
-    /// de OpenSSH 9.2 leyo y con la que firmo el 2026-11-29. La llave no va al repo (dueno 2026-11-29: ninguna privada,
-    /// ni de prueba); su publica, en `vectores/v2/ssh/rfc8032_test1.pub`.
+    /// de OpenSSH 9.2 leyo y con la que firmo el 2026-11-29. La llave no va al repo (ninguna privada,
+    /// ni de prueba); su publica, en `test/vectores/v2/ssh/rfc8032_test1.pub`.
     const SHA256_PRIVADA_TEST1: &str =
         "7b38ad5f7af63eebe347502c25b46128ed5e3513b3b7f6a8a28e163b9ebff9a8";
 
@@ -162,7 +162,7 @@ mod tests {
         let hash = Sha256::digest(par.private_openssh.as_bytes());
         let hash: String = hash.iter().map(|b| format!("{b:02x}")).collect();
         assert_eq!(hash, SHA256_PRIVADA_TEST1);
-        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vectores/v2/ssh");
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/vectores/v2/ssh");
         let publica = std::fs::read_to_string(format!("{dir}/rfc8032_test1.pub")).unwrap();
         // ssh-keygen -y anade el comentario al final; la v1 no lo ponia.
         assert_eq!(
@@ -172,7 +172,7 @@ mod tests {
     }
 
     /// Escribe la privada del TEST 1 en `build/vectores_ssh/` (fuera de git) para comprobarla con `ssh-keygen -y`
-    /// (vectores/v2/LEEME.md).
+    /// (test/vectores/v2/LEEME.md).
     #[test]
     #[ignore]
     fn generar_vector_ssh() {

@@ -18,7 +18,7 @@ import '../domain/i_sync_service.dart';
 import '../domain/pairing_payload.dart';
 import '../domain/sync_summary.dart';
 
-/// Sincronizacion (PAN-7), con lo que decidio el dueno: el estado arriba (con quien, la ultima vez y "Sincronizar
+/// Sincronizacion (PAN-7): el estado arriba (con quien, la ultima vez y "Sincronizar
 /// ahora"), los dispositivos y lo ultimo que se sincronizo (el historial en una hoja), y al final vincular. Sin
 /// vinculo, la pantalla es vincular. La computadora muestra el QR (un uso, con cuenta atras y "QR nuevo"); el
 /// celular lo escanea o, para otro celular, muestra el suyo (PAN-19): hace de anfitrion solo mientras esta

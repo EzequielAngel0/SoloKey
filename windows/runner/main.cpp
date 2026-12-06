@@ -10,7 +10,7 @@
 // acceso directo que crea el instalador (Inno Setup), para que las
 // notificaciones (toasts) y el agrupado en la barra de tareas usen la identidad
 // e icono correctos de "SoloKey".
-// "SoloKey develop" (PLA-19) lleva el suyo: el mismo que installer/SoloKey.iss con /DDevelop y notification_service.dart.
+// "SoloKey develop" (PLA-19) lleva el suyo: el mismo que windows/installer/SoloKey.iss con /DDevelop y notification_service.dart.
 #ifdef SOLOKEY_DEVELOP
 static const wchar_t kAppUserModelId[] = L"com.angelezequiel.solokey.develop";
 static const wchar_t kWindowTitle[] = L"SoloKey develop";

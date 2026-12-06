@@ -352,7 +352,7 @@ mod tests {
             let (s, p) = parse_field(f).unwrap();
             totp(&s, p, ms).unwrap().code.as_str().to_owned()
         };
-        // El de vectores/v1 (lo que guardaba la importacion CSV): SHA-1, 6, 30.
+        // El de test/vectores/v1 (lo que guardaba la importacion CSV): SHA-1, 6, 30.
         let v1 = "otpauth://totp/Ejemplo:persona?secret=JBSWY3DPEHPK3PXP&issuer=Ejemplo&algorithm=SHA1&digits=6&period=30";
         assert_eq!(code(v1, 0), "282760");
         assert_eq!(

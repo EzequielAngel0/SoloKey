@@ -36,7 +36,7 @@
   ./build_release.ps1 -Target inno -Develop
 
 .NOTES
-  Si Windows bloquea el script:  powershell -ExecutionPolicy Bypass -File .\build_release.ps1
+  Si Windows bloquea el script:  powershell -ExecutionPolicy Bypass -File .\tool\build_release.ps1
 #>
 [CmdletBinding()]
 param(
@@ -50,14 +50,14 @@ param(
     [switch]$Develop
 )
 
-. (Join-Path $PSScriptRoot 'tool\modulos-ps51.ps1')
+. (Join-Path $PSScriptRoot 'modulos-ps51.ps1')
 
 # NOTA: no usamos '$ErrorActionPreference = Stop' global porque en PowerShell 5.1
 # cualquier linea que flutter escriba a stderr (p.ej. "Nuget.exe not found...") se
 # convertiria en error terminante y abortaria el build. En su lugar validamos cada
 # paso con $LASTEXITCODE y usamos -ErrorAction Stop en las operaciones de archivo.
 
-$Root = $PSScriptRoot
+$Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
 # ── Metadatos (nombre fijo + version desde pubspec.yaml, salvo -Version) ──────────
@@ -228,7 +228,7 @@ function Build-Inno {
     Write-Step 'Generando instalador con Inno Setup (SoloKey-setup.exe)'
     $isccArgs = @("/DMyAppVersion=$Version", "/DSourceDir=$relDir")
     if ($Develop) { $isccArgs += '/DDevelop' }
-    & $script:Iscc @isccArgs (Join-Path $Root 'installer\SoloKey.iss')
+    & $script:Iscc @isccArgs (Join-Path $Root 'windows\installer\SoloKey.iss')
     if ($LASTEXITCODE -ne 0) { throw "Fallo ISCC / Inno Setup (exit $LASTEXITCODE)." }
     Write-Host "Instalador -> $(Join-Path $Dist "$AppName-$Version-setup.exe")" -ForegroundColor Green
 }

@@ -1,7 +1,7 @@
 //! Salud de las contrasenas en el nucleo (SEC-007): debil, reusada y filtrada (HIBP) sin que las contrasenas
 //! lleguen a Dart.
 //!
-//! Una sola regla para la auditoria y para el aviso de la lista (NUC-13, dueno 2026-12-03):
+//! Una sola regla para la auditoria y para el aviso de la lista (NUC-13):
 //! - Se califican `password` y `apiKey` (las notas, TOTP, passkeys y SSH guardan otra cosa en `password`).
 //! - Debil: menos de 8; solo letras y menos de 12; o sin letras pero con digitos.
 //! - Reusada: otra credencial de **cualquier** tipo tiene la misma (una semilla TOTP igual tambien cuenta).

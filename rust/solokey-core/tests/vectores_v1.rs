@@ -1,4 +1,4 @@
-//! La cripto del nucleo da EXACTAMENTE lo que daba la v1, con los vectores de CAL-2 (`vectores/v1/`).
+//! La cripto del nucleo da EXACTAMENTE lo que daba la v1, con los vectores de CAL-2 (`test/vectores/v1/`).
 
 use std::path::PathBuf;
 
@@ -9,7 +9,7 @@ use solokey_core::crypto::{self, KdfParams};
 use solokey_core::v1;
 
 pub fn vectores_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../vectores/v1")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test/vectores/v1")
 }
 
 fn vectores() -> Value {

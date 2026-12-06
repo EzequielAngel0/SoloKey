@@ -14,7 +14,7 @@ use solokey_core::vault::{self, Vault};
 use solokey_core::CoreError;
 
 fn vectores_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../vectores")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test/vectores")
 }
 
 fn vectores() -> Value {
@@ -214,7 +214,7 @@ fn skve3_de_vectores_se_sigue_leyendo() {
     igual_a_la_migracion(&c, &v, &d);
 }
 
-/// Escribe `vectores/v2/respaldo.skvault`. Solo si cambia el formato: `cargo test -- --ignored generar_vector`.
+/// Escribe `test/vectores/v2/respaldo.skvault`. Solo si cambia el formato: `cargo test -- --ignored generar_vector`.
 #[test]
 #[ignore]
 fn generar_vector_skve3() {
@@ -231,7 +231,7 @@ fn generar_vector_skve3() {
             "formato": "SKVE3",
             "password": pw,
             "kdf": {"memoryKiB": 65536, "iterations": 3, "parallelism": 4},
-            "contenido": "las credenciales y carpetas de vectores/v1 migradas (forma del registro de la boveda v2)"
+            "contenido": "las credenciales y carpetas de test/vectores/v1 migradas (forma del registro de la boveda v2)"
         }))
         .unwrap(),
     )

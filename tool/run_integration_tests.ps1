@@ -23,7 +23,7 @@
        archivos seguros), en %USERPROFILE%. Si no puede leer la identidad de
        windows/runner/Runner.rc, no corre nada (ver tool/respaldo-boveda.psm1).
     3) Corre app_boot_test.dart (NO destructivo), migracion_v1_test.dart (migra la
-       boveda de prueba de vectores/v1 dentro de la carpeta aislada), sync_v2_test.dart
+       boveda de prueba de test/vectores/v1 dentro de la carpeta aislada), sync_v2_test.dart
        (sync v2 contra un par hecho con el nucleo, en loopback) y, salvo
        -SkipDestructive, letra_200_test.dart (CAL-1) y vault_e2e_test.dart dos veces (regla anti-flaky: dos
        verdes seguidas).
@@ -49,9 +49,9 @@
   este switch existe para dejarlo explicito).
 
 .EXAMPLE
-  .\run_integration_tests.ps1
-  .\run_integration_tests.ps1 -SkipDestructive
-  .\run_integration_tests.ps1 -Solo vault_e2e_test.dart -Veces 5
+  .\tool\run_integration_tests.ps1
+  .\tool\run_integration_tests.ps1 -SkipDestructive
+  .\tool\run_integration_tests.ps1 -Solo vault_e2e_test.dart -Veces 5
 #>
 [CmdletBinding()]
 param(
@@ -61,10 +61,10 @@ param(
   [switch]$KeepBackup
 )
 
-. (Join-Path $PSScriptRoot 'tool\modulos-ps51.ps1')
+. (Join-Path $PSScriptRoot 'modulos-ps51.ps1')
 
 $ErrorActionPreference = 'Stop'
-$repo = Split-Path -Parent $MyInvocation.MyCommand.Path
+$repo = Split-Path -Parent $PSScriptRoot
 $docs = [Environment]::GetFolderPath('MyDocuments')
 $roaming = $env:APPDATA
 
@@ -78,7 +78,7 @@ $supportDirs = Get-SupportDirs -Repo $repo -Roaming $roaming
 function Stop-SoloKey {
   Get-Process -ErrorAction SilentlyContinue |
     # PLA-19: "SoloKey develop" (SoloKey-develop.exe) tiene su propia carpeta de datos y almacen seguro: no estorba y se
-    # deja abierta (el duenio la puede estar usando).
+    # deja abierta (puede estar en uso).
     Where-Object { $_.ProcessName -match 'SoloKey|password_manager' -and $_.ProcessName -ne 'SoloKey-develop' } |
     ForEach-Object { try { Stop-Process -Id $_.Id -Force } catch {} }
   Start-Sleep -Milliseconds 800
@@ -113,7 +113,7 @@ function Invoke-E2e([string]$Archivo, [string[]]$Defines) {
   } finally { $ErrorActionPreference = $antes }
 }
 $aislado = "--dart-define=SOLOKEY_DATA_DIR=$iso"
-$vectores = "--dart-define=SOLOKEY_V1_VECTORS=$(Join-Path $repo 'vectores\v1')"
+$vectores = "--dart-define=SOLOKEY_V1_VECTORS=$(Join-Path $repo 'test\vectores\v1')"
 $destructivo = @('--dart-define=TEST_DISABLE_BIOMETRIC=1', '--dart-define=E2E_ALLOW_WIPE=1', $aislado)
 
 $failed = $false

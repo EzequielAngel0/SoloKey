@@ -3,8 +3,8 @@
   E2E de Android en el emulador del equipo (AVD SoloKey_E2E), arrancado limpio y apagado al final.
 
 .DESCRIPTION
-  Dueno 2026-12-03: las pruebas de Android usan el emulador del equipo y no el de Podman (la VM se quedaba sin
-  memoria con el emulador y el build de otra sesion a la vez). Compilar el APK en el equipo es la excepcion a
+  Las pruebas de Android usan el emulador del equipo y no uno en Podman (la VM se quedaba sin memoria con el
+  emulador y un build a la vez). Compilar el APK en el equipo es la excepcion a
   "todo en Podman": Flutter, el SDK, el NDK y el JDK ya estaban. El nucleo Rust (.so) sigue saliendo de Podman
   (.\tool\build.ps1 -Nucleo -Salida rust\dist).
 
@@ -19,7 +19,7 @@
     3) Apaga el emulador, pase lo que pase.
 
   ANDROID_SERIAL apunta al emulador: un celular conectado por USB no se toca.
-  Antes: ListAgents y pedir turno (un solo emulador de pruebas a la vez).
+  Un solo emulador de pruebas a la vez.
 
 .PARAMETER Pruebas
   Archivos de integration_test a correr (por defecto todos).
@@ -84,7 +84,7 @@ $Salida = (Resolve-Path -LiteralPath $Salida).Path
 $ErrorActionPreference = 'Continue'
 & $adb start-server 2>&1 | Out-Null
 if ((& $adb devices) -match "^$serie\s") {
-  Write-Host "[e2e-android] $serie ya esta en uso (otra sesion?). Pide turno o apagalo antes." -ForegroundColor Red
+  Write-Host "[e2e-android] $serie ya esta en uso. Apagalo antes." -ForegroundColor Red
   exit 1
 }
 $env:ANDROID_SERIAL = $serie

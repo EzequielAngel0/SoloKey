@@ -33,7 +33,7 @@ import 'package:solokey/router/app_router.dart';
 import 'support/e2e_helpers.dart';
 
 /// Migracion de la v1 a la v2 en el equipo (NUC-2), con la boveda de prueba de los vectores de CAL-2
-/// (`vectores/v1/`), nunca con una real: copia la BD drift, `secure_files/` y el almacen seguro a la carpeta AISLADA
+/// (`test/vectores/v1/`), nunca con una real: copia la BD drift, `secure_files/` y el almacen seguro a la carpeta AISLADA
 /// (NUC-6) y desbloquea por la pantalla de la app (nucleo Rust, DLL o `.so`, almacen y rutas reales).
 ///
 /// Comprueba: una v1 ilegible avisa que no se actualizo y la deja; la maestra incorrecta no toca la v1; la correcta
@@ -44,7 +44,7 @@ import 'support/e2e_helpers.dart';
 ///
 /// Corre solo con las banderas de borrado aislado y la ruta de los vectores (no hay forma de verlos en Android):
 /// `run_integration_tests.ps1` y el job de Windows de la CI le pasan `E2E_ALLOW_WIPE=1`, `SOLOKEY_DATA_DIR` (una
-/// carpeta temporal) y `SOLOKEY_V1_VECTORS` (`vectores/v1` del repo).
+/// carpeta temporal) y `SOLOKEY_V1_VECTORS` (`test/vectores/v1` del repo).
 const String _vectorsDir = String.fromEnvironment('SOLOKEY_V1_VECTORS');
 
 void main() {

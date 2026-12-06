@@ -1,4 +1,4 @@
-//! Lectura de lo que escribio la v1 (Dart). Replica sus rarezas, documentadas en `vectores/v1/LEEME.md` (CAL-2).
+//! Lectura de lo que escribio la v1 (Dart). Replica sus rarezas, documentadas en `test/vectores/v1/LEEME.md` (CAL-2).
 
 use base64::engine::general_purpose::{STANDARD, STANDARD_NO_PAD};
 use base64::Engine;

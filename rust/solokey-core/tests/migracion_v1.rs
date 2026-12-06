@@ -11,7 +11,7 @@ use solokey_core::vault::{self, Vault};
 use solokey_core::CoreError;
 
 fn vectores_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../vectores/v1")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../test/vectores/v1")
 }
 
 fn vectores() -> Value {

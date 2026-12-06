@@ -831,7 +831,7 @@ String? vaultSubtitle(Credential c) {
 
 /// Lo que cada tipo deja copiar en un toque desde la lista. El usuario, el
 /// código TOTP y la llave pública van directo; la contraseña y la clave de API
-/// piden la huella o Windows Hello (decisión del dueño 2026-11-28). El
+/// piden la huella o Windows Hello. El
 /// portapapeles se borra solo (`ClipboardService.copySecure`).
 List<QuickCopy> vaultQuickCopies(
   BuildContext context,

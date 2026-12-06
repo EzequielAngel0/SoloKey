@@ -8,7 +8,7 @@ import '../../features/credentials/domain/entities/credential.dart';
 import '../infrastructure/vault/data_location.dart';
 import '../infrastructure/vault/vault_store.dart';
 
-/// Agenda de rotacion SIN secretos (NUC-2, decision del dueno 2026-11-20): en la v2 el titulo y las fechas de cada
+/// Agenda de rotacion SIN secretos (NUC-2): en la v2 el titulo y las fechas de cada
 /// credencial van cifrados, asi que el aviso de segundo plano (sin la maestra) lee este archivo: por credencial con
 /// rotacion, solo su id, cuando vence y cuando se aviso por ultima vez. El aviso dice cuantas tocan, no cuales.
 const String kRotationFileName = 'rotacion.json';

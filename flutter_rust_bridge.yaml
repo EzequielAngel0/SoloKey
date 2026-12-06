@@ -1,4 +1,4 @@
-# Puente Flutter <-> nucleo Rust (ADR-0008). Se regenera con: .\rust\core.ps1 codegen
+# Puente Flutter <-> nucleo Rust (ADR-0008). Se regenera con: .\rust\puente.ps1
 rust_input: crate::api
 rust_root: rust/solokey-core/
 dart_output: lib/core/infrastructure/rust/

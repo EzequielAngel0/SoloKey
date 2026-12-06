@@ -1,4 +1,4 @@
-# PLA-7: PR de versiones contra develop (main es del dueno). Las security updates automaticas
+# PLA-7: PR de versiones contra develop (main solo recibe lo publicado). Las security updates automaticas
 # quedan apagadas en el repo; solo se encienden las alertas.
 version: 2
 updates:

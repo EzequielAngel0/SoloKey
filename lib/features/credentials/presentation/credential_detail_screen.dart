@@ -735,7 +735,7 @@ class _FieldState extends State<_Field> with WidgetsBindingObserver {
 }
 
 /// El código TOTP en vivo, lo primero que se ve. Copiar el código no pide
-/// huella (decisión del dueño, como en la lista); mostrar el QR sí.
+/// huella (como en la lista); mostrar el QR sí.
 class _TotpCard extends StatefulWidget {
   const _TotpCard({
     required this.id,

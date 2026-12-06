@@ -14,9 +14,9 @@ import '../../theme/reduce_motion.dart';
 import '../widgets/kit/kit.dart';
 
 /// Galería del kit de Tinta y papel (DIS-3). Solo para la build debug: se abre
-/// con `lib/main_galeria.dart` y no toca la bóveda ni la sesión. Aquí el dueño
-/// afina los tonos en la app, con los dos temas y la letra al 200 %. La E2E de
-/// E (CAL-1) la monta tal cual con [KitGalleryApp].
+/// con `lib/main_galeria.dart` y no toca la bóveda ni la sesión. Aquí se
+/// afinan los tonos en la app, con los dos temas y la letra al 200 %. La E2E
+/// (CAL-1) la monta tal cual con [KitGalleryApp].
 ///
 /// Los textos están en español fijo a propósito: es una herramienta de
 /// desarrollo, no una pantalla de la app.
@@ -226,7 +226,7 @@ class _SectionsState extends State<_Sections> {
         controller: _scroll,
         padding: const EdgeInsets.all(AppSpace.xl),
         children: const [
-          // Lo que el dueño revisa en esta ronda, arriba.
+          // Lo que se está revisando, arriba.
           _Section('Secreto en grupos de 4 (DIS-18)', child: _Groups()),
           _Section('Contraseña en grande (DIS-17)', child: _Large()),
           _Section('Algo falló (DIS-20)', child: _Errors()),
@@ -592,7 +592,7 @@ class _GenerateState extends State<_Generate> {
 
 // ── Sin tarjetas (DIS-15, ADR-0014) ─────────────────────────────────────────
 
-/// La forma elegida por el dueño ("Título y línea", 2026-11-30): secciones con
+/// La forma elegida ("Título y línea", ADR-0014): secciones con
 /// título y línea fina, avisos con raya del color al margen y el código entre
 /// dos líneas. Nada de cajas: superficie solo para lo que se superpone.
 class _NoCards extends StatelessWidget {
