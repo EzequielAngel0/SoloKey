@@ -130,7 +130,7 @@ secreto) y **nunca sale del núcleo**: Dart y el código nativo reciben JSON de 
 `passkeyMetadata` (`userHandle`, `keyFormat`).
 
 **Exportar e importar con CXF** (`cxf.rs`, `api/cxf.rs`): archivo CXF 1.0 de la FIDO Alliance (passkeys, contraseñas, TOTP,
-notas y llaves de API; las llaves SSH no, porque CXF pide PKCS#8). Va **en texto plano** por definición del formato, así que
+notas, llaves de API y llaves SSH Ed25519, que cambian de OpenSSH a PKCS#8 al salir y al entrar). Va **en texto plano** por definición del formato, así que
 lo escribe y lo lee el núcleo por ruta (`CxfTransferService`) y el contenido no pasa por Dart. Al importar, las passkeys ya
 presentes (mismo identificador de credencial) no se duplican y lo que no se reconoce se cuenta como omitido.
 
