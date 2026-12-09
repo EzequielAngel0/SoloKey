@@ -5,6 +5,7 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cbor {
     Int(i64),
+    Bool(bool),
     Bytes(Vec<u8>),
     Text(String),
     Map(Vec<(Cbor, Cbor)>),
@@ -25,6 +26,7 @@ impl Cbor {
         match self {
             Cbor::Int(n) if *n >= 0 => head(out, 0, *n as u64),
             Cbor::Int(n) => head(out, 1, (-1 - *n) as u64),
+            Cbor::Bool(b) => out.push(if *b { 0xf5 } else { 0xf4 }),
             Cbor::Bytes(b) => {
                 head(out, 2, b.len() as u64);
                 out.extend_from_slice(b);
@@ -96,6 +98,8 @@ mod tests {
             assert_eq!(hex(&v.encode()), want, "{v:?}");
         }
         assert_eq!(hex(&Cbor::Map(vec![]).encode()), "a0");
+        assert_eq!(hex(&Cbor::Bool(true).encode()), "f5");
+        assert_eq!(hex(&Cbor::Bool(false).encode()), "f4");
         // {1: 2, 3: 4}
         let m = Cbor::Map(vec![
             (Cbor::Int(3), Cbor::Int(4)),

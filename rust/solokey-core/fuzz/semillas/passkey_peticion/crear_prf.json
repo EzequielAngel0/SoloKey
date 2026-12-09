@@ -1,0 +1,1 @@
+{"rp":{"id":"example.com","name":"Ejemplo"},"user":{"id":"dXNlci0x","name":"ana","displayName":"Ana"},"challenge":"Y2hhbGxlbmdlLTAxMjM0NTY3ODk","pubKeyCredParams":[{"type":"public-key","alg":-7}],"authenticatorSelection":{"userVerification":"required"},"extensions":{"credProps":true,"prf":{"eval":{"first":"ZW50cmFkYSB1bm8","second":"ZW50cmFkYSBkb3M"}}}}

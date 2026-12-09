@@ -82,6 +82,86 @@ pub(crate) fn from_seed(seed: &[u8; 32], comment: &str, check: u32) -> KeyPair {
     }
 }
 
+/// Cabecera DER de un PKCS#8 de Ed25519 sin atributos ni publica (RFC 8410 §7): `SEQUENCE { INTEGER 0,
+/// SEQUENCE { OID 1.3.101.112 }, OCTET STRING { OCTET STRING (32) } }`. Sigue la semilla de 32 bytes.
+const PKCS8_ED25519_PREFIX: [u8; 16] = [
+    0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+];
+
+/// La semilla en PKCS#8 DER (48 bytes): lo que CXF pide para una llave SSH.
+pub fn pkcs8_from_seed(seed: &[u8; 32]) -> Zeroizing<Vec<u8>> {
+    let mut der = Zeroizing::new(Vec::with_capacity(48));
+    der.extend_from_slice(&PKCS8_ED25519_PREFIX);
+    der.extend_from_slice(seed);
+    der
+}
+
+/// La semilla de un PKCS#8 DER de Ed25519. Solo la forma de 48 bytes de RFC 8410 (la que escribe OpenSSL y todo
+/// gestor): cualquier otra cosa es `None`.
+pub fn seed_from_pkcs8(der: &[u8]) -> Option<Zeroizing<[u8; 32]>> {
+    let seed: &[u8; 32] = der
+        .strip_prefix(&PKCS8_ED25519_PREFIX[..])?
+        .try_into()
+        .ok()?;
+    Some(Zeroizing::new(*seed))
+}
+
+/// Un lector de los campos `string` de OpenSSH (largo de 4 bytes y contenido), sin pasarse del final.
+struct Reader<'a>(&'a [u8]);
+
+impl<'a> Reader<'a> {
+    fn u32(&mut self) -> Option<u32> {
+        let (n, rest) = self.0.split_first_chunk::<4>()?;
+        self.0 = rest;
+        Some(u32::from_be_bytes(*n))
+    }
+
+    fn string(&mut self) -> Option<&'a [u8]> {
+        let n = self.u32()? as usize;
+        if n > self.0.len() {
+            return None;
+        }
+        let (s, rest) = self.0.split_at(n);
+        self.0 = rest;
+        Some(s)
+    }
+}
+
+/// La semilla y el comentario de una llave privada OpenSSH Ed25519 **sin cifrar** (la que escribe [`generate`] y
+/// `ssh-keygen -t ed25519 -N ""`). `None` si esta cifrada, trae varias llaves, es de otro tipo o esta mal formada.
+pub fn parse_openssh_ed25519(pem: &str) -> Option<(Zeroizing<[u8; 32]>, String)> {
+    const BEGIN: &str = "-----BEGIN OPENSSH PRIVATE KEY-----";
+    const END: &str = "-----END OPENSSH PRIVATE KEY-----";
+    let body = pem.trim().strip_prefix(BEGIN)?.strip_suffix(END)?;
+    let b64: String = body.chars().filter(|c| !c.is_whitespace()).collect();
+    let file = Zeroizing::new(STANDARD.decode(b64).ok()?);
+    let mut r = Reader(file.strip_prefix(b"openssh-key-v1\0")?);
+    if r.string()? != b"none" || r.string()? != b"none" || !r.string()?.is_empty() || r.u32()? != 1
+    {
+        return None;
+    }
+    let _public_blob = r.string()?;
+    let mut p = Reader(r.string()?);
+    if !r.0.is_empty() {
+        return None;
+    }
+    let (check1, check2) = (p.u32()?, p.u32()?);
+    if check1 != check2 || p.string()? != KEY_TYPE {
+        return None;
+    }
+    let public = p.string()?;
+    let full = p.string()?;
+    let comment = std::str::from_utf8(p.string()?).ok()?.to_owned();
+    if public.len() != 32 || full.len() != 64 || full[32..] != *public {
+        return None;
+    }
+    let mut seed = Zeroizing::new([0u8; 32]);
+    seed.copy_from_slice(&full[..32]);
+    // La publica tiene que ser la de la semilla: si no, la llave esta alterada.
+    let derived = SigningKey::from_bytes(&seed).verifying_key().to_bytes();
+    (derived[..] == *public).then_some((seed, comment))
+}
+
 fn put_string(out: &mut Vec<u8>, bytes: &[u8]) {
     out.extend_from_slice(&(bytes.len() as u32).to_be_bytes());
     out.extend_from_slice(bytes);
@@ -224,5 +304,82 @@ mod tests {
         assert_eq!(truncate("ñandú", 1), "");
         let largo = generate(&"é".repeat(300));
         assert!(largo.private_openssh.len() < 1000);
+    }
+
+    /// RFC 8410 §10.3: la llave privada de ejemplo, en PKCS#8 (base64 estandar del PEM del RFC).
+    const RFC8410_PKCS8: &str = "MC4CAQAwBQYDK2VwBCIEINTuctv5E1hK1bbY8fdp+K06/nwoy/HU++CXqI9EdVhC";
+
+    #[test]
+    fn pkcs8_igual_al_ejemplo_del_rfc_8410() {
+        let der = STANDARD.decode(RFC8410_PKCS8).unwrap();
+        let seed = seed_from_pkcs8(&der).expect("el ejemplo del RFC se lee");
+        assert_eq!(
+            seed[..],
+            hex("d4ee72dbf913584ad5b6d8f1f769f8ad3afe7c28cbf1d4fbe097a88f44755842")[..]
+        );
+        // Y escribir la misma semilla da los mismos 48 bytes.
+        assert_eq!(pkcs8_from_seed(&seed).as_slice(), der.as_slice());
+    }
+
+    #[test]
+    fn pkcs8_que_no_es_ed25519_de_48_bytes_no_se_lee() {
+        let der = STANDARD.decode(RFC8410_PKCS8).unwrap();
+        assert!(seed_from_pkcs8(&der[..47]).is_none());
+        let mut largo = der.clone();
+        largo.push(0);
+        assert!(seed_from_pkcs8(&largo).is_none());
+        let mut otro_oid = der.clone();
+        otro_oid[11] = 0x71; // 1.3.101.113 (Ed448)
+        assert!(seed_from_pkcs8(&otro_oid).is_none());
+        assert!(seed_from_pkcs8(&[]).is_none());
+    }
+
+    #[test]
+    fn la_privada_openssh_vuelve_a_dar_semilla_y_comentario() {
+        let seed = [9u8; 32];
+        let par = from_seed(&seed, "ana@equipo", 77);
+        let (s, c) = parse_openssh_ed25519(&par.private_openssh).expect("se lee");
+        assert_eq!((s[..] == seed[..], c.as_str()), (true, "ana@equipo"));
+        // Con salto de linea final y espacios, como la deja un archivo.
+        let con_fin = format!("  {}\r\n", par.private_openssh.replace('\n', "\r\n"));
+        assert!(parse_openssh_ed25519(&con_fin).is_some());
+        let (_, vacio) = parse_openssh_ed25519(&from_seed(&seed, "", 1).private_openssh).unwrap();
+        assert_eq!(vacio, "");
+    }
+
+    #[test]
+    fn la_privada_openssh_alterada_o_ajena_no_se_lee() {
+        let par = from_seed(&[9u8; 32], "c", 77);
+        let pem = par.private_openssh.as_str();
+        let archivo = |f: &dyn Fn(&mut Vec<u8>)| {
+            let b64: String = pem.lines().filter(|l| !l.starts_with("-----")).collect();
+            let mut b = STANDARD.decode(b64).unwrap();
+            f(&mut b);
+            format!(
+                "-----BEGIN OPENSSH PRIVATE KEY-----\n{}\n-----END OPENSSH PRIVATE KEY-----",
+                STANDARD.encode(b)
+            )
+        };
+        assert!(parse_openssh_ed25519(&archivo(&|_| {})).is_some());
+        // Cifrada: el nombre del cifrado ya no es "none" (aes256-ctr: mismo largo no, se reescribe el campo).
+        assert!(parse_openssh_ed25519(&archivo(&|b| b[19..23].copy_from_slice(b"aes2"))).is_none());
+        // La publica del bloque privado no es la de la semilla: cambiada sola, y cambiada tambien en la cola de
+        // `semilla || publica` (asi las dos coinciden entre si y solo la semilla las desmiente).
+        let n = 15 + 8 + 8 + 4 + 4 + 4 + 51 + 4 + 8 + 4 + 11 + 4;
+        assert!(parse_openssh_ed25519(&archivo(&|b| b[n] ^= 1)).is_none());
+        assert!(parse_openssh_ed25519(&archivo(&|b| {
+            b[n] ^= 1;
+            b[n + 32 + 4 + 32] ^= 1;
+        }))
+        .is_none());
+        // Checkint distinto.
+        let c = 15 + 8 + 8 + 4 + 4 + 4 + 51 + 4;
+        assert!(parse_openssh_ed25519(&archivo(&|b| b[c + 7] ^= 1)).is_none());
+        // Cortado, sin marcas, de otro tipo.
+        assert!(parse_openssh_ed25519(&archivo(&|b| b.truncate(60))).is_none());
+        assert!(parse_openssh_ed25519(&archivo(&|b| b.truncate(b.len() - 8))).is_none());
+        assert!(parse_openssh_ed25519("").is_none());
+        assert!(parse_openssh_ed25519("no es una llave").is_none());
+        assert!(parse_openssh_ed25519(&pem.replace("OPENSSH", "RSA")).is_none());
     }
 }

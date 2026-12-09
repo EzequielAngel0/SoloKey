@@ -3,12 +3,15 @@
 //! - Algoritmo: ES256 (ECDSA P-256 con SHA-256, COSE -7). Firma determinista (RFC 6979) con `p256` de RustCrypto.
 //! - La llave privada va en **PKCS#8 base64url** en el campo secreto `password` del registro (lo mismo que pide CXF
 //!   para `key`) y nunca sale del nucleo: Dart y Kotlin reciben solo las respuestas ya firmadas.
-//! - Attestation `none` y AAGUID en ceros (no identifica a SoloKey ante el servicio).
+//! - Attestation `none` y el AAGUID propio de SoloKey ([`AAGUID`]): el servicio puede mostrar el nombre del proveedor.
 //! - `signCount` siempre 0 y banderas BE=1, BS=1: son passkeys sincronizables (viajan por la sync entre equipos), asi que
 //!   un contador por equipo daria falsos positivos de clonacion. Es lo que hacen los proveedores con passkeys
 //!   sincronizadas; los servicios ignoran el contador cuando viene en cero.
 //! - La verificacion del usuario (biometria) la hace la capa nativa **antes** de llamar: el nucleo solo recibe si se
 //!   hizo (`user_verified`) y rechaza una peticion que la exige si no.
+//!
+//! - Extensiones: `credProps` y `prf` (con `hmac-secret` en el registro): la clave de cada passkey sale de su propia llave privada, asi
+//!   que no hay un secreto nuevo que guardar ni un cambio de formato; ver [`prf_secret`].
 //!
 //! Este modulo no toca la boveda: lo de leer y escribir registros esta en `api/passkey.rs`.
 
@@ -16,6 +19,7 @@ mod cbor;
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use base64::Engine;
+use hmac::{Hmac, Mac};
 use p256::ecdsa::signature::Signer;
 use p256::ecdsa::{Signature, SigningKey};
 use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey, EncodePublicKey};
@@ -44,6 +48,20 @@ const FLAG_UV: u8 = 0x04;
 const FLAG_BE: u8 = 0x08;
 const FLAG_BS: u8 = 0x10;
 const FLAG_AT: u8 = 0x40;
+const FLAG_ED: u8 = 0x80;
+
+/// AAGUID de SoloKey (UUID v4 propio, fijo): con el, un servicio puede mostrar "SoloKey" al listar la passkey. A cambio
+/// identifica al proveedor (antes iba en ceros). Con la attestation `none` el navegador puede volver a ponerlo en ceros.
+pub const AAGUID: [u8; 16] = [
+    0x9e, 0x5f, 0x3f, 0xa7, 0x40, 0xd4, 0x42, 0xb9, 0x9c, 0x85, 0x34, 0xa1, 0xe5, 0x05, 0xc0, 0x16,
+];
+/// El mismo AAGUID en texto, como lo guarda `passkeyMetadata.aaguid` y lo pide la lista de la comunidad.
+pub const AAGUID_TEXT: &str = "9e5f3fa7-40d4-42b9-9c85-34a1e505c016";
+
+/// Prefijo de la sal de `prf` (WebAuthn nivel 3, §10.1.4): `SHA-256("WebAuthn PRF" || 0x00 || entrada)`.
+const PRF_SALT_PREFIX: &[u8] = b"WebAuthn PRF\0";
+/// Etiqueta con la que se deriva la clave de `prf` de la llave de la passkey (version 1).
+const PRF_LABEL: &[u8] = b"SoloKey passkey prf v1";
 
 /// Prefijo del origen de una app nativa de Android: lo verifica la capa nativa (assetlinks), no el nucleo.
 const ANDROID_ORIGIN: &str = "android:apk-key-hash:";
@@ -99,6 +117,20 @@ fn origin_host(origin: &str) -> Result<Option<String>, CoreError> {
     if host.is_empty() || (!secure && host != "localhost") {
         return Err(CoreError::Format);
     }
+    // Un host es un nombre (letras, digitos, puntos y guiones) o una IPv6 entre corchetes: nada de `:`, comillas ni
+    // llaves (un puerto vacio o un texto cualquiera no es un origen, aunque termine en un dominio conocido).
+    let ipv6 = host.strip_prefix('[').and_then(|h| h.strip_suffix(']'));
+    let valid = match ipv6 {
+        Some(h) => {
+            !h.is_empty()
+                && h.bytes()
+                    .all(|c| c.is_ascii_hexdigit() || c == b':' || c == b'.')
+        }
+        None => valid_rp_chars(&host),
+    };
+    if !valid {
+        return Err(CoreError::Format);
+    }
     Ok(Some(host))
 }
 
@@ -151,6 +183,31 @@ fn uv_of(v: Option<&Value>) -> UserVerification {
     }
 }
 
+/// Una entrada de `prf`: uno o dos valores que el servicio quiere pasar por la funcion.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PrfEval {
+    pub first: Vec<u8>,
+    pub second: Option<Vec<u8>>,
+}
+
+/// La extension `prf` de la peticion: `eval` y, solo al autenticar, `evalByCredential` (id de credencial y su entrada).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PrfOptions {
+    pub eval: Option<PrfEval>,
+    pub by_credential: Vec<(Vec<u8>, PrfEval)>,
+}
+
+impl PrfOptions {
+    /// La entrada que toca a esta credencial: la suya en `evalByCredential` o, si no hay, `eval`.
+    fn for_credential(&self, credential_id: &[u8]) -> Option<&PrfEval> {
+        self.by_credential
+            .iter()
+            .find(|(id, _)| id == credential_id)
+            .map(|(_, e)| e)
+            .or(self.eval.as_ref())
+    }
+}
+
 /// `PublicKeyCredentialCreationOptionsJSON` (lo que SoloKey usa de el).
 #[derive(Debug, Clone)]
 pub struct CreationOptions {
@@ -163,6 +220,8 @@ pub struct CreationOptions {
     pub exclude: Vec<Vec<u8>>,
     pub uv: UserVerification,
     pub cred_props: bool,
+    /// `Some` si el servicio pidio la extension `prf`.
+    pub prf: Option<PrfOptions>,
 }
 
 /// `PublicKeyCredentialRequestOptionsJSON` (lo que SoloKey usa de el).
@@ -172,6 +231,8 @@ pub struct RequestOptions {
     pub challenge: String,
     pub allow: Vec<Vec<u8>>,
     pub uv: UserVerification,
+    /// `Some` si el servicio pidio la extension `prf`.
+    pub prf: Option<PrfOptions>,
 }
 
 fn parse_json(json: &str) -> Result<Value, CoreError> {
@@ -210,6 +271,44 @@ fn ids_of(v: &Value, key: &str) -> Result<Vec<Vec<u8>>, CoreError> {
         .collect()
 }
 
+/// `{"first": b64url, "second": b64url?}`.
+fn prf_eval_of(v: &Value) -> Result<PrfEval, CoreError> {
+    let first = unb64(&text(v, "first").ok_or(CoreError::Format)?)?;
+    let second = match v.get("second") {
+        None | Some(Value::Null) => None,
+        Some(s) => Some(unb64(s.as_str().ok_or(CoreError::Format)?)?),
+    };
+    Ok(PrfEval { first, second })
+}
+
+/// La extension `prf` de `extensions`: `None` si no viene (o no es un objeto); un `eval` mal formado es un error, no
+/// se ignora a medias.
+fn prf_of(extensions: Option<&Value>) -> Result<Option<PrfOptions>, CoreError> {
+    let Some(p) = extensions
+        .and_then(|e| e.get("prf"))
+        .filter(|p| p.is_object())
+    else {
+        return Ok(None);
+    };
+    let eval = match p.get("eval") {
+        None | Some(Value::Null) => None,
+        Some(e) => Some(prf_eval_of(e)?),
+    };
+    let by_credential = match p.get("evalByCredential") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(m) => m
+            .as_object()
+            .ok_or(CoreError::Format)?
+            .iter()
+            .map(|(id, e)| Ok((unb64(id)?, prf_eval_of(e)?)))
+            .collect::<Result<_, CoreError>>()?,
+    };
+    Ok(Some(PrfOptions {
+        eval,
+        by_credential,
+    }))
+}
+
 pub fn parse_creation(json: &str) -> Result<CreationOptions, CoreError> {
     let v = parse_json(json)?;
     // Sin ES256 en la lista no se puede crear. Lista vacia o ausente: el valor por omision de WebAuthn incluye ES256.
@@ -242,6 +341,7 @@ pub fn parse_creation(json: &str) -> Result<CreationOptions, CoreError> {
             .pointer("/extensions/credProps")
             .and_then(Value::as_bool)
             .unwrap_or(false),
+        prf: prf_of(v.get("extensions"))?,
     })
 }
 
@@ -252,7 +352,67 @@ pub fn parse_request(json: &str) -> Result<RequestOptions, CoreError> {
         challenge: challenge_of(&v)?,
         allow: ids_of(&v, "allowCredentials")?,
         uv: uv_of(v.get("userVerification")),
+        prf: prf_of(v.get("extensions"))?,
     })
+}
+
+// ── prf y hmac-secret ────────────────────────────────────────────────────────────────────────────────────────────
+
+fn hmac_sha256(key: &[u8], msg: &[u8]) -> Zeroizing<[u8; 32]> {
+    // HMAC acepta llaves de cualquier largo: `new_from_slice` no falla.
+    let mut m = <Hmac<Sha256> as Mac>::new_from_slice(key).expect("HMAC acepta cualquier largo");
+    m.update(msg);
+    Zeroizing::new(m.finalize().into_bytes().into())
+}
+
+/// El secreto de `prf` de una passkey (el `CredRandom` de CTAP): `HMAC-SHA-256(escalar de la llave, etiqueta)`.
+///
+/// Sale de la llave privada, que ya vive cifrada y redactada como secreto: no hay otro campo que cuidar y la boveda
+/// no cambia de formato. Mientras la passkey exista (y viaje por la sync) da las mismas salidas en todos los equipos.
+/// No se puede volver a la llave de firma desde el. Al sacar la passkey a otro gestor con CXF el archivo solo lleva la
+/// llave de firma: el otro gestor no puede reproducir las salidas de `prf`.
+fn prf_secret(pkcs8: &[u8]) -> Result<Zeroizing<[u8; 32]>, CoreError> {
+    let key = SigningKey::from_pkcs8_der(pkcs8).map_err(|_| CoreError::Format)?;
+    let scalar = Zeroizing::new(<[u8; 32]>::from(key.to_bytes()));
+    Ok(hmac_sha256(&scalar[..], PRF_LABEL))
+}
+
+/// `HMAC-SHA-256(secreto, SHA-256("WebAuthn PRF" || 0x00 || entrada))`: lo que da `hmac-secret` con la sal que arma el
+/// cliente segun WebAuthn.
+fn prf_output(secret: &[u8; 32], input: &[u8]) -> [u8; 32] {
+    let mut h = Sha256::new();
+    h.update(PRF_SALT_PREFIX);
+    h.update(input);
+    *hmac_sha256(secret, &h.finalize())
+}
+
+/// `{"first": ..., "second": ...}` de lo que el servicio pidio evaluar.
+fn prf_results(secret: &[u8; 32], eval: &PrfEval) -> Value {
+    let mut r = json!({"first": b64(&prf_output(secret, &eval.first))});
+    if let Some(s) = &eval.second {
+        r["second"] = json!(b64(&prf_output(secret, s)));
+    }
+    r
+}
+
+/// El valor de `clientExtensionResults.prf`. Solo da `results` con la verificacion del usuario hecha: sin ella la salida
+/// no se entrega (la biometria es lo que protege los datos que el servicio cifra con ella).
+fn prf_extension(
+    prf: &PrfOptions,
+    credential_id: &[u8],
+    pkcs8: &[u8],
+    user_verified: bool,
+    enabled: bool,
+) -> Result<Value, CoreError> {
+    let mut out = json!({});
+    if enabled {
+        out["enabled"] = json!(true);
+    }
+    if let (Some(eval), true) = (prf.for_credential(credential_id), user_verified) {
+        let secret = prf_secret(pkcs8)?;
+        out["results"] = prf_results(&secret, eval);
+    }
+    Ok(out)
 }
 
 // ── Ceremonias ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -302,27 +462,39 @@ fn client_data(
     Ok((json, h))
 }
 
-fn auth_data(rp_id: &str, flags: u8, attested: Option<(&[u8], &[u8])>) -> Vec<u8> {
+/// `extensions`: el mapa CBOR de extensiones del autenticador (bandera ED), despues de los datos de la credencial.
+fn auth_data(
+    rp_id: &str,
+    flags: u8,
+    attested: Option<(&[u8], &[u8])>,
+    extensions: Option<&[u8]>,
+) -> Vec<u8> {
     let mut d = Vec::with_capacity(160);
     d.extend_from_slice(&Sha256::digest(rp_id.as_bytes()));
     d.push(flags);
     d.extend_from_slice(&0u32.to_be_bytes()); // signCount: siempre 0 (ver la cabecera)
     if let Some((cred_id, cose)) = attested {
-        d.extend_from_slice(&[0u8; 16]); // AAGUID
+        d.extend_from_slice(&AAGUID);
         d.extend_from_slice(&(cred_id.len() as u16).to_be_bytes());
         d.extend_from_slice(cred_id);
         d.extend_from_slice(cose);
     }
+    if let Some(e) = extensions {
+        d.extend_from_slice(e);
+    }
     d
 }
 
-fn flags(uv: bool, attested: bool) -> u8 {
+fn flags(uv: bool, attested: bool, extensions: bool) -> u8 {
     let mut f = FLAG_UP | FLAG_BE | FLAG_BS;
     if uv {
         f |= FLAG_UV;
     }
     if attested {
         f |= FLAG_AT;
+    }
+    if extensions {
+        f |= FLAG_ED;
     }
     f
 }
@@ -373,10 +545,16 @@ pub fn create(
     let key = new_key();
     let credential_id = random_bytes(CREDENTIAL_ID_LEN);
     let cose = cose_public(&key);
+    // Con `prf` el autenticador declara `hmac-secret`, como hace uno de CTAP2 al crear la credencial.
+    let ext = opts
+        .prf
+        .as_ref()
+        .map(|_| Cbor::Map(vec![(Cbor::text("hmac-secret"), Cbor::Bool(true))]).encode());
     let data = auth_data(
         rp_id,
-        flags(user_verified, true),
+        flags(user_verified, true, ext.is_some()),
         Some((&credential_id, &cose)),
+        ext.as_deref(),
     );
     let attestation = Cbor::Map(vec![
         (Cbor::text("fmt"), Cbor::text("none")),
@@ -389,6 +567,14 @@ pub fn create(
         .to_public_key_der()
         .map_err(|_| CoreError::Encrypt)?;
     let pkcs8 = key.to_pkcs8_der().map_err(|_| CoreError::Encrypt)?;
+    let mut extension_results = json!({});
+    if opts.cred_props {
+        extension_results["credProps"] = json!({"rk": true});
+    }
+    if let Some(prf) = &opts.prf {
+        extension_results["prf"] =
+            prf_extension(prf, &credential_id, pkcs8.as_bytes(), user_verified, true)?;
+    }
     let id = b64(&credential_id);
     let response = json!({
         "id": id,
@@ -403,7 +589,7 @@ pub fn create(
             "publicKey": b64(spki.as_bytes()),
             "authenticatorData": b64(&data),
         },
-        "clientExtensionResults": if opts.cred_props { json!({"credProps": {"rk": true}}) } else { json!({}) },
+        "clientExtensionResults": extension_results,
     });
     Ok(Created {
         credential_id,
@@ -437,10 +623,16 @@ pub fn assert(
     }
     let key = SigningKey::from_pkcs8_der(&stored.pkcs8).map_err(|_| CoreError::Format)?;
     let (cd_json, cd_hash) = client_data("webauthn.get", &req.challenge, origin, client_data_hash)?;
-    let data = auth_data(rp_id, flags(user_verified, false), None);
+    let data = auth_data(rp_id, flags(user_verified, false, false), None, None);
     let mut msg = data.clone();
     msg.extend_from_slice(&cd_hash);
     let sig: Signature = key.sign(&msg);
+    let extension_results = match &req.prf {
+        Some(prf) => json!({
+            "prf": prf_extension(prf, &stored.credential_id, &stored.pkcs8, user_verified, false)?
+        }),
+        None => json!({}),
+    };
     let id = b64(&stored.credential_id);
     Ok(json!({
         "id": id,
@@ -453,7 +645,7 @@ pub fn assert(
             "signature": b64(sig.to_der().as_bytes()),
             "userHandle": b64(&stored.user_handle),
         },
-        "clientExtensionResults": {},
+        "clientExtensionResults": extension_results,
     })
     .to_string())
 }
@@ -475,7 +667,7 @@ pub fn record_data(c: &Created, id: &str, now_ms: i64) -> Value {
             "rpId": c.rp_id,
             "rpName": c.rp_name,
             "credentialId": b64(&c.credential_id),
-            "aaguid": null,
+            "aaguid": AAGUID_TEXT,
             "userDisplayName": c.user_display_name,
             "userVerificationRequired": c.uv_required,
             "userHandle": b64(&c.user_handle),
@@ -601,7 +793,24 @@ mod tests {
         assert_eq!(&ad[..32], Sha256::digest(b"example.com").as_slice());
         assert_eq!(ad[32], FLAG_UP | FLAG_UV | FLAG_BE | FLAG_BS | FLAG_AT);
         assert_eq!(&ad[33..37], &[0, 0, 0, 0]);
-        assert_eq!(&ad[37..53], &[0u8; 16]);
+        assert_eq!(&ad[37..53], &AAGUID);
+        // El texto guardado en el registro es el mismo UUID.
+        let hex: String = AAGUID.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(
+            AAGUID_TEXT,
+            format!(
+                "{}-{}-{}-{}-{}",
+                &hex[0..8],
+                &hex[8..12],
+                &hex[12..16],
+                &hex[16..20],
+                &hex[20..]
+            )
+        );
+        assert_eq!(
+            record_data(&c, "x", 1)["passkeyMetadata"]["aaguid"],
+            AAGUID_TEXT
+        );
         assert_eq!(
             u16::from_be_bytes([ad[53], ad[54]]) as usize,
             CREDENTIAL_ID_LEN
@@ -810,9 +1019,16 @@ mod tests {
             "ftp://example.com",
             "https://",
             "example.com",
+            // Hallado por el fuzz: texto con `:`, comillas y llaves que termina en un dominio no es un host.
+            "https://a:b.example.com",
+            "https://a\"{x}.example.com",
+            "https://example.com:",
+            "https://exa_mple.com",
         ] {
             assert_eq!(ok(None, malo), Err(CoreError::Format), "{malo}");
         }
+        // IPv6 entre corchetes sigue siendo un origen (solo igual al servicio, que no puede llevar corchetes).
+        assert_eq!(ok(None, "https://[::1]:8443"), Ok("[::1]".to_string()));
         // App de Android: el servicio sale de la peticion (la capa nativa verifico assetlinks).
         let apk = "android:apk-key-hash:abcDEF123";
         assert_eq!(ok(Some("example.com"), apk).unwrap(), "example.com");
@@ -851,6 +1067,162 @@ mod tests {
         let b: Value = serde_json::from_str(&con.response_json).unwrap();
         assert_eq!(a["clientExtensionResults"], json!({}));
         assert_eq!(b["clientExtensionResults"]["credProps"]["rk"], true);
+    }
+
+    /// Passkey de prueba con un escalar fijo: sus salidas de `prf` las calculo aparte Python (`hmac` y `hashlib`).
+    fn stored_fija() -> Stored {
+        let key = SigningKey::from_slice(&(1..=32).collect::<Vec<u8>>()).unwrap();
+        Stored {
+            credential_id: vec![7; 32],
+            user_handle: b"user-1".to_vec(),
+            rp_id: "example.com".into(),
+            pkcs8: Zeroizing::new(key.to_pkcs8_der().unwrap().as_bytes().to_vec()),
+        }
+    }
+
+    fn prf_request(prf: Value, uv: &str) -> RequestOptions {
+        parse_request(
+            &json!({
+                "rpId": "example.com",
+                "challenge": b64(b"otro-challenge-0123456789abcdef"),
+                "userVerification": uv,
+                "extensions": {"prf": prf},
+            })
+            .to_string(),
+        )
+        .unwrap()
+    }
+
+    fn prf_results_de(resp: &str) -> Value {
+        let v: Value = serde_json::from_str(resp).unwrap();
+        v["clientExtensionResults"]["prf"].clone()
+    }
+
+    #[test]
+    fn prf_da_la_salida_de_hmac_sha256_con_la_sal_de_webauthn() {
+        let st = stored_fija();
+        let req = prf_request(
+            json!({"eval": {"first": b64(b"entrada uno"), "second": b64(b"entrada dos")}}),
+            "required",
+        );
+        let out = assert(&req, "example.com", ORIGIN, None, true, &st).unwrap();
+        // Valores de Python, sin pasar por este codigo.
+        let r = &prf_results_de(&out)["results"];
+        assert_eq!(
+            hex::encode(unb64(r["first"].as_str().unwrap()).unwrap()),
+            "0e3914fef0d801c9a0b78f56aee8ae84fab0a692a3463af82b701c252fdd7e68"
+        );
+        assert_eq!(
+            hex::encode(unb64(r["second"].as_str().unwrap()).unwrap()),
+            "00e70510b51a8e90cc66c2f5f27fa4c98ef24f0d1f29f5051da37b66b2a6508b"
+        );
+        // Entrada vacia: tambien se evalua. Sin `second`, no se inventa.
+        let req = prf_request(json!({"eval": {"first": ""}}), "required");
+        let r = prf_results_de(&assert(&req, "example.com", ORIGIN, None, true, &st).unwrap());
+        assert_eq!(
+            hex::encode(unb64(r["results"]["first"].as_str().unwrap()).unwrap()),
+            "9872613ed5634b61fbef16c7ac9d907cfb0975b7789aea03d61bc9404f09c998"
+        );
+        assert!(r["results"].get("second").is_none());
+    }
+
+    #[test]
+    fn prf_sin_verificar_al_usuario_no_entrega_la_salida() {
+        let st = stored_fija();
+        let req = prf_request(json!({"eval": {"first": b64(b"x")}}), "discouraged");
+        let r = prf_results_de(&assert(&req, "example.com", ORIGIN, None, false, &st).unwrap());
+        assert_eq!(r, json!({}));
+    }
+
+    #[test]
+    fn prf_por_credencial_gana_a_eval_y_sin_prf_no_hay_nada() {
+        let st = stored_fija();
+        let req = prf_request(
+            json!({
+                "eval": {"first": b64(b"general")},
+                "evalByCredential": {b64(&st.credential_id): {"first": b64(b"entrada uno")}},
+            }),
+            "required",
+        );
+        let r = prf_results_de(&assert(&req, "example.com", ORIGIN, None, true, &st).unwrap());
+        assert_eq!(
+            hex::encode(unb64(r["results"]["first"].as_str().unwrap()).unwrap()),
+            "0e3914fef0d801c9a0b78f56aee8ae84fab0a692a3463af82b701c252fdd7e68"
+        );
+        // Otra credencial: cae a `eval`.
+        let otra = Stored {
+            credential_id: vec![9; 32],
+            ..stored_fija()
+        };
+        let r2 = prf_results_de(&assert(&req, "example.com", ORIGIN, None, true, &otra).unwrap());
+        assert_ne!(r2["results"]["first"], r["results"]["first"]);
+        // Sin la extension en la peticion, la respuesta no la trae.
+        let plain = parse_request(&assertion()).unwrap();
+        let out: Value =
+            serde_json::from_str(&assert(&plain, "example.com", ORIGIN, None, true, &st).unwrap())
+                .unwrap();
+        assert_eq!(out["clientExtensionResults"], json!({}));
+    }
+
+    #[test]
+    fn prf_mal_formado_se_rechaza() {
+        for malo in [
+            json!({"eval": {}}),
+            json!({"eval": {"first": "***"}}),
+            json!({"eval": {"first": 5}}),
+            json!({"eval": {"first": "AQ", "second": "***"}}),
+            json!({"evalByCredential": ["x"]}),
+            json!({"evalByCredential": {"***": {"first": "AQ"}}}),
+        ] {
+            let q = json!({
+                "rpId": "example.com",
+                "challenge": b64(b"otro-challenge-0123456789abcdef"),
+                "extensions": {"prf": malo.clone()},
+            })
+            .to_string();
+            assert_eq!(parse_request(&q).unwrap_err(), CoreError::Format, "{malo}");
+        }
+        // `prf` que no es un objeto no se atiende (pero no rompe la peticion).
+        let q =
+            json!({"rpId": "a.com", "challenge": "AQ", "extensions": {"prf": true}}).to_string();
+        assert!(parse_request(&q).unwrap().prf.is_none());
+    }
+
+    #[test]
+    fn el_registro_con_prf_declara_hmac_secret_y_da_la_salida() {
+        let opts = parse_creation(&creation(
+            json!({"extensions": {"prf": {"eval": {"first": b64(b"entrada uno")}}}}),
+        ))
+        .unwrap();
+        let c = create(&opts, "example.com", ORIGIN, None, true).unwrap();
+        let (v, ad) = parts(&c.response_json);
+        // ED en las banderas y, al final de authData, {"hmac-secret": true}.
+        assert_eq!(ad[32] & FLAG_ED, FLAG_ED);
+        let ext = Cbor::Map(vec![(Cbor::text("hmac-secret"), Cbor::Bool(true))]).encode();
+        assert!(ad.ends_with(&ext));
+        let prf = &v["clientExtensionResults"]["prf"];
+        assert_eq!(prf["enabled"], true);
+        // La salida del registro es la misma que dara la autenticacion con esa passkey.
+        let st = Stored {
+            credential_id: c.credential_id.clone(),
+            user_handle: c.user_handle.clone(),
+            rp_id: c.rp_id.clone(),
+            pkcs8: c.pkcs8.clone(),
+        };
+        let req = prf_request(json!({"eval": {"first": b64(b"entrada uno")}}), "required");
+        let a = prf_results_de(&assert(&req, "example.com", ORIGIN, None, true, &st).unwrap());
+        assert_eq!(prf["results"], a["results"]);
+        // Sin la extension: ni ED, ni prf.
+        let c = do_create(json!({}), true);
+        let (v, ad) = parts(&c.response_json);
+        assert_eq!(ad[32] & FLAG_ED, 0);
+        assert!(v["clientExtensionResults"].get("prf").is_none());
+        // Dos passkeys distintas no comparten secreto.
+        let (c1, c2) = (do_create(json!({}), true), do_create(json!({}), true));
+        assert_ne!(
+            *prf_secret(&c1.pkcs8).unwrap(),
+            *prf_secret(&c2.pkcs8).unwrap()
+        );
     }
 
     #[test]
