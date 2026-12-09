@@ -28,6 +28,8 @@ _PasskeyMetadata _$PasskeyMetadataFromJson(Map<String, dynamic> json) =>
       userDisplayName: json['userDisplayName'] as String?,
       userVerificationRequired:
           json['userVerificationRequired'] as bool? ?? true,
+      userHandle: json['userHandle'] as String?,
+      keyFormat: json['keyFormat'] as String?,
     );
 
 Map<String, dynamic> _$PasskeyMetadataToJson(_PasskeyMetadata instance) =>
@@ -38,6 +40,8 @@ Map<String, dynamic> _$PasskeyMetadataToJson(_PasskeyMetadata instance) =>
       'aaguid': instance.aaguid,
       'userDisplayName': instance.userDisplayName,
       'userVerificationRequired': instance.userVerificationRequired,
+      'userHandle': instance.userHandle,
+      'keyFormat': instance.keyFormat,
     };
 
 _SshKeyMetadata _$SshKeyMetadataFromJson(Map<String, dynamic> json) =>

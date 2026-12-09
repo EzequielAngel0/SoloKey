@@ -298,7 +298,9 @@ mixin _$PasskeyMetadata {
  String get credentialId;/// AAGUID of the authenticator (identifies the passkey provider).
  String? get aaguid;/// Username / display name used at registration time.
  String? get userDisplayName;/// Whether the passkey requires user verification (biometric/PIN).
- bool get userVerificationRequired;
+ bool get userVerificationRequired;/// Base64url user handle the service gave at registration (returned on sign-in).
+ String? get userHandle;/// `pkcs8-es256` when SoloKey owns a signing key; null for a backup-only passkey.
+ String? get keyFormat;
 /// Create a copy of PasskeyMetadata
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -312,20 +314,20 @@ $PasskeyMetadataCopyWith<PasskeyMetadata> get copyWith => _$PasskeyMetadataCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as PasskeyMetadata;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PasskeyMetadata&&(identical(other.rpId, _this.rpId) || other.rpId == _this.rpId)&&(identical(other.rpName, _this.rpName) || other.rpName == _this.rpName)&&(identical(other.credentialId, _this.credentialId) || other.credentialId == _this.credentialId)&&(identical(other.aaguid, _this.aaguid) || other.aaguid == _this.aaguid)&&(identical(other.userDisplayName, _this.userDisplayName) || other.userDisplayName == _this.userDisplayName)&&(identical(other.userVerificationRequired, _this.userVerificationRequired) || other.userVerificationRequired == _this.userVerificationRequired));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PasskeyMetadata&&(identical(other.rpId, _this.rpId) || other.rpId == _this.rpId)&&(identical(other.rpName, _this.rpName) || other.rpName == _this.rpName)&&(identical(other.credentialId, _this.credentialId) || other.credentialId == _this.credentialId)&&(identical(other.aaguid, _this.aaguid) || other.aaguid == _this.aaguid)&&(identical(other.userDisplayName, _this.userDisplayName) || other.userDisplayName == _this.userDisplayName)&&(identical(other.userVerificationRequired, _this.userVerificationRequired) || other.userVerificationRequired == _this.userVerificationRequired)&&(identical(other.userHandle, _this.userHandle) || other.userHandle == _this.userHandle)&&(identical(other.keyFormat, _this.keyFormat) || other.keyFormat == _this.keyFormat));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PasskeyMetadata;
-  return Object.hash(runtimeType,_this.rpId,_this.rpName,_this.credentialId,_this.aaguid,_this.userDisplayName,_this.userVerificationRequired);
+  return Object.hash(runtimeType,_this.rpId,_this.rpName,_this.credentialId,_this.aaguid,_this.userDisplayName,_this.userVerificationRequired,_this.userHandle,_this.keyFormat);
 }
 
 @override
 String toString() {
   final _this = this as PasskeyMetadata;
-  return 'PasskeyMetadata(rpId: ${_this.rpId}, rpName: ${_this.rpName}, credentialId: ${_this.credentialId}, aaguid: ${_this.aaguid}, userDisplayName: ${_this.userDisplayName}, userVerificationRequired: ${_this.userVerificationRequired})';
+  return 'PasskeyMetadata(rpId: ${_this.rpId}, rpName: ${_this.rpName}, credentialId: ${_this.credentialId}, aaguid: ${_this.aaguid}, userDisplayName: ${_this.userDisplayName}, userVerificationRequired: ${_this.userVerificationRequired}, userHandle: ${_this.userHandle}, keyFormat: ${_this.keyFormat})';
 }
 
 
@@ -336,7 +338,7 @@ abstract mixin class $PasskeyMetadataCopyWith<$Res>  {
   factory $PasskeyMetadataCopyWith(PasskeyMetadata value, $Res Function(PasskeyMetadata) _then) = _$PasskeyMetadataCopyWithImpl;
 @useResult
 $Res call({
- String rpId, String? rpName, String credentialId, String? aaguid, String? userDisplayName, bool userVerificationRequired
+ String rpId, String? rpName, String credentialId, String? aaguid, String? userDisplayName, bool userVerificationRequired, String? userHandle, String? keyFormat
 });
 
 
@@ -353,7 +355,7 @@ class _$PasskeyMetadataCopyWithImpl<$Res>
 
 /// Create a copy of PasskeyMetadata
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? rpId = null,Object? rpName = freezed,Object? credentialId = null,Object? aaguid = freezed,Object? userDisplayName = freezed,Object? userVerificationRequired = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? rpId = null,Object? rpName = freezed,Object? credentialId = null,Object? aaguid = freezed,Object? userDisplayName = freezed,Object? userVerificationRequired = null,Object? userHandle = freezed,Object? keyFormat = freezed,}) {
   return _then(PasskeyMetadata(
 rpId: null == rpId ? _self.rpId : rpId // ignore: cast_nullable_to_non_nullable
 as String,rpName: freezed == rpName ? _self.rpName : rpName // ignore: cast_nullable_to_non_nullable
@@ -361,7 +363,9 @@ as String?,credentialId: null == credentialId ? _self.credentialId : credentialI
 as String,aaguid: freezed == aaguid ? _self.aaguid : aaguid // ignore: cast_nullable_to_non_nullable
 as String?,userDisplayName: freezed == userDisplayName ? _self.userDisplayName : userDisplayName // ignore: cast_nullable_to_non_nullable
 as String?,userVerificationRequired: null == userVerificationRequired ? _self.userVerificationRequired : userVerificationRequired // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,userHandle: freezed == userHandle ? _self.userHandle : userHandle // ignore: cast_nullable_to_non_nullable
+as String?,keyFormat: freezed == keyFormat ? _self.keyFormat : keyFormat // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -446,10 +450,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String rpId,  String? rpName,  String credentialId,  String? aaguid,  String? userDisplayName,  bool userVerificationRequired)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String rpId,  String? rpName,  String credentialId,  String? aaguid,  String? userDisplayName,  bool userVerificationRequired,  String? userHandle,  String? keyFormat)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PasskeyMetadata() when $default != null:
-return $default(_that.rpId,_that.rpName,_that.credentialId,_that.aaguid,_that.userDisplayName,_that.userVerificationRequired);case _:
+return $default(_that.rpId,_that.rpName,_that.credentialId,_that.aaguid,_that.userDisplayName,_that.userVerificationRequired,_that.userHandle,_that.keyFormat);case _:
   return orElse();
 
 }
@@ -467,10 +471,10 @@ return $default(_that.rpId,_that.rpName,_that.credentialId,_that.aaguid,_that.us
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String rpId,  String? rpName,  String credentialId,  String? aaguid,  String? userDisplayName,  bool userVerificationRequired)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String rpId,  String? rpName,  String credentialId,  String? aaguid,  String? userDisplayName,  bool userVerificationRequired,  String? userHandle,  String? keyFormat)  $default,) {final _that = this;
 switch (_that) {
 case _PasskeyMetadata():
-return $default(_that.rpId,_that.rpName,_that.credentialId,_that.aaguid,_that.userDisplayName,_that.userVerificationRequired);case _:
+return $default(_that.rpId,_that.rpName,_that.credentialId,_that.aaguid,_that.userDisplayName,_that.userVerificationRequired,_that.userHandle,_that.keyFormat);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -487,10 +491,10 @@ return $default(_that.rpId,_that.rpName,_that.credentialId,_that.aaguid,_that.us
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String rpId,  String? rpName,  String credentialId,  String? aaguid,  String? userDisplayName,  bool userVerificationRequired)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String rpId,  String? rpName,  String credentialId,  String? aaguid,  String? userDisplayName,  bool userVerificationRequired,  String? userHandle,  String? keyFormat)?  $default,) {final _that = this;
 switch (_that) {
 case _PasskeyMetadata() when $default != null:
-return $default(_that.rpId,_that.rpName,_that.credentialId,_that.aaguid,_that.userDisplayName,_that.userVerificationRequired);case _:
+return $default(_that.rpId,_that.rpName,_that.credentialId,_that.aaguid,_that.userDisplayName,_that.userVerificationRequired,_that.userHandle,_that.keyFormat);case _:
   return null;
 
 }
@@ -502,7 +506,7 @@ return $default(_that.rpId,_that.rpName,_that.credentialId,_that.aaguid,_that.us
 @JsonSerializable()
 
 class _PasskeyMetadata implements PasskeyMetadata {
-  const _PasskeyMetadata({required this.rpId, this.rpName, required this.credentialId, this.aaguid, this.userDisplayName, this.userVerificationRequired = true});
+  const _PasskeyMetadata({required this.rpId, this.rpName, required this.credentialId, this.aaguid, this.userDisplayName, this.userVerificationRequired = true, this.userHandle, this.keyFormat});
   factory _PasskeyMetadata.fromJson(Map<String, dynamic> json) => _$PasskeyMetadataFromJson(json);
 
 /// Relying Party identifier, e.g. "example.com"
@@ -517,6 +521,10 @@ class _PasskeyMetadata implements PasskeyMetadata {
 @override final  String? userDisplayName;
 /// Whether the passkey requires user verification (biometric/PIN).
 @override@JsonKey() final  bool userVerificationRequired;
+/// Base64url user handle the service gave at registration (returned on sign-in).
+@override final  String? userHandle;
+/// `pkcs8-es256` when SoloKey owns a signing key; null for a backup-only passkey.
+@override final  String? keyFormat;
 
 /// Create a copy of PasskeyMetadata
 /// with the given fields replaced by the non-null parameter values.
@@ -531,18 +539,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PasskeyMetadata&&(identical(other.rpId, rpId) || other.rpId == rpId)&&(identical(other.rpName, rpName) || other.rpName == rpName)&&(identical(other.credentialId, credentialId) || other.credentialId == credentialId)&&(identical(other.aaguid, aaguid) || other.aaguid == aaguid)&&(identical(other.userDisplayName, userDisplayName) || other.userDisplayName == userDisplayName)&&(identical(other.userVerificationRequired, userVerificationRequired) || other.userVerificationRequired == userVerificationRequired));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PasskeyMetadata&&(identical(other.rpId, rpId) || other.rpId == rpId)&&(identical(other.rpName, rpName) || other.rpName == rpName)&&(identical(other.credentialId, credentialId) || other.credentialId == credentialId)&&(identical(other.aaguid, aaguid) || other.aaguid == aaguid)&&(identical(other.userDisplayName, userDisplayName) || other.userDisplayName == userDisplayName)&&(identical(other.userVerificationRequired, userVerificationRequired) || other.userVerificationRequired == userVerificationRequired)&&(identical(other.userHandle, userHandle) || other.userHandle == userHandle)&&(identical(other.keyFormat, keyFormat) || other.keyFormat == keyFormat));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,rpId,rpName,credentialId,aaguid,userDisplayName,userVerificationRequired);
+    return Object.hash(runtimeType,rpId,rpName,credentialId,aaguid,userDisplayName,userVerificationRequired,userHandle,keyFormat);
 }
 
 @override
 String toString() {
-    return 'PasskeyMetadata(rpId: $rpId, rpName: $rpName, credentialId: $credentialId, aaguid: $aaguid, userDisplayName: $userDisplayName, userVerificationRequired: $userVerificationRequired)';
+    return 'PasskeyMetadata(rpId: $rpId, rpName: $rpName, credentialId: $credentialId, aaguid: $aaguid, userDisplayName: $userDisplayName, userVerificationRequired: $userVerificationRequired, userHandle: $userHandle, keyFormat: $keyFormat)';
 }
 
 
@@ -553,7 +561,7 @@ abstract mixin class _$PasskeyMetadataCopyWith<$Res> implements $PasskeyMetadata
   factory _$PasskeyMetadataCopyWith(_PasskeyMetadata value, $Res Function(_PasskeyMetadata) _then) = __$PasskeyMetadataCopyWithImpl;
 @override @useResult
 $Res call({
- String rpId, String? rpName, String credentialId, String? aaguid, String? userDisplayName, bool userVerificationRequired
+ String rpId, String? rpName, String credentialId, String? aaguid, String? userDisplayName, bool userVerificationRequired, String? userHandle, String? keyFormat
 });
 
 
@@ -570,7 +578,7 @@ class __$PasskeyMetadataCopyWithImpl<$Res>
 
 /// Create a copy of PasskeyMetadata
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? rpId = null,Object? rpName = freezed,Object? credentialId = null,Object? aaguid = freezed,Object? userDisplayName = freezed,Object? userVerificationRequired = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? rpId = null,Object? rpName = freezed,Object? credentialId = null,Object? aaguid = freezed,Object? userDisplayName = freezed,Object? userVerificationRequired = null,Object? userHandle = freezed,Object? keyFormat = freezed,}) {
   return _then(_PasskeyMetadata(
 rpId: null == rpId ? _self.rpId : rpId // ignore: cast_nullable_to_non_nullable
 as String,rpName: freezed == rpName ? _self.rpName : rpName // ignore: cast_nullable_to_non_nullable
@@ -578,7 +586,9 @@ as String?,credentialId: null == credentialId ? _self.credentialId : credentialI
 as String,aaguid: freezed == aaguid ? _self.aaguid : aaguid // ignore: cast_nullable_to_non_nullable
 as String?,userDisplayName: freezed == userDisplayName ? _self.userDisplayName : userDisplayName // ignore: cast_nullable_to_non_nullable
 as String?,userVerificationRequired: null == userVerificationRequired ? _self.userVerificationRequired : userVerificationRequired // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,userHandle: freezed == userHandle ? _self.userHandle : userHandle // ignore: cast_nullable_to_non_nullable
+as String?,keyFormat: freezed == keyFormat ? _self.keyFormat : keyFormat // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

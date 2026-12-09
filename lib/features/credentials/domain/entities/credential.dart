@@ -28,8 +28,10 @@ abstract class CustomField with _$CustomField {
 
 /// Non-secret metadata for a FIDO2 Passkey.
 ///
-/// The actual private key handle is stored encrypted inside the standard
-/// [Credential.password] field to reuse the existing AES-256-GCM pipeline.
+/// The private key (PKCS#8, base64url) is stored encrypted inside the standard
+/// [Credential.password] field to reuse the existing AES-256-GCM pipeline. Only the
+/// core signs with it (`passkey_sign`); [userHandle] and [keyFormat] are written by the
+/// core and must survive an edit of the credential (NUC-5).
 @freezed
 abstract class PasskeyMetadata with _$PasskeyMetadata {
   const factory PasskeyMetadata({
@@ -50,6 +52,12 @@ abstract class PasskeyMetadata with _$PasskeyMetadata {
 
     /// Whether the passkey requires user verification (biometric/PIN).
     @Default(true) bool userVerificationRequired,
+
+    /// Base64url user handle the service gave at registration (returned on sign-in).
+    String? userHandle,
+
+    /// `pkcs8-es256` when SoloKey owns a signing key; null for a backup-only passkey.
+    String? keyFormat,
   }) = _PasskeyMetadata;
 
   factory PasskeyMetadata.fromJson(Map<String, dynamic> json) =>

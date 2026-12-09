@@ -47,6 +47,9 @@ import '../../features/folders/domain/repositories/i_folder_repository.dart'
     as _i1067;
 import '../../features/folders/infrastructure/folder_repository_impl.dart'
     as _i759;
+import '../../features/passkeys/domain/passkey_authenticator.dart' as _i376;
+import '../../features/passkeys/infrastructure/core_passkey_authenticator.dart'
+    as _i692;
 import '../../features/secure_files/domain/repositories/i_secure_file_repository.dart'
     as _i112;
 import '../../features/secure_files/infrastructure/secure_file_repository_impl.dart'
@@ -65,6 +68,8 @@ import '../../features/vault_access/application/unlock_vault_use_case.dart'
     as _i155;
 import '../../features/vault_access/application/wipe_vault_use_case.dart'
     as _i1;
+import '../../features/vault_transfer/application/cxf_transfer_service.dart'
+    as _i98;
 import 'register_module.dart' as _i291;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -142,6 +147,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i885.ClipboardService>(
       () => _i885.ClipboardService(gh<_i657.ISettingsRepository>()),
     );
+    gh.lazySingleton<_i98.CxfTransferService>(
+      () => _i98.CxfTransferService(gh<_i93.VaultStore>()),
+    );
     gh.lazySingleton<_i1069.RecoveryPractice>(
       () => _i1069.RecoveryPractice(
         gh<_i558.FlutterSecureStorage>(),
@@ -153,6 +161,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i93.VaultStore>(),
         gh<_i781.RotationSchedule>(),
       ),
+    );
+    gh.lazySingleton<_i376.IPasskeyAuthenticator>(
+      () => _i692.CorePasskeyAuthenticator(gh<_i93.VaultStore>()),
     );
     gh.lazySingleton<_i706.SyncService>(
       () => _i706.SyncService(
@@ -180,12 +191,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i1059.AutofillFetchService(
         gh<_i366.ICredentialRepository>(),
         gh<_i795.SessionManager>(),
-        gh<_i93.VaultStore>(),
-      ),
-    );
-    gh.lazySingleton<_i400.SecurityAuditService>(
-      () => _i400.SecurityAuditService(
-        gh<_i366.ICredentialRepository>(),
         gh<_i93.VaultStore>(),
       ),
     );
@@ -219,6 +224,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i657.ISettingsRepository>(),
         gh<_i558.FlutterSecureStorage>(),
         gh<_i795.SessionManager>(),
+      ),
+    );
+    gh.lazySingleton<_i400.SecurityAuditService>(
+      () => _i400.SecurityAuditService(
+        gh<_i366.ICredentialRepository>(),
+        gh<_i93.VaultStore>(),
       ),
     );
     gh.lazySingleton<_i1055.ISyncService>(
