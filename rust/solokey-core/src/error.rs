@@ -44,6 +44,12 @@ pub enum CoreError {
     EmptyPassword,
     #[error("este respaldo es de la v1 y solo se abre en la boveda que salio de ella")]
     LegacyBackup,
+    #[error("la passkey ya existe en este servicio")]
+    PasskeyExcluded,
+    #[error("el servicio de la passkey no corresponde al origen de la peticion")]
+    PasskeyRpMismatch,
+    #[error("la peticion exige verificar al usuario y no se verifico")]
+    PasskeyUvRequired,
     #[error("error de base de datos: {0}")]
     Db(String),
     #[error("error de archivo: {0}")]

@@ -27,6 +27,8 @@ snow = { version = "=0.10.2", default-features = false, features = ["std", "use-
 thiserror = "2"
 zeroize = { version = "1.8", features = ["derive"] }
 x25519-dalek = { version = "2", features = ["static_secrets"] }
+# Passkeys (NUC-5): ES256 de WebAuthn, firma determinista (RFC 6979) y llaves en PKCS#8/SPKI.
+p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdsa", "pem", "pkcs8", "std"] }
 
 # Bloquear la DEK en RAM (SEC-014, `locked.rs`); las dos ya estaban en el arbol de dependencias.
 [target.'cfg(unix)'.dependencies]

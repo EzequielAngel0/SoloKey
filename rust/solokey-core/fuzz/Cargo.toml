@@ -112,3 +112,17 @@ path = "fuzz_targets/secretos_redaccion.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "passkey_peticion"
+path = "fuzz_targets/passkey_peticion.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cxf_importar"
+path = "fuzz_targets/cxf_importar.rs"
+test = false
+doc = false
+bench = false

@@ -6,7 +6,9 @@
 
 pub mod backup;
 pub mod crypto;
+pub mod cxf;
 pub mod error;
+pub mod passkey;
 pub mod ssh;
 pub mod sync;
 pub mod totp;

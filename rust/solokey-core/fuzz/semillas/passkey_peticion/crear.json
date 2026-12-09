@@ -1,0 +1,1 @@
+{"rp":{"id":"example.com","name":"Ejemplo"},"user":{"id":"dXNlci0x","name":"ana","displayName":"Ana"},"challenge":"Y2hhbGxlbmdlLTAxMjM0NTY3ODk","pubKeyCredParams":[{"type":"public-key","alg":-7}],"excludeCredentials":[{"type":"public-key","id":"AQID"}],"authenticatorSelection":{"userVerification":"required"}}
