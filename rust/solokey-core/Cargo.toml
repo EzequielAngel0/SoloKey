@@ -15,7 +15,7 @@ crate-type = ["rlib", "cdylib", "staticlib"]
 flutter_rust_bridge = "=2.11.1"
 aes-gcm = { version = "0.10", features = ["zeroize"] }
 base64 = "0.22"
-ed25519-dalek = { version = "2", default-features = false, features = ["std", "zeroize"] }
+ed25519-dalek = { version = "3", default-features = false, features = ["zeroize"] }
 argon2 = { version = "0.5", features = ["zeroize"] }
 rusqlite = { version = "0.41", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
@@ -26,7 +26,7 @@ hmac = "0.12"
 snow = { version = "=0.10.2", default-features = false, features = ["std", "use-chacha20poly1305", "use-sha2", "use-curve25519", "use-getrandom"] }
 thiserror = "2"
 zeroize = { version = "1.8", features = ["derive"] }
-x25519-dalek = { version = "2", features = ["static_secrets"] }
+x25519-dalek = { version = "3", features = ["static_secrets"] }
 # Passkeys: ES256 de WebAuthn, firma determinista (RFC 6979) y llaves en PKCS#8/SPKI.
 p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdsa", "pem", "pkcs8", "std"] }
 
