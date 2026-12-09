@@ -60,4 +60,4 @@ del fuzz del núcleo; SEC-013 a 018, del repaso del modelo de amenazas contra la
 | Cumplir los requisitos del modelo de amenazas | Cada pieza, fila por fila: [`AMENAZAS_V2.md`](AMENAZAS_V2.md) |
 | La llave SSH privada que genera el núcleo pasa por el formulario de Dart para mostrarse y guardarse | Sin fecha |
 | Escaneo diario de dependencias (OSV, `pub outdated`, Dependabot) | `tool/escaneo-deps.ps1`; alertas de Dependabot encendidas, sin *security updates* automáticas, y PR de versiones contra `develop` (`.github/dependabot.yml`) |
-| Passkeys reales (WebAuthn) | Plan y riesgos en [`WEBAUTHN.md`](WEBAUTHN.md); sin fecha todavía |
+| Passkeys reales (WebAuthn) | El núcleo ya crea y firma (ES256) y exporta e importa con CXF; falta conectarlo al sistema: proveedor de Android 14+ y de Windows 11. Plan, decisiones y riesgos en [`WEBAUTHN.md`](WEBAUTHN.md) |
