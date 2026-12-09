@@ -1,0 +1,29 @@
+{
+  "nota": "Llave de prueba de RFC 6979 A.2.5 (P-256). La privada no se guarda.",
+  "origin": "https://login.example.com",
+  "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEYP7UuiVanTHJYet0xjVtaMBJuJI7Yfps5mliLmDyn7Z5A_4QCLi8maQa6elWKLxk8vGyDC1-n1F3o8KU1EYimQ",
+  "request": {
+    "allowCredentials": [
+      {
+        "id": "c29sb2tleS12ZWN0b3ItY3JlZGVuY2lhbC0wMDAxISE",
+        "type": "public-key"
+      }
+    ],
+    "challenge": "dmVjdG9yLWRlLWNoYWxsZW5nZS1zb2xva2V5LTAwMDE",
+    "rpId": "example.com",
+    "userVerification": "required"
+  },
+  "response": {
+    "authenticatorAttachment": "platform",
+    "clientExtensionResults": {},
+    "id": "c29sb2tleS12ZWN0b3ItY3JlZGVuY2lhbC0wMDAxISE",
+    "rawId": "c29sb2tleS12ZWN0b3ItY3JlZGVuY2lhbC0wMDAxISE",
+    "response": {
+      "authenticatorData": "o3mm9u6vuaVeN4wRgDTidR5oL6ufLTCrE9ISVYbOGUcdAAAAAA",
+      "clientDataJSON": "eyJjaGFsbGVuZ2UiOiJkbVZqZEc5eUxXUmxMV05vWVd4c1pXNW5aUzF6YjJ4dmEyVjVMVEF3TURFIiwiY3Jvc3NPcmlnaW4iOmZhbHNlLCJvcmlnaW4iOiJodHRwczovL2xvZ2luLmV4YW1wbGUuY29tIiwidHlwZSI6IndlYmF1dGhuLmdldCJ9",
+      "signature": "MEUCIQDKDJVt1unlENF9b1AJ4rE8Dn-tZSmEO_-Bd1alII8KqgIgaBMPtBTWHjHIeXGZQ39yrdR7zLUSfnDD7MNjFOFH8ws",
+      "userHandle": "dXN1YXJpby1kZS1wcnVlYmE"
+    },
+    "type": "public-key"
+  }
+}

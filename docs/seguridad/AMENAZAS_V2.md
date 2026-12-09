@@ -83,6 +83,9 @@ Las pruebas de Rust están en `rust/solokey-core/` (`src/**` y `tests/**`); las 
 |---|---|---|---|
 | CSV, `otpauth://`, QR o `.skvault` hecho para tumbar o colgar la app | Parsers en el núcleo con tamaño máximo y fuzz | ✓ | fuzz `importar_csv`, `importar_otpauth`, `totp_campo`, `respaldo_cabecera`, `respaldo_contenido` |
 | Bóveda o `.skvault` con parámetros de KDF absurdos | Solo un rango acotado | ✓ (SEC-012, también SKVE3) | `tests/cabecera_kdf.rs`; fuzz `respaldo_cabecera` |
+| Petición de passkey (JSON de WebAuthn y origen) hecha para colgar la app o para usar la passkey en otro sitio | Parser acotado en el núcleo; el servicio tiene que ser el origen o un sufijo suyo por puntos | ✓ La lista pública de sufijos y la verificación de `assetlinks.json` (apps de Android) las hace quien llama, antes | `passkey::tests::el_servicio_tiene_que_corresponder_al_origen`; fuzz `passkey_peticion` |
+| Archivo CXF hecho para tumbar la app o colar una passkey que no firma | Tamaño máximo; solo se importa una llave PKCS#8 de P-256 válida; sin duplicados | ✓ | `cxf::tests`, `tests/passkey_boveda.rs`; fuzz `cxf_importar` |
+| Una passkey exportada a CXF queda a la vista de quien abra el archivo | El formato es texto plano: se escribe sin pasar por Dart y la interfaz avisa y deja borrarlo | ◐ El núcleo lo escribe y lo lee por ruta; el aviso es de la interfaz | `tests/passkey_boveda.rs` |
 | Importar mete un secreto en un campo que se muestra | Nunca secretos en el título ni en campos en claro | ✓ El título sale del nombre o del host (sin usuario ni clave del enlace); el TOTP y los campos de Bitwarden van como secretos | `importer.rs` `chrome_bitwarden_firefox_y_el_generico`, `el_host_de_un_sitio` |
 
 ### Recuperación y bloqueo

@@ -56,6 +56,15 @@ enum FailureCode {
 
   /// Un formato que no se lee (el paquete `otpauth-migration://` de Google Authenticator).
   unsupported,
+
+  /// Passkey: el servicio ya tiene una de las que la peticion excluye.
+  passkeyExcluded,
+
+  /// Passkey: el servicio no corresponde al origen de la peticion.
+  passkeyRpMismatch,
+
+  /// Passkey: la peticion exige verificar al usuario y no se verifico.
+  passkeyUvRequired,
   io,
   other,
 }

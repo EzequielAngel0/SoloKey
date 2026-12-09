@@ -121,6 +121,19 @@ segundos que le quedan; Dart no calcula ni pasa la semilla (`VaultStore.totpNow`
 o el enlace `otpauth://totp/...` entero con sus parámetros (SHA-1, 256 o 512; 6 a 8; 1 a 300 s). HMAC de RustCrypto; sin
 código para lo que no es TOTP, el doble cifrado y las lápidas; fuzz `totp_campo`.
 
+**Passkeys propias** (`passkey/`, `api/passkey.rs`; decisiones en [`WEBAUTHN.md`](../seguridad/WEBAUTHN.md) §6): el núcleo es
+el autenticador. `passkey_create(vault, petición, origen, …)` genera un par ES256 (`p256`), guarda la credencial en la bóveda
+y devuelve la respuesta de registro; `passkey_sign` firma una autenticación; `passkey_candidates` lista las que sirven para
+una petición. La llave privada va en PKCS#8 base64url en el campo secreto `password` (cifrado y redactado como cualquier
+secreto) y **nunca sale del núcleo**: Dart y el código nativo reciben JSON de WebAuthn ya firmado. Dart ve el contrato
+`IPasskeyAuthenticator` (`lib/features/passkeys/`). Sin cambios en el formato de la bóveda: los datos nuevos son campos de
+`passkeyMetadata` (`userHandle`, `keyFormat`).
+
+**Exportar e importar con CXF** (`cxf.rs`, `api/cxf.rs`): archivo CXF 1.0 de la FIDO Alliance (passkeys, contraseñas, TOTP,
+notas y llaves de API; las llaves SSH no, porque CXF pide PKCS#8). Va **en texto plano** por definición del formato, así que
+lo escribe y lo lee el núcleo por ruta (`CxfTransferService`) y el contenido no pasa por Dart. Al importar, las passkeys ya
+presentes (mismo identificador de credencial) no se duplican y lo que no se reconoce se cuenta como omitido.
+
 ## 5. Sincronización P2P
 
 | Paso | Cómo |

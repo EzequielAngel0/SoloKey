@@ -25,6 +25,12 @@ pub enum FailureCode {
     LegacyBackup,
     /// Un formato que no se lee (el paquete `otpauth-migration://` de Google Authenticator).
     Unsupported,
+    /// Passkey: el servicio ya tiene una de las que la peticion excluye.
+    PasskeyExcluded,
+    /// Passkey: el servicio no corresponde al origen de la peticion.
+    PasskeyRpMismatch,
+    /// Passkey: la peticion exige verificar al usuario y no se verifico.
+    PasskeyUvRequired,
     Io,
     Other,
 }
@@ -63,6 +69,9 @@ impl From<CoreError> for CoreFailure {
             | CoreError::TooLarge => FailureCode::Corrupt,
             CoreError::LegacyBackup => FailureCode::LegacyBackup,
             CoreError::Unsupported => FailureCode::Unsupported,
+            CoreError::PasskeyExcluded => FailureCode::PasskeyExcluded,
+            CoreError::PasskeyRpMismatch => FailureCode::PasskeyRpMismatch,
+            CoreError::PasskeyUvRequired => FailureCode::PasskeyUvRequired,
             CoreError::EmptyPassword => FailureCode::Other,
             CoreError::Io(_) | CoreError::Db(_) => FailureCode::Io,
             CoreError::KdfParams | CoreError::KeyLength | CoreError::Encrypt => FailureCode::Other,
