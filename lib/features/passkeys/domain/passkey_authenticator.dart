@@ -69,7 +69,7 @@ class PasskeyRegistration {
   final String responseJson;
 }
 
-/// El autenticador WebAuthn de SoloKey (NUC-5, dirección B de `WEBAUTHN.md`): crea, guarda y firma passkeys.
+/// El autenticador WebAuthn de SoloKey (dirección B de `WEBAUTHN.md`): crea, guarda y firma passkeys.
 ///
 /// La llave privada nunca llega a Dart: vive cifrada en la bóveda y la firma ocurre en el núcleo Rust. Quien llama
 /// (el proveedor de passkeys de Android, luego el de Windows) debe haber verificado antes el origen del que pide (para

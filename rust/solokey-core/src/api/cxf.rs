@@ -1,4 +1,4 @@
-//! Exportar e importar con CXF (NUC-5) para Flutter. El archivo va en **texto plano** (asi lo define el formato) y lo
+//! Exportar e importar con CXF para Flutter. El archivo va en **texto plano** (asi lo define el formato) y lo
 //! escribe y lo lee el nucleo por ruta: el contenido no pasa por Dart. Quien llama avisa al usuario de que el archivo
 //! lleva sus llaves a la vista y que hay que borrarlo al terminar.
 

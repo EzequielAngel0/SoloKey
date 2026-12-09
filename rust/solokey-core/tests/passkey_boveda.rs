@@ -1,4 +1,4 @@
-//! Las passkeys con la boveda de verdad (NUC-5): se crean, se guardan cifradas, no salen en claro, sobreviven a cerrar
+//! Las passkeys con la boveda de verdad: se crean, se guardan cifradas, no salen en claro, sobreviven a cerrar
 //! y abrir, y viajan por CXF a otra boveda sin perder la llave.
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;

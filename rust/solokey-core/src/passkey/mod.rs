@@ -1,4 +1,4 @@
-//! Autenticador WebAuthn propio (NUC-5, direccion B de `WEBAUTHN.md`): SoloKey crea, guarda y firma sus passkeys.
+//! Autenticador WebAuthn propio (direccion B de `WEBAUTHN.md`): SoloKey crea, guarda y firma sus passkeys.
 //!
 //! - Algoritmo: ES256 (ECDSA P-256 con SHA-256, COSE -7). Firma determinista (RFC 6979) con `p256` de RustCrypto.
 //! - La llave privada va en **PKCS#8 base64url** en el campo secreto `password` del registro (lo mismo que pide CXF

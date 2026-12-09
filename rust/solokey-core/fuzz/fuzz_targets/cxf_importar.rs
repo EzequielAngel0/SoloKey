@@ -1,4 +1,4 @@
-//! Archivo CXF de otro gestor (NUC-5): texto que no controlamos. No entra en panico y todo lo que importa son
+//! Archivo CXF de otro gestor: texto que no controlamos. No entra en panico y todo lo que importa son
 //! registros `credential` con JSON valido, un id propio y las claves que lee Dart.
 #![no_main]
 

@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../../core/infrastructure/rust/api/cxf.dart' as core;
 import '../../../core/infrastructure/vault/vault_store.dart';
 
-/// Exportar e importar con CXF 1.0, el formato de intercambio de la FIDO Alliance (NUC-5).
+/// Exportar e importar con CXF 1.0, el formato de intercambio de la FIDO Alliance.
 ///
 /// El archivo va **en texto plano** (así lo define el formato): lleva las contraseñas y las llaves de las passkeys a la
 /// vista de quien lo abra. Quien llama debe avisarlo al usuario y dejar que borre el archivo al terminar. Lo escribe y

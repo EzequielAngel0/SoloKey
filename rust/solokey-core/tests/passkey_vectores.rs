@@ -1,4 +1,4 @@
-//! La passkey de SoloKey firma EXACTAMENTE lo que verifica un servicio real (NUC-5).
+//! La passkey de SoloKey firma EXACTAMENTE lo que verifica un servicio real.
 //!
 //! El vector (`test/vectores/passkey/asercion.json`) sale de la llave de prueba de RFC 6979 A.2.5 (P-256), que es un dato
 //! publico del RFC: la privada no se guarda en el repo, vive aqui en el codigo. La firma es determinista, asi que la

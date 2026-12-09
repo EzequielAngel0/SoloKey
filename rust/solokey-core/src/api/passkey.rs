@@ -1,4 +1,4 @@
-//! Passkeys para Flutter y para la capa nativa (NUC-5): el nucleo crea el par, lo guarda cifrado en la boveda y firma.
+//! Passkeys para Flutter y para la capa nativa: el nucleo crea el par, lo guarda cifrado en la boveda y firma.
 //! La llave privada nunca cruza el puente: salen las respuestas de WebAuthn ya firmadas (JSON) y datos sin secretos.
 //!
 //! Quien llama (el proveedor de Android o, mas adelante, el de Windows) tiene que haber hecho antes: verificar el

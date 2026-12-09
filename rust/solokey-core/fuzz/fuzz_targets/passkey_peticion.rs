@@ -1,4 +1,4 @@
-//! Peticiones de WebAuthn que llegan de un servicio por el proveedor (NUC-5): `PublicKeyCredentialCreationOptionsJSON`,
+//! Peticiones de WebAuthn que llegan de un servicio por el proveedor: `PublicKeyCredentialCreationOptionsJSON`,
 //! `PublicKeyCredentialRequestOptionsJSON` y el origen. No entran en panico con cualquier texto y, si se leen,
 //! un servicio que no corresponde al origen nunca resuelve (el RP ID sale del origen o es un sufijo suyo por puntos).
 #![no_main]

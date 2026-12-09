@@ -31,7 +31,7 @@ abstract class CustomField with _$CustomField {
 /// The private key (PKCS#8, base64url) is stored encrypted inside the standard
 /// [Credential.password] field to reuse the existing AES-256-GCM pipeline. Only the
 /// core signs with it (`passkey_sign`); [userHandle] and [keyFormat] are written by the
-/// core and must survive an edit of the credential (NUC-5).
+/// core and must survive an edit of the credential.
 @freezed
 abstract class PasskeyMetadata with _$PasskeyMetadata {
   const factory PasskeyMetadata({
