@@ -8,7 +8,9 @@
 
 import 'api/backup.dart';
 import 'api/crypto.dart';
+import 'api/cxf.dart';
 import 'api/error.dart';
+import 'api/passkey.dart';
 import 'api/ssh.dart';
 import 'api/sync.dart';
 import 'api/totp.dart';
@@ -195,6 +197,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CreatedVault dco_decode_created_vault(dynamic raw);
 
   @protected
+  CxfExportSummary dco_decode_cxf_export_summary(dynamic raw);
+
+  @protected
+  CxfImportSummary dco_decode_cxf_import_summary(dynamic raw);
+
+  @protected
   FailureCode dco_decode_failure_code(dynamic raw);
 
   @protected
@@ -229,6 +237,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Uint8List> dco_decode_list_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<PasskeySummary> dco_decode_list_passkey_summary(dynamic raw);
 
   @protected
   List<PasswordCheck> dco_decode_list_password_check(dynamic raw);
@@ -271,6 +282,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OtpauthLink dco_decode_otpauth_link(dynamic raw);
+
+  @protected
+  PasskeyCreated dco_decode_passkey_created(dynamic raw);
+
+  @protected
+  PasskeySummary dco_decode_passkey_summary(dynamic raw);
 
   @protected
   PasswordCheck dco_decode_password_check(dynamic raw);
@@ -489,6 +506,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CreatedVault sse_decode_created_vault(SseDeserializer deserializer);
 
   @protected
+  CxfExportSummary sse_decode_cxf_export_summary(SseDeserializer deserializer);
+
+  @protected
+  CxfImportSummary sse_decode_cxf_import_summary(SseDeserializer deserializer);
+
+  @protected
   FailureCode sse_decode_failure_code(SseDeserializer deserializer);
 
   @protected
@@ -527,6 +550,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Uint8List> sse_decode_list_list_prim_u_8_strict(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<PasskeySummary> sse_decode_list_passkey_summary(
     SseDeserializer deserializer,
   );
 
@@ -581,6 +609,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OtpauthLink sse_decode_otpauth_link(SseDeserializer deserializer);
+
+  @protected
+  PasskeyCreated sse_decode_passkey_created(SseDeserializer deserializer);
+
+  @protected
+  PasskeySummary sse_decode_passkey_summary(SseDeserializer deserializer);
 
   @protected
   PasswordCheck sse_decode_password_check(SseDeserializer deserializer);
@@ -837,6 +871,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_created_vault(CreatedVault self, SseSerializer serializer);
 
   @protected
+  void sse_encode_cxf_export_summary(
+    CxfExportSummary self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cxf_import_summary(
+    CxfImportSummary self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_failure_code(FailureCode self, SseSerializer serializer);
 
   @protected
@@ -884,6 +930,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_list_prim_u_8_strict(
     List<Uint8List> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_passkey_summary(
+    List<PasskeySummary> self,
     SseSerializer serializer,
   );
 
@@ -958,6 +1010,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_otpauth_link(OtpauthLink self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_passkey_created(
+    PasskeyCreated self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_passkey_summary(
+    PasskeySummary self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_password_check(PasswordCheck self, SseSerializer serializer);
