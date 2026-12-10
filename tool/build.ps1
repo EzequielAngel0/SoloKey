@@ -94,6 +94,13 @@ $etapa = 'build'
 if ($E2e) { $etapa = 'e2e' }
 $image = "localhost/solokey-${etapa}:$ver-$hash"
 
+# PLA-31: con poca memoria Gradle y Rust mueren a media compilacion sin decir por que. podman machine inspect da la
+# memoria configurada, que en WSL no es la real (la pone %USERPROFILE%\.wslconfig); podman info si.
+$memoria = [int64](& podman info --format '{{.Host.MemTotal}}')
+if ($memoria -gt 0 -and $memoria -lt 8e9) {
+  Write-Warning ("La VM de Podman tiene {0:N1} GB y el build pide 8 GB o mas (en WSL: memory=12GB en %USERPROFILE%\.wslconfig)." -f ($memoria / 1e9))
+}
+
 & podman image exists $image
 if ($Reconstruir -or $LASTEXITCODE -ne 0) {
   Write-Host "[build] construyendo $image (la primera vez tarda: Flutter, SDK, NDK y Rust)" -ForegroundColor Cyan
