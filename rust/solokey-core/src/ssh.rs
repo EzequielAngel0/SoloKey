@@ -2,14 +2,17 @@
 //! `ssh-ed25519 <base64>` y la privada como `-----BEGIN OPENSSH PRIVATE KEY-----` sin cifrar (`none`), lo mismo que
 //! escribia la v1 con el paquete `cryptography` de Dart y lo que lee `ssh-keygen`. La semilla vive en `Zeroizing`.
 //!
-//! Las ECDSA P-256 (`ecdsa-sha2-nistp256`) no se generan: solo se convierten entre OpenSSH y el PKCS#8 de CXF
-//! ([`openssh_from_pkcs8`] y [`pkcs8_from_openssh`]). RSA no: la libreria de Rust tiene un aviso sin arreglo.
+//! Las ECDSA P-256 (`ecdsa-sha2-nistp256`) y las RSA (`ssh-rsa`) no se generan: solo se convierten entre OpenSSH y el
+//! PKCS#8 de CXF ([`openssh_from_pkcs8`] y [`pkcs8_from_openssh`]). Con una RSA no se firma ni se descifra nada.
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use ed25519_dalek::SigningKey;
 use p256::ecdsa::SigningKey as P256Key;
 use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey};
+use rsa::pkcs8::{DecodePrivateKey as _, EncodePrivateKey as _};
+use rsa::traits::{PrivateKeyParts, PublicKeyParts};
+use rsa::{BoxedUint, PrivateKey as RsaKey};
 use zeroize::Zeroizing;
 
 use crate::crypto::random_bytes;
@@ -23,6 +26,12 @@ pub struct KeyPair {
 const KEY_TYPE: &[u8] = b"ssh-ed25519";
 const P256_TYPE: &[u8] = b"ecdsa-sha2-nistp256";
 const P256_CURVE: &[u8] = b"nistp256";
+const RSA_TYPE: &[u8] = b"ssh-rsa";
+
+/// Bits del modulo de una RSA que se convierte: con menos OpenSSH no la usa y con mas solo se tarda en comprobarla.
+const RSA_BITS: std::ops::RangeInclusive<u32> = 1024..=8192;
+/// El PKCS#8 de una RSA de 8192 bits ocupa unos 4700 bytes.
+const MAX_RSA_DER: usize = 8 * 1024;
 
 /// Un comentario mas largo no es un comentario (OpenSSH no pone limite; aqui se corta para no inflar el registro).
 pub const MAX_COMMENT_BYTES: usize = 255;
@@ -80,6 +89,39 @@ fn from_p256(scalar: &[u8; 32], comment: &str, check: u32) -> Option<KeyPair> {
     ))
 }
 
+/// El par RSA de una llave ya validada. `None` si no es de dos primos o su tamano se sale de [`RSA_BITS`].
+fn from_rsa(key: &RsaKey, comment: &str, check: u32) -> Option<KeyPair> {
+    let [p, q] = key.primes() else {
+        return None;
+    };
+    if !RSA_BITS.contains(&key.n().bit_width_vartime()) {
+        return None;
+    }
+    let e = key.e().to_be_bytes();
+    let n = key.n().to_be_bytes();
+
+    let mut pub_blob = Vec::with_capacity(n.len() + 32);
+    put_string(&mut pub_blob, RSA_TYPE);
+    put_mpint(&mut pub_blob, &e);
+    put_mpint(&mut pub_blob, &n);
+
+    let d = Zeroizing::new(key.d().to_be_bytes());
+    let iqmp = Zeroizing::new(key.crt_coefficient()?);
+    let iqmp = Zeroizing::new(iqmp.to_be_bytes());
+    let (p, q) = (
+        Zeroizing::new(p.to_be_bytes()),
+        Zeroizing::new(q.to_be_bytes()),
+    );
+    // Con el sitio de sobra de entrada: si el vector creciera, quedaria una copia sin borrar.
+    let mut fields = Zeroizing::new(Vec::with_capacity(5 * n.len() + 64));
+    put_string(&mut fields, RSA_TYPE);
+    for part in [&n, &e, &d, &iqmp, &p, &q] {
+        put_mpint(&mut fields, part);
+    }
+
+    Some(openssh("ssh-rsa", &pub_blob, &fields, comment, check))
+}
+
 /// El archivo OpenSSH sin cifrar de una llave: `fields` es lo del bloque privado entre los `checkint` y el comentario.
 fn openssh(key_type: &str, pub_blob: &[u8], fields: &[u8], comment: &str, check: u32) -> KeyPair {
     let comment = truncate(comment, MAX_COMMENT_BYTES);
@@ -95,7 +137,7 @@ fn openssh(key_type: &str, pub_blob: &[u8], fields: &[u8], comment: &str, check:
         pad += 1;
     }
 
-    let mut file = Zeroizing::new(Vec::with_capacity(private.len() + 192));
+    let mut file = Zeroizing::new(Vec::with_capacity(private.len() + pub_blob.len() + 64));
     file.extend_from_slice(b"openssh-key-v1\0");
     put_string(&mut file, b"none"); // cifrado
     put_string(&mut file, b"none"); // kdf
@@ -227,6 +269,35 @@ fn parse_openssh_p256(pem: &str) -> Option<(Zeroizing<[u8; 32]>, String)> {
     (derived.as_bytes() == public).then_some((scalar, comment))
 }
 
+/// La llave y el comentario de una privada OpenSSH RSA sin cifrar (`ssh-keygen -t rsa -N ""`).
+fn parse_openssh_rsa(pem: &str) -> Option<(RsaKey, String)> {
+    let block = private_block(pem)?;
+    let mut p = key_fields(&block, RSA_TYPE)?;
+    let n = uint_of_mpint(p.string()?)?;
+    let e = uint_of_mpint(p.string()?)?;
+    let d = uint_of_mpint(p.string()?)?;
+    let iqmp = Zeroizing::new(uint_of_mpint(p.string()?)?);
+    let primes = vec![uint_of_mpint(p.string()?)?, uint_of_mpint(p.string()?)?];
+    let comment = std::str::from_utf8(p.string()?).ok()?.to_owned();
+    if !RSA_BITS.contains(&n.bit_width_vartime()) {
+        return None;
+    }
+    // Comprueba que n = p*q y que d es la inversa de e: una llave alterada no pasa.
+    let key = RsaKey::from_components(n, e, d, primes).ok()?;
+    // Y el coeficiente que trae el archivo tiene que ser el de sus primos.
+    (*Zeroizing::new(key.crt_coefficient()?) == *iqmp).then_some((key, comment))
+}
+
+/// Un `mpint` positivo que no pasa del modulo mas grande que se admite.
+fn uint_of_mpint(n: &[u8]) -> Option<BoxedUint> {
+    let n = match n {
+        [0, rest @ ..] => rest,
+        [first, ..] if first & 0x80 != 0 => return None, // negativo
+        _ => n,
+    };
+    (n.len() <= (*RSA_BITS.end() / 8) as usize).then(|| BoxedUint::from_be_slice_vartime(n))
+}
+
 /// Un `mpint` positivo de hasta 32 bytes (con su cero de signo si hace falta), relleno a 32.
 fn scalar_of_mpint(n: &[u8]) -> Option<Zeroizing<[u8; 32]>> {
     let n = match n {
@@ -240,19 +311,24 @@ fn scalar_of_mpint(n: &[u8]) -> Option<Zeroizing<[u8; 32]>> {
 }
 
 /// La privada OpenSSH sin cifrar pasada a lo que pide CXF: el `keyType` de SSH, el PKCS#8 DER y el comentario. `None`
-/// si esta cifrada, no es Ed25519 ni ECDSA P-256, o esta mal formada.
+/// si esta cifrada, no es Ed25519, ECDSA P-256 ni RSA, o esta mal formada.
 pub fn pkcs8_from_openssh(pem: &str) -> Option<(&'static str, Zeroizing<Vec<u8>>, String)> {
     if let Some((seed, comment)) = parse_openssh_ed25519(pem) {
         return Some(("ssh-ed25519", pkcs8_from_seed(&seed), comment));
     }
-    let (scalar, comment) = parse_openssh_p256(pem)?;
-    let der = P256Key::from_slice(&scalar[..]).ok()?.to_pkcs8_der().ok()?;
+    if let Some((scalar, comment)) = parse_openssh_p256(pem) {
+        let der = P256Key::from_slice(&scalar[..]).ok()?.to_pkcs8_der().ok()?;
+        let der = Zeroizing::new(der.as_bytes().to_vec());
+        return Some(("ecdsa-sha2-nistp256", der, comment));
+    }
+    let (key, comment) = parse_openssh_rsa(pem)?;
+    let der = key.to_pkcs8_der().ok()?;
     let der = Zeroizing::new(der.as_bytes().to_vec());
-    Some(("ecdsa-sha2-nistp256", der, comment))
+    Some(("ssh-rsa", der, comment))
 }
 
 /// El par OpenSSH de una llave de CXF (`keyType` de SSH y PKCS#8 DER), con el nombre del tipo que guarda el registro.
-/// `None` si el tipo no es Ed25519 ni ECDSA P-256 o la llave no es de ese tipo.
+/// `None` si el tipo no es Ed25519, ECDSA P-256 ni RSA, o la llave no es de ese tipo.
 pub fn openssh_from_pkcs8(
     key_type: &str,
     der: &[u8],
@@ -268,6 +344,9 @@ pub fn openssh_from_pkcs8(
         let key = P256Key::from_pkcs8_der(der).ok()?;
         let scalar: Zeroizing<[u8; 32]> = Zeroizing::new(key.to_bytes().into());
         Some((from_p256(&scalar, comment, check)?, "ECDSA"))
+    } else if key_type.eq_ignore_ascii_case("ssh-rsa") && der.len() <= MAX_RSA_DER {
+        let key = RsaKey::from_pkcs8_der(der).ok()?;
+        Some((from_rsa(&key, comment, check)?, "RSA"))
     } else {
         None
     }
@@ -625,5 +704,125 @@ mod tests {
         let mut otra = der.clone();
         *otra.last_mut().unwrap() ^= 1;
         assert!(openssh_from_pkcs8("ecdsa-sha2-nistp256", &otra, "").is_none());
+    }
+
+    /// Azar del sistema con la forma que pide `rsa` para generar llaves de prueba (el nucleo no genera RSA).
+    struct Azar;
+
+    impl rsa::rand_core::TryRng for Azar {
+        type Error = std::convert::Infallible;
+        fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+            let mut b = [0u8; 4];
+            self.try_fill_bytes(&mut b)?;
+            Ok(u32::from_le_bytes(b))
+        }
+        fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+            let mut b = [0u8; 8];
+            self.try_fill_bytes(&mut b)?;
+            Ok(u64::from_le_bytes(b))
+        }
+        fn try_fill_bytes(&mut self, dst: &mut [u8]) -> Result<(), Self::Error> {
+            dst.copy_from_slice(&random_bytes(dst.len()));
+            Ok(())
+        }
+    }
+
+    impl rsa::rand_core::TryCryptoRng for Azar {}
+
+    /// Una privada OpenSSH RSA armada con los campos `n, e, d, iqmp, p, q` tal cual.
+    fn armar_rsa(partes: &[Vec<u8>; 6]) -> String {
+        let mut fields = Vec::new();
+        put_string(&mut fields, RSA_TYPE);
+        for parte in partes {
+            put_mpint(&mut fields, parte);
+        }
+        openssh("ssh-rsa", b"", &fields, "c", 5)
+            .private_openssh
+            .as_str()
+            .to_owned()
+    }
+
+    /// Ida y vuelta con una llave nueva cada vez (ninguna privada va al repo); contra OpenSSL y `ssh-keygen`,
+    /// `cruzar_rsa_con_openssl_y_ssh_keygen`.
+    #[test]
+    fn la_llave_rsa_va_a_openssh_y_vuelve() {
+        let key = RsaKey::new(&mut Azar, 1024).unwrap();
+        let der = key.to_pkcs8_der().unwrap();
+        let (par, tipo) =
+            openssh_from_pkcs8("SSH-RSA", der.as_bytes(), "ana@equipo").expect("se lee");
+        assert_eq!(tipo, "RSA");
+        let mut publica = Vec::new();
+        put_string(&mut publica, b"ssh-rsa");
+        put_string(&mut publica, &[1, 0, 1]); // e = 65537
+        put_mpint(&mut publica, &key.n().to_be_bytes());
+        assert_eq!(
+            par.public_openssh,
+            format!("ssh-rsa {}", STANDARD.encode(publica))
+        );
+        let (tipo, vuelta, comment) = pkcs8_from_openssh(&par.private_openssh).expect("se lee");
+        assert_eq!((tipo, comment.as_str()), ("ssh-rsa", "ana@equipo"));
+        assert_eq!(&vuelta[..], der.as_bytes());
+
+        // Cualquier campo alterado, o los primos cambiados de sitio, y ya no se lee.
+        let bytes = |u: &BoxedUint| u.to_be_bytes().to_vec();
+        let partes: [Vec<u8>; 6] = [
+            bytes(key.n()),
+            bytes(key.e()),
+            bytes(key.d()),
+            bytes(&key.crt_coefficient().unwrap()),
+            bytes(&key.primes()[0]),
+            bytes(&key.primes()[1]),
+        ];
+        assert!(parse_openssh_rsa(&armar_rsa(&partes)).is_some());
+        for i in 0..partes.len() {
+            let mut otra = partes.clone();
+            *otra[i].last_mut().unwrap() ^= 2;
+            assert!(parse_openssh_rsa(&armar_rsa(&otra)).is_none(), "campo {i}");
+        }
+        let mut cruzados = partes.clone();
+        cruzados.swap(4, 5);
+        assert!(parse_openssh_rsa(&armar_rsa(&cruzados)).is_none());
+
+        assert!(openssh_from_pkcs8("ssh-ed25519", der.as_bytes(), "").is_none());
+        assert!(openssh_from_pkcs8("ecdsa-sha2-nistp256", der.as_bytes(), "").is_none());
+        assert!(openssh_from_pkcs8("ssh-rsa", &der.as_bytes()[..100], "").is_none());
+        assert!(openssh_from_pkcs8("ssh-rsa", &vec![0x30; MAX_RSA_DER + 1], "").is_none());
+    }
+
+    /// La de libro (p=61, q=53): las cuentas salen, pero es demasiado corta.
+    #[test]
+    fn la_llave_rsa_demasiado_corta_no_se_convierte() {
+        let n = |v: u16| v.to_be_bytes().to_vec();
+        let pem = armar_rsa(&[n(3233), n(17), n(2753), n(38), n(61), n(53)]);
+        assert!(parse_openssh_rsa(&pem).is_none());
+        assert!(pkcs8_from_openssh(&pem).is_none());
+        let key = RsaKey::from_components(
+            BoxedUint::from(3233u32),
+            BoxedUint::from(17u32),
+            BoxedUint::from(2753u32),
+            vec![BoxedUint::from(61u32), BoxedUint::from(53u32)],
+        )
+        .expect("matematicamente vale");
+        assert!(from_rsa(&key, "", 1).is_none());
+    }
+
+    /// Cruce con otras implementaciones (test/vectores/v2/LEEME.md): lee de `build/vectores_ssh/` un PKCS#8 DER de
+    /// OpenSSL (`openssl.der`) y una privada de `ssh-keygen -t rsa` (`sshkeygen`) y deja cada una en el otro formato.
+    #[test]
+    #[ignore]
+    fn cruzar_rsa_con_openssl_y_ssh_keygen() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../build/vectores_ssh");
+        let der = std::fs::read(format!("{dir}/openssl.der")).unwrap();
+        let (par, _) = openssh_from_pkcs8("ssh-rsa", &der, "de-openssl").expect("se lee");
+        std::fs::write(
+            format!("{dir}/de_openssl"),
+            format!("{}\n", par.private_openssh.as_str()),
+        )
+        .unwrap();
+        std::fs::write(format!("{dir}/de_openssl.pub"), &par.public_openssh).unwrap();
+        let pem = std::fs::read_to_string(format!("{dir}/sshkeygen")).unwrap();
+        let (tipo, der, _) = pkcs8_from_openssh(&pem).expect("se lee");
+        assert_eq!(tipo, "ssh-rsa");
+        std::fs::write(format!("{dir}/de_sshkeygen.der"), &der[..]).unwrap();
     }
 }

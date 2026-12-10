@@ -15,3 +15,9 @@ Lo leen `rust/solokey-core/tests/respaldo.rs` (`skve3_de_vectores_se_sigue_leyen
 Las de SSH las comprueban `ssh::tests::formato_openssh_de_los_vectores` y `formato_openssh_p256_de_los_vectores`. Para volver a pasarla por OpenSSH: `cargo test --lib -- --ignored
 generar_vector_ssh` (o `generar_vector_p256`) deja la privada en `build/vectores_ssh/` (fuera de git) y `ssh-keygen -y -f` en un contenedor
 (`debian:bookworm-slim` + `openssh-client`) da la pública; luego se borra.
+
+RSA no tiene vector fijo (el núcleo no la genera: solo cambia el formato). Para cruzarla con otras implementaciones, dejar
+en `build/vectores_ssh/` un PKCS#8 DER de OpenSSL (`openssl pkcs8 -topk8 -nocrypt -outform DER -out openssl.der`) y una
+privada de `ssh-keygen -t rsa -N "" -f sshkeygen`, y correr `cargo test --lib -- --ignored cruzar_rsa`: salen
+`de_openssl` (OpenSSH, que `ssh-keygen -y` tiene que leer) y `de_sshkeygen.der` (que `openssl rsa -check` tiene que dar
+por buena). Luego se borra todo.

@@ -13,6 +13,8 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 # ssh_openssh arma archivos OpenSSH con los bytes del fuzz.
 base64 = "0.22"
+# Y una RSA de partida (la misma version que el nucleo).
+rsa = { version = "0.10", default-features = false, features = ["encoding", "std"] }
 tempfile = "3"
 # La misma version que el nucleo: el objetivo cabecera_kdf cambia la cabecera a mano.
 rusqlite = { version = "0.41", features = ["bundled"] }
