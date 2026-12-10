@@ -1695,6 +1695,7 @@ dependencies = [
 name = "solokey-core-fuzz"
 version = "0.0.0"
 dependencies = [
+ "base64",
  "libfuzzer-sys",
  "rusqlite",
  "serde_json",

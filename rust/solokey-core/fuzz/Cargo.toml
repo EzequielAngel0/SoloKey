@@ -11,6 +11,8 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
+# ssh_openssh arma archivos OpenSSH con los bytes del fuzz.
+base64 = "0.22"
 tempfile = "3"
 # La misma version que el nucleo: el objetivo cabecera_kdf cambia la cabecera a mano.
 rusqlite = { version = "0.41", features = ["bundled"] }
@@ -123,6 +125,13 @@ bench = false
 [[bin]]
 name = "cxf_importar"
 path = "fuzz_targets/cxf_importar.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ssh_openssh"
+path = "fuzz_targets/ssh_openssh.rs"
 test = false
 doc = false
 bench = false

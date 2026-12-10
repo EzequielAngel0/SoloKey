@@ -22,13 +22,11 @@ fuzz_target!(|data: &[u8]| {
         if v["type"] == "sshKey" {
             // Una llave SSH importada se guarda como OpenSSH que el nucleo vuelve a leer, con su publica.
             let privada = v["sshKeyMetadata"]["privateKey"].as_str().expect("privada");
-            assert!(
-                solokey_core::ssh::parse_openssh_ed25519(privada).is_some(),
-                "la privada guardada no se lee"
-            );
+            let (tipo, _, _) =
+                solokey_core::ssh::pkcs8_from_openssh(privada).expect("la privada guardada no se lee");
             assert!(v["sshKeyMetadata"]["publicKey"]
                 .as_str()
-                .is_some_and(|p| p.starts_with("ssh-ed25519 ")));
+                .is_some_and(|p| p.starts_with(tipo) && p.as_bytes()[tipo.len()] == b' '));
         }
     }
 });
