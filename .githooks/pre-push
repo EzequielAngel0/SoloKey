@@ -3,6 +3,15 @@
 # Activar una vez con:  git config core.hooksPath .githooks
 # El umbral minimo vive en tool/coverage_min.txt (subelo al agregar tests).
 
+# Lo que git le pasa al hook, guardado: lo leen la guardia de privacidad y el calculo de archivos de abajo.
+refs=$(cat)
+
+# PLA-34: va antes de la salida por "solo docs": un .md tambien puede llevar algo privado.
+if ! printf '%s
+' "$refs" | sh tool/guardia_privacidad.sh; then
+  exit 1
+fi
+
 # Un push que solo borra ramas no comparte codigo: nada que probar (pla-8, escaneo-ramas -Limpiar).
 # Uno que solo cambia docs/ o archivos .md tampoco (pla-14, igual que el paths-ignore de tests.yml).
 cambiados=""
@@ -15,7 +24,9 @@ while read -r _ sha _ remoto; do
   esac
   cambiados="$cambiados
 $lista"
-done
+done <<EOF_REFS
+$refs
+EOF_REFS
 codigo=$(printf '%s\n' "$cambiados" | grep -v '^$' | grep -vE '^docs/|\.md$')
 if [ -z "$codigo" ]; then
   echo "[pre-push] nada fuera de docs/ y .md: sin pruebas (pla-8, pla-14)."
