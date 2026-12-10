@@ -1,10 +1,15 @@
 //! Llaves SSH Ed25519 (NUC-9) con `ed25519-dalek`: el par sale del nucleo ya en formato OpenSSH, la publica como
 //! `ssh-ed25519 <base64>` y la privada como `-----BEGIN OPENSSH PRIVATE KEY-----` sin cifrar (`none`), lo mismo que
 //! escribia la v1 con el paquete `cryptography` de Dart y lo que lee `ssh-keygen`. La semilla vive en `Zeroizing`.
+//!
+//! Las ECDSA P-256 (`ecdsa-sha2-nistp256`) no se generan: solo se convierten entre OpenSSH y el PKCS#8 de CXF
+//! ([`openssh_from_pkcs8`] y [`pkcs8_from_openssh`]). RSA no: la libreria de Rust tiene un aviso sin arreglo.
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use ed25519_dalek::SigningKey;
+use p256::ecdsa::SigningKey as P256Key;
+use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey};
 use zeroize::Zeroizing;
 
 use crate::crypto::random_bytes;
@@ -16,6 +21,8 @@ pub struct KeyPair {
 }
 
 const KEY_TYPE: &[u8] = b"ssh-ed25519";
+const P256_TYPE: &[u8] = b"ecdsa-sha2-nistp256";
+const P256_CURVE: &[u8] = b"nistp256";
 
 /// Un comentario mas largo no es un comentario (OpenSSH no pone limite; aqui se corta para no inflar el registro).
 pub const MAX_COMMENT_BYTES: usize = 255;
@@ -39,17 +46,48 @@ pub(crate) fn from_seed(seed: &[u8; 32], comment: &str, check: u32) -> KeyPair {
     put_string(&mut pub_blob, KEY_TYPE);
     put_string(&mut pub_blob, &public);
 
-    let comment = truncate(comment, MAX_COMMENT_BYTES);
-    // Bloque privado: checkint x2, tipo, publica, semilla||publica, comentario y relleno 1, 2, 3... hasta multiplo de 8.
-    let mut private = Zeroizing::new(Vec::with_capacity(160 + comment.len()));
-    private.extend_from_slice(&check.to_be_bytes());
-    private.extend_from_slice(&check.to_be_bytes());
-    put_string(&mut private, KEY_TYPE);
-    put_string(&mut private, &public);
+    let mut fields = Zeroizing::new(Vec::with_capacity(128));
+    put_string(&mut fields, KEY_TYPE);
+    put_string(&mut fields, &public);
     let mut full = Zeroizing::new([0u8; 64]);
     full[..32].copy_from_slice(seed);
     full[32..].copy_from_slice(&public);
-    put_string(&mut private, &full[..]);
+    put_string(&mut fields, &full[..]);
+
+    openssh("ssh-ed25519", &pub_blob, &fields, comment, check)
+}
+
+/// El par ECDSA P-256 de un escalar. `None` si es cero o no es menor que el orden de la curva.
+fn from_p256(scalar: &[u8; 32], comment: &str, check: u32) -> Option<KeyPair> {
+    let signing = P256Key::from_slice(scalar).ok()?; // se pone a cero al soltarse.
+    let point = signing.verifying_key().to_encoded_point(false);
+
+    let mut pub_blob = Vec::with_capacity(104);
+    put_string(&mut pub_blob, P256_TYPE);
+    put_string(&mut pub_blob, P256_CURVE);
+    put_string(&mut pub_blob, point.as_bytes());
+
+    let mut fields = Zeroizing::new(Vec::with_capacity(160));
+    fields.extend_from_slice(&pub_blob);
+    put_mpint(&mut fields, scalar);
+
+    Some(openssh(
+        "ecdsa-sha2-nistp256",
+        &pub_blob,
+        &fields,
+        comment,
+        check,
+    ))
+}
+
+/// El archivo OpenSSH sin cifrar de una llave: `fields` es lo del bloque privado entre los `checkint` y el comentario.
+fn openssh(key_type: &str, pub_blob: &[u8], fields: &[u8], comment: &str, check: u32) -> KeyPair {
+    let comment = truncate(comment, MAX_COMMENT_BYTES);
+    // Bloque privado: checkint x2, la llave, comentario y relleno 1, 2, 3... hasta multiplo de 8.
+    let mut private = Zeroizing::new(Vec::with_capacity(32 + fields.len() + comment.len()));
+    private.extend_from_slice(&check.to_be_bytes());
+    private.extend_from_slice(&check.to_be_bytes());
+    private.extend_from_slice(fields);
     put_string(&mut private, comment.as_bytes());
     let mut pad = 1u8;
     while private.len() % 8 != 0 {
@@ -57,13 +95,13 @@ pub(crate) fn from_seed(seed: &[u8; 32], comment: &str, check: u32) -> KeyPair {
         pad += 1;
     }
 
-    let mut file = Zeroizing::new(Vec::with_capacity(private.len() + 128));
+    let mut file = Zeroizing::new(Vec::with_capacity(private.len() + 192));
     file.extend_from_slice(b"openssh-key-v1\0");
     put_string(&mut file, b"none"); // cifrado
     put_string(&mut file, b"none"); // kdf
     put_string(&mut file, b""); // opciones del kdf
     file.extend_from_slice(&1u32.to_be_bytes()); // una llave
-    put_string(&mut file, &pub_blob);
+    put_string(&mut file, pub_blob);
     put_string(&mut file, &private);
 
     let b64 = Zeroizing::new(STANDARD.encode(&file[..]));
@@ -77,7 +115,7 @@ pub(crate) fn from_seed(seed: &[u8; 32], comment: &str, check: u32) -> KeyPair {
     pem.push_str("-----END OPENSSH PRIVATE KEY-----");
 
     KeyPair {
-        public_openssh: format!("ssh-ed25519 {}", STANDARD.encode(&pub_blob)),
+        public_openssh: format!("{key_type} {}", STANDARD.encode(pub_blob)),
         private_openssh: pem,
     }
 }
@@ -127,28 +165,37 @@ impl<'a> Reader<'a> {
     }
 }
 
-/// La semilla y el comentario de una llave privada OpenSSH Ed25519 **sin cifrar** (la que escribe [`generate`] y
-/// `ssh-keygen -t ed25519 -N ""`). `None` si esta cifrada, trae varias llaves, es de otro tipo o esta mal formada.
-pub fn parse_openssh_ed25519(pem: &str) -> Option<(Zeroizing<[u8; 32]>, String)> {
+/// El bloque privado de un archivo OpenSSH **sin cifrar** con una sola llave. `None` si esta cifrado, trae varias
+/// llaves o esta mal formado.
+fn private_block(pem: &str) -> Option<Zeroizing<Vec<u8>>> {
     const BEGIN: &str = "-----BEGIN OPENSSH PRIVATE KEY-----";
     const END: &str = "-----END OPENSSH PRIVATE KEY-----";
     let body = pem.trim().strip_prefix(BEGIN)?.strip_suffix(END)?;
-    let b64: String = body.chars().filter(|c| !c.is_whitespace()).collect();
-    let file = Zeroizing::new(STANDARD.decode(b64).ok()?);
+    let b64: Zeroizing<String> =
+        Zeroizing::new(body.chars().filter(|c| !c.is_whitespace()).collect());
+    let file = Zeroizing::new(STANDARD.decode(b64.as_bytes()).ok()?);
     let mut r = Reader(file.strip_prefix(b"openssh-key-v1\0")?);
     if r.string()? != b"none" || r.string()? != b"none" || !r.string()?.is_empty() || r.u32()? != 1
     {
         return None;
     }
     let _public_blob = r.string()?;
-    let mut p = Reader(r.string()?);
-    if !r.0.is_empty() {
-        return None;
-    }
+    let block = Zeroizing::new(r.string()?.to_vec());
+    r.0.is_empty().then_some(block)
+}
+
+/// Pasa los dos `checkint` (tienen que coincidir) y el tipo de llave del bloque privado.
+fn key_fields<'a>(block: &'a [u8], key_type: &[u8]) -> Option<Reader<'a>> {
+    let mut p = Reader(block);
     let (check1, check2) = (p.u32()?, p.u32()?);
-    if check1 != check2 || p.string()? != KEY_TYPE {
-        return None;
-    }
+    (check1 == check2 && p.string()? == key_type).then_some(p)
+}
+
+/// La semilla y el comentario de una llave privada OpenSSH Ed25519 **sin cifrar** (la que escribe [`generate`] y
+/// `ssh-keygen -t ed25519 -N ""`). `None` si esta cifrada, trae varias llaves, es de otro tipo o esta mal formada.
+pub fn parse_openssh_ed25519(pem: &str) -> Option<(Zeroizing<[u8; 32]>, String)> {
+    let block = private_block(pem)?;
+    let mut p = key_fields(&block, KEY_TYPE)?;
     let public = p.string()?;
     let full = p.string()?;
     let comment = std::str::from_utf8(p.string()?).ok()?.to_owned();
@@ -160,6 +207,79 @@ pub fn parse_openssh_ed25519(pem: &str) -> Option<(Zeroizing<[u8; 32]>, String)>
     // La publica tiene que ser la de la semilla: si no, la llave esta alterada.
     let derived = SigningKey::from_bytes(&seed).verifying_key().to_bytes();
     (derived[..] == *public).then_some((seed, comment))
+}
+
+/// El escalar y el comentario de una llave privada OpenSSH ECDSA P-256 sin cifrar (`ssh-keygen -t ecdsa -N ""`).
+fn parse_openssh_p256(pem: &str) -> Option<(Zeroizing<[u8; 32]>, String)> {
+    let block = private_block(pem)?;
+    let mut p = key_fields(&block, P256_TYPE)?;
+    if p.string()? != P256_CURVE {
+        return None;
+    }
+    let public = p.string()?;
+    let scalar = scalar_of_mpint(p.string()?)?;
+    let comment = std::str::from_utf8(p.string()?).ok()?.to_owned();
+    // La publica tiene que ser la del escalar: si no, la llave esta alterada.
+    let derived = P256Key::from_slice(&scalar[..])
+        .ok()?
+        .verifying_key()
+        .to_encoded_point(false);
+    (derived.as_bytes() == public).then_some((scalar, comment))
+}
+
+/// Un `mpint` positivo de hasta 32 bytes (con su cero de signo si hace falta), relleno a 32.
+fn scalar_of_mpint(n: &[u8]) -> Option<Zeroizing<[u8; 32]>> {
+    let n = match n {
+        [0, rest @ ..] => rest,
+        [first, ..] if first & 0x80 != 0 => return None, // negativo
+        _ => n,
+    };
+    let mut out = Zeroizing::new([0u8; 32]);
+    out[32usize.checked_sub(n.len())?..].copy_from_slice(n);
+    Some(out)
+}
+
+/// La privada OpenSSH sin cifrar pasada a lo que pide CXF: el `keyType` de SSH, el PKCS#8 DER y el comentario. `None`
+/// si esta cifrada, no es Ed25519 ni ECDSA P-256, o esta mal formada.
+pub fn pkcs8_from_openssh(pem: &str) -> Option<(&'static str, Zeroizing<Vec<u8>>, String)> {
+    if let Some((seed, comment)) = parse_openssh_ed25519(pem) {
+        return Some(("ssh-ed25519", pkcs8_from_seed(&seed), comment));
+    }
+    let (scalar, comment) = parse_openssh_p256(pem)?;
+    let der = P256Key::from_slice(&scalar[..]).ok()?.to_pkcs8_der().ok()?;
+    let der = Zeroizing::new(der.as_bytes().to_vec());
+    Some(("ecdsa-sha2-nistp256", der, comment))
+}
+
+/// El par OpenSSH de una llave de CXF (`keyType` de SSH y PKCS#8 DER), con el nombre del tipo que guarda el registro.
+/// `None` si el tipo no es Ed25519 ni ECDSA P-256 o la llave no es de ese tipo.
+pub fn openssh_from_pkcs8(
+    key_type: &str,
+    der: &[u8],
+    comment: &str,
+) -> Option<(KeyPair, &'static str)> {
+    let r = random_bytes(4);
+    let check = u32::from_be_bytes([r[0], r[1], r[2], r[3]]);
+    if key_type.eq_ignore_ascii_case("ssh-ed25519") {
+        let seed = seed_from_pkcs8(der)?;
+        Some((from_seed(&seed, comment, check), "Ed25519"))
+    } else if key_type.eq_ignore_ascii_case("ecdsa-sha2-nistp256") {
+        // `p256` comprueba la curva del DER y, si trae la publica, que sea la de la privada.
+        let key = P256Key::from_pkcs8_der(der).ok()?;
+        let scalar: Zeroizing<[u8; 32]> = Zeroizing::new(key.to_bytes().into());
+        Some((from_p256(&scalar, comment, check)?, "ECDSA"))
+    } else {
+        None
+    }
+}
+
+fn put_mpint(out: &mut Vec<u8>, n: &[u8]) {
+    let start = n.iter().position(|b| *b != 0).unwrap_or(n.len());
+    let n = &n[start..];
+    let pad = usize::from(n.first().is_some_and(|b| b & 0x80 != 0));
+    out.extend_from_slice(&((n.len() + pad) as u32).to_be_bytes());
+    out.extend_from_slice(&[0][..pad]);
+    out.extend_from_slice(n);
 }
 
 fn put_string(out: &mut Vec<u8>, bytes: &[u8]) {
@@ -381,5 +501,129 @@ mod tests {
         assert!(parse_openssh_ed25519("").is_none());
         assert!(parse_openssh_ed25519("no es una llave").is_none());
         assert!(parse_openssh_ed25519(&pem.replace("OPENSSH", "RSA")).is_none());
+    }
+
+    /// La llave de prueba de RFC 6979 A.2.5 (publica) en el PKCS#8 que escribe OpenSSL (`cryptography` 51.0.1) y su
+    /// publica en OpenSSH segun la misma libreria.
+    const P256_PKCS8_OPENSSL: &str = "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgya+p2EW6dRZrXCFXZ7HWk05Qw9s26JsSe4piKxIPZyGhRANCAARg/tS6JVqdMclh63TGNW1owEm4kjth+mzmaWIuYPKftnkD/hAIuLyZpBrp6VYovGTy8bIMLX6fUXejwpTURiKZ";
+    const P256_PUBLICA_OPENSSL: &str = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGD+1LolWp0xyWHrdMY1bWjASbiSO2H6bOZpYi5g8p+2eQP+EAi4vJmkGunpVii8ZPLxsgwtfp9Rd6PClNRGIpk=";
+
+    #[test]
+    fn la_llave_p256_de_openssl_va_a_openssh_y_vuelve() {
+        let der = STANDARD.decode(P256_PKCS8_OPENSSL).unwrap();
+        let (par, tipo) =
+            openssh_from_pkcs8("ecdsa-sha2-nistp256", &der, "ana@equipo").expect("se lee");
+        assert_eq!(tipo, "ECDSA");
+        assert_eq!(par.public_openssh, P256_PUBLICA_OPENSSL);
+        let (tipo, vuelta, comment) = pkcs8_from_openssh(&par.private_openssh).expect("se lee");
+        assert_eq!(
+            (tipo, comment.as_str()),
+            ("ecdsa-sha2-nistp256", "ana@equipo")
+        );
+        // La misma llave: la publica sale igual al volver a pasar.
+        let (otra, _) = openssh_from_pkcs8(tipo, &vuelta, "").unwrap();
+        assert_eq!(otra.public_openssh, P256_PUBLICA_OPENSSL);
+    }
+
+    /// SHA-256 de la privada OpenSSH de la llave de RFC 6979 (comentario `rfc6979-p256`, checkint 0x01020304) que
+    /// `ssh-keygen -y` de OpenSSH leyo y con la que firmo (test/vectores/v2/LEEME.md); la publica, en el `.pub`.
+    const SHA256_PRIVADA_P256: &str =
+        "05d45eae8cc48f7ce82aa70652ebcab576b9ca6cd3b60135659e97b0e0264674";
+
+    fn par_p256_del_vector() -> KeyPair {
+        let seed: [u8; 32] =
+            hex("c9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721")
+                .try_into()
+                .unwrap();
+        from_p256(&seed, "rfc6979-p256", 0x0102_0304).unwrap()
+    }
+
+    #[test]
+    fn formato_openssh_p256_de_los_vectores() {
+        use sha2::{Digest, Sha256};
+        let par = par_p256_del_vector();
+        let hash = Sha256::digest(par.private_openssh.as_bytes());
+        let hash: String = hash.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(hash, SHA256_PRIVADA_P256);
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/vectores/v2/ssh");
+        let publica = std::fs::read_to_string(format!("{dir}/rfc6979_p256.pub")).unwrap();
+        assert_eq!(
+            format!("{} rfc6979-p256", par.public_openssh),
+            publica.trim_end()
+        );
+    }
+
+    #[test]
+    #[ignore]
+    fn generar_vector_p256() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../build/vectores_ssh");
+        std::fs::create_dir_all(dir).unwrap();
+        std::fs::write(
+            format!("{dir}/rfc6979_p256"),
+            format!("{}\n", par_p256_del_vector().private_openssh.as_str()),
+        )
+        .unwrap();
+    }
+
+    /// Un escalar con ceros a la izquierda (mpint corto) y uno con el bit alto (mpint con cero de signo) vuelven igual.
+    #[test]
+    fn el_mpint_del_escalar_se_acorta_y_se_rellena() {
+        let mut uno = [0u8; 32];
+        uno[31] = 1;
+        let mut alto = [0u8; 32];
+        alto[0] = 0xc0;
+        let mut corto = [0u8; 32];
+        corto[2] = 0x80;
+        for escalar in [uno, alto, corto] {
+            let par = from_p256(&escalar, "c", 9).unwrap();
+            let (leido, _) = parse_openssh_p256(&par.private_openssh).expect("se lee");
+            assert_eq!(leido[..], escalar[..]);
+        }
+        assert!(from_p256(&[0; 32], "c", 9).is_none(), "cero no es llave");
+        assert!(
+            from_p256(&[0xff; 32], "c", 9).is_none(),
+            "mayor que el orden"
+        );
+        assert!(scalar_of_mpint(&[0x80; 32]).is_none(), "negativo");
+        assert!(scalar_of_mpint(&[1; 33]).is_none(), "no cabe");
+    }
+
+    #[test]
+    fn la_llave_p256_alterada_o_de_otro_tipo_no_se_lee() {
+        let par = par_p256_del_vector();
+        let archivo = |f: &dyn Fn(&mut Vec<u8>)| {
+            let b64: String = par
+                .private_openssh
+                .lines()
+                .filter(|l| !l.starts_with("-----"))
+                .collect();
+            let mut b = STANDARD.decode(b64).unwrap();
+            f(&mut b);
+            format!(
+                "-----BEGIN OPENSSH PRIVATE KEY-----\n{}\n-----END OPENSSH PRIVATE KEY-----",
+                STANDARD.encode(b)
+            )
+        };
+        assert!(parse_openssh_p256(&archivo(&|_| {})).is_some());
+        // Magia(15) + none, none, "", 1 (24) + publica (4 + 104) + largo del privado (4) + checkint (8) + tipo (23) +
+        // curva (12) + largo de Q (4): la publica del bloque privado deja de ser la del escalar.
+        let q = 15 + 24 + 108 + 4 + 8 + 23 + 12 + 4;
+        assert!(parse_openssh_p256(&archivo(&|b| b[q + 64] ^= 1)).is_none());
+        // Y el escalar cambiado tampoco casa con la publica.
+        assert!(parse_openssh_p256(&archivo(&|b| b[q + 65 + 4 + 32] ^= 1)).is_none());
+        // Un lector no acepta la llave del otro tipo, y los tipos de CXF se respetan.
+        assert!(parse_openssh_ed25519(&par.private_openssh).is_none());
+        assert!(parse_openssh_p256(&par_del_vector().private_openssh).is_none());
+        let der = STANDARD.decode(P256_PKCS8_OPENSSL).unwrap();
+        assert!(openssh_from_pkcs8("ssh-ed25519", &der, "").is_none());
+        assert!(openssh_from_pkcs8("ssh-rsa", &der, "").is_none());
+        assert!(openssh_from_pkcs8("ecdsa-sha2-nistp384", &der, "").is_none());
+        let ed = pkcs8_from_seed(&[3; 32]);
+        assert!(openssh_from_pkcs8("ecdsa-sha2-nistp256", &ed, "").is_none());
+        assert!(openssh_from_pkcs8("ecdsa-sha2-nistp256", &der[..der.len() - 1], "").is_none());
+        // Un PKCS#8 con una publica que no es la de su privada se rechaza.
+        let mut otra = der.clone();
+        *otra.last_mut().unwrap() ^= 1;
+        assert!(openssh_from_pkcs8("ecdsa-sha2-nistp256", &otra, "").is_none());
     }
 }
