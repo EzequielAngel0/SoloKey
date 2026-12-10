@@ -1,4 +1,3 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -57,14 +56,20 @@ class VaultNotifier extends _$VaultNotifier {
   @override
   VaultState build() => const VaultState.initial();
 
+  /// El proveedor es autoDispose: si la pantalla se cierra mientras el caso de uso trabaja, escribir `state` lanza
+  /// (Riverpod 3), y el `catch` lanzaria otra vez al escribir el error.
+  void _emit(VaultState next) {
+    if (ref.mounted) state = next;
+  }
+
   Future<void> setup(String masterPassword) async {
     state = const VaultState.loading();
     try {
       final useCase = ref.read(setupVaultUseCaseProvider);
       final session = await useCase.execute(masterPassword);
-      state = VaultState.unlocked(session);
+      _emit(VaultState.unlocked(session));
     } catch (e) {
-      state = VaultState.error(message: e.toString());
+      _emit(VaultState.error(message: e.toString()));
     }
   }
 
@@ -73,23 +78,26 @@ class VaultNotifier extends _$VaultNotifier {
     try {
       final useCase = ref.read(unlockVaultUseCaseProvider);
       final session = await useCase.execute(masterPassword);
-      state = VaultState.unlocked(session);
+      _emit(VaultState.unlocked(session));
     } on VaultLockedOutException catch (e) {
-      state = VaultState.error(
-          kind: VaultErrorKind.lockedOut, lockout: e.remaining);
+      _emit(
+        VaultState.error(kind: VaultErrorKind.lockedOut, lockout: e.remaining),
+      );
     } on WrongMasterPasswordException catch (e) {
-      state = VaultState.error(
-        kind: VaultErrorKind.wrongPassword,
-        lockout: e.lockoutAfter > Duration.zero ? e.lockoutAfter : null,
+      _emit(
+        VaultState.error(
+          kind: VaultErrorKind.wrongPassword,
+          lockout: e.lockoutAfter > Duration.zero ? e.lockoutAfter : null,
+        ),
       );
     } on VaultWipedException {
-      state = const VaultState.error(kind: VaultErrorKind.wiped);
+      _emit(const VaultState.error(kind: VaultErrorKind.wiped));
     } on VaultMigrationFailedException {
-      state = const VaultState.error(kind: VaultErrorKind.migrationFailed);
+      _emit(const VaultState.error(kind: VaultErrorKind.migrationFailed));
     } on ArgumentError {
-      state = const VaultState.error(kind: VaultErrorKind.wrongPassword);
+      _emit(const VaultState.error(kind: VaultErrorKind.wrongPassword));
     } catch (e) {
-      state = VaultState.error(message: e.toString());
+      _emit(VaultState.error(message: e.toString()));
     }
   }
 
@@ -98,11 +106,11 @@ class VaultNotifier extends _$VaultNotifier {
     try {
       final useCase = ref.read(unlockVaultUseCaseProvider);
       final session = await useCase.executeBiometrics();
-      state = VaultState.unlocked(session);
+      _emit(VaultState.unlocked(session));
     } on BiometricCancelledException {
-      state = const VaultState.locked();
+      _emit(const VaultState.locked());
     } catch (e) {
-      state = const VaultState.error(kind: VaultErrorKind.biometricFailed);
+      _emit(const VaultState.error(kind: VaultErrorKind.biometricFailed));
     }
   }
 
@@ -112,9 +120,9 @@ class VaultNotifier extends _$VaultNotifier {
     try {
       final useCase = ref.read(unlockVaultUseCaseProvider);
       final session = await useCase.completeRemoteUnlock();
-      state = VaultState.unlocked(session);
+      _emit(VaultState.unlocked(session));
     } catch (e) {
-      state = const VaultState.error(kind: VaultErrorKind.remoteFailed);
+      _emit(const VaultState.error(kind: VaultErrorKind.remoteFailed));
     }
   }
 
