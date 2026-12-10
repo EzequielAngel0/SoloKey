@@ -5,16 +5,17 @@
 //! lo escribe y lo lee el nucleo por ruta (`api/cxf.rs`) y el contenido no pasa por Dart.
 //!
 //! Se mapean: passkey (`passkey`, la llave va en PKCS#8 base64url), contrasena (`basic-auth` + `custom-fields` + `note`),
-//! TOTP (`totp`), nota segura (`note`), llave de API (`api-key`) y llave SSH Ed25519 (`ssh-key`: SoloKey la guarda en
-//! OpenSSH y CXF pide PKCS#8, asi que se convierte al salir y al entrar). Las llaves SSH que no son Ed25519 o van
+//! TOTP (`totp`), nota segura (`note`), llave de API (`api-key`) y llave SSH Ed25519 o ECDSA P-256 (`ssh-key`: SoloKey
+//! la guarda en OpenSSH y CXF pide PKCS#8, asi que se convierte al salir y al entrar). Las llaves SSH de otro tipo o
 //! cifradas con frase no salen, las que llevan doble cifrado tampoco, y las passkeys de respaldo sin llave propia no
-//! tienen que exportar. Lo que no se reconoce al importar (una llave SSH RSA o ECDSA incluida) se cuenta como omitido.
+//! tienen que exportar. Lo que no se reconoce al importar (una llave SSH RSA incluida) se cuenta como omitido.
 
 use std::collections::HashSet;
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use base64::Engine;
 use serde_json::{json, Map, Value};
+use zeroize::Zeroizing;
 
 use crate::error::CoreError;
 use crate::passkey;
@@ -41,7 +42,7 @@ pub struct Export {
     pub items: usize,
     /// De ellos, passkeys.
     pub passkeys: usize,
-    /// Registros que no se pudieron exportar (SSH que no es Ed25519 sin cifrar, doble cifrado, passkeys sin llave propia).
+    /// Registros que no se pudieron exportar (SSH cifrada o de otro tipo, doble cifrado, passkeys sin llave propia).
     pub skipped: usize,
 }
 
@@ -222,13 +223,13 @@ fn item_of(id: &str, d: &Value) -> Option<(Value, bool)> {
             creds.push(Value::Object(c));
         }
         "sshKey" => {
-            // Solo Ed25519 y sin cifrar con frase: es lo que SoloKey genera y lo que se puede pasar a PKCS#8.
+            // Ed25519 y ECDSA P-256 sin cifrar con frase: lo que se puede pasar a PKCS#8.
             let private = d.pointer("/sshKeyMetadata/privateKey")?.as_str()?;
-            let (seed, comment) = ssh::parse_openssh_ed25519(private)?;
+            let (key_type, der, comment) = ssh::pkcs8_from_openssh(private)?;
             let mut c = json!({
                 "type": "ssh-key",
-                "keyType": "ssh-ed25519",
-                "privateKey": b64(&ssh::pkcs8_from_seed(&seed)),
+                "keyType": key_type,
+                "privateKey": b64(&der),
             });
             if !comment.is_empty() {
                 c["keyComment"] = json!(comment);
@@ -517,21 +518,20 @@ fn import_item(item: &Value, seen: &mut HashSet<String>, now_ms: i64, out: &mut 
     out.passkeys += passkeys;
 }
 
-/// El `sshKeyMetadata` de una credencial `ssh-key`: solo Ed25519 (`ssh-ed25519`) con la llave en PKCS#8 de 48 bytes.
-/// El nucleo la guarda en OpenSSH, como la que genera; una RSA o ECDSA no se importa.
+/// El `sshKeyMetadata` de una credencial `ssh-key`: Ed25519 o ECDSA P-256 con la llave en PKCS#8. El nucleo la guarda
+/// en OpenSSH, como la que genera; una RSA u otra curva no se importa.
 fn ssh_meta(k: &Value) -> Option<Value> {
-    if !str_field(k, "keyType")?.eq_ignore_ascii_case("ssh-ed25519") {
-        return None;
-    }
-    let seed = ssh::seed_from_pkcs8(&passkey::unb64(str_field(k, "privateKey")?).ok()?)?;
-    let r = crate::crypto::random_bytes(4);
-    let check = u32::from_be_bytes([r[0], r[1], r[2], r[3]]);
-    let pair = ssh::from_seed(&seed, str_field(k, "keyComment").unwrap_or(""), check);
+    let der = Zeroizing::new(passkey::unb64(str_field(k, "privateKey")?).ok()?);
+    let (pair, key_type) = ssh::openssh_from_pkcs8(
+        str_field(k, "keyType")?,
+        &der,
+        str_field(k, "keyComment").unwrap_or(""),
+    )?;
     Some(json!({
         "privateKey": pair.private_openssh.as_str(),
         "publicKey": pair.public_openssh,
         "passphrase": null,
-        "keyType": "Ed25519",
+        "keyType": key_type,
     }))
 }
 
@@ -860,7 +860,7 @@ mod tests {
         };
         let e = export(&[cifrada, rsa, doble], "ana", 0).unwrap();
         assert_eq!((e.items, e.skipped), (0, 3));
-        // Entrar: una RSA, una Ed448 y una con un PKCS#8 raro se omiten; la Ed25519 buena entra.
+        // Entrar: una RSA, una con un PKCS#8 corto y una sin tipo se omiten; la Ed25519 buena entra.
         let ok = ssh::pkcs8_from_seed(&[3u8; 32]);
         let f = json!({"version": {"major": 1, "minor": 0}, "exporterRpId": "x", "exporterDisplayName": "X", "timestamp": 1,
             "accounts": [{"id": "a", "username": "u", "email": "e", "collections": [], "items": [
@@ -878,6 +878,32 @@ mod tests {
             d["sshKeyMetadata"]["publicKey"],
             par.public_openssh.as_str()
         );
+    }
+
+    #[test]
+    fn la_llave_ecdsa_p256_sale_en_pkcs8_y_vuelve() {
+        let (par, _) =
+            ssh::openssh_from_pkcs8("ecdsa-sha2-nistp256", &p256_pkcs8(), "ana@equipo").unwrap();
+        let e = export(&[ssh_record("s", &par)], "ana", 0).unwrap();
+        assert_eq!((e.items, e.skipped), (1, 0));
+        let v: Value = serde_json::from_str(&e.json).unwrap();
+        let c = &v["accounts"][0]["items"][0]["credentials"][0];
+        assert_eq!(c["keyType"], "ecdsa-sha2-nistp256");
+        assert_eq!(c["keyComment"], "ana@equipo");
+        let back = import(&e.json, &HashSet::new(), 0).unwrap();
+        assert_eq!((back.records.len(), back.skipped), (1, 0));
+        let d: Value = serde_json::from_str(&back.records[0].data).unwrap();
+        assert_eq!(
+            d["sshKeyMetadata"]["publicKey"],
+            par.public_openssh.as_str()
+        );
+        assert_eq!(d["sshKeyMetadata"]["keyType"], "ECDSA");
+    }
+
+    fn p256_pkcs8() -> Vec<u8> {
+        use p256::pkcs8::EncodePrivateKey;
+        let key = p256::ecdsa::SigningKey::from_slice(&[7u8; 32]).unwrap();
+        key.to_pkcs8_der().unwrap().as_bytes().to_vec()
     }
 
     #[test]
