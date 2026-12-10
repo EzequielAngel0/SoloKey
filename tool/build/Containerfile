@@ -12,6 +12,8 @@
 ARG FLUTTER_VERSION
 ARG RUST_VERSION=1.91.1
 ARG FRB_VERSION=2.11.1
+# La usa flutter_rust_bridge_codegen (rust/puente.ps1); las posteriores piden un rustc mas nuevo que RUST_VERSION.
+ARG CARGO_EXPAND_VERSION=1.0.127
 # Los de Flutter 3.50 (flutter.compileSdkVersion y flutter.ndkVersion), la 37 de flutter_local_notifications 23 y AGP 9.3
 # (build-tools 36), mas lo que Gradle bajaba en cada corrida (la plataforma 35 de algun plugin, CMake y platform-tools).
 ARG ANDROID_NDK=28.2.13676358
@@ -28,6 +30,7 @@ RUN apt-get update \
 FROM base AS rust
 ARG RUST_VERSION
 ARG FRB_VERSION
+ARG CARGO_EXPAND_VERSION
 RUN apt-get update \
  && apt-get install -y --no-install-recommends build-essential pkg-config \
  && rm -rf /var/lib/apt/lists/*
@@ -38,6 +41,8 @@ RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-to
 RUN --mount=type=cache,target=/opt/cargo/registry \
     cargo install --locked cargo-xwin cargo-ndk \
  && cargo install --locked flutter_rust_bridge_codegen --version ${FRB_VERSION}
+RUN --mount=type=cache,target=/opt/cargo/registry \
+    cargo install --locked cargo-expand --version ${CARGO_EXPAND_VERSION}
 
 # --- Flutter, con los artefactos de Android ya bajados -----------------------------------------
 FROM base AS flutter

@@ -1,14 +1,22 @@
 #!/bin/sh
-# PLA-25: guardia de archivos de texto rotos. Mira lo que esta en el stage (lo que se va a commitear, no el disco)
-# y rechaza, en .dart, .ps1, .sh y .md:
+# PLA-25: guardia de archivos de texto rotos. Rechaza, en .dart, .ps1, .psm1, .sh y .md:
 #   - bytes nulos o BOM de UTF-16 (un archivo guardado en UTF-16 o con un nulo colado; casi entra uno en tool/canario.dart
 #     el 2026-12-03);
 #   - caracteres de control que no son tabulador, salto de linea ni retorno (una barra invertida mal escapada deja un \b o
-#     un \t dentro de una ruta; paso en el CHANGELOG con `.\tool\build.ps1`).
-# Sale 0 si todo esta bien y 1 si algo sale, diciendo el archivo y el motivo. Lo llama .githooks/pre-commit antes de
-# decidir si hay .dart, asi tambien cubre commits que solo tocan scripts o docs.
+#     un \t dentro de una ruta; paso en el CHANGELOG con `.\tool\build.ps1`);
+#   - en .ps1 y .psm1, cualquier caracter que no sea ASCII: PowerShell 5.1 lee como ANSI un archivo sin BOM (PLA-30).
+# Sin argumentos mira lo que esta en el stage (lo que se va a commitear, no el disco): asi lo llama .githooks/pre-commit.
+# Con --todo mira todo lo versionado: asi lo llama el CI, porque el hook se puede saltar (PLA-29).
+# Sale 0 si todo esta bien y 1 si algo sale, diciendo el archivo y el motivo.
 
-lista=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(dart|ps1|sh|md)$')
+if [ "$1" = "--todo" ]; then
+  lista=$(git -c core.quotePath=false ls-files)
+  donde="en el repo"
+else
+  lista=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACM)
+  donde="en el stage"
+fi
+lista=$(printf '%s\n' "$lista" | grep -E '\.(dart|ps1|psm1|sh|md)$')
 [ -z "$lista" ] && exit 0
 
 malos=$(printf '%s\n' "$lista" | while IFS= read -r f; do
@@ -24,10 +32,18 @@ malos=$(printf '%s\n' "$lista" | while IFS= read -r f; do
   if [ "$ctrl" != "0" ]; then
     echo "  $f: $ctrl caracteres de control (una barra invertida mal escapada deja un caracter invisible dentro del texto)"
   fi
+  case "$f" in
+    *.ps1|*.psm1)
+      lineas=$(git show ":$f" | LC_ALL=C tr -d '\000-\177' | wc -c | tr -d ' ')
+      if [ "$lineas" != "0" ]; then
+        primera=$(git show ":$f" | LC_ALL=C awk '/[^\001-\177]/ { print NR; exit }')
+        echo "  $f: tiene caracteres que no son ASCII (primera linea: $primera)"
+      fi ;;
+  esac
 done)
 
 if [ -n "$malos" ]; then
-  echo "[guardia-archivos] BLOQUEADO: archivos de texto rotos en el stage (PLA-25):" >&2
+  echo "[guardia-archivos] BLOQUEADO: archivos de texto rotos $donde (PLA-25):" >&2
   printf '%s\n' "$malos" >&2
   exit 1
 fi

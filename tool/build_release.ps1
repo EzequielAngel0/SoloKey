@@ -60,7 +60,7 @@ param(
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
-# ── Metadatos (nombre fijo + version desde pubspec.yaml, salvo -Version) ──────────
+# -- Metadatos (nombre fijo + version desde pubspec.yaml, salvo -Version) ----------
 $AppName = 'SoloKey'
 # PLA-19: SOLOKEY_DEVELOP=1 lo leen windows\CMakeLists.txt (otro .exe y Runner.rc) y Gradle; el dart-define, la app.
 # Sin -Develop se quita, para que un build normal nunca herede el de uno anterior en la misma consola.
@@ -107,7 +107,7 @@ function Get-ReleaseFlags() {
     return , $flags
 }
 
-# ── Localizadores (Windows Release + ISCC) ───────────────────────────────────────
+# -- Localizadores (Windows Release + ISCC) ---------------------------------------
 function Find-WindowsRelease {
     $candidates = @(
         (Join-Path $Root 'build\windows\x64\runner\Release'),
@@ -137,7 +137,7 @@ function Find-Iscc {
     return $found
 }
 
-# ── Android ──────────────────────────────────────────────────────────────────────
+# -- Android ----------------------------------------------------------------------
 function Build-Android {
     # Android se compila en Podman (PLA-3): el SDK y el NDK no van al host. tool\build.ps1
     # copia el arbol al contenedor y deja los APK (y el .aab y los simbolos) en build\podman.
@@ -196,7 +196,7 @@ function Build-Android {
     Write-Host "APKs listos en $Dist" -ForegroundColor Green
 }
 
-# ── Windows (.exe portable) ──────────────────────────────────────────────────────
+# -- Windows (.exe portable) ------------------------------------------------------
 function Build-Windows {
     $flags = Get-ReleaseFlags
     # PLA-19: SoloKey.exe y SoloKey-develop.exe salen a la misma carpeta Release; sin borrarla, el instalador de uno
@@ -218,7 +218,7 @@ function Build-Windows {
     return $relDir
 }
 
-# ── Instalador Inno Setup (Windows) ──────────────────────────────────────────────
+# -- Instalador Inno Setup (Windows) ----------------------------------------------
 function Build-Inno {
     # No capturar el retorno de Build-Windows: filtra el stdout de 'flutter build'
     # al valor de retorno y contaminaria /DSourceDir. Resolvemos la ruta aparte.
@@ -233,7 +233,7 @@ function Build-Inno {
     Write-Host "Instalador -> $(Join-Path $Dist "$AppName-$Version-setup.exe")" -ForegroundColor Green
 }
 
-# ── Checksums ────────────────────────────────────────────────────────────────────
+# -- Checksums --------------------------------------------------------------------
 function Write-Checksums {
     $files = Get-ChildItem $Dist -Recurse -File |
         Where-Object { $_.Name -ne 'SHA256SUMS.txt' -and $_.Extension -ne '.log' }
@@ -246,7 +246,7 @@ function Write-Checksums {
     Set-Content -Path (Join-Path $Dist 'SHA256SUMS.txt') -Value $lines -Encoding ascii
 }
 
-# ── Pre-flight (falla rapido ANTES de builds largos) ─────────────────────────────
+# -- Pre-flight (falla rapido ANTES de builds largos) -----------------------------
 if ($null -eq (Get-Command flutter -ErrorAction SilentlyContinue)) {
     throw "No se encontro 'flutter' en el PATH. Instala el SDK de Flutter y agregalo al PATH."
 }
@@ -263,7 +263,7 @@ if ($Target -eq 'inno' -or $Target -eq 'windows' -or $Target -eq 'all') {
     Write-Host "Nota: el build de Windows requiere 'C++ ATL for latest v142 build tools' en Visual Studio (lo usa screen_capturer_windows)." -ForegroundColor DarkGray
 }
 
-# ── Ejecucion ───────────────────────────────────────────────────────────────────
+# -- Ejecucion -------------------------------------------------------------------
 # dist/ fresco para no mezclar artefactos viejos, y transcript para depurar.
 Confirm-Dir $Dist
 Get-ChildItem $Dist -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue

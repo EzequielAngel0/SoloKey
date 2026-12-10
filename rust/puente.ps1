@@ -8,10 +8,7 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $out = Join-Path $repo 'build\puente'
 if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
 
-# El codegen instala cargo-expand si falta, sin fijar version: la ultima pide un rustc mas nuevo que el de la imagen.
-# Se fija aqui la que soporta Rust 1.91 (pendiente de meterla en tool/build/Containerfile).
-$cmd = '(command -v cargo-expand >/dev/null || cargo install --locked cargo-expand --version 1.0.127) && ' +
-  'flutter_rust_bridge_codegen generate && mkdir -p "$SALIDA/lib" "$SALIDA/src" && ' +
+$cmd = 'flutter_rust_bridge_codegen generate && mkdir -p "$SALIDA/lib" "$SALIDA/src" && ' +
   'cp -r lib/core/infrastructure/rust/. "$SALIDA/lib/" && cp rust/solokey-core/src/frb_generated.rs "$SALIDA/src/"'
 & (Join-Path $repo 'tool\build.ps1') -Salida $out -Comando $cmd
 if ($LASTEXITCODE -ne 0) { Write-Host '[puente] FALLO' -ForegroundColor Red; exit $LASTEXITCODE }
