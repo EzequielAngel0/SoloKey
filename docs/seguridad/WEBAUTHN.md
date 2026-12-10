@@ -77,7 +77,7 @@ Código: `rust/solokey-core/src/passkey/` (ceremonias), `src/cxf.rs`, `src/api/p
 | CXF | Formato 1.0 (*Proposed Standard*, errata 2026-03-09): passkey, `basic-auth`, `custom-fields`, `note`, `totp`, `api-key` y `ssh-key` (Ed25519 y ECDSA P-256 sin cifrar con frase: la privada OpenSSH sale como PKCS#8, con `keyType` `ssh-ed25519` o `ecdsa-sha2-nistp256` y `keyComment`; al importar se vuelve a OpenSSH). Una llave SSH RSA o de otra curva no se importa (la librería RSA de Rust tiene un aviso sin arreglo) y una cifrada con frase no se exporta: cuentan como omitidas. En texto plano, escrito y leído por el núcleo por ruta | Que las passkeys y las llaves no queden atrapadas. El archivo lleva las llaves a la vista: la interfaz tiene que avisarlo |
 
 **Comprobación independiente**: `tool/vectores_passkey/verificar.ps1` pasa un registro y una autenticación reales (con `prf`)
-por py_webauthn (un servicio ajeno al núcleo), calcula las salidas de `prf` con `hmac` y `hashlib` de Python, hace que
+por py_webauthn y por `@simplewebauthn/server` (dos librerías de servicio ajenas al núcleo), calcula las salidas de `prf` con `hmac` y `hashlib` de Python, hace que
 OpenSSL lea el PKCS#8 de una llave SSH exportada y verifica el vector fijo de `test/vectores/passkey/` con OpenSSL.
 
 **Lo que falta para el usuario** (no es del núcleo): el proveedor de Android 14+ (Kotlin, `CredentialProviderService`: elegir

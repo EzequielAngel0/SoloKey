@@ -68,6 +68,19 @@ pub = priv.public_key().public_bytes(serialization.Encoding.OpenSSH, serializati
 assert pub == s["publicKey"], (pub, s["publicKey"])
 print("ssh-key OK: OpenSSL lee el PKCS#8 de CXF y da la misma publica")
 
+# 1d) La ECDSA P-256: OpenSSL lee el PKCS#8 de CXF y tambien la privada OpenSSH que guarda el nucleo.
+e = s["ecdsa"]
+cred = s["cxf"]["accounts"][0]["items"][1]["credentials"][0]
+assert cred["type"] == "ssh-key" and cred["keyType"] == "ecdsa-sha2-nistp256", cred
+for priv in (
+    serialization.load_der_private_key(b64(cred["privateKey"]), password=None),
+    serialization.load_ssh_private_key(e["privateKey"].encode(), password=None),
+):
+    assert isinstance(priv, ec.EllipticCurvePrivateKey) and priv.curve.name == "secp256r1"
+    pub = priv.public_key().public_bytes(serialization.Encoding.OpenSSH, serialization.PublicFormat.OpenSSH).decode()
+    assert pub == e["publicKey"], (pub, e["publicKey"])
+print("ssh-key ECDSA OK: OpenSSL lee el PKCS#8 y la privada OpenSSH y dan la misma publica")
+
 # 2) El vector fijo de test/vectores/passkey con OpenSSL (cryptography).
 v = json.load(open("/vec/asercion.json"))
 pub = serialization.load_der_public_key(b64(v["publicKey"]))

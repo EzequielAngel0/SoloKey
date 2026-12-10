@@ -8,5 +8,5 @@ La firma es determinista (RFC 6979): la respuesta es siempre la misma. La lee `r
 (`asercion_de_vectores_sigue_igual`). Se regenera solo si cambia el formato de la respuesta, en Podman:
 `cargo test --test passkey_vectores -- --ignored generar_vector`.
 
-Una implementación ajena la comprueba con `tool/vectores_passkey/verificar.ps1`: py_webauthn acepta un registro y una
-autenticación reales del núcleo, y OpenSSL verifica este vector y rechaza un mensaje alterado.
+Dos implementaciones ajenas la comprueban con `tool/vectores_passkey/verificar.ps1`: py_webauthn y
+`@simplewebauthn/server` aceptan un registro y una autenticación reales del núcleo, y OpenSSL verifica este vector y rechaza un mensaje alterado.

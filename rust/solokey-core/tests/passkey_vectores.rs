@@ -163,10 +163,35 @@ fn generar_registro_para_verificador() {
         })
         .to_string(),
     };
-    let cxf = solokey_core::cxf::export(&[ssh], "ana", 1000).unwrap();
+    // Y una ECDSA P-256, que llega por CXF y el nucleo guarda en OpenSSH.
+    let p256_der = key().to_pkcs8_der().unwrap();
+    let (ecdsa, _) = solokey_core::ssh::openssh_from_pkcs8(
+        "ecdsa-sha2-nistp256",
+        p256_der.as_bytes(),
+        "verificador",
+    )
+    .unwrap();
+    let ssh_ec = Record {
+        id: "ssh-2".into(),
+        kind: "credential".into(),
+        updated_at: 1,
+        deleted: false,
+        data: json!({
+            "type": "sshKey", "title": "Otro servidor", "sshKeyMetadata": {
+                "privateKey": ecdsa.private_openssh.as_str(), "publicKey": ecdsa.public_openssh,
+                "passphrase": null, "keyType": "ECDSA"},
+        })
+        .to_string(),
+    };
+    let cxf = solokey_core::cxf::export(&[ssh, ssh_ec], "ana", 1000).unwrap();
     std::fs::write(
         out.join("cxf_ssh.json"),
-        json!({"cxf": serde_json::from_str::<Value>(&cxf.json).unwrap(), "publicKey": par.public_openssh}).to_string(),
+        json!({
+            "cxf": serde_json::from_str::<Value>(&cxf.json).unwrap(),
+            "publicKey": par.public_openssh,
+            "ecdsa": {"privateKey": ecdsa.private_openssh.as_str(), "publicKey": ecdsa.public_openssh},
+        })
+        .to_string(),
     )
     .unwrap();
     let todo = json!({
