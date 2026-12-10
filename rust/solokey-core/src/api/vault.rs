@@ -347,6 +347,12 @@ impl VaultHandle {
         }
     }
 
+    /// Relee la boveda del disco con la misma clave: lo que guardo otro motor de Flutter (la actividad que crea una
+    /// passkey) pasa a verse sin volver a pedir la maestra. `wrongPassword` si el archivo ya es de otra boveda.
+    pub fn reload(&self) -> Result<(), CoreFailure> {
+        self.with(|v| v.reload())
+    }
+
     pub fn is_open(&self) -> bool {
         self.inner.lock().map(|g| g.is_some()).unwrap_or(false)
     }
@@ -554,6 +560,40 @@ mod tests {
 
     fn code<T>(r: Result<T, CoreFailure>) -> Option<FailureCode> {
         r.err().map(|e| e.code)
+    }
+
+    #[test]
+    fn reload_ve_lo_que_guardo_otra_instancia_y_no_acepta_otra_boveda() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().to_string_lossy().into_owned();
+        let app = vault_create(dir.clone(), b"maestra".to_vec(), fast())
+            .unwrap()
+            .vault;
+        let actividad = vault_open(dir.clone(), b"maestra".to_vec()).unwrap();
+        let nuevo = VaultRecord {
+            id: "pk-1".into(),
+            kind: "credential".into(),
+            updated_at: 1,
+            deleted: false,
+            data: r#"{"title":"nueva"}"#.into(),
+        };
+        actividad.put(vec![nuevo]).unwrap();
+        actividad
+            .change_password(b"otra maestra".to_vec(), fast())
+            .unwrap();
+        assert!(app.get("pk-1".into()).unwrap().is_none());
+        app.reload().unwrap();
+        assert_eq!(app.get("pk-1".into()).unwrap().unwrap().kind, "credential");
+
+        // Borrada y creada de nuevo: la clave ya no es la suya y se queda con lo que tenia.
+        actividad.close();
+        vault_wipe(dir.clone()).unwrap();
+        assert_eq!(code(app.reload()), Some(FailureCode::NotFound));
+        vault_create(dir, b"maestra".to_vec(), fast()).unwrap();
+        assert_eq!(code(app.reload()), Some(FailureCode::WrongPassword));
+        assert!(app.get("pk-1".into()).unwrap().is_some());
+        app.close();
+        assert!(app.reload().is_err());
     }
 
     /// SEC-015 por la API que llama Flutter: tras 5 fallos ni la maestra buena abre hasta que pase el plazo, y el

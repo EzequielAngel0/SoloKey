@@ -146,6 +146,10 @@ abstract class VaultHandle implements RustOpaqueInterface {
 
   Future<void> putBlob({required String id, required List<int> bytes});
 
+  /// Relee la boveda del disco con la misma clave: lo que guardo otro motor de Flutter (la actividad que crea una
+  /// passkey) pasa a verse sin volver a pedir la maestra. `wrongPassword` si el archivo ya es de otra boveda.
+  Future<void> reload();
+
   /// Borra dejando lapida (la sync propaga el borrado).
   Future<void> remove({required String id, required PlatformInt64 at});
 

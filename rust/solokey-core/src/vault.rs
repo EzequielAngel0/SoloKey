@@ -547,6 +547,14 @@ impl Vault {
         })
     }
 
+    /// Vuelve a leer del disco la cabecera y el indice con la misma DEK: lo que guardo otra instancia pasa a verse. Si
+    /// el archivo ya no esta o es de otra boveda, falla y esta queda como estaba.
+    pub fn reload(&mut self) -> Result<(), CoreError> {
+        let (conn, header) = Self::connect(&self.path)?;
+        *self = Self::open_checked(&self.path, conn, header, self.key.as_ref())?;
+        Ok(())
+    }
+
     pub fn header(&self) -> &Header {
         &self.header
     }
