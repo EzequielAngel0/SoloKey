@@ -14,10 +14,48 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # PLA-32: que trabajos pesados hacen falta (tool/ci-areas.sh). La base es la ultima corrida VERDE de la rama, no el push
+  # anterior: con cancel-in-progress o una corrida roja, comparar con el push anterior saltaria justo lo que no se probo.
+  # En main y cuando no hay base, corre todo.
+  cambios:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      rust: ${{ steps.areas.outputs.rust }}
+      app: ${{ steps.areas.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: areas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          RAMA: ${{ github.ref_name }}
+        run: |
+          base="$BASE_PR"
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RAMA" != main ]; then
+            base=$(gh run list --workflow tests.yml --branch "$RAMA" --event push --status success --limit 1               --json headSha --jq '.[0].headSha' || true)
+          fi
+          if [ -n "$base" ] && git merge-base --is-ancestor "$base" HEAD; then
+            echo "base: $base"
+            git diff --name-only --no-renames "$base" HEAD | sh tool/ci-areas.sh | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "sin base: corre todo"
+            sh tool/ci-areas.sh --todo | tee -a "$GITHUB_OUTPUT"
+          fi
+
   analyze-test-coverage:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # PLA-29: la misma guardia del pre-commit, sobre todo el repo (el hook se puede saltar).
+      - name: Guardia de archivos
+        run: sh tool/guardia_archivos.sh --todo
 
       - uses: subosito/flutter-action@v2
         with:
@@ -77,6 +115,8 @@ jobs:
   # windows-latest (VS 18, MSVC 14.51) local_auth_windows y
   # flutter_local_notifications_windows no compilan (error STL1011, <experimental/coroutine>).
   e2e-windows:
+    needs: cambios
+    if: needs.cambios.outputs.app == 'true'
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -161,6 +201,8 @@ jobs:
 
   # Nucleo Rust (ADR-0008): pruebas, clippy y cobertura. La misma toolchain que tool/build/Containerfile.
   rust:
+    needs: cambios
+    if: needs.cambios.outputs.rust == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -203,6 +245,8 @@ jobs:
   # E2E en un emulador de Android desechable (PLA-3). Aqui SI se permite borrar
   # la boveda: el emulador nace vacio y muere con el job.
   e2e-android:
+    needs: cambios
+    if: needs.cambios.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
