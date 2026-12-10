@@ -7,8 +7,7 @@
 refs=$(cat)
 
 # PLA-34: va antes de la salida por "solo docs": un .md tambien puede llevar algo privado.
-if ! printf '%s
-' "$refs" | sh tool/guardia_privacidad.sh; then
+if ! echo "$refs" | sh tool/guardia_privacidad.sh; then
   exit 1
 fi
 

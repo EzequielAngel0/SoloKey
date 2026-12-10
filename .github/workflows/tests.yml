@@ -38,7 +38,8 @@ jobs:
         run: |
           base="$BASE_PR"
           if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RAMA" != main ]; then
-            base=$(gh run list --workflow tests.yml --branch "$RAMA" --event push --status success --limit 1               --json headSha --jq '.[0].headSha' || true)
+            base=$(gh run list --workflow tests.yml --branch "$RAMA" --event push --status success --limit 1 \
+              --json headSha --jq '.[0].headSha' || true)
           fi
           if [ -n "$base" ] && git merge-base --is-ancestor "$base" HEAD; then
             echo "base: $base"
